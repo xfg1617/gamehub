@@ -11,5 +11,11 @@
   window.__mlyAPI = async (p) => { window.__mlyCalls++; window.__mlyAsked.push(p.id);
     if (window.__mlyNone || (window.__mlyFailIds || []).includes(p.id)) return { ok: 0 };
     const big = !window.__mlySmall;
-    return { ok: 1, pano: true, by: 'tester', at: 1, walk: [0, 1, 2].map((i) => ({ id: p.id + '_' + i, u: pic(['#8E7B5B', '#6B8E5B', '#5B6B8E'][i], i + 1, big), h: 90 })) }; };
+    if (window.__mlyFlat) return { ok: 1, pano: false, by: 'tester', at: 1, walk: [0, 1, 2].map((i) => ({ id: p.id + '_' + i, u: flat(i + 1, window.__mlyFlat), h: 90, r: window.__mlyFlat })) };
+    return { ok: 1, pano: true, by: 'tester', at: 1, walk: [0, 1, 2].map((i) => ({ id: p.id + '_' + i, u: pic(['#8E7B5B', '#6B8E5B', '#5B6B8E'][i], i + 1, big), h: 90, r: 2 })) }; };
+  // a flat street photo (r = width / height: 1.5 wide, 0.75 upright)
+  const flat = (n, r) => { const c = document.createElement('canvas'); c.height = 800; c.width = Math.round(800 * r); const x = c.getContext('2d');
+    x.fillStyle = '#9CC9EE'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#556'; x.fillRect(0, c.height * 0.55, c.width, c.height);
+    x.fillStyle = '#C0392B'; x.fillRect(c.width * 0.1, c.height * 0.25, c.width * 0.25, c.height * 0.35); x.strokeStyle = '#000'; x.lineWidth = 10; x.strokeRect(5, 5, c.width - 10, c.height - 10);
+    x.fillStyle = '#000'; x.font = 'bold 70px sans-serif'; x.fillText((r < 1 ? 'UPRIGHT ' : 'WIDE ') + n, 40, c.height * 0.85); return c.toDataURL('image/jpeg', 0.6); };
 })();

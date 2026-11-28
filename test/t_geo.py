@@ -21,6 +21,7 @@ with sync_playwright() as p:
     pg.screenshot(path='test/shots/geo_round.png')
     # a real click on the map: work out where (lat, lon) is on screen and click there
     G = pg.evaluate(f"(() => {{ const G = {E}.G, p = G.places[G.ri]; return [p.lat, p.lon, p.name]; }})()")
+    pg.hover('#geo-map'); pg.wait_for_timeout(300)   # on computers the map grows when you point at it
     box = pg.query_selector('#geo-map').bounding_box(); v = pg.evaluate(f"{E}.G.view")
     x, y = G[1] + 180, 90 - G[0]
     sx = box['x'] + (x - v[0]) / v[2] * box['width']; sy = box['y'] + (y - v[1]) / v[3] * box['height']

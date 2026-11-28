@@ -49,3 +49,70 @@
 .geo-svz { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 6px; z-index: 2; }
 .geo-svz button { width: 34px; height: 34px; font-size: 18px; box-shadow: 0 3px 0 #050E18; }
 .geo-wait { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; text-align: center; color: #F5B041; font-size: 26px; background: #0B1B2B; }
+/* flat street photos are shown whole (an upright photo stays upright), on the dark backdrop */
+.geo-img #geo-pic { object-fit: contain; }
+
+/* ---------- layout v2 (Nov 28 2026, Inna: "proportions right on all screen sizes") ----------
+   computers / tablets held sideways: the street fills the screen, the map sits in the bottom-right corner and grows
+   when you point at it (and during the answer); phones held upright: street on top, map below, nothing to scroll;
+   phones on their side: street and map side by side. */
+.geo-tags .tg-tag { min-width: 0; }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  body.in-game[data-game="geo"] .geo-wrap { display: block; position: relative; height: calc(var(--av, 100vh) - 8px); min-height: 460px; }
+  body.in-game[data-game="geo"] .geo-photo { position: absolute; inset: 0; display: flex; flex-direction: column; }
+  body.in-game[data-game="geo"] .geo-photo .geo-img { flex: 1; min-height: 0; height: auto; max-height: none; aspect-ratio: auto; }
+  body.in-game[data-game="geo"] .geo-top { position: absolute; left: 0; right: 0; top: 0; z-index: 3; border: 0; pointer-events: none; }
+  body.in-game[data-game="geo"] .geo-top > * { pointer-events: auto; }
+  body.in-game[data-game="geo"] .geo-svz { top: 58px; }
+  body.in-game[data-game="geo"] .geo-side { position: absolute; right: 14px; bottom: 62px; z-index: 4; width: clamp(300px, 30vw, 540px); gap: 8px; }
+  body.in-game[data-game="geo"] .geo-side:hover, body.in-game[data-game="geo"] .geo-side:focus-within,
+  body.in-game[data-game="geo"] .geo-wrap.reveal .geo-side { width: min(60vw, 980px); }
+  body.in-game[data-game="geo"] .geo-mapbox { aspect-ratio: 16 / 10; height: auto; box-shadow: 0 6px 0 var(--ink); }
+  body.in-game[data-game="geo"] .geo-act { padding: 6px 8px; }
+  body.in-game[data-game="geo"] .geo-msg { font-size: 13px; }
+  body.in-game[data-game="geo"] .geo-tags { position: absolute; left: 14px; top: 58px; z-index: 3; display: flex; flex-direction: column; gap: 6px; width: 190px; }
+  body.in-game[data-game="geo"] .geo-tags .tg-tag { background: rgba(5, 14, 24, .82); }
+  /* the walk arrows sit in the middle of the part of the street the map doesn't cover */
+  body.in-game[data-game="geo"] .geo-walk { left: calc((100% - clamp(300px, 30vw, 540px) - 14px) / 2); bottom: 12px; }
+}
+/* phones and tablets held upright: one column that fits the screen */
+@media (max-aspect-ratio: 1/1), (max-width: 899px) and (min-height: 501px) {
+  body.in-game[data-game="geo"] .geo-wrap { display: flex; flex-direction: column; gap: 8px; height: calc(100dvh - 66px); padding-bottom: 50px; }
+  body.in-game[data-game="geo"] .geo-photo { flex: 0 0 auto; display: flex; flex-direction: column; box-shadow: 0 4px 0 var(--ink); }
+  body.in-game[data-game="geo"] .geo-top { padding: 4px 6px; border-bottom-width: 3px; }
+  body.in-game[data-game="geo"] .geo-pill { font-size: 17px; }
+  body.in-game[data-game="geo"] .geo-photo .geo-img { aspect-ratio: auto; height: 40dvh; }
+  body.in-game[data-game="geo"] .geo-zoomhint { display: none; }
+  body.in-game[data-game="geo"] .geo-side { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+  body.in-game[data-game="geo"] .geo-mapbox { flex: 1; min-height: 140px; aspect-ratio: auto; box-shadow: 0 4px 0 var(--ink); }
+  body.in-game[data-game="geo"] .geo-act { padding: 5px 8px; box-shadow: 0 3px 0 var(--ink); }
+  body.in-game[data-game="geo"] .geo-msg { font-size: 12.5px; }
+  body.in-game[data-game="geo"] .geo-tags { display: flex; gap: 6px; overflow-x: auto; flex: 0 0 auto; scrollbar-width: none; }
+  body.in-game[data-game="geo"] .geo-tags .geo-tag { flex: 0 0 150px; }
+  body.in-game[data-game="geo"] .geo-walk { bottom: 8px; }
+  body.in-game[data-game="geo"] .geo-walk button { width: 38px; height: 34px; }
+}
+/* phones on their side: street left, map right */
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  body.in-game[data-game="geo"] .geo-wrap { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto;
+    gap: 6px 8px; height: calc(100dvh - 58px); position: static; min-height: 0; }
+  body.in-game[data-game="geo"] .geo-photo { grid-row: 1 / 3; position: relative; inset: auto; display: flex; flex-direction: column; min-height: 0; }
+  body.in-game[data-game="geo"] .geo-photo .geo-img { flex: 1; aspect-ratio: auto; height: auto; min-height: 0; }
+  body.in-game[data-game="geo"] .geo-zoomhint { display: none; }
+  body.in-game[data-game="geo"] .geo-side { position: static; width: auto; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+  body.in-game[data-game="geo"] .geo-side:hover { width: auto; }
+  body.in-game[data-game="geo"] .geo-mapbox { flex: 1; min-height: 0; aspect-ratio: auto; }
+  body.in-game[data-game="geo"] .geo-tags { position: static; display: flex; flex-direction: row; gap: 6px; overflow-x: auto; width: auto; }
+  body.in-game[data-game="geo"] .geo-tags .geo-tag { flex: 0 0 130px; }
+  body.in-game[data-game="geo"] .geo-walk { left: 50%; bottom: 6px; }
+}
+body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  body.in-game[data-game="geo"] .geo-mapbox { aspect-ratio: 2 / 1; }
+  body.in-game[data-game="geo"] .geo-zoomhint, body.in-game[data-game="geo"] .geo-credit { padding-left: 190px; }
+}
+@media (max-aspect-ratio: 1/1), (max-width: 899px) {
+  body.in-game[data-game="geo"] main { padding-bottom: 0 !important; }
+  body.in-game[data-game="geo"] .geo-wrap { height: calc(100dvh - 64px); }
+}
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) { body.in-game[data-game="geo"] .geo-credit { padding-left: 100px; } }

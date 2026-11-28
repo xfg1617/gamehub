@@ -48,7 +48,7 @@
           gClear(t); const j = await r.json();
           if (!j || !j.ok) { G && (G.svWhy = (j && j.why) || ('http ' + r.status)); try { console.warn('street view:', j); } catch (e) {} }
           return j && j.ok && j.walk && j.walk.length ? { ok: 1, pano: !!j.pano, by: String(j.by || '').slice(0, 40), at: Math.max(0, Math.min(j.walk.length - 1, +j.at || 0)),
-            walk: j.walk.slice(0, 11).map((w) => ({ id: String(w.id), u: String(w.u), h: +w.h || 0 })) } : null;
+            walk: j.walk.slice(0, 11).map((w) => ({ id: String(w.id), u: String(w.u), h: +w.h || 0, r: +w.r || 0 })) } : null;
         } catch (e) { if (G) G.svWhy = e && e.name === 'AbortError' ? 'slow' : 'net'; return null; }
       }
       // a computer player's guess: the real spot plus an error that depends on its level
@@ -96,7 +96,8 @@
           <div class="geo-side"><div class="geo-mapbox" id="geo-mapbox"><svg id="geo-map" class="geo-map" xmlns="http://www.w3.org/2000/svg"></svg>
               <div class="geo-zbtns"><button id="geo-zin" aria-label="Zoom in">+</button><button id="geo-zout" aria-label="Zoom out">−</button><button id="geo-zall" aria-label="Whole map">⤢</button></div></div>
             <div class="geo-act"><span id="geo-msg" class="geo-msg"></span><button id="geo-go" class="btn-game btn-amber py-2.5 px-6 text-sm" disabled>${T('GUESS', 'ĐOÁN')}</button></div>
-            <div class="geo-tags" id="geo-tags"></div></div>
+            </div>
+          <div class="geo-tags" id="geo-tags"></div>
           <div id="geo-log" class="logbox" style="height:120px"></div></div>`;
         S.track();
         S.onLeft = (a) => { if (!G) return; const p = G.players[a.s]; if (p) { p.name += ' (CPU)'; p.av = '🤖'; } tags(); };
@@ -183,6 +184,9 @@
         const svg = $('geo-map'), box = $('geo-mapbox');
         const aspectNow = () => { const r = box.getBoundingClientRect(); G.aspect = r.width ? r.height / r.width : 0.62; G.view = fit(G.view); drawMap(); };
         aspectNow(); gOn(window, 'resize', aspectNow);
+        // the map box changes size with the layout (and grows when you point at it on a computer): keep the map in step
+        if (window.ResizeObserver) { let last = ''; const ro = new ResizeObserver(() => { const r = box.getBoundingClientRect(), k = Math.round(r.width) + 'x' + Math.round(r.height);
+          if (k !== last && G) { last = k; aspectNow(); } }); ro.observe(box); G.ro = ro; }
         const pt = (e) => { const r = svg.getBoundingClientRect(), v = G.view; return [v[0] + ((e.clientX - r.left) / r.width) * v[2], v[1] + ((e.clientY - r.top) / r.height) * v[3]]; };
         const ptrs = new Map(); let down = null, pinch = null;
         gOn(svg, 'pointerdown', (e) => { if (!G) return; svg.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
@@ -239,7 +243,7 @@
       function bindStreet() {
         const el = $('geo-sv'); let drag = null;
         gOn(el, 'pointerdown', (e) => { if (!G || !G.sv) return; el.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, yaw: G.look.yaw, pitch: G.look.pitch }; el.classList.add('drag'); });
-        gOn(el, 'pointermove', (e) => { if (!drag || !G || !G.sv) return; const r = el.getBoundingClientRect(), bh = r.height * 2.2 * G.look.z, bw = bh * 2;
+        gOn(el, 'pointermove', (e) => { if (!drag || !G || !G.sv) return; const r = el.getBoundingClientRect(), bh = bandH(r) * G.look.z, bw = bh * ((G.sv.walk[G.svAt] || {}).r || 2);
           G.look.yaw = drag.yaw - ((e.clientX - drag.x) / bw) * 360; G.look.pitch = drag.pitch - (e.clientY - drag.y) / bh; paintSV(); });
         const up = () => { drag = null; el.classList.remove('drag'); };
         gOn(el, 'pointerup', up); gOn(el, 'pointercancel', up);
@@ -249,6 +253,9 @@
         gOn($('geo-back'), 'click', () => step(-1)); gOn($('geo-fwd'), 'click', () => step(1));
         gOn(window, 'resize', () => paintSV());
       }
+      // how tall the 360 picture is drawn: about 100° seen across the box (like looking through a camera), never less
+      // than ~110° top to bottom, so wide and tall boxes both look natural (no stretched fish-eye on wide screens)
+      const bandH = (r) => Math.max(r.width * 1.8, r.height * 1.65);
       function zoomSV(f) { if (!G || !G.sv) return; G.look.z = Math.max(1, Math.min(3.2, G.look.z * f)); paintSV(); }
       function step(d) {
         if (!G || !G.sv) return; const n = G.svAt + d; if (n < 0 || n >= G.sv.walk.length) return;
@@ -257,7 +264,7 @@
       function showSV() {
         const sv = G.sv, w = sv.walk[G.svAt], img = $('geo-pic'), el = $('geo-sv');
         if (sv.pano) { img.style.display = 'none'; el.hidden = false; el.style.backgroundImage = `url("${w.u.replace(/"/g, '%22')}")`; paintSV(); }
-        else { el.hidden = true; img.style.display = ''; img.classList.remove('bad'); img.src = w.u; }
+        else { el.hidden = true; img.style.display = ''; img.classList.remove('bad'); img.classList.toggle('tall', (w.r || 1.5) < 1); img.src = w.u; }
         $('geo-walk').hidden = sv.walk.length < 2; $('geo-svz').hidden = !sv.pano;
         $('geo-back').disabled = G.svAt <= 0; $('geo-fwd').disabled = G.svAt >= sv.walk.length - 1;
         $('geo-step').textContent = `${G.svAt + 1} / ${sv.walk.length}`;
@@ -266,7 +273,7 @@
       function paintSV() {
         const el = $('geo-sv'); if (!G || !G.sv || !G.sv.pano || !el || el.hidden) return;
         const r = el.getBoundingClientRect(); if (!r.height) return;
-        const w = G.sv.walk[G.svAt], bh = r.height * 2.2 * G.look.z, bw = bh * 2;
+        const w = G.sv.walk[G.svAt], bh = bandH(r) * G.look.z, bw = bh * (w.r || 2);
         const lim = 0.5 - r.height / bh / 2; G.look.pitch = Math.max(-lim, Math.min(lim, G.look.pitch));   // never past the top / bottom of the picture
         const u = ((((G.look.yaw - w.h) / 360 + 0.5) % 1) + 1) % 1;   // the middle of the picture faces the way the camera faced
         el.style.backgroundSize = `${bw}px ${bh}px`;
@@ -326,7 +333,7 @@
         $('geo-credit').innerHTML = creditHTML(p, false);
         const go = $('geo-go'); go.disabled = true; go.textContent = T('GUESS', 'ĐOÁN');
         $('geo-msg').textContent = T('Tap the map to drop your pin. Zoom in for a closer guess!', 'Chạm vào bản đồ để cắm ghim. Phóng to để đoán chính xác hơn!');
-        $('geo-mapbox').classList.remove('reveal'); drawMap(); tags();
+        $('geo-mapbox').classList.remove('reveal'); document.querySelector('.geo-wrap').classList.remove('reveal'); drawMap(); tags();
         G.t0 = Date.now();
         const tick = gInterval(() => {
           if (!G || G.tok !== t) return;
@@ -345,7 +352,8 @@
           const d = g[q.seat] ? km([g[q.seat].lat, g[q.seat].lon], [p.lat, p.lon]) : null, pts = score(d, G.region);
           res[q.seat] = { d, pts }; q.pts += pts; if (d != null && (q.best == null || d < q.best)) q.best = d; });
         G.reveal = { g, res };
-        // show it: zoom the map to the real spot and the pins
+        // show it: the map grows (computers), then zooms to the real spot and the pins
+        document.querySelector('.geo-wrap').classList.add('reveal'); { const r = $('geo-mapbox').getBoundingClientRect(); if (r.width) G.aspect = r.height / r.width; }
         const xs = [], ys = []; [[p.lat, p.lon]].concat(Object.values(g).filter(Boolean).map((x) => [x.lat, x.lon])).forEach(([la, lo]) => { const [x, y] = toXY(la, lo); xs.push(x); ys.push(y); });
         const minx = Math.min(...xs), maxx = Math.max(...xs), miny = Math.min(...ys), maxy = Math.max(...ys), pad = Math.max(4, (maxx - minx) * 0.18, (maxy - miny) * 0.18);
         let w = Math.max(maxx - minx + pad * 2, (maxy - miny + pad * 2) / G.aspect, 10);
@@ -392,7 +400,7 @@
         ], tip: 'Look at the writing on signs, which side of the road cars drive on, and the plants and hills. They give away a lot!' },
         profileTiles: (s) => [['WINS', s.wins, 'text-amber'], ['BEST SCORE', (s.bestScore || 0).toLocaleString('en-US'), 'text-emerald'], ['CLOSEST', s.closest != null ? s.closest + ' km' : '—', 'text-teal']],
         engine: { km, score, botGuess, spool, fetchSV, step: (d) => step(d), paintSV: () => paintSV(), toXY, toLL, get G() { return G; }, send: () => send(), place: (lat, lon) => { const [x, y] = toXY(lat, lon); place([x, y]); } },
-        open, close() { G = null; },
+        open, close() { if (G && G.ro) G.ro.disconnect(); G = null; },
         online: { seats: (sel) => Math.max(2, +sel.n || 4), min: 2, ranked: false, start: (body, sel, S) => start(body, sel, S) },
       };
       registerGame(mod);

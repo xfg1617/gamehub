@@ -1445,8 +1445,18 @@ folder that was handed over, so they do not exist here.)
   `G.svAt`). Credit "© Mapillary contributors, CC BY-SA 4.0" always; the photographer and the Mapillary link only after the
   answer (they'd give the place away). Tests: `window.__mlyAPI` stand-in (Mapillary's picture host is blocked here):
   `test/t_geo_street.py`, `test/t_np_geo_street.py`.
-* `python3 tools/geo/check_streets.py` checks spots and stores the best picture id `img` (360 first, looks up to ~600 m
-  out for one; `flat: 1` = no 360 found); it keeps 360 picks from before (`--all` re-checks everything). The function then
-  fetches that picture directly (fast). Add spots in streets.py and re-run.
+* `python3 tools/geo/check_streets.py [ids]` (rewritten Nov 28, Inna: "make sure you can move along the street on all
+  locations, the right vertical or horizontal"): for every spot it picks a picture that is on a **walkable street** (its
+  sequence has >= 2 more pictures >= 10 m apart within 400 m) and has the **right shape** (full 360 = spherical 2:1 first,
+  then wide photo; upright only as a last resort; partial panoramas never). Spots with no walkable street are dropped
+  (Nov 28: 226 kept, 129 in 360, 97 wide, 0 upright). With ids it re-checks only those. `flat`: 1 wide / 2 square / 3 upright.
+* mly.js sends `r` (width / height) for every walk picture, `pano` only for full 360s (`full()`), walks only through
+  pictures of the same kind (`kind()`), and when the saved picture has no street it tries the next 3 sequences.
+* **Layout v2** (39-geo.css, end): computers / tablets sideways = street fills the screen, map bottom-right (2:1, grows on
+  hover and during the answer: `.geo-wrap.reveal`), player tags top-left over the street; phones upright = street (40dvh)
+  over map (fills the rest), nothing scrolls (`main` padding removed for this game); phones sideways = street left, map
+  right. A ResizeObserver keeps the map drawn for its box. 360 band height = max(1.8 x width, 1.65 x height) (~100° across);
+  flat photos `object-fit: contain`. `test/shot_geo_sizes.py [pano|flat|tall] [few]` screenshots 11 sizes and reports
+  scrolling.
 * `tools/geo/streets.py` also has 96 spots made from the old landmark places (`p_` ids, Nov 28); check_streets.py adds the
   ones with a view to geo_streets.js.

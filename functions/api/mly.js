@@ -7,9 +7,13 @@
 // Mapillary picture links expire after a while, so they are fetched when a round starts, never stored in the page.
 const OK_HOSTS = /(^|\.)gamehub\.us\.com$|(^|\.)gamehub-8w2\.pages\.dev$|^localhost$/;
 const API = 'https://graph.mapillary.com';
-const F = 'id,is_pano,thumb_2048_url,computed_compass_angle,compass_angle,sequence,creator,computed_geometry,geometry';
+const F = 'id,is_pano,camera_type,width,height,thumb_2048_url,computed_compass_angle,compass_angle,sequence,creator,computed_geometry,geometry';
 const json = (o, status = 200, cache = 0) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': cache ? `public, max-age=${cache}` : 'no-store' } });
 
+// a full 360 picture (one wide image all the way round, twice as wide as tall); other "panoramas" don't wrap round
+const full = (x) => !!(x && x.is_pano && /spherical|equirectangular/.test(x.camera_type || '') && x.width && x.height && Math.abs(x.width / x.height - 2) < 0.1);
+// 0 = full 360, 1 = wide photo, 2 = square-ish / upright photo (the game shows these whole, never cut)
+const kind = (x) => (full(x) ? 0 : x && x.width && x.height && x.width < x.height * 1.25 ? 2 : 1);
 const geom = (im) => (im.computed_geometry || im.geometry || {}).coordinates || null;
 function metres(a, b) {   // [lon, lat]
   const r = Math.PI / 180, x = (b[0] - a[0]) * r * Math.cos(((a[1] + b[1]) / 2) * r), y = (b[1] - a[1]) * r;
@@ -68,27 +72,17 @@ export async function onRequestGet({ request, env }) {
   const near = async (la, lo) => {
     for (const d of [0.0004, 0.0008, 0.0015, 0.003, 0.006, 0.012]) {
       const bb = `${(lo - d).toFixed(5)},${(la - d).toFixed(5)},${(lo + d).toFixed(5)},${(la + d).toFixed(5)}`;
-      let j = await get(`/images?fields=id,is_pano,computed_geometry,geometry,sequence&limit=100&bbox=${bb}`);
-      if (j.error) j = await get(`/images?fields=id,is_pano,computed_geometry,geometry,sequence&limit=25&bbox=${bb}`);
+      const NF = 'id,is_pano,camera_type,width,height,computed_geometry,geometry,sequence';
+      let j = await get(`/images?fields=${NF}&limit=100&bbox=${bb}`);
+      if (j.error) j = await get(`/images?fields=${NF}&limit=25&bbox=${bb}`);
       if (j.error) return [];
       const list = (j.data || []).filter(geom);
       if (list.length) return list;
     }
     return [];
   };
-  try {
-    let pick = null;
-    if (img) { const im = await get(`/${img}?fields=${F}`); if (im && im.id && im.thumb_2048_url && geom(im)) pick = im; }   // hand-checked (tools/geo/check_streets.py)
-    if (!pick) {
-      const list = await near(lat, lon);
-      const panos = list.filter((x) => x.is_pano), use = (panos.length ? panos : list).slice();
-      use.sort((a, b) => metres([lon, lat], geom(a)) - metres([lon, lat], geom(b)) || (a.id < b.id ? -1 : 1));
-      const c = use[Math.min(seed, use.length - 1)];
-      if (c) { const im = await get(`/${c.id}?fields=${F}`); if (im && im.id && im.thumb_2048_url && geom(im)) pick = im; }
-    }
-    if (!pick) { const res = json({ ok: 0, why: 'none' }, 200, 120); await cache.put(ck, res.clone()); return res; }
-
-    // the street: the other pictures of the same drive / walk, in order, at least ~10 m apart, up to 5 each way
+  // the street: the other pictures of the same drive / walk, in order, at least ~10 m apart, up to 5 each way
+  const walkFor = async (pick) => {
     let walk = [pick];
     const sq = pick.sequence && await within(get(`/images?sequence_ids=${encodeURIComponent(pick.sequence)}&fields=id,captured_at,computed_geometry,geometry`), 7000, null);
     const seq = ((sq && sq.data) || []).filter(geom);
@@ -100,13 +94,36 @@ export async function onRequestGet({ request, env }) {
         return out; };
       const back = keep(-1).reverse(), fwd = keep(1), ids = back.concat(fwd);
       if (ids.length) {
-        const d = await within(get(`/images?image_ids=${ids.join(',')}&fields=id,is_pano,thumb_2048_url,computed_compass_angle,compass_angle`), 7000, null);
-        const by = {}; ((d && d.data) || []).forEach((x) => { if (x.thumb_2048_url && !!x.is_pano === !!pick.is_pano) by[x.id] = x; });
+        const d = await within(get(`/images?image_ids=${ids.join(',')}&fields=id,is_pano,camera_type,width,height,thumb_2048_url,computed_compass_angle,compass_angle`), 7000, null);
+        // only pictures of the same kind, so walking never jumps from a 360 view to a flat photo (or a sideways one)
+        const by = {}; ((d && d.data) || []).forEach((x) => { if (x.thumb_2048_url && kind(x) === kind(pick)) by[x.id] = x; });
         walk = back.map((i) => by[i]).filter(Boolean).concat([pick], fwd.map((i) => by[i]).filter(Boolean));
       }
     }
-    const view = (x) => ({ id: x.id, u: x.thumb_2048_url, h: Math.round(+(x.computed_compass_angle != null ? x.computed_compass_angle : x.compass_angle) || 0) });
-    const res = json({ ok: 1, pano: !!pick.is_pano, by: (pick.creator && pick.creator.username) || '', walk: walk.map(view), at: walk.indexOf(pick) }, 200, 1800);
+    return walk;
+  };
+  const load = async (id) => { const im = await get(`/${id}?fields=${F}`); return im && im.id && im.thumb_2048_url && geom(im) ? im : null; };
+  try {
+    let pick = null, walk = null;
+    if (img) { pick = await load(img); if (pick) walk = await walkFor(pick); }   // hand-checked (tools/geo/check_streets.py)
+    if (!pick || walk.length < 3) {
+      // search near the spot: 360 views first, then wide photos; take the first one on a street you can walk along
+      const list = (await near(lat, lon)).filter((x) => !(x.is_pano && !full(x)));
+      list.sort((a, b) => kind(a) - kind(b) || metres([lon, lat], geom(a)) - metres([lon, lat], geom(b)) || (a.id < b.id ? -1 : 1));
+      const seqs = [], order = [];
+      list.forEach((x) => { if (!seqs.includes(x.sequence)) { seqs.push(x.sequence); order.push(x); } });
+      const tries = order.slice(seed % Math.max(1, Math.min(order.length, 2))).slice(0, 3);
+      for (const c of tries) {
+        const im = await load(c.id); if (!im) continue;
+        const w = await walkFor(im);
+        if (!pick || w.length > walk.length) { pick = im; walk = w; }
+        if (walk.length >= 3) break;
+      }
+    }
+    if (!pick) { const res = json({ ok: 0, why: 'none' }, 200, 120); await cache.put(ck, res.clone()); return res; }
+    const view = (x) => ({ id: x.id, u: x.thumb_2048_url, h: Math.round(+(x.computed_compass_angle != null ? x.computed_compass_angle : x.compass_angle) || 0),
+      r: x.width && x.height ? +(x.width / x.height).toFixed(3) : 0 });   // r = width / height (shape of the picture)
+    const res = json({ ok: 1, pano: full(pick), by: (pick.creator && pick.creator.username) || '', walk: walk.map(view), at: walk.indexOf(pick) }, 200, 1800);
     await cache.put(ck, res.clone());
     return res;
   } catch (e) { return json({ ok: 0, why: 'error', msg: String(e).slice(0, 80) }); }

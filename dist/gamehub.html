@@ -2875,7 +2875,7 @@
 .geo-walk span { background: #050E18; color: #F5B041; font-size: 18px; padding: 0 10px 2px; min-width: 64px; text-align: center; }
 .geo-svz { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 6px; z-index: 2; }
 .geo-svz button { width: 34px; height: 34px; font-size: 18px; box-shadow: 0 3px 0 #050E18; }
-.geo-wait { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #F5B041; font-size: 26px; background: #0B1B2B; }
+.geo-wait { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; text-align: center; color: #F5B041; font-size: 26px; background: #0B1B2B; }
     /* ===== Thirteen / Tiến Lên (thirteen.js) ===== */
     .th-center { display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 120px; justify-content: center; }
     .th-played { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
@@ -15316,12 +15316,13 @@ window.CASE_DEFS.push((face) => {
         try {
           if (window.__mlyAPI) { const j = await window.__mlyAPI(p, seed); return j && j.ok && j.walk && j.walk.length ? j : null; }
           if (!/^https?:$/.test(location.protocol)) return null;
-          const ctl = new AbortController(), t = gTimeout(() => ctl.abort(), 25000);
+          const ctl = new AbortController(), t = gTimeout(() => ctl.abort(), 45000);
           const r = await fetch(`/api/mly?lat=${p.lat}&lon=${p.lon}&seed=${seed}${p.img ? '&img=' + p.img : ''}`, { signal: ctl.signal });
           gClear(t); const j = await r.json();
+          if (!j || !j.ok) { G && (G.svWhy = (j && j.why) || ('http ' + r.status)); try { console.warn('street view:', j); } catch (e) {} }
           return j && j.ok && j.walk && j.walk.length ? { ok: 1, pano: !!j.pano, by: String(j.by || '').slice(0, 40), at: Math.max(0, Math.min(j.walk.length - 1, +j.at || 0)),
             walk: j.walk.slice(0, 11).map((w) => ({ id: String(w.id), u: String(w.u), h: +w.h || 0 })) } : null;
-        } catch (e) { return null; }
+        } catch (e) { if (G) G.svWhy = e && e.name === 'AbortError' ? 'slow' : 'net'; return null; }
       }
       // a computer player's guess: the real spot plus an error that depends on its level
       function botGuess(place, lvl, region) {
@@ -15566,7 +15567,7 @@ window.CASE_DEFS.push((face) => {
       }
       async function round(p) {
         const S = G.S, t = G.tok, key = 'r' + G.ri;
-        G.got = {}; G.reveal = null; G.pin = null; G.sent = false; G.open = false; $('geo-wait').textContent = T('FINDING A STREET...', 'ĐANG TÌM ĐƯỜNG PHỐ...'); G.view = fit(REG[G.region].v.slice()); G.sv = null;
+        G.got = {}; G.reveal = null; G.pin = null; G.sent = false; G.open = false; $('geo-wait').textContent = T('FINDING A STREET...', 'ĐANG TÌM ĐƯỜNG PHỐ...'); G.view = fit(REG[G.region].v.slice()); G.sv = null; G.svWhy = null;
         const img = $('geo-pic'); if (G.resetPhoto) G.resetPhoto();
         $('geo-round').textContent = `${T('STREET', 'ĐƯỜNG')} ${G.ri + 1} / ${G.places.length}`;
         // the host finds the street view (asked ahead, so it is usually ready) and shares it with the table; a street
@@ -15578,7 +15579,10 @@ window.CASE_DEFS.push((face) => {
         if (S.isHost && !NP.catchup) {
           ask(G.places[G.ri + 1], G.seeds[G.ri + 1]);   // the next street loads while this one does
           v = await ask(p, G.seeds[G.ri]);
-          for (let k = 0; !v && k < 3 && G.spare.length; k++) { const q = G.spare.shift(); v = await ask(q, 0); if (v) alt = q.id; }
+          if (!v && G.spare.length) {   // ask three spare streets at once and take the first that answers
+            const qs = G.spare.splice(0, 3), got = await Promise.all(qs.map((q) => ask(q, 0)));
+            const k = got.findIndex(Boolean); if (k >= 0) { v = got[k]; alt = qs[k].id; }
+          }
           if (!G || G.tok !== t) throw ABORT;
         }
         const a = await S.ask(-1, () => ({ t: 'sv', key, v: v || null, alt }), 5, (x) => x.t === 'sv' && x.key === key);
@@ -15588,7 +15592,7 @@ window.CASE_DEFS.push((face) => {
         if (a.v && a.v.walk && a.v.walk.length) { G.sv = a.v; G.svAt = a.v.at || 0; G.look = { yaw: a.v.walk[G.svAt].h || 0, pitch: 0, z: 1 }; }
         G.open = true;
         img.classList.remove('bad'); img.onerror = () => img.classList.add('bad');
-        if (G.sv) showSV(); else { $('geo-wait').hidden = false; $('geo-wait').textContent = T("THIS STREET DIDN'T LOAD", 'KHÔNG TẢI ĐƯỢC ĐƯỜNG PHỐ'); }
+        if (G.sv) showSV(); else { $('geo-wait').hidden = false; $('geo-wait').innerHTML = esc(T("THIS STREET DIDN'T LOAD", 'KHÔNG TẢI ĐƯỢC ĐƯỜNG PHỐ')) + (G.svWhy ? `<small style="display:block;font-size:12px;opacity:.7;margin-top:6px">(${esc(G.svWhy)})</small>` : ''); }
         $('geo-zh').textContent = !G.sv ? T('Check your internet connection. You can still guess!', 'Kiểm tra kết nối mạng. Bạn vẫn có thể đoán!') : G.sv.pano ? T('Drag to look all around · ◀ ▶ walk along the street', 'Kéo để nhìn xung quanh · ◀ ▶ đi dọc con đường')
           : T('Tap to zoom in · ◀ ▶ walk along the street', 'Chạm để phóng to · ◀ ▶ đi dọc con đường');
         $('geo-zh').style.display = '';

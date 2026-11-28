@@ -28,7 +28,8 @@ with sync_playwright() as p:
         A.wait_for_timeout(250)
     print('   per round:', {k: [(a, b[:40]) for a, b in v] for k, v in seen.items()})
     check(len(seen) >= 3 and all(len(v) == 1 for v in seen.values()), 'every round: both screens show the same view')
-    check(seen.get(1) and list(seen[1])[0][1] == 'photo' and list(seen[0])[0][1] != 'photo', 'no street view in round 2 -> the same landmark photo on both screens')
+    kinds = [list(v)[0][1] == 'photo' for v in seen.values()]
+    check(kinds.count(True) == 1, 'the round with no street view shows the same landmark photo on both screens')
     calls = [pg.evaluate("window.__mlyCalls") for pg in (A, B)]
     check(calls[0] >= 3 and calls[1] == 0, f'only the host asks for street views {calls}')
     tot = [pg.evaluate(f"{E}.G.players.map(q => q.pts).join('/')") for pg in (A, B)]

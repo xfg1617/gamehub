@@ -1411,16 +1411,17 @@ folder that was handed over, so they do not exist here.)
 
 * Inna's Mapillary **Client Token** (MLY|...) is saved as the Cloudflare Pages secret **MAPILLARY_TOKEN** and as this
   environment's network secret for **graph.mapillary.com** (never ask for it in chat, never put it in a file).
-  **Mapillary only accepts `Authorization: OAuth MLY|...`**: with the Bearer form every search comes back empty (`{"data":[]}`,
-  `call_volume 0`). The network secret was still Bearer on Nov 28 (Inna has to change its value to `OAuth MLY|...` in the
-  environment settings; the secret form can't save an OAuth prefix). The server function adds `OAuth ` itself, so the live
-  site does not depend on that.
+  **Mapillary only accepts `Authorization: OAuth MLY|...`** (Bearer = every search comes back empty). The network secret
+  was fixed on Nov 28 (Prefix `OAuth`); the server function adds `OAuth ` itself.
+* Mapillary quirks: busy areas refuse big searches ("Please reduce the amount of data"), so searches start ~90 m across
+  (±0.0004°) and widen only while empty; `/images?sequence_ids=X` lists a whole drive (hundreds), `/images?image_ids=a,b`
+  gets details for several at once; answers take 8-12 s, so the game waits up to 25 s and asks for two rounds ahead.
 * `functions/api/mly.js` (Cloudflare Pages Function, like turn.js; only our own pages may call it): `/api/mly?lat&lon&seed[&img]`
-  searches Mapillary around the spot (±0.003°, then ±0.008°, ±0.02°), prefers 360° pictures, nearest first (`seed` 0-3 picks
+  searches Mapillary around the spot (small box first, see above), prefers 360° pictures, nearest first (`seed` 0-3 picks
   a different one so games differ), and returns `{ok, pano, by, walk: [{id, u, h}], at}` (up to 5 pictures each way along
   the same sequence, ≥10 m apart; `h` = compass angle). Cached 30 min (`caches.default`). Nothing found → `{ok: 0}`.
 * Game (`geo.js`): setting **PHOTOS** (`kind`: street (default) / photo). Spots = `GEO_STREETS` (`src/games/geo_streets.js`,
-  142 spots: USA 34, Vietnam 27, Asia 27, Europe 28, + Americas / Africa / Oceania for Whole world; source
+  141 checked spots (93 with 360° views; San Francisco dropped), USA 33, Vietnam 27, Asia 27, Europe 28, + Americas / Africa / Oceania for Whole world; source
   `tools/geo/streets.py`). Each round **only the table's host** asks the function (`fetchSV`, the next round is asked ahead)
   and shares the answer as a table decision (`S.ask(-1, ..., 'sv')`), so every screen shows the same view and rejoin replays
   it. No answer / file:// / no key → that round uses a landmark photo picked at the start with the shared dice (`G.alt`).
@@ -1429,7 +1430,8 @@ folder that was handed over, so they do not exist here.)
   `G.svAt`). Credit "© Mapillary contributors, CC BY-SA 4.0" always; the photographer and the Mapillary link only after the
   answer (they'd give the place away). Tests: `window.__mlyAPI` stand-in (Mapillary's picture host is blocked here):
   `test/t_geo_street.py`, `test/t_np_geo_street.py`.
-* Still to do: once the network secret sends `OAuth`, run `python3 tools/geo/check_streets.py` (keeps spots with a view,
-  stores the best picture id `img`, so the live site shows that one), rebuild, look at a few on the live site.
+* `python3 tools/geo/check_streets.py` checks spots and stores the best picture id `img` (360 first, looks up to ~600 m
+  out for one; `flat: 1` = no 360 found); it keeps 360 picks from before (`--all` re-checks everything). The function then
+  fetches that picture directly (fast). Add spots in streets.py and re-run.
 * Also pending: 74 new landmark places are in tools/geo/places.py; candidates were found (/tmp/geo/cands.json + sheets in
   /tmp/geo, lost when the container resets: re-run tools/geo/find.py), picks not yet made (pick.json), make_geo.py not run.

@@ -10,7 +10,12 @@ UA = {'User-Agent': 'GameHubGeoPhotos/1.0 (educational game; image credits shown
 cands = json.load(open('/tmp/geo/cands.json'))
 PICK = json.load(open(os.path.join(os.path.dirname(__file__), 'pick.json')))
 places, credits = [], []
+# places already in the game keep their photo and credit exactly (cands.json may have been rebuilt since)
+_txt = open(os.path.join(ROOT, 'src', 'games', 'geo_places.js'), encoding='utf-8').read()
+OLD = {x['id']: x for x in json.loads(_txt[_txt.index('['):_txt.rindex(']') + 1])}
 for pid, name, country, region, lat, lon in PLACES:
+    if pid in OLD and os.path.exists(os.path.join(OUT, pid + '.jpg')) and PICK.get('_redo') != pid:
+        o = OLD[pid]; places.append(o); credits.append(f"{pid}.jpg  ·  {o['name']}, {o['country']}  ·  {o['by']}  ·  {o['lic']}  ·  {o['src']}"); continue
     k = PICK.get(pid, 0)
     if k is None or k == 'skip' or not cands.get(pid) or k >= len(cands[pid]): continue
     c = cands[pid][k]; path = os.path.join(OUT, pid + '.jpg')

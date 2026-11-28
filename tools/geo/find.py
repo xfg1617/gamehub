@@ -3,6 +3,9 @@
 import json, os, re, sys, time, urllib.request, urllib.parse, io
 from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(__file__)); from places import PLACES
+if '--new' in sys.argv:   # only places that have no pick yet (pick.json), so the ones in the game are left alone
+    _done = json.load(open(os.path.join(os.path.dirname(__file__), 'pick.json')))
+    PLACES = [p for p in PLACES if p[0] not in _done]
 OUT = '/tmp/geo'; os.makedirs(OUT + '/th', exist_ok=True)
 UA = {'User-Agent': 'GameHubGeoPhotos/1.0 (educational game; image credits shown in game)'}
 API = 'https://commons.wikimedia.org/w/api.php'

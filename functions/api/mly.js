@@ -27,16 +27,17 @@ export async function onRequestGet({ request, env }) {
     const k = (env.MAPILLARY_TOKEN || '').trim(), t0 = Date.now();
     if (!k) return json({ key: 'missing', fix: 'Cloudflare > Workers & Pages > gamehub > Settings > Variables and Secrets: add MAPILLARY_TOKEN (Secret), then redeploy' });
     const bare = k.replace(/^(OAuth|Bearer)\s+/i, ''), Q = '/images?fields=id&limit=3&bbox=-73.9870,40.7570,-73.9840,40.7600';
-    const one = async (how) => { const t = Date.now(); try {
-        const r = how === 'header' ? await fetch(API + Q, { headers: { Authorization: 'OAuth ' + bare } })
-                                   : await fetch(API + Q + '&access_token=' + encodeURIComponent(bare));
+    const one = async (how, q = Q) => { const t = Date.now(); try {
+        const r = how === 'header' ? await fetch(API + q, { headers: { Authorization: 'OAuth ' + bare } })
+                                   : await fetch(API + q + (q.includes('?') ? '&' : '?') + 'access_token=' + encodeURIComponent(bare));
         const txt = await r.text(); let j = {}; try { j = JSON.parse(txt); } catch (e) {}
-        return { status: r.status, pictures_found: (j.data || []).length, error: (j.error && j.error.message) || '',
+        return { status: r.status, pictures_found: j.id ? 1 : (j.data || []).length, error: (j.error && j.error.message) || '',
                  answer_start: txt.slice(0, 60), seconds: (Date.now() - t) / 1000 };
       } catch (e) { return { error: String(e).slice(0, 80) }; } };
     const parts = bare.split('|');
     return json({ key: 'set', looks_like: /^MLY\|\d+\|[A-Za-z0-9]+$/.test(bare) ? 'MLY|number|letters (good)' : 'odd shape: ' + parts.length + ' parts, has spaces: ' + /\s/.test(bare) + ', has quotes: ' + /["']/.test(bare),
-      length: bare.length, app_number: parts[1] || '', with_header: await one('header'), with_link: await one('link') });
+      length: bare.length, app_number: parts[1] || '', with_header: await one('header'), with_link: await one('link'),
+      one_picture: await one('link', '/1003100710348732?fields=id,is_pano,thumb_256_url') });
   }
   const from = request.headers.get('origin') || request.headers.get('referer') || '';
   let host = ''; try { host = new URL(from).hostname; } catch (e) {}
@@ -83,7 +84,7 @@ export async function onRequestGet({ request, env }) {
       const c = use[Math.min(seed, use.length - 1)];
       if (c) { const im = await get(`/${c.id}?fields=${F}`); if (im && im.id && im.thumb_2048_url && geom(im)) pick = im; }
     }
-    if (!pick) { const res = json({ ok: 0, why: 'none' }, 200, 1800); await cache.put(ck, res.clone()); return res; }
+    if (!pick) { const res = json({ ok: 0, why: 'none' }, 200, 120); await cache.put(ck, res.clone()); return res; }
 
     // the street: the other pictures of the same drive / walk, in order, at least ~10 m apart, up to 5 each way
     let walk = [pick];

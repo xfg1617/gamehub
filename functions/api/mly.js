@@ -3,7 +3,7 @@
 // MAPILLARY_TOKEN, "Secret", the app's Client Token MLY|...). The page asks:
 //   /api/mly?lat=..&lon=..&seed=N[&img=<id>]
 // and gets one street view near that spot (360° when there is one) plus a few more pictures along the same street
-// (the arrows in the game), or { ok: 0 } when there is nothing there (the game then shows a landmark photo).
+// (the arrows in the game), or { ok: 0 } when there is nothing there (the game then tries a spare street).
 // Mapillary picture links expire after a while, so they are fetched when a round starts, never stored in the page.
 const OK_HOSTS = /(^|\.)gamehub\.us\.com$|(^|\.)gamehub-8w2\.pages\.dev$|^localhost$/;
 const API = 'https://graph.mapillary.com';

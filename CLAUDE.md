@@ -1411,6 +1411,13 @@ folder that was handed over, so they do not exist here.)
 * Mapillary quirks: busy areas refuse big searches ("Please reduce the amount of data"), so searches start ~90 m across
   (±0.0004°) and widen only while empty; `/images?sequence_ids=X` lists a whole drive (hundreds), `/images?image_ids=a,b`
   gets details for several at once; answers take 8-12 s, so the game waits up to 25 s and asks for two rounds ahead.
+* **Found on the live site (Nov 28, by a second session, merged here):** a single picture (`/<id>?fields=...`) answers fast
+  with the key in the link (`access_token=`), while searches (`/images?...`) only work with the key in the header, so
+  `get()` in mly.js picks the way per call. Empty answers are cached 2 min (not 30); the street walk calls wait at most
+  7 s (`within`, the walk is optional); the game waits up to 45 s and shows the reason under "THIS STREET DIDN'T LOAD"
+  (`G.svWhy`: none / no key / slow / net / http N). **Health check:** open `https://gamehub.us.com/api/mly?check=1` in a
+  browser: says whether MAPILLARY_TOKEN is set, its shape (never the key), and whether a search and one picture work.
+  Only one session should work on Where Am I? at a time (two sessions pushed to main at once on Nov 28).
 * `functions/api/mly.js` (Cloudflare Pages Function, like turn.js; only our own pages may call it): `/api/mly?lat&lon&seed[&img]`
   searches Mapillary around the spot (small box first, see above), prefers 360° pictures, nearest first (`seed` 0-3 picks
   a different one so games differ), and returns `{ok, pano, by, walk: [{id, u, h}], at}` (up to 5 pictures each way along

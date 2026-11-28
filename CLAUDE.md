@@ -33,6 +33,17 @@ output: say what changed and what it does, not how clever the implementation is.
 * Always tell her whether Supabase needs a change (new SQL, settings). Usually it doesn't.
 * Logos: `logo/` (full logo navy/transparent, 512 icon navy/transparent).
 
+## 0b. Two sessions at once (Nov 28 2026, Inna)
+
+* Inna runs two Claude sessions: **one works on Where Am I? only, the other on the rest of the site.**
+* The Where Am I? session owns: `src/games/geo*.js`, `src/css/39-geo.css`, `functions/api/mly.js`, `tools/geo/`,
+  `assets/site/geo/`, `test/*geo*`. **The other session must not change these files**; if something there needs a fix,
+  tell Inna so she can pass it on. The Where Am I? session doesn't change anything else (except its own notes, its
+  What's new entry and Vietnamese lines for its own text).
+* Both push to `main`, so **before every build: `git fetch origin main && git merge origin/main`**, then build, test and push.
+  The built files (`dist/gamehub.html`, `dist/site/index.html`) clash whenever both sessions change things: never pick one
+  side, just rebuild after merging. If a push is refused, fetch, merge, rebuild and push again.
+
 ## 1. Non-negotiable design rules
 
 These were decided over many rounds. Do not drift from them, and do not "modernise" the look.

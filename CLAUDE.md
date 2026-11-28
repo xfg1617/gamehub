@@ -1416,7 +1416,7 @@ folder that was handed over, so they do not exist here.)
   a different one so games differ), and returns `{ok, pano, by, walk: [{id, u, h}], at}` (up to 5 pictures each way along
   the same sequence, ≥10 m apart; `h` = compass angle). Cached 30 min (`caches.default`). Nothing found → `{ok: 0}`.
 * Game (`geo.js`): street views only (no setting). Spots = `GEO_STREETS` (`src/games/geo_streets.js`,
-  141 checked spots (93 with 360° views; San Francisco dropped), USA 33, Vietnam 27, Asia 27, Europe 28, + Americas / Africa / Oceania for Whole world; source
+  233 checked spots (138 with 360° views; San Francisco, Ha Long Bay, Bora Bora, Zion, Ly Son had none), USA 46, Vietnam 40, Asia 48, Europe 42, + Americas / Africa / Oceania for Whole world; source
   `tools/geo/streets.py`). Each round **only the table's host** asks the function (`fetchSV`, the next round is asked ahead)
   and shares the answer as a table decision (`S.ask(-1, ..., 'sv')`), so every screen shows the same view and rejoin replays
   it. A street with no view → the host tries up to 3 spare streets (`G.spare`, the rest of the shuffled list) and sends the

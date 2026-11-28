@@ -77,15 +77,14 @@
           ['Vụ #002 trở đi', 'Một số vụ có dụng cụ mới. Ở hiện trường: đèn pin cho phòng tối, đèn UV, kính lúp và túi chứng cứ để gửi đồ đến phòng lab. Ở phòng điều khiển: camera an ninh với thanh kéo thời gian, ảnh của nhiếp ảnh gia, xét nghiệm ở phòng lab và bảng dòng thời gian để tìm xem ai ở đâu. Vụ xáo trộn có thủ phạm khác nhau mỗi lần chơi.'],
           ['Phá án', 'Xem chuyện gì đã thật sự xảy ra, vì sao những người vô tội trông có vẻ đáng ngờ, và bạn đã bỏ sót manh mối nào.']],
           tip: 'Đối chiếu lời khai của từng nghi phạm với hồ sơ. Người có lời khai bị hồ sơ chứng minh là sai chính là đầu mối tốt nhất.', online: 'Chơi với một người bạn trong phòng riêng (mỗi người một màn hình; trò chuyện thoại giúp rất nhiều!), hoặc chơi một mình giữ cả hai nửa.' },
-        geo: { goal: 'Đoán xem mỗi bức ảnh được chụp ở đâu trên thế giới. Ghim càng gần, điểm càng cao.', steps: [
-          ['Bức ảnh', 'Bạn thấy một bức ảnh thật ở đâu đó trên Trái Đất. Chạm để phóng to, kéo để xem xung quanh. Tìm manh mối: chữ trên biển hiệu, xe chạy bên trái hay bên phải, cây cối, nhà cửa, thời tiết.'],
-          ['Cảnh đường phố', 'Khi chọn LOẠI ẢNH: Cảnh đường phố, bạn đứng giữa một con đường thật. Kéo để nhìn khắp xung quanh, bấm ◀ ▶ để đi dọc con đường. Nếu không tìm được đường phố, bạn sẽ thấy một ảnh địa danh thay vào.'],
-          ['Cắm ghim', 'Chạm vào bản đồ thế giới ở chỗ bạn nghĩ bức ảnh được chụp. Phóng to bằng + / − (hoặc hai ngón tay / con lăn chuột) để đoán chính xác hơn, rồi bấm ĐOÁN.'],
+        geo: { goal: 'Đoán xem mỗi con đường nằm ở đâu trên thế giới. Ghim càng gần, điểm càng cao.', steps: [
+          ['Con đường', 'Bạn đứng giữa một con đường thật ở đâu đó trên Trái Đất. Kéo để nhìn khắp xung quanh, bấm ◀ ▶ để đi dọc con đường. Tìm manh mối: chữ trên biển hiệu, xe chạy bên trái hay bên phải, cây cối, nhà cửa, thời tiết.'],
+          ['Cắm ghim', 'Chạm vào bản đồ thế giới ở chỗ bạn nghĩ con đường đó nằm. Phóng to bằng + / − (hoặc hai ngón tay / con lăn chuột) để đoán chính xác hơn, rồi bấm ĐOÁN.'],
           ['Đổi ý?', 'Dời ghim và bấm ĐOÁN lại. Lần đoán cuối cùng được tính cho tới khi hết giờ. Hết giờ mà đã có ghim trên bản đồ thì ghim đó được tính.'],
-          ['Điểm', 'Tối đa 5.000 điểm mỗi ảnh: càng gần càng nhiều điểm. Với bộ ảnh Mỹ, Việt Nam hay châu Âu, bạn phải đoán gần hơn mới được cùng số điểm.'],
+          ['Điểm', 'Tối đa 5.000 điểm mỗi con đường: càng gần càng nhiều điểm. Với bộ Mỹ, Việt Nam hay châu Âu, bạn phải đoán gần hơn mới được cùng số điểm.'],
           ['Đáp án', 'Ghim của mọi người hiện trên bản đồ, có đường nối tới chỗ thật (lá cờ xanh), và mỗi người lệch bao xa.'],
-          ['Chiến thắng', 'Sau bức ảnh cuối, ai nhiều điểm nhất thắng. Chơi một mình? Hãy cố phá kỷ lục của chính mình.']],
-          tip: 'Tuyết, cây dừa, ruộng lúa hay núi non giúp khoanh vùng rất nhanh. Nhìn chữ trên biển hiệu là đoán được nước nào!', online: 'Mọi người thấy cùng một bức ảnh và đoán cùng lúc. Chơi một mình, phòng riêng với bạn bè, hoặc thêm người chơi máy (Khách du lịch, Lữ khách, Nhà thám hiểm).' },
+          ['Chiến thắng', 'Sau con đường cuối, ai nhiều điểm nhất thắng. Chơi một mình? Hãy cố phá kỷ lục của chính mình.']],
+          tip: 'Đi thêm vài bước: góc đường kế tiếp có thể có biển tên. Tuyết, cây dừa, ruộng lúa hay núi non giúp khoanh vùng rất nhanh. Nhìn chữ trên biển hiệu là đoán được nước nào!', online: 'Mọi người thấy cùng một bức ảnh và đoán cùng lúc. Chơi một mình, phòng riêng với bạn bè, hoặc thêm người chơi máy (Khách du lịch, Lữ khách, Nhà thám hiểm).' },
         bumpoff: { goal: 'Là chiếc thuyền cuối cùng còn nổi: húc những thuyền khác rơi khỏi hồ.', steps: [
           ['Vị trí xuất phát', 'Phòng chọn chỗ các thuyền bắt đầu: ngẫu nhiên, chia đều quanh mép hồ, hoặc tất cả sát nhau ở giữa (hỗn loạn!).'],
           ['Tính nước đi bí mật', 'Bạn thấy mọi thuyền, nhưng không biết họ sẽ đi đâu. Di chuột, mũi tên sẽ đi theo (trên điện thoại thì kéo ngón tay); đầu mũi tên là chỗ thuyền dừng lại, nên mũi tên càng dài lực càng mạnh. Bấm chuột, hoặc thả ngón tay, để chốt nước đi (bàn phím: phím mũi tên + Enter). Hết giờ thì mũi tên đang có sẽ được dùng.'],

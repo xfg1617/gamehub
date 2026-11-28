@@ -11,6 +11,9 @@
       // Where Am I? (Nov 2026)
       'WHERE IN THE WORLD': 'Ở ĐÂU TRÊN THẾ GIỚI', 'Which part of the world the photos come from. The whole world is hardest!': 'Ảnh được lấy từ vùng nào trên thế giới. Cả thế giới là khó nhất!',
       '🌍 Whole world': '🌍 Cả thế giới', '🇺🇸 USA': '🇺🇸 Mỹ', '🇻🇳 Vietnam': '🇻🇳 Việt Nam', '🌏 Asia': '🌏 Châu Á', '🏰 Europe': '🏰 Châu Âu',
+      'TIME PER STREET': 'THỜI GIAN MỖI ĐƯỜNG', 'Which part of the world the streets are in. The whole world is hardest!': 'Các con đường nằm ở vùng nào trên thế giới. Cả thế giới là khó nhất!',
+      'A real street somewhere on Earth. Look around, then drop a pin where you think it is. The closer you are, the more points!': 'Một con đường thật ở đâu đó trên Trái Đất. Nhìn quanh, rồi cắm ghim vào chỗ bạn nghĩ nó nằm. Càng gần càng nhiều điểm!',
+      'A real street somewhere on Earth. Look around, then drop a pin where you think it is: the closer, the more points!': 'Một con đường thật ở đâu đó trên Trái Đất. Nhìn quanh, rồi cắm ghim vào chỗ bạn nghĩ nó nằm: càng gần càng nhiều điểm!',
       'PHOTOS': 'LOẠI ẢNH', '🛣️ Street views': '🛣️ Cảnh đường phố', '📷 Landmark photos': '📷 Ảnh địa danh',
       'Street views: look all around a real street and walk along it. Landmark photos: one picture of a famous place.': 'Cảnh đường phố: nhìn quanh một con đường thật và đi dọc theo nó. Ảnh địa danh: một bức ảnh của một nơi nổi tiếng.',
       'ROUNDS': 'SỐ ẢNH', 'TIME PER PHOTO': 'THỜI GIAN MỖI ẢNH', 'Tourist': 'Khách du lịch', 'Traveller': 'Lữ khách', 'Explorer': 'Nhà thám hiểm',

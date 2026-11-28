@@ -1,11 +1,12 @@
     /* =========================================================================
        WHERE AM I? (Nov 2026, Inna: "add a guess-the-place game"; our own game, not any brand)
-       A real photo of a place on Earth; drop a pin on the world map where you think it was taken. The closer, the more
-       points (up to 5,000 a round). Solo, or 2-8 players on one table: everyone guesses the same photo at the same time
+       A real street somewhere on Earth; drop a pin on the world map where you think it is. The closer, the more
+       points (up to 5,000 a round). Solo, or 2-8 players on one table: everyone guesses the same street at the same time
        (S.collect with change: you can move your pin and press GUESS again until the round closes), then every pin and
        the real spot are shown on the map.
-       Photos: free-licence pictures from Wikimedia Commons, picked by tools/geo (credit shown under every photo),
-       stored in assets/site/geo/<id>.jpg (the live site's /geo/). Map: Natural Earth (public domain): the small map is
+       Street views only (Inna, Nov 28 2026: no Wikimedia photos): Mapillary pictures fetched at run time through
+       functions/api/mly.js (the key stays on the server); spots in geo_streets.js (tools/geo/check_streets.py).
+       Map: Natural Earth (public domain): the small map is
        in geo_map.js; a sharper one (/geo/map50.json) loads on the live site.
        ========================================================================= */
     (function whereAmIGame() {
@@ -31,11 +32,6 @@
         return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
       }
       const score = (d, region) => (d == null ? 0 : Math.max(0, Math.round(5000 * Math.exp(-d / (REG[region] || REG.world).km))));
-      function pool(region) {
-        const all = window.GEO_PLACES || [];
-        const p = region === 'world' || !region ? all : all.filter((x) => x.region === region);
-        return p.length >= 3 ? p : all;
-      }
       function spool(region) {   // street-view spots (geo_streets.js)
         const all = window.GEO_STREETS || [];
         const p = region === 'world' || !region ? all : all.filter((x) => x.region === region);
@@ -62,42 +58,39 @@
         const lon = place.lon + (d * Math.sin(a)) / (111 * Math.max(0.2, Math.cos((place.lat * Math.PI) / 180)));
         return { lat: +lat.toFixed(3), lon: +(((lon + 540) % 360) - 180).toFixed(3) };
       }
-      const photoURL = (id) => (/^https?:$/.test(location.protocol) ? '/geo/' : /\/gamehub\.html$/.test(location.pathname) ? 'site/geo/' : 'geo/') + id + '.jpg';
 
       // ---------- setup ----------
       function open(root) {
         const body = gameShell(root, mod, '', 'max-w-[1500px] mx-auto');
         setupScreen(body, mod, [
-          { key: 'region', label: 'WHERE IN THE WORLD', def: 'world', hero: true, hint: 'Which part of the world the photos come from. The whole world is hardest!', choices: [['world', '🌍 Whole world'], ['usa', '🇺🇸 USA'], ['vietnam', '🇻🇳 Vietnam'], ['asia', '🌏 Asia'], ['europe', '🏰 Europe']] },
-          { key: 'kind', label: 'PHOTOS', def: 'street', hint: 'Street views: look all around a real street and walk along it. Landmark photos: one picture of a famous place.', choices: [['street', '🛣️ Street views'], ['photo', '📷 Landmark photos']] },
+          { key: 'region', label: 'WHERE IN THE WORLD', def: 'world', hero: true, hint: 'Which part of the world the streets are in. The whole world is hardest!', choices: [['world', '🌍 Whole world'], ['usa', '🇺🇸 USA'], ['vietnam', '🇻🇳 Vietnam'], ['asia', '🌏 Asia'], ['europe', '🏰 Europe']] },
           { key: 'rounds', label: 'ROUNDS', def: 5, choices: [[5, '5'], [8, '8'], [10, '10']] },
-          { key: 'secs', label: 'TIME PER PHOTO', def: 60, choices: [[30, '30 sec'], [60, '60 sec'], [90, '90 sec']] },
+          { key: 'secs', label: 'TIME PER STREET', def: 60, choices: [[30, '30 sec'], [60, '60 sec'], [90, '90 sec']] },
           { key: 'n', label: 'PLAYERS', def: 1, choices: [[1, 'Just me'], [2, '2'], [3, '3'], [4, '4'], [6, '6'], [8, '8']] },
           { key: 'lvl', label: 'COMPUTER LEVEL', def: 2, local: true, choices: [[1, 'Tourist'], [2, 'Traveller'], [3, 'Explorer']] },
         ], (sel) => {
           const n = sel.net === 'here' ? 1 : Math.max(1, +sel.n || 1);
           start(body, sel, npLocal([{ name: profile.username, avatar: profile.avatar }].concat(BOTS.slice(0, n - 1).map(([name, avatar]) => ({ bot: true, name, avatar }))), sel));
-        }, 'A photo from somewhere on Earth. Drop a pin where you think it was taken. The closer you are, the more points!');
+        }, 'A real street somewhere on Earth. Look around, then drop a pin where you think it is. The closer you are, the more points!');
       }
       function start(body, sel, S) {
         const region = REG[sel.region] ? sel.region : 'world';
         const rounds = Math.min(+sel.rounds || 5, 15);
         const players = S.seats.map((x, i) => ({ seat: i, name: x.name, av: x.avatar, col: COLS[i % COLS.length], pts: 0, best: null }));
-        const kind = sel.kind === 'photo' ? 'photo' : 'street';
-        const places = S.rng.shuffle((kind === 'street' ? spool(region) : pool(region)).slice()).slice(0, rounds);
-        // landmark photos stand in for a street view that can't be found (same on every screen: shared dice)
-        const alt = kind === 'street' ? S.rng.shuffle(pool(region).slice()).slice(0, rounds) : [];
+        const all = S.rng.shuffle(spool(region).slice()), places = all.slice(0, rounds);
+        // spare streets stand in when one can't be loaded (the host picks; every screen gets its id)
+        const spare = all.slice(rounds);
         const seeds = places.map(() => S.rng.rnd(4));
-        G = { S, sel, region, kind, alt, seeds, svp: {}, sv: null, me: S.online ? S.me : 0, players, places, ri: -1, secs: +sel.secs || 60, lvl: +sel.lvl || 2,
+        G = { S, sel, region, spare, seeds, svp: {}, sv: null, me: S.online ? S.me : 0, players, places, ri: -1, secs: +sel.secs || 60, lvl: +sel.lvl || 2,
           view: REG[region].v.slice(), pin: null, sent: false, got: {}, reveal: null, over: false, tok: ++GT.cur };
         GT.started = true; GT.over = false;
         body.innerHTML = `<div class="geo-wrap">
           <div class="geo-photo" id="geo-photo"><div class="geo-top"><span class="geo-pill pix" id="geo-round"></span><span class="geo-pill pix" id="geo-clock"></span></div>
-            <div class="geo-img" id="geo-img"><img id="geo-pic" alt="Where is this?" draggable="false"><div id="geo-sv" class="geo-sv" hidden></div>
+            <div class="geo-img" id="geo-img"><img id="geo-pic" alt="Where is this?" draggable="false" style="display:none"><div id="geo-sv" class="geo-sv" hidden></div>
               <div class="geo-walk" id="geo-walk" hidden><button id="geo-back" aria-label="Walk back">◀</button><span id="geo-step" class="pix"></span><button id="geo-fwd" aria-label="Walk forward">▶</button></div>
               <div class="geo-svz" id="geo-svz" hidden><button id="geo-svin" aria-label="Zoom in">+</button><button id="geo-svout" aria-label="Zoom out">−</button></div>
               <div class="geo-wait pix" id="geo-wait" hidden>${T('FINDING A STREET...', 'ĐANG TÌM ĐƯỜNG PHỐ...')}</div></div>
-            <div class="geo-zoomhint" id="geo-zh">${T('Tap the photo to zoom in · drag to look around', 'Chạm vào ảnh để phóng to · kéo để xem xung quanh')}</div>
+            <div class="geo-zoomhint" id="geo-zh"></div>
             <div class="geo-credit" id="geo-credit"></div></div>
           <div class="geo-side"><div class="geo-mapbox" id="geo-mapbox"><svg id="geo-map" class="geo-map" xmlns="http://www.w3.org/2000/svg"></svg>
               <div class="geo-zbtns"><button id="geo-zin" aria-label="Zoom in">+</button><button id="geo-zout" aria-label="Zoom out">−</button><button id="geo-zall" aria-label="Whole map">⤢</button></div></div>
@@ -279,7 +272,7 @@
         el.style.backgroundPosition = `${r.width / 2 - u * bw}px ${r.height / 2 - (0.5 + G.look.pitch) * bh}px`;
       }
       function creditHTML(p, after) {
-        if (!G.sv) return `📷 ${esc(p.by)} · ${esc(p.lic)} · <a href="${esc(p.src)}" target="_blank" rel="noopener">Wikimedia Commons</a>`;
+        if (!G.sv) return '';
         // the link (and the photographer's name) would give the place away, so they only show once the round is over
         const w = G.sv.walk[G.svAt];
         return `🛣️ ${T('Street view', 'Ảnh đường phố')}${after && G.sv.by ? ' ' + T('by', 'của') + ' ' + esc(G.sv.by) : ''} · © Mapillary contributors, CC BY-SA 4.0${after ? ` · <a href="https://www.mapillary.com/app/?pKey=${encodeURIComponent(w.id)}" target="_blank" rel="noopener">Mapillary</a>` : ''}`;
@@ -300,29 +293,31 @@
       }
       async function round(p) {
         const S = G.S, t = G.tok, key = 'r' + G.ri;
-        G.got = {}; G.reveal = null; G.pin = null; G.sent = false; G.open = false; G.view = fit(REG[G.region].v.slice()); G.sv = null;
+        G.got = {}; G.reveal = null; G.pin = null; G.sent = false; G.open = false; $('geo-wait').textContent = T('FINDING A STREET...', 'ĐANG TÌM ĐƯỜNG PHỐ...'); G.view = fit(REG[G.region].v.slice()); G.sv = null;
         const img = $('geo-pic'); if (G.resetPhoto) G.resetPhoto();
-        $('geo-round').textContent = `${G.kind === 'street' ? T('VIEW', 'CẢNH') : T('PHOTO', 'ẢNH')} ${G.ri + 1} / ${G.places.length}`;
-        if (G.kind === 'street') {
-          // the host finds the street view (asked one round ahead, so it is usually ready) and shares it with the table
-          $('geo-wait').hidden = false; $('geo-sv').hidden = true; img.style.display = 'none'; $('geo-walk').hidden = true; $('geo-svz').hidden = true;
-          $('geo-msg').textContent = T('Finding a street...', 'Đang tìm đường phố...'); $('geo-credit').textContent = '';
-          const ask = (i) => { if (i < G.places.length && !(i in G.svp)) G.svp[i] = fetchSV(G.places[i], G.seeds[i]); return G.svp[i]; };
-          if (S.isHost && !NP.catchup) ask(G.ri + 1);   // ask for the next street too while this one loads
-          const v = S.isHost && !NP.catchup ? await ask(G.ri) : null;
+        $('geo-round').textContent = `${T('STREET', 'ĐƯỜNG')} ${G.ri + 1} / ${G.places.length}`;
+        // the host finds the street view (asked ahead, so it is usually ready) and shares it with the table; a street
+        // that can't be loaded is swapped for a spare one (its id goes with the answer, so every screen swaps the same way)
+        $('geo-wait').hidden = false; $('geo-sv').hidden = true; img.style.display = 'none'; $('geo-walk').hidden = true; $('geo-svz').hidden = true;
+        $('geo-msg').textContent = T('Finding a street...', 'Đang tìm đường phố...'); $('geo-credit').textContent = ''; $('geo-zh').textContent = '';
+        const ask = (q, seed) => { if (q && !(q.id in G.svp)) G.svp[q.id] = fetchSV(q, seed); return q ? G.svp[q.id] : Promise.resolve(null); };
+        let v = null, alt = null;
+        if (S.isHost && !NP.catchup) {
+          ask(G.places[G.ri + 1], G.seeds[G.ri + 1]);   // the next street loads while this one does
+          v = await ask(p, G.seeds[G.ri]);
+          for (let k = 0; !v && k < 3 && G.spare.length; k++) { const q = G.spare.shift(); v = await ask(q, 0); if (v) alt = q.id; }
           if (!G || G.tok !== t) throw ABORT;
-          if (S.isHost && !NP.catchup) ask(G.ri + 1);
-          const a = await S.ask(-1, () => ({ t: 'sv', key, v: v || null }), 5, (x) => x.t === 'sv' && x.key === key);
-          if (!G || G.tok !== t) throw ABORT;
-          $('geo-wait').hidden = true;
-          if (a.v && a.v.walk && a.v.walk.length) { G.sv = a.v; G.svAt = a.v.at || 0; G.look = { yaw: a.v.walk[G.svAt].h || 0, pitch: 0, z: 1 }; }
-          else { p = G.places[G.ri] = G.alt[G.ri] || pool(G.region)[0]; }   // no street view here: a landmark photo instead
         }
+        const a = await S.ask(-1, () => ({ t: 'sv', key, v: v || null, alt }), 5, (x) => x.t === 'sv' && x.key === key);
+        if (!G || G.tok !== t) throw ABORT;
+        if (a.alt) { const q = (window.GEO_STREETS || []).find((x) => x.id === a.alt); if (q) { p = G.places[G.ri] = q; G.spare = G.spare.filter((x) => x.id !== q.id); } }
+        $('geo-wait').hidden = true;
+        if (a.v && a.v.walk && a.v.walk.length) { G.sv = a.v; G.svAt = a.v.at || 0; G.look = { yaw: a.v.walk[G.svAt].h || 0, pitch: 0, z: 1 }; }
         G.open = true;
         img.classList.remove('bad'); img.onerror = () => img.classList.add('bad');
-        if (G.sv) showSV(); else { $('geo-sv').hidden = true; $('geo-walk').hidden = true; $('geo-svz').hidden = true; img.style.display = ''; img.src = photoURL(p.id); }
-        $('geo-zh').textContent = G.sv ? (G.sv.pano ? T('Drag to look all around · ◀ ▶ walk along the street', 'Kéo để nhìn xung quanh · ◀ ▶ đi dọc con đường')
-          : T('Tap to zoom in · ◀ ▶ walk along the street', 'Chạm để phóng to · ◀ ▶ đi dọc con đường')) : T('Tap the photo to zoom in · drag to look around', 'Chạm vào ảnh để phóng to · kéo để xem xung quanh');
+        if (G.sv) showSV(); else { $('geo-wait').hidden = false; $('geo-wait').textContent = T("THIS STREET DIDN'T LOAD", 'KHÔNG TẢI ĐƯỢC ĐƯỜNG PHỐ'); }
+        $('geo-zh').textContent = !G.sv ? T('Check your internet connection. You can still guess!', 'Kiểm tra kết nối mạng. Bạn vẫn có thể đoán!') : G.sv.pano ? T('Drag to look all around · ◀ ▶ walk along the street', 'Kéo để nhìn xung quanh · ◀ ▶ đi dọc con đường')
+          : T('Tap to zoom in · ◀ ▶ walk along the street', 'Chạm để phóng to · ◀ ▶ đi dọc con đường');
         $('geo-zh').style.display = '';
         $('geo-credit').innerHTML = creditHTML(p, false);
         const go = $('geo-go'); go.disabled = true; go.textContent = T('GUESS', 'ĐOÁN');
@@ -354,7 +349,7 @@
         $('geo-mapbox').classList.add('reveal'); drawMap(); $('geo-credit').innerHTML = creditHTML(p, true);
         const mine = res[G.me], name = `<b>${esc(p.name)}</b>, ${esc(T(p.country, COUNTRY_VI[p.country] || p.country))}`;
         $('geo-msg').innerHTML = mine.d == null ? `${T("Time's up! It was", 'Hết giờ! Đây là')} ${name}.` : `${T('It was', 'Đây là')} ${name}. ${T('You were', 'Bạn cách')} <b>${fmtKm(mine.d)}</b> ${T('away', '')}: <b class="text-amber">+${mine.pts.toLocaleString('en-US')}</b>`;
-        go.disabled = true; go.textContent = T('NEXT PHOTO...', 'ẢNH TIẾP...');
+        go.disabled = true; go.textContent = T('NEXT STREET...', 'ĐƯỜNG TIẾP...');
         SFX.play(mine.pts >= 4000 ? 'win' : mine.pts >= 1500 ? 'coin' : 'wrong');
         if (mine.d != null && mine.d < 25) funMoment('geo-seat-' + G.me, { key: 'spot' + G.ri, icon: '🎯', label: 'SPOT ON', burst: T('SPOT ON!', 'CHÍNH XÁC!'), sub: 'Within 25 km', mine: true });
         log(`📍 ${esc(p.name)}: ${G.players.map((q) => `${esc(q.name)} ${fmtKm(res[q.seat].d)} (+${res[q.seat].pts})`).join(' · ')}`);
@@ -384,15 +379,15 @@
       GICONS.geo = `<svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">${rr(0, 0, 24, 24, '#0F2338')}${GLOBE.map((row, y) => [...row].map((c, x) => (c === 'K' ? rr(2 + x, 5 + y, 1, 1, K) : c === 'b' ? rr(2 + x, 5 + y, 1, 1, '#2B6FA8') : c === 'g' ? rr(2 + x, 5 + y, 1, 1, '#34D399') : '')).join('')).join('')}${PIN.map((row, y) => [...row].map((c, x) => (c === 'K' ? rr(13 + x, 2 + y, 1, 1, K) : c === 'r' ? rr(13 + x, 2 + y, 1, 1, '#FB7185') : c === 'w' ? rr(13 + x, 2 + y, 1, 1, '#F7F4EC') : '')).join('')).join('')}</svg>`;
       const mod = {
         id: 'geo', name: 'Where Am I?', icon: 'geo', cats: ['word', 'party'], sub: '1-8 PLAYERS · ~5 MIN', color: '#34D399', tone: 'teal', btn: 'teal', flag: 'NEW',
-        blurb: 'A real photo from somewhere on Earth. Drop a pin where you think it was taken: the closer, the more points!',
+        blurb: 'A real street somewhere on Earth. Look around, then drop a pin where you think it is: the closer, the more points!',
         rules: { tag: 'GEOGRAPHY · 1-8 PLAYERS', steps: [
-          '<strong class="text-bone">Look:</strong> a real photo from somewhere in the world. Tap it to zoom in and look for clues: signs, cars, plants, buildings, which side people drive on.',
+          '<strong class="text-bone">Look:</strong> you stand on a real street somewhere in the world. Drag to look all around and press ◀ ▶ to walk along it. Look for clues: signs, cars, plants, buildings, which side people drive on.',
           '<strong class="text-bone">Pin:</strong> tap the map where you think it is (zoom in for a closer guess), then press GUESS. You can move your pin and guess again until time is up.',
-          '<strong class="text-bone">Score:</strong> up to 5,000 points a photo. The closer you are, the more you get.',
-          '<strong class="text-bone">Win:</strong> the most points after all the photos wins.',
+          '<strong class="text-bone">Score:</strong> up to 5,000 points a street. The closer you are, the more you get.',
+          '<strong class="text-bone">Win:</strong> the most points after all the streets wins.',
         ], tip: 'Look at the writing on signs, which side of the road cars drive on, and the plants and hills. They give away a lot!' },
         profileTiles: (s) => [['WINS', s.wins, 'text-amber'], ['BEST SCORE', (s.bestScore || 0).toLocaleString('en-US'), 'text-emerald'], ['CLOSEST', s.closest != null ? s.closest + ' km' : '—', 'text-teal']],
-        engine: { km, score, botGuess, pool, spool, fetchSV, step: (d) => step(d), paintSV: () => paintSV(), toXY, toLL, get G() { return G; }, send: () => send(), place: (lat, lon) => { const [x, y] = toXY(lat, lon); place([x, y]); } },
+        engine: { km, score, botGuess, spool, fetchSV, step: (d) => step(d), paintSV: () => paintSV(), toXY, toLL, get G() { return G; }, send: () => send(), place: (lat, lon) => { const [x, y] = toXY(lat, lon); place([x, y]); } },
         open, close() { G = null; },
         online: { seats: (sel) => Math.max(2, +sel.n || 4), min: 2, ranked: false, start: (body, sel, S) => start(body, sel, S) },
       };

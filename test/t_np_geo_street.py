@@ -1,5 +1,5 @@
 """Where Am I? street views online: 2 people + 1 computer. Only the host asks for the street view; every screen shows
-the same one (same pictures, same walk), and when the host finds none the same landmark photo shows everywhere."""
+the same one (same pictures, same walk), and when the host finds none every screen moves to the same spare street."""
 import sys, time; sys.path.insert(0, 'test')
 from nplib import *
 E = "GAME_MODS.geo.engine"
@@ -13,7 +13,7 @@ STUB = """(() => {
 with sync_playwright() as p:
     A, B = players(p, 2)
     for pg in (A, B): pg.evaluate(STUB)
-    code = open_table(A, 'geo', 'room', {'n': 3, 'rounds': 3, 'secs': 30, 'region': 'world', 'kind': 'street'})
+    code = open_table(A, 'geo', 'room', {'n': 3, 'rounds': 3, 'secs': 30, 'region': 'world'})
     join(B, code); A.wait_for_timeout(2000)
     start(A); A.wait_for_timeout(3000)
     seen = {}
@@ -29,7 +29,7 @@ with sync_playwright() as p:
     print('   per round:', {k: [(a, b[:40]) for a, b in v] for k, v in seen.items()})
     check(len(seen) >= 3 and all(len(v) == 1 for v in seen.values()), 'every round: both screens show the same view')
     kinds = [list(v)[0][1] == 'photo' for v in seen.values()]
-    check(kinds.count(True) == 1, 'the round with no street view shows the same landmark photo on both screens')
+    check(kinds.count(True) == 0, 'a street with no view is swapped for another street on both screens (never a photo)')
     calls = [pg.evaluate("window.__mlyCalls") for pg in (A, B)]
     check(calls[0] >= 3 and calls[1] == 0, f'only the host asks for street views {calls}')
     tot = [pg.evaluate(f"{E}.G.players.map(q => q.pts).join('/')") for pg in (A, B)]

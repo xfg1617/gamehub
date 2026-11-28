@@ -1317,14 +1317,9 @@ folder that was handed over, so they do not exist here.)
   Settings: WHERE IN THE WORLD (hero: world / USA / Vietnam / Asia / Europe), ROUNDS 5/8/10, TIME 30/60/90 s, players 1-8,
   computer level Tourist / Traveller / Explorer (`botGuess`: real spot + random error). Solo (SOLO_MODE) or online.
   Fun moment 🎯 SPOT ON (< 25 km). `test/t_geo.py`, `test/t_np_geo.py` (nplib serves gamehub.test/geo/* from assets).
-* **Photos**: 122 places (`tools/geo/places.py`), free-licence photos from Wikimedia Commons (CC0 / PD / CC BY / CC BY-SA
-  only). `tools/geo/find.py` asks Commons for photos taken near each spot (needs commons.wikimedia.org +
-  upload.wikimedia.org allowed in the environment; thumbnails are fetched from upload.wikimedia.org, not thumb.) and makes
-  contact sheets in /tmp/geo; the chosen one per place is in `tools/geo/pick.json` (number, or "skip"); `make_geo.py`
-  downloads them at 1100 px (~150 KB each, ~18 MB, assets/site/geo/<id>.jpg = /geo/ on the live site) and writes
-  `src/games/geo_places.js` + `assets/site/geo/CREDITS.txt`. The photographer + licence + Commons link show under every
-  photo (required by the licences). To add places: add to places.py, run find.py, look at the sheets, add picks, run
-  make_geo.py, rebuild.
+* **No Wikimedia photos any more** (Inna, Nov 28 2026: "only use Mapillary"): the landmark photos, geo_places.js, their
+  credits and the tools that fetched them (find.py, make_geo.py, pick.json, places.py) were deleted; their places became
+  extra street spots. Every round is a Mapillary street view (5as). Don't bring photos back without asking.
 * **Map**: Natural Earth (public domain) via world-atlas 2.0.2 + topojson-client 3.1.0, `tools/geo/make_map.js` (run with
   those npm packages): 1:110m in `src/games/geo_map.js` (in the page) and 1:50m in `assets/site/geo/map50.json`, which the
   live site loads (sharper when zoomed). Rings that cross the date line are unwrapped and drawn twice (a straight cut
@@ -1420,11 +1415,13 @@ folder that was handed over, so they do not exist here.)
   searches Mapillary around the spot (small box first, see above), prefers 360° pictures, nearest first (`seed` 0-3 picks
   a different one so games differ), and returns `{ok, pano, by, walk: [{id, u, h}], at}` (up to 5 pictures each way along
   the same sequence, ≥10 m apart; `h` = compass angle). Cached 30 min (`caches.default`). Nothing found → `{ok: 0}`.
-* Game (`geo.js`): setting **PHOTOS** (`kind`: street (default) / photo). Spots = `GEO_STREETS` (`src/games/geo_streets.js`,
+* Game (`geo.js`): street views only (no setting). Spots = `GEO_STREETS` (`src/games/geo_streets.js`,
   141 checked spots (93 with 360° views; San Francisco dropped), USA 33, Vietnam 27, Asia 27, Europe 28, + Americas / Africa / Oceania for Whole world; source
   `tools/geo/streets.py`). Each round **only the table's host** asks the function (`fetchSV`, the next round is asked ahead)
   and shares the answer as a table decision (`S.ask(-1, ..., 'sv')`), so every screen shows the same view and rejoin replays
-  it. No answer / file:// / no key → that round uses a landmark photo picked at the start with the shared dice (`G.alt`).
+  it. A street with no view → the host tries up to 3 spare streets (`G.spare`, the rest of the shuffled list) and sends the
+  one that worked as `alt` (every screen swaps to it); nothing at all (offline, file://) → "THIS STREET DIDN'T LOAD", you
+  can still guess. Tests use the stand-in `test/geo_stub.js` (`__mlyAPI`, `__mlyNone`, `__mlyFailIds`, `__mlySmall`).
   Viewer: a 360° picture is a wrapping band (`#geo-sv`, background-image; drag = turn, + / − / wheel / double-click = zoom,
   `G.look {yaw, pitch, z}`, the picture's middle faces `h`); flat pictures use the photo zoom; ◀ ▶ walk (`#geo-walk`,
   `G.svAt`). Credit "© Mapillary contributors, CC BY-SA 4.0" always; the photographer and the Mapillary link only after the
@@ -1433,5 +1430,5 @@ folder that was handed over, so they do not exist here.)
 * `python3 tools/geo/check_streets.py` checks spots and stores the best picture id `img` (360 first, looks up to ~600 m
   out for one; `flat: 1` = no 360 found); it keeps 360 picks from before (`--all` re-checks everything). The function then
   fetches that picture directly (fast). Add spots in streets.py and re-run.
-* Also pending: 74 new landmark places are in tools/geo/places.py; candidates were found (/tmp/geo/cands.json + sheets in
-  /tmp/geo, lost when the container resets: re-run tools/geo/find.py), picks not yet made (pick.json), make_geo.py not run.
+* `tools/geo/streets.py` also has 96 spots made from the old landmark places (`p_` ids, Nov 28); check_streets.py adds the
+  ones with a view to geo_streets.js.

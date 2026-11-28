@@ -1,4 +1,4 @@
-"""Where Am I? (Nov 2026): photos load, a real click on the map drops the pin where you clicked, GUESS scores by
+"""Where Am I? (Nov 2026): street views show (stand-in pictures, test/geo_stub.js), a real click on the map drops the pin where you clicked, GUESS scores by
 distance, computer players guess too, a whole game plays to the result screen; zoom works; phone fits."""
 import sys, time; sys.path.insert(0, 'test')
 from tlib import *
@@ -6,16 +6,18 @@ E = 'GAME_MODS.geo.engine'
 fails = []
 def check(ok, what): print('PASS' if ok else 'FAIL', what); fails.append(what) if not ok else None
 with sync_playwright() as p:
-    br = launch(p); pg = open_page(br, 1440, 900)
-    n = pg.evaluate("(window.GEO_PLACES || []).length"); check(n >= 100, f'{n} photos in the game')
+    STUB = open('test/geo_stub.js').read()
+    br = launch(p); pg = open_page(br, 1440, 900); pg.evaluate(STUB)
+    n = pg.evaluate("(window.GEO_STREETS || []).length"); check(n >= 140, f'{n} streets in the game')
+    check(pg.evaluate("typeof window.GEO_PLACES") == 'undefined', 'no Wikimedia photos left in the game')
     d = pg.evaluate(f"{E}.km([21.03, 105.85], [10.77, 106.70])"); check(1100 < d < 1200, f'Hanoi to Saigon ≈ 1,140 km ({d:.0f})')
     check(pg.evaluate(f"{E}.score(0, 'world')") == 5000 and pg.evaluate(f"{E}.score(2000, 'world')") < 2000, 'spot on = 5,000; far away = less')
     pg.evaluate("setupSave('geo', Object.assign({}, setupLoad('geo'), {n: 3, rounds: 5, secs: 30, region: 'world'}))")
     pg.evaluate("openGame('geo')"); pg.wait_for_timeout(500)
     if pg.query_selector('[data-mode="solo"]'): pg.click('[data-mode="solo"]')
     pg.evaluate("(() => { const b = [...document.querySelectorAll('#gs-body button')].find(x => /^\\s*(start|play)/i.test(x.textContent)); b && b.click(); })()")
-    pg.wait_for_timeout(1500)
-    check(pg.evaluate("document.getElementById('geo-pic').naturalWidth") > 500, 'the photo loads')
+    pg.wait_for_function(f"{E}.G && {E}.G.open", timeout=15000); pg.wait_for_timeout(300)
+    check(pg.evaluate(f"!!{E}.G.sv && !document.getElementById('geo-sv').hidden"), 'the street view shows')
     pg.screenshot(path='test/shots/geo_round.png')
     # a real click on the map: work out where (lat, lon) is on screen and click there
     G = pg.evaluate(f"(() => {{ const G = {E}.G, p = G.places[G.ri]; return [p.lat, p.lon, p.name]; }})()")
@@ -46,7 +48,7 @@ with sync_playwright() as p:
     txt = pg.evaluate("(document.getElementById('g-modal') || {}).innerText || ''").replace('\n', ' ')
     print('   result:', txt[:140]); check('your score' in txt.lower(), 'the game plays to the result screen')
     check(not pg.errs, 'no page errors ' + str(pg.errs[:2]))
-    m = open_page(br, 390, 844, mobile=True); m.evaluate("setupSave('geo', Object.assign({}, setupLoad('geo'), {n: 1}))"); m.evaluate("openGame('geo')"); m.wait_for_timeout(500)
+    m = open_page(br, 390, 844, mobile=True); m.evaluate(STUB); m.evaluate("setupSave('geo', Object.assign({}, setupLoad('geo'), {n: 1}))"); m.evaluate("openGame('geo')"); m.wait_for_timeout(500)
     m.evaluate("(() => { const b = [...document.querySelectorAll('#gs-body button')].find(x => /^\\s*(start|play)/i.test(x.textContent)); b && b.click(); })()"); m.wait_for_timeout(1500)
     w = m.evaluate("document.documentElement.scrollWidth"); check(w <= 392, f'phone: no sideways scrolling ({w}px)'); m.screenshot(path='test/shots/geo_phone.png', full_page=True)
 print('ALL PASS' if not fails else f'FAILED: {fails}')

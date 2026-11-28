@@ -26,10 +26,17 @@ export async function onRequestGet({ request, env }) {
   if (q0.searchParams.get('check')) {
     const k = (env.MAPILLARY_TOKEN || '').trim(), t0 = Date.now();
     if (!k) return json({ key: 'missing', fix: 'Cloudflare > Workers & Pages > gamehub > Settings > Variables and Secrets: add MAPILLARY_TOKEN (Secret), then redeploy' });
-    let st = 0, n = -1, err = '';
-    try { const r = await fetch(API + '/images?fields=id&limit=3&bbox=-73.9870,40.7570,-73.9840,40.7600', { headers: { Authorization: 'OAuth ' + k.replace(/^(OAuth|Bearer)\s+/i, '') } });
-      st = r.status; const j = await r.json(); n = (j.data || []).length; err = (j.error && j.error.message) || ''; } catch (e) { err = String(e).slice(0, 80); }
-    return json({ key: 'set', looks_like: /^(OAuth\s+|Bearer\s+)?MLY\|/.test(k) ? 'MLY|... (good)' : 'not MLY|... (wrong value?)', mapillary_status: st, pictures_found: n, error: err, seconds: (Date.now() - t0) / 1000 });
+    const bare = k.replace(/^(OAuth|Bearer)\s+/i, ''), Q = '/images?fields=id&limit=3&bbox=-73.9870,40.7570,-73.9840,40.7600';
+    const one = async (how) => { const t = Date.now(); try {
+        const r = how === 'header' ? await fetch(API + Q, { headers: { Authorization: 'OAuth ' + bare } })
+                                   : await fetch(API + Q + '&access_token=' + encodeURIComponent(bare));
+        const txt = await r.text(); let j = {}; try { j = JSON.parse(txt); } catch (e) {}
+        return { status: r.status, pictures_found: (j.data || []).length, error: (j.error && j.error.message) || '',
+                 answer_start: txt.slice(0, 60), seconds: (Date.now() - t) / 1000 };
+      } catch (e) { return { error: String(e).slice(0, 80) }; } };
+    const parts = bare.split('|');
+    return json({ key: 'set', looks_like: /^MLY\|\d+\|[A-Za-z0-9]+$/.test(bare) ? 'MLY|number|letters (good)' : 'odd shape: ' + parts.length + ' parts, has spaces: ' + /\s/.test(bare) + ', has quotes: ' + /["']/.test(bare),
+      length: bare.length, app_number: parts[1] || '', with_header: await one('header'), with_link: await one('link') });
   }
   const from = request.headers.get('origin') || request.headers.get('referer') || '';
   let host = ''; try { host = new URL(from).hostname; } catch (e) {}
@@ -45,8 +52,11 @@ export async function onRequestGet({ request, env }) {
   const hit = await cache.match(ck); if (hit) return hit;
 
   // Mapillary wants "Authorization: OAuth MLY|..." (a Bearer header is ignored and every search comes back empty)
+  // the key also goes in the link (access_token): some answers came back empty with only the header
+  const bare = key.replace(/^(OAuth|Bearer)\s+/i, '');
   const get = async (path) => {
-    const r = await fetch(API + path, { headers: { Authorization: 'OAuth ' + key.replace(/^(OAuth|Bearer)\s+/i, '') } });
+    const r = await fetch(API + path + (path.includes('?') ? '&' : '?') + 'access_token=' + encodeURIComponent(bare),
+                          { headers: { Authorization: 'OAuth ' + bare } });
     let j = null; try { j = await r.json(); } catch (e) {}
     return j || { error: { code: r.status } };
   };

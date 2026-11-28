@@ -53,11 +53,13 @@ export async function onRequestGet({ request, env }) {
   const hit = await cache.match(ck); if (hit) return hit;
 
   // Mapillary wants "Authorization: OAuth MLY|..." (a Bearer header is ignored and every search comes back empty)
-  // the key also goes in the link (access_token): some answers came back empty with only the header
+  // checked on the live site (Nov 28): a single picture answers fast with the key in the link; searches answered with
+  // the key in the header (the link version came back empty), so each kind of call uses the way that worked
   const bare = key.replace(/^(OAuth|Bearer)\s+/i, '');
   const get = async (path) => {
-    const r = await fetch(API + path + (path.includes('?') ? '&' : '?') + 'access_token=' + encodeURIComponent(bare),
-                          { headers: { Authorization: 'OAuth ' + bare } });
+    const one = path.startsWith('/images') ? null : 'access_token=' + encodeURIComponent(bare);
+    const r = await fetch(API + path + (one ? (path.includes('?') ? '&' : '?') + one : ''),
+                          one ? {} : { headers: { Authorization: 'OAuth ' + bare } });
     let j = null; try { j = await r.json(); } catch (e) {}
     return j || { error: { code: r.status } };
   };

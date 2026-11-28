@@ -16,7 +16,21 @@ function metres(a, b) {   // [lon, lat]
   return Math.sqrt(x * x + y * y) * 6371000;
 }
 
+// a function that waits at most `ms` for an answer (Mapillary can be slow; the street walk is optional)
+const within = (p, ms, dflt) => Promise.race([p, new Promise((r) => setTimeout(() => r(dflt), ms))]);
+
 export async function onRequestGet({ request, env }) {
+  // /api/mly?check=1 : a health check anyone can open in a browser. It says only whether the key is set and whether
+  // Mapillary accepts it (never the key itself), so a "street didn't load" problem can be found quickly.
+  const q0 = new URL(request.url);
+  if (q0.searchParams.get('check')) {
+    const k = (env.MAPILLARY_TOKEN || '').trim(), t0 = Date.now();
+    if (!k) return json({ key: 'missing', fix: 'Cloudflare > Workers & Pages > gamehub > Settings > Variables and Secrets: add MAPILLARY_TOKEN (Secret), then redeploy' });
+    let st = 0, n = -1, err = '';
+    try { const r = await fetch(API + '/images?fields=id&limit=3&bbox=-73.9870,40.7570,-73.9840,40.7600', { headers: { Authorization: 'OAuth ' + k.replace(/^(OAuth|Bearer)\s+/i, '') } });
+      st = r.status; const j = await r.json(); n = (j.data || []).length; err = (j.error && j.error.message) || ''; } catch (e) { err = String(e).slice(0, 80); }
+    return json({ key: 'set', looks_like: /^(OAuth\s+|Bearer\s+)?MLY\|/.test(k) ? 'MLY|... (good)' : 'not MLY|... (wrong value?)', mapillary_status: st, pictures_found: n, error: err, seconds: (Date.now() - t0) / 1000 });
+  }
   const from = request.headers.get('origin') || request.headers.get('referer') || '';
   let host = ''; try { host = new URL(from).hostname; } catch (e) {}
   if (!OK_HOSTS.test(host)) return json({ ok: 0, why: 'not allowed' }, 403);
@@ -63,7 +77,7 @@ export async function onRequestGet({ request, env }) {
 
     // the street: the other pictures of the same drive / walk, in order, at least ~10 m apart, up to 5 each way
     let walk = [pick];
-    const sq = pick.sequence && await get(`/images?sequence_ids=${encodeURIComponent(pick.sequence)}&fields=id,captured_at,computed_geometry,geometry`);
+    const sq = pick.sequence && await within(get(`/images?sequence_ids=${encodeURIComponent(pick.sequence)}&fields=id,captured_at,computed_geometry,geometry`), 7000, null);
     const seq = ((sq && sq.data) || []).filter(geom);
     seq.sort((a, b) => (a.captured_at || 0) - (b.captured_at || 0) || (a.id < b.id ? -1 : 1));
     const at = seq.findIndex((x) => x.id === pick.id);
@@ -73,7 +87,7 @@ export async function onRequestGet({ request, env }) {
         return out; };
       const back = keep(-1).reverse(), fwd = keep(1), ids = back.concat(fwd);
       if (ids.length) {
-        const d = await get(`/images?image_ids=${ids.join(',')}&fields=id,is_pano,thumb_2048_url,computed_compass_angle,compass_angle`);
+        const d = await within(get(`/images?image_ids=${ids.join(',')}&fields=id,is_pano,thumb_2048_url,computed_compass_angle,compass_angle`), 7000, null);
         const by = {}; ((d && d.data) || []).forEach((x) => { if (x.thumb_2048_url && !!x.is_pano === !!pick.is_pano) by[x.id] = x; });
         walk = back.map((i) => by[i]).filter(Boolean).concat([pick], fwd.map((i) => by[i]).filter(Boolean));
       }
@@ -82,5 +96,5 @@ export async function onRequestGet({ request, env }) {
     const res = json({ ok: 1, pano: !!pick.is_pano, by: (pick.creator && pick.creator.username) || '', walk: walk.map(view), at: walk.indexOf(pick) }, 200, 1800);
     await cache.put(ck, res.clone());
     return res;
-  } catch (e) { return json({ ok: 0, why: 'error' }); }
+  } catch (e) { return json({ ok: 0, why: 'error', msg: String(e).slice(0, 80) }); }
 }

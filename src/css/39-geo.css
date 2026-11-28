@@ -48,4 +48,4 @@
 .geo-walk span { background: #050E18; color: #F5B041; font-size: 18px; padding: 0 10px 2px; min-width: 64px; text-align: center; }
 .geo-svz { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 6px; z-index: 2; }
 .geo-svz button { width: 34px; height: 34px; font-size: 18px; box-shadow: 0 3px 0 #050E18; }
-.geo-wait { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #F5B041; font-size: 26px; background: #0B1B2B; }
+.geo-wait { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; text-align: center; color: #F5B041; font-size: 26px; background: #0B1B2B; }

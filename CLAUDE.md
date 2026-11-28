@@ -1452,8 +1452,9 @@ folder that was handed over, so they do not exist here.)
   (Nov 28: 226 kept, 129 in 360, 97 wide, 0 upright). With ids it re-checks only those. `flat`: 1 wide / 2 square / 3 upright.
 * mly.js sends `r` (width / height) for every walk picture, `pano` only for full 360s (`full()`), walks only through
   pictures of the same kind (`kind()`), and when the saved picture has no street it tries the next 3 sequences.
-* **Layout v2** (39-geo.css, end): computers / tablets sideways = street fills the screen, map bottom-right (2:1, grows on
-  hover and during the answer: `.geo-wrap.reveal`), player tags top-left over the street; phones upright = street (40dvh)
+* **Layout v2** (39-geo.css, end): computers = **simple side by side** (Inna, Nov 28: "simple like before"; the corner-map
+  version was dropped): street left (fills the height), right column = map 16:10 + GUESS bar, player tags under them; checked
+  on Mac screens 1280x800 / 1440x900 / 1470x956 / 1512x982 / 1728x1117 (`shot_geo_sizes.py pano mac`); phones upright = street (40dvh)
   over map (fills the rest), nothing scrolls (`main` padding removed for this game); phones sideways = street left, map
   right. A ResizeObserver keeps the map drawn for its box. 360 band height = max(1.8 x width, 1.65 x height) (~100° across);
   flat photos `object-fit: contain`. `test/shot_geo_sizes.py [pano|flat|tall] [few]` screenshots 11 sizes and reports

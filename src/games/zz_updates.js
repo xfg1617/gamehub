@@ -6,11 +6,11 @@
        ========================================================================= */
     window.UPDATES = [
       { date: '2026-11-28', id: '2026-11-28i',
-        en: ['Where Am I?: bigger streets, walk everywhere',
-          'The street now fills your screen on computers, with the map in the corner (it grows when you point at it). Phones show the street on top and the map below, with nothing to scroll.',
+        en: ['Where Am I?: fits every screen, walk everywhere',
+          'The game now fits every screen: on computers the street is on the left and the map on the right; phones show the street on top and the map below, with nothing to scroll.',
           'Every place is now on a street you can walk along with the arrows, and most are full 360° views. Photos keep their real shape.'],
-        vi: ['Tôi Ở Đâu?: đường phố to hơn, đi được mọi nơi',
-          'Trên máy tính, con đường giờ chiếm cả màn hình, bản đồ nằm ở góc (to lên khi bạn rê chuột vào). Trên điện thoại, đường phố ở trên, bản đồ ở dưới, không cần cuộn.',
+        vi: ['Tôi Ở Đâu?: vừa mọi màn hình, đi được mọi nơi',
+          'Trò chơi giờ vừa mọi màn hình: trên máy tính, đường phố bên trái, bản đồ bên phải; trên điện thoại, đường phố ở trên, bản đồ ở dưới, không cần cuộn.',
           'Mọi địa điểm giờ đều nằm trên một con đường bạn có thể đi dọc bằng các mũi tên, và hầu hết là ảnh 360°. Ảnh giữ đúng hình dạng thật.'] },
       { date: '2026-11-28', id: '2026-11-28h',
         en: ['Where Am I?: street views',

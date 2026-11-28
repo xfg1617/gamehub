@@ -2880,28 +2880,10 @@
 .geo-img #geo-pic { object-fit: contain; }
 
 /* ---------- layout v2 (Nov 28 2026, Inna: "proportions right on all screen sizes") ----------
-   computers / tablets held sideways: the street fills the screen, the map sits in the bottom-right corner and grows
-   when you point at it (and during the answer); phones held upright: street on top, map below, nothing to scroll;
+   computers / tablets held sideways: simple side by side (Inna: "simple like before"): street on the left, map, GUESS
+   and players on the right, all filling the screen height; phones held upright: street on top, map below, nothing to scroll;
    phones on their side: street and map side by side. */
 .geo-tags .tg-tag { min-width: 0; }
-@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
-  body.in-game[data-game="geo"] .geo-wrap { display: block; position: relative; height: calc(var(--av, 100vh) - 8px); min-height: 460px; }
-  body.in-game[data-game="geo"] .geo-photo { position: absolute; inset: 0; display: flex; flex-direction: column; }
-  body.in-game[data-game="geo"] .geo-photo .geo-img { flex: 1; min-height: 0; height: auto; max-height: none; aspect-ratio: auto; }
-  body.in-game[data-game="geo"] .geo-top { position: absolute; left: 0; right: 0; top: 0; z-index: 3; border: 0; pointer-events: none; }
-  body.in-game[data-game="geo"] .geo-top > * { pointer-events: auto; }
-  body.in-game[data-game="geo"] .geo-svz { top: 58px; }
-  body.in-game[data-game="geo"] .geo-side { position: absolute; right: 14px; bottom: 62px; z-index: 4; width: clamp(300px, 30vw, 540px); gap: 8px; }
-  body.in-game[data-game="geo"] .geo-side:hover, body.in-game[data-game="geo"] .geo-side:focus-within,
-  body.in-game[data-game="geo"] .geo-wrap.reveal .geo-side { width: min(60vw, 980px); }
-  body.in-game[data-game="geo"] .geo-mapbox { aspect-ratio: 16 / 10; height: auto; box-shadow: 0 6px 0 var(--ink); }
-  body.in-game[data-game="geo"] .geo-act { padding: 6px 8px; }
-  body.in-game[data-game="geo"] .geo-msg { font-size: 13px; }
-  body.in-game[data-game="geo"] .geo-tags { position: absolute; left: 14px; top: 58px; z-index: 3; display: flex; flex-direction: column; gap: 6px; width: 190px; }
-  body.in-game[data-game="geo"] .geo-tags .tg-tag { background: rgba(5, 14, 24, .82); }
-  /* the walk arrows sit in the middle of the part of the street the map doesn't cover */
-  body.in-game[data-game="geo"] .geo-walk { left: calc((100% - clamp(300px, 30vw, 540px) - 14px) / 2); bottom: 12px; }
-}
 /* phones and tablets held upright: one column that fits the screen */
 @media (max-aspect-ratio: 1/1), (max-width: 899px) and (min-height: 501px) {
   body.in-game[data-game="geo"] .geo-wrap { display: flex; flex-direction: column; gap: 8px; height: calc(100dvh - 66px); padding-bottom: 50px; }
@@ -2934,15 +2916,29 @@
   body.in-game[data-game="geo"] .geo-walk { left: 50%; bottom: 6px; }
 }
 body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
-@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
-  body.in-game[data-game="geo"] .geo-mapbox { aspect-ratio: 2 / 1; }
-  body.in-game[data-game="geo"] .geo-zoomhint, body.in-game[data-game="geo"] .geo-credit { padding-left: 190px; }
-}
 @media (max-aspect-ratio: 1/1), (max-width: 899px) {
   body.in-game[data-game="geo"] main { padding-bottom: 0 !important; }
   body.in-game[data-game="geo"] .geo-wrap { height: calc(100dvh - 64px); }
 }
 @media (max-height: 500px) and (min-aspect-ratio: 1/1) { body.in-game[data-game="geo"] .geo-credit { padding-left: 100px; } }
+/* computers (Mac screens included): street left, map + GUESS + players right, everything fits the screen height */
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) and (min-height: 501px) {
+  body.in-game[data-game="geo"] .geo-wrap { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto; gap: 10px 16px; height: calc(var(--av, 100vh) - 8px); min-height: 440px; }
+  body.in-game[data-game="geo"] .geo-photo { grid-row: 1 / 3; display: flex; flex-direction: column; min-height: 0; }
+  body.in-game[data-game="geo"] .geo-photo .geo-img { flex: 1; min-height: 0; height: auto; max-height: none; aspect-ratio: auto; }
+  body.in-game[data-game="geo"] .geo-side { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  body.in-game[data-game="geo"] .geo-mapbox { flex: 1; min-height: 0; height: auto; aspect-ratio: auto; }
+  body.in-game[data-game="geo"] .geo-tags { grid-column: 2; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+}
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) and (min-height: 501px) {
+  body.in-game[data-game="geo"] .geo-wrap { grid-template-rows: auto minmax(0, 1fr); }
+  body.in-game[data-game="geo"] .geo-mapbox { flex: 0 0 auto; aspect-ratio: 16 / 10; max-height: calc(var(--av, 100vh) - 230px); }
+  body.in-game[data-game="geo"] .geo-tags { align-content: start; overflow-y: auto; min-height: 0; }
+}
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) and (min-height: 501px) {
+  body.in-game[data-game="geo"] .geo-zoomhint, body.in-game[data-game="geo"] .geo-credit { padding-left: 180px; }
+}
     /* ===== Thirteen / Tiến Lên (thirteen.js) ===== */
     .th-center { display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 120px; justify-content: center; }
     .th-played { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
@@ -26971,11 +26967,11 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
        ========================================================================= */
     window.UPDATES = [
       { date: '2026-11-28', id: '2026-11-28i',
-        en: ['Where Am I?: bigger streets, walk everywhere',
-          'The street now fills your screen on computers, with the map in the corner (it grows when you point at it). Phones show the street on top and the map below, with nothing to scroll.',
+        en: ['Where Am I?: fits every screen, walk everywhere',
+          'The game now fits every screen: on computers the street is on the left and the map on the right; phones show the street on top and the map below, with nothing to scroll.',
           'Every place is now on a street you can walk along with the arrows, and most are full 360° views. Photos keep their real shape.'],
-        vi: ['Tôi Ở Đâu?: đường phố to hơn, đi được mọi nơi',
-          'Trên máy tính, con đường giờ chiếm cả màn hình, bản đồ nằm ở góc (to lên khi bạn rê chuột vào). Trên điện thoại, đường phố ở trên, bản đồ ở dưới, không cần cuộn.',
+        vi: ['Tôi Ở Đâu?: vừa mọi màn hình, đi được mọi nơi',
+          'Trò chơi giờ vừa mọi màn hình: trên máy tính, đường phố bên trái, bản đồ bên phải; trên điện thoại, đường phố ở trên, bản đồ ở dưới, không cần cuộn.',
           'Mọi địa điểm giờ đều nằm trên một con đường bạn có thể đi dọc bằng các mũi tên, và hầu hết là ảnh 360°. Ảnh giữ đúng hình dạng thật.'] },
       { date: '2026-11-28', id: '2026-11-28h',
         en: ['Where Am I?: street views',

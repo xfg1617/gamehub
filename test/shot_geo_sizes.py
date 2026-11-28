@@ -4,7 +4,7 @@ import sys, json; sys.path.insert(0, 'test')
 from tlib import *
 E = 'GAME_MODS.geo.engine'
 MODE = sys.argv[1] if len(sys.argv) > 1 else 'pano'
-SIZES = [(1920, 1080), (1280, 720), (390, 844), (844, 390)] if len(sys.argv) > 2 else [(1920, 1080), (2560, 1440), (1690, 903), (1440, 900), (1366, 768), (1280, 720), (1024, 768), (768, 1024), (390, 844), (360, 640), (844, 390)]
+SIZES = ([(1280, 800), (1440, 900), (1470, 956), (1512, 982), (1728, 1117), (1920, 1080), (390, 844)] if sys.argv[2] == "mac" else [(1920, 1080), (1280, 720), (390, 844), (844, 390)]) if len(sys.argv) > 2 else [(1920, 1080), (2560, 1440), (1690, 903), (1440, 900), (1366, 768), (1280, 720), (1024, 768), (768, 1024), (390, 844), (360, 640), (844, 390)]
 STUB = open('test/geo_stub.js').read()
 EXTRA = {'pano': '', 'flat': "window.__mlyFlat = 1.5", 'tall': "window.__mlyFlat = 0.75"}[MODE]
 probs = []

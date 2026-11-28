@@ -47,7 +47,7 @@
         try {
           if (window.__mlyAPI) { const j = await window.__mlyAPI(p, seed); return j && j.ok && j.walk && j.walk.length ? j : null; }
           if (!/^https?:$/.test(location.protocol)) return null;
-          const ctl = new AbortController(), t = gTimeout(() => ctl.abort(), 8000);
+          const ctl = new AbortController(), t = gTimeout(() => ctl.abort(), 25000);
           const r = await fetch(`/api/mly?lat=${p.lat}&lon=${p.lon}&seed=${seed}${p.img ? '&img=' + p.img : ''}`, { signal: ctl.signal });
           gClear(t); const j = await r.json();
           return j && j.ok && j.walk && j.walk.length ? { ok: 1, pano: !!j.pano, by: String(j.by || '').slice(0, 40), at: Math.max(0, Math.min(j.walk.length - 1, +j.at || 0)),
@@ -308,6 +308,7 @@
           $('geo-wait').hidden = false; $('geo-sv').hidden = true; img.style.display = 'none'; $('geo-walk').hidden = true; $('geo-svz').hidden = true;
           $('geo-msg').textContent = T('Finding a street...', 'Đang tìm đường phố...'); $('geo-credit').textContent = '';
           const ask = (i) => { if (i < G.places.length && !(i in G.svp)) G.svp[i] = fetchSV(G.places[i], G.seeds[i]); return G.svp[i]; };
+          if (S.isHost && !NP.catchup) ask(G.ri + 1);   // ask for the next street too while this one loads
           const v = S.isHost && !NP.catchup ? await ask(G.ri) : null;
           if (!G || G.tok !== t) throw ABORT;
           if (S.isHost && !NP.catchup) ask(G.ri + 1);

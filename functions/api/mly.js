@@ -7,7 +7,7 @@
 // Mapillary picture links expire after a while, so they are fetched when a round starts, never stored in the page.
 const OK_HOSTS = /(^|\.)gamehub\.us\.com$|(^|\.)gamehub-8w2\.pages\.dev$|^localhost$/;
 const API = 'https://graph.mapillary.com';
-const F = 'id,is_pano,thumb_2048_url,computed_geometry,geometry,computed_compass_angle,compass_angle,sequence,captured_at,creator';
+const F = 'id,is_pano,thumb_2048_url,computed_compass_angle,compass_angle,sequence,creator,computed_geometry,geometry';
 const json = (o, status = 200, cache = 0) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': cache ? `public, max-age=${cache}` : 'no-store' } });
 
 const geom = (im) => (im.computed_geometry || im.geometry || {}).coordinates || null;
@@ -33,38 +33,51 @@ export async function onRequestGet({ request, env }) {
   // Mapillary wants "Authorization: OAuth MLY|..." (a Bearer header is ignored and every search comes back empty)
   const get = async (path) => {
     const r = await fetch(API + path, { headers: { Authorization: 'OAuth ' + key.replace(/^(OAuth|Bearer)\s+/i, '') } });
-    if (!r.ok) return null; try { return await r.json(); } catch (e) { return null; }
+    let j = null; try { j = await r.json(); } catch (e) {}
+    return j || { error: { code: r.status } };
   };
-  const box = (la, lo, d) => `/images?fields=${F}&limit=400&bbox=${(lo - d).toFixed(5)},${(la - d).toFixed(5)},${(lo + d).toFixed(5)},${(la + d).toFixed(5)}`;
-  try {
-    let pick = null, near = [];
-    if (img) {   // a hand-checked view (tools/geo/check_streets.py)
-      const im = await get(`/${img}?fields=${F}`);
-      if (im && im.thumb_2048_url && geom(im)) { pick = im; const g = geom(im); const j = await get(box(g[1], g[0], 0.0025)); near = (j && j.data) || []; }
+  // busy streets have thousands of pictures: Mapillary refuses big boxes there ("reduce the amount of data"), so start
+  // small (~90 m across) and only widen while nothing is found
+  const near = async (la, lo) => {
+    for (const d of [0.0004, 0.0008, 0.0015, 0.003, 0.006, 0.012]) {
+      const bb = `${(lo - d).toFixed(5)},${(la - d).toFixed(5)},${(lo + d).toFixed(5)},${(la + d).toFixed(5)}`;
+      let j = await get(`/images?fields=id,is_pano,computed_geometry,geometry,sequence&limit=100&bbox=${bb}`);
+      if (j.error) j = await get(`/images?fields=id,is_pano,computed_geometry,geometry,sequence&limit=25&bbox=${bb}`);
+      if (j.error) return [];
+      const list = (j.data || []).filter(geom);
+      if (list.length) return list;
     }
+    return [];
+  };
+  try {
+    let pick = null;
+    if (img) { const im = await get(`/${img}?fields=${F}`); if (im && im.id && im.thumb_2048_url && geom(im)) pick = im; }   // hand-checked (tools/geo/check_streets.py)
     if (!pick) {
-      for (const d of [0.003, 0.008, 0.02]) {
-        const j = await get(box(lat, lon, d)); const list = ((j && j.data) || []).filter((x) => x.thumb_2048_url && geom(x));
-        if (!list.length) continue;
-        near = list;
-        const panos = list.filter((x) => x.is_pano), use = (panos.length >= 1 ? panos : list).slice();
-        use.sort((a, b) => metres([lon, lat], geom(a)) - metres([lon, lat], geom(b)) || (a.id < b.id ? -1 : 1));
-        pick = use[Math.min(seed, use.length - 1)];
-        break;
-      }
+      const list = await near(lat, lon);
+      const panos = list.filter((x) => x.is_pano), use = (panos.length ? panos : list).slice();
+      use.sort((a, b) => metres([lon, lat], geom(a)) - metres([lon, lat], geom(b)) || (a.id < b.id ? -1 : 1));
+      const c = use[Math.min(seed, use.length - 1)];
+      if (c) { const im = await get(`/${c.id}?fields=${F}`); if (im && im.id && im.thumb_2048_url && geom(im)) pick = im; }
     }
     if (!pick) { const res = json({ ok: 0, why: 'none' }, 200, 1800); await cache.put(ck, res.clone()); return res; }
 
-    // the street: pictures of the same drive / walk, in order, at least ~10 m apart, up to 5 each way
-    const seq = near.filter((x) => x.sequence === pick.sequence && x.thumb_2048_url && geom(x) && !!x.is_pano === !!pick.is_pano);
-    if (!seq.some((x) => x.id === pick.id)) seq.push(pick);
+    // the street: the other pictures of the same drive / walk, in order, at least ~10 m apart, up to 5 each way
+    let walk = [pick];
+    const sq = pick.sequence && await get(`/images?sequence_ids=${encodeURIComponent(pick.sequence)}&fields=id,captured_at,computed_geometry,geometry`);
+    const seq = ((sq && sq.data) || []).filter(geom);
     seq.sort((a, b) => (a.captured_at || 0) - (b.captured_at || 0) || (a.id < b.id ? -1 : 1));
-    const at = seq.findIndex((x) => x.id === pick.id), keep = (dir) => {
-      const out = []; let last = geom(pick);
-      for (let i = at + dir; i >= 0 && i < seq.length && out.length < 5; i += dir) { const g = geom(seq[i]); if (metres(last, g) >= 10) { out.push(seq[i]); last = g; } }
-      return out;
-    };
-    const walk = keep(-1).reverse().concat([pick], keep(1));
+    const at = seq.findIndex((x) => x.id === pick.id);
+    if (at >= 0) {
+      const keep = (dir) => { const out = []; let last = geom(pick);
+        for (let i = at + dir; i >= 0 && i < seq.length && out.length < 5; i += dir) { const g = geom(seq[i]); if (metres(last, g) >= 10 && metres(geom(pick), g) < 400) { out.push(seq[i].id); last = g; } }
+        return out; };
+      const back = keep(-1).reverse(), fwd = keep(1), ids = back.concat(fwd);
+      if (ids.length) {
+        const d = await get(`/images?image_ids=${ids.join(',')}&fields=id,is_pano,thumb_2048_url,computed_compass_angle,compass_angle`);
+        const by = {}; ((d && d.data) || []).forEach((x) => { if (x.thumb_2048_url && !!x.is_pano === !!pick.is_pano) by[x.id] = x; });
+        walk = back.map((i) => by[i]).filter(Boolean).concat([pick], fwd.map((i) => by[i]).filter(Boolean));
+      }
+    }
     const view = (x) => ({ id: x.id, u: x.thumb_2048_url, h: Math.round(+(x.computed_compass_angle != null ? x.computed_compass_angle : x.compass_angle) || 0) });
     const res = json({ ok: 1, pano: !!pick.is_pano, by: (pick.creator && pick.creator.username) || '', walk: walk.map(view), at: walk.indexOf(pick) }, 200, 1800);
     await cache.put(ck, res.clone());

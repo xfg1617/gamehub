@@ -30,29 +30,44 @@ def metres(a, b):
 
 
 def best(lat, lon):
-    for d in (0.003, 0.008, 0.02):
-        url = (f'https://graph.mapillary.com/images?fields={F}&limit=400'
-               f'&bbox={lon - d:.5f},{lat - d:.5f},{lon + d:.5f},{lat + d:.5f}')
-        try:
-            data = get(url).get('data', [])
-        except Exception as e:
-            print('   error', e); time.sleep(2); continue
+    """Same search as functions/api/mly.js: small boxes first (busy streets refuse big ones), 360 pictures first."""
+    flat = None
+    for d in (0.0004, 0.0008, 0.0015, 0.003, 0.006, 0.012):
+        bb = f'{lon - d:.5f},{lat - d:.5f},{lon + d:.5f},{lat + d:.5f}'
+        data = None
+        for lim in (100, 25):
+            try:
+                j = get(f'https://graph.mapillary.com/images?fields={F}&limit={lim}&bbox={bb}')
+            except Exception as e:
+                print('   error', e); time.sleep(2); continue
+            if 'error' not in j:
+                data = j.get('data', []); break
+        if data is None:
+            return flat
+        g = lambda x: (x.get('computed_geometry') or x['geometry'])['coordinates']
         data = [x for x in data if (x.get('computed_geometry') or x.get('geometry'))]
         if not data:
             continue
-        g = lambda x: (x.get('computed_geometry') or x['geometry'])['coordinates']
         panos = [x for x in data if x.get('is_pano')]
-        use = sorted(panos or data, key=lambda x: metres([lon, lat], g(x)))
-        x = use[0]
-        return {'img': x['id'], 'pano': bool(x.get('is_pano')), 'm': round(metres([lon, lat], g(x)))}
-    return None
+        x = sorted(panos or data, key=lambda x: metres([lon, lat], g(x)))[0]
+        r = {'img': x['id'], 'pano': bool(x.get('is_pano')), 'm': round(metres([lon, lat], g(x)))}
+        if r['pano'] or d >= 0.006:
+            return r
+        flat = flat or r    # only flat pictures this close: look a little further out for a 360 one
+    return flat
 
 
 def main():
     nocheck = '--nocheck' in sys.argv
+    old = {}
+    if '--all' not in sys.argv and os.path.exists(OUT):    # keep 360 pictures found before (--all checks everything again)
+        txt = open(OUT, encoding='utf-8').read()
+        old = {x['id']: x for x in json.loads(txt[txt.index('['):txt.rindex(']') + 1]) if x.get('img') and not x.get('flat')}
     out, found = [], 0
     for (i, name, country, region, lat, lon) in STREETS:
         row = {'id': i, 'name': name, 'country': country, 'region': region, 'lat': lat, 'lon': lon}
+        if i in old:
+            out.append(old[i]); found += 1; continue
         if not nocheck:
             b = best(lat, lon)
             print(f'{i:12} {name[:30]:30}', b or 'NOTHING')

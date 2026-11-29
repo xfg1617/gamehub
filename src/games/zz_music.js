@@ -25,7 +25,19 @@
           mel: [78, 0, 81, 83, 81, 0, 78, 76, 74, 0, 0, 78, 0, 76, 74, 0, 71, 74, 76, 0, 78, 0, 81, 0, 76, 0, 0, 0, 0, 0, 73, 76,
             86, 0, 83, 81, 0, 78, 81, 0, 83, 0, 78, 0, 74, 0, 0, 0, 79, 0, 78, 76, 0, 74, 0, 71, 73, 0, 76, 0, 81, 0, 0, 0], drum: 'k..hk.s.' },
       };
-      const ORDER = ['harbor', 'arcade', 'card', 'island'];
+      // recorded tracks (Nov 29 2026, Inna: free to use): an mp3 on the live site (assets/site/music), streamed only when picked
+      TRACKS.nonstop = { name: 'Nonstop Remix', mood: 'Party', file: 'music/nonstop.mp3' };
+      const ORDER = ['harbor', 'arcade', 'card', 'island'], FILES = ['nonstop'];
+      let aud = null;
+      const audOk = () => /^https?:$/.test(location.protocol);
+      function audPlay(id) {
+        if (!aud) { aud = new Audio(); aud.loop = true; aud.preload = 'none'; }
+        const src = new URL(TRACKS[id].file, location.origin + '/').href;
+        if (aud.src !== src) aud.src = src;
+        aud.volume = Math.min(1, st.vol * 0.9);
+        const p = aud.play(); if (p && p.catch) p.catch(() => {});
+      }
+      function audStop() { if (aud) try { aud.pause(); } catch (e) {} }
       // Auto: what plays where
       const AUTO = { poker: 'card', blackjack: 'card', kittens: 'card', colorclash: 'card', isles: 'island', pool: 'island', bowling: 'island', tycoon: 'island',
         impostor: 'arcade', doodle: 'arcade', dominoes: 'arcade', tictactoe: 'arcade', c4: 'arcade' };
@@ -84,11 +96,17 @@
         const g = inGame();
         if (g && !st.inGames) return null;
         if (st.pick === 'shuffle') return cur || ORDER[Math.floor(Math.random() * ORDER.length)];
-        if (TRACKS[st.pick]) return st.pick;
+        if (TRACKS[st.pick] && (!TRACKS[st.pick].file || audOk())) return st.pick;
         return (g && AUTO[g]) || 'harbor';
       }
       function start(id) {
         if (!setup()) return;
+        if (TRACKS[id].file) {   // a recording: the synth goes quiet, the file plays (and carries on from where it paused)
+          if (timer) { clearInterval(timer); timer = null; }
+          master.gain.cancelScheduledValues(ac.currentTime); master.gain.setValueAtTime(0, ac.currentTime);
+          cur = id; audPlay(id); paint(); return;
+        }
+        audStop();
         cur = id; step = 0; nextT = ac.currentTime + 0.1; shuffleAt = TRACKS[id].mel.length * 4;
         if (!timer) timer = setInterval(tick, 25);
         master.gain.cancelScheduledValues(ac.currentTime); master.gain.setValueAtTime(0, ac.currentTime); master.gain.linearRampToValueAtTime(st.vol * 0.6, ac.currentTime + 0.8);
@@ -97,7 +115,7 @@
       function stopAll() {
         if (timer) { clearInterval(timer); timer = null; }
         if (ac && master) { master.gain.cancelScheduledValues(ac.currentTime); master.gain.setValueAtTime(master.gain.value, ac.currentTime); master.gain.linearRampToValueAtTime(0, ac.currentTime + 0.3); }
-        cur = null; paint();
+        audStop(); cur = null; paint();
       }
       // checked a few times a second: start, change or stop the music to match the settings and where you are
       function sync() {
@@ -108,6 +126,7 @@
       }
       function set(k, v) {
         st[k] = v; save();
+        if (k === 'vol' && aud) aud.volume = Math.min(1, st.vol * 0.9);
         if (k === 'vol' && ac && master && cur) { master.gain.cancelScheduledValues(ac.currentTime); master.gain.setValueAtTime(st.vol * 0.6, ac.currentTime); }
         if (k === 'pick') { cur = null; if (timer) { clearInterval(timer); timer = null; } }   // switch tune at once
         sync(); paint();
@@ -151,7 +170,7 @@
             ${slider('sfx', 'Sound effects', 'Clicks, dice, cards, wins...', sfx ? Math.round(sfxVol() * 100) : 0)}
             ${slider('mus', 'Music', 'Background tunes', st.on ? Math.round(st.vol * 100) : 0)}
             ${slider('vc', 'Voice chat', 'Your friends\' voices in private rooms', Math.round(vcVol() * 100))}
-            <div><div class="mu-lab">WHICH MUSIC</div><div class="mu-grid">${choice('auto', 'Auto', 'Changes with the game')}${ORDER.map((k) => choice(k, TRACKS[k].name, TRACKS[k].mood)).join('')}${choice('shuffle', 'Shuffle', 'All of them')}</div></div>
+            <div><div class="mu-lab">WHICH MUSIC</div><div class="mu-grid">${choice('auto', 'Auto', 'Changes with the game')}${ORDER.concat(audOk() ? FILES : []).map((k) => choice(k, TRACKS[k].name, TRACKS[k].mood)).join('')}${choice('shuffle', 'Shuffle', 'All of them')}</div></div>
             <div class="mu-row"><span>Music during games<small>Off = only on the menus</small></span>${sw('inGames')}</div>
             <div class="mu-now" id="mu-now"></div>
           </div>`;
@@ -197,11 +216,11 @@
       document.addEventListener('keydown', unlock, { capture: true });
       document.addEventListener('click', (e) => { const p = document.getElementById('mu-pop'); if (p && !p.contains(e.target) && !e.target.closest('.gs-snd, #mu-btn, #mu-btn-m')) p.remove(); });
       // switching tabs pauses the music where it is and carries on from the same spot when you come back
-      document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) { try { ac.suspend(); } catch (e) {} } else { try { ac.resume(); } catch (e) {} sync(); } });
+      document.addEventListener('visibilitychange', () => { if (aud && cur && TRACKS[cur].file) { if (document.hidden) audStop(); else audPlay(cur); } if (!ac) return; if (document.hidden) { try { ac.suspend(); } catch (e) {} } else { try { ac.resume(); } catch (e) {} sync(); } });
       setInterval(sync, 600);
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buttons); else buttons();
       // the ♪ button in game headers (the side menu is hidden while playing) opens the same panel
       window.openSoundPanel = (anchor) => toggle(anchor);
-      return { set, state: () => Object.assign({ playing: cur }, st), tracks: TRACKS, sync, _unlock: unlock };
+      return { set, state: () => Object.assign({ playing: cur }, st), tracks: TRACKS, sync, _unlock: unlock, _aud: () => aud };
     })();
     window.MUSIC = MUSIC;

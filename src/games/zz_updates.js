@@ -5,6 +5,11 @@
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-11-29',
+        en: ['New music: Nonstop Remix',
+          'A party remix is now in Sound & Music. Pick "Nonstop Remix" under Which music to play it on the menus and during games.'],
+        vi: ['Nhạc mới: Nonstop Remix',
+          'Đã có bản nonstop quẩy trong Âm thanh & Nhạc. Chọn "Nonstop Remix" ở mục Chọn nhạc để nghe ở menu và trong lúc chơi.'] },
       { date: '2026-11-28', id: '2026-11-28i',
         en: ['Where Am I?: fits every screen, walk everywhere',
           'The game now fits every screen: on computers the street is on the left and the map on the right; phones show the street on top and the map below, with nothing to scroll.',

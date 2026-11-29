@@ -1461,3 +1461,10 @@ folder that was handed over, so they do not exist here.)
   scrolling.
 * `tools/geo/streets.py` also has 96 spots made from the old landmark places (`p_` ids, Nov 28); check_streets.py adds the
   ones with a view to geo_streets.js.
+
+## 5at. Recorded music track (Nov 29 2026, Inna)
+
+* **Nonstop Remix** (`TRACKS.nonstop`, `FILES` in zz_music.js): Inna's mp3 (45 min, 16 MB; she says it is free to use) at
+  `assets/site/music/nonstop.mp3` → live site `/music/nonstop.mp3`, streamed by an `<audio>` element only when picked
+  (not part of Auto or Shuffle; only offered on http/https, not in file:// copies). Pauses on tab switch, resumes from
+  the same spot; volume = music slider. `test/t_music_file.py` (nplib serves gamehub.test/music/*).

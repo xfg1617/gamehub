@@ -13,7 +13,7 @@
       'Pick a game. (Online play is off, so the room plays on this device.)': 'Chọn một trò chơi. (Chơi online đang tắt, nên phòng sẽ chơi trên thiết bị này.)',
       '♪ SOUND & MUSIC': '♪ ÂM THANH & NHẠC', 'Clicks, dice, cards, wins...': 'Tiếng bấm, xúc xắc, lá bài, chiến thắng...', 'Background tunes': 'Nhạc nền',
       'VOLUME': 'ÂM LƯỢNG', 'WHICH MUSIC': 'NHẠC NÀO', 'Changes with the game': 'Đổi theo trò chơi', 'All of them': 'Tất cả', 'Music is off': 'Nhạc đang tắt',
-      'Off = only on the menus': 'Tắt = chỉ phát ở menu', 'Calm': 'Êm dịu', 'Upbeat': 'Sôi động', 'Jazzy': 'Jazz', 'Sunny': 'Tươi vui',
+      'Off = only on the menus': 'Tắt = chỉ phát ở menu', 'Calm': 'Êm dịu', 'Upbeat': 'Sôi động', 'Jazzy': 'Jazz', 'Sunny': 'Tươi vui', 'Party': 'Quẩy', 
       'Harbor Lights': 'Đèn Bến Cảng', 'Arcade Morning': 'Buổi Sáng Arcade', 'Card Room': 'Phòng Bài', 'Island Breeze': 'Gió Đảo',
       'CREATE ACCOUNT': 'TẠO TÀI KHOẢN', 'Create account': 'Tạo tài khoản', 'Continue with Google': 'Tiếp tục với Google', 'or with email': 'hoặc bằng email',
       'EMAIL': 'EMAIL', 'PASSWORD': 'MẬT KHẨU', 'Other players see this name. Your email is never shown to anyone.': 'Người khác sẽ thấy tên này. Email của bạn không bao giờ hiện cho ai.',

@@ -5,6 +5,13 @@
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-11-30', id: '2026-11-30-geo',
+        en: ['Where Am I?: full-screen streets, all in 360°',
+          'The street now fills your screen on computers. The map waits in the corner and smoothly grows when you point at it.',
+          'Every place is now a full 360° view you can turn all the way round and walk along.'],
+        vi: ['Tôi Ở Đâu?: đường phố toàn màn hình, tất cả đều 360°',
+          'Trên máy tính, con đường giờ chiếm cả màn hình. Bản đồ nằm ở góc và mượt mà to lên khi bạn rê chuột vào.',
+          'Mọi địa điểm giờ đều là ảnh 360° mà bạn có thể xoay một vòng và đi dọc con đường.'] },
       { date: '2026-11-29',
         en: ['New music: Nonstop Remix',
           'A party remix is now in Sound & Music. Pick "Nonstop Remix" under Which music to play it on the menus and during games.'],

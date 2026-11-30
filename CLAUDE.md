@@ -1452,9 +1452,15 @@ folder that was handed over, so they do not exist here.)
   (Nov 28: 226 kept, 129 in 360, 97 wide, 0 upright). With ids it re-checks only those. `flat`: 1 wide / 2 square / 3 upright.
 * mly.js sends `r` (width / height) for every walk picture, `pano` only for full 360s (`full()`), walks only through
   pictures of the same kind (`kind()`), and when the saved picture has no street it tries the next 3 sequences.
-* **Layout v2** (39-geo.css, end): computers = **simple side by side** (Inna, Nov 28: "simple like before"; the corner-map
-  version was dropped): street left (fills the height), right column = map 16:10 + GUESS bar, player tags under them; checked
-  on Mac screens 1280x800 / 1440x900 / 1470x956 / 1512x982 / 1728x1117 (`shot_geo_sizes.py pano mac`); phones upright = street (40dvh)
+* **Only 360° views** (Inna, Nov 30): check_streets.py `ONLY360 = True` (looks out to ~2 km for one), mly.js's backup search
+  and saved pictures accept only `full()` 360s. 137 places (Europe 31, Asia 30, USA 26, Vietnam 20, Americas 20, Africa 5,
+  Oceania 5). Set ONLY360 False to allow wide photos again.
+* **Layout v3** (Nov 30, Inna sent a GeoGuessr-style picture: "map gets bigger when hover, extremely smooth"): computers =
+  street fills the screen, map in the bottom-right corner. The map is laid out at its BIG size (`--mapw-big`) and shrunk with
+  `transform: scale(var(--mapk))` (vars set by `sizeCorner()` in geo.js), so hover = one GPU transform animation (.55 s,
+  no redraw, pin clicks stay exact because pt() reads the live box); shrinking waits .45 s; `.geo-wrap.reveal` keeps it big.
+  GUESS = full-width button under it; the message is a pill at the top centre (`.geo-msg` fixed). Replaced the Nov 28
+  side-by-side version (v2), which was checked 1280x800 / 1440x900 / 1470x956 / 1512x982 / 1728x1117 (`shot_geo_sizes.py pano mac`); phones upright = street (40dvh)
   over map (fills the rest), nothing scrolls (`main` padding removed for this game); phones sideways = street left, map
   right. A ResizeObserver keeps the map drawn for its box. 360 band height = max(1.8 x width, 1.65 x height) (~100° across);
   flat photos `object-fit: contain`. `test/shot_geo_sizes.py [pano|flat|tall] [few]` screenshots 11 sizes and reports

@@ -88,9 +88,12 @@ def walk_len(x):
     return n
 
 
+ONLY360 = True   # Inna, Nov 30 2026: only full 360 views in the game
+
+
 def best(lat, lon):
     seen = {}
-    for d in (0.0004, 0.0008, 0.0015, 0.003, 0.006, 0.012):
+    for d in (0.0004, 0.0008, 0.0015, 0.003, 0.006, 0.012, 0.02):
         bb = f'{lon - d:.5f},{lat - d:.5f},{lon + d:.5f},{lat + d:.5f}'
         data = None
         for lim in (100, 25):
@@ -103,12 +106,12 @@ def best(lat, lon):
             if g(x) and x['id'] not in seen:
                 seen[x['id']] = x
         good = [x for x in seen.values() if shape(x) == 0]
-        if len(good) >= 3 or (seen and d >= 0.003):
+        if len(good) >= 3 or (seen and d >= 0.003 and (good or not ONLY360)):
             break
     cands = sorted(seen.values(), key=lambda x: (shape(x), metres([lon, lat], g(x))))
     tried = set()
     for x in cands:
-        if shape(x) == 9:
+        if shape(x) == 9 or (ONLY360 and shape(x) != 0):
             continue
         if x.get('sequence') in tried and len(tried) < 8:
             continue

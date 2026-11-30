@@ -183,6 +183,11 @@
       function bindMap() {
         const svg = $('geo-map'), box = $('geo-mapbox');
         const aspectNow = () => { const r = box.getBoundingClientRect(); G.aspect = r.width ? r.height / r.width : 0.62; G.view = fit(G.view); drawMap(); };
+        // computers: the corner map is drawn at its big size and shrunk with a transform (see 39-geo.css)
+        const sizeCorner = () => { const w = document.querySelector('.geo-wrap'); if (!w) return; const H = w.clientHeight || innerHeight;
+          const big = Math.round(Math.max(420, Math.min(innerWidth * 0.58, 980, (H - 130) * 1.6))), small = Math.round(Math.max(280, Math.min(innerWidth * 0.24, 420)));
+          w.style.setProperty('--mapw-big', big + 'px'); w.style.setProperty('--mapw-small', small + 'px'); w.style.setProperty('--mapk', (small / big).toFixed(4)); };
+        sizeCorner(); gOn(window, 'resize', sizeCorner);
         aspectNow(); gOn(window, 'resize', aspectNow);
         // the map box changes size with the layout (and grows when you point at it on a computer): keep the map in step
         if (window.ResizeObserver) { let last = ''; const ro = new ResizeObserver(() => { const r = box.getBoundingClientRect(), k = Math.round(r.width) + 'x' + Math.round(r.height);

@@ -2921,24 +2921,36 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
   body.in-game[data-game="geo"] .geo-wrap { height: calc(100dvh - 64px); }
 }
 @media (max-height: 500px) and (min-aspect-ratio: 1/1) { body.in-game[data-game="geo"] .geo-credit { padding-left: 100px; } }
-/* computers (Mac screens included): street left, map + GUESS + players right, everything fits the screen height */
+/* computers (Nov 30 2026, Inna: "like this, the map gets bigger when you hover, extremely smooth"): the street fills the
+   screen; the map sits in the bottom-right corner. The map is always drawn at its big size and only SHRUNK with a
+   transform (--mapk, set by geo.js), so growing is one smooth GPU animation with no redrawing; it waits a moment before
+   shrinking back, so it doesn't snap shut if the mouse slips off. GUESS sits under it, the message is a pill at the top. */
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) and (min-height: 501px) {
-  body.in-game[data-game="geo"] .geo-wrap { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto; gap: 10px 16px; height: calc(var(--av, 100vh) - 8px); min-height: 440px; }
-  body.in-game[data-game="geo"] .geo-photo { grid-row: 1 / 3; display: flex; flex-direction: column; min-height: 0; }
+  body.in-game[data-game="geo"] .geo-wrap { display: block; position: relative; height: calc(var(--av, 100vh) - 8px); min-height: 440px; }
+  body.in-game[data-game="geo"] .geo-photo { position: absolute; inset: 0; display: flex; flex-direction: column; }
   body.in-game[data-game="geo"] .geo-photo .geo-img { flex: 1; min-height: 0; height: auto; max-height: none; aspect-ratio: auto; }
-  body.in-game[data-game="geo"] .geo-side { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
-  body.in-game[data-game="geo"] .geo-mapbox { flex: 1; min-height: 0; height: auto; aspect-ratio: auto; }
-  body.in-game[data-game="geo"] .geo-tags { grid-column: 2; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-}
-@media (min-width: 900px) and (min-aspect-ratio: 1/1) and (min-height: 501px) {
-  body.in-game[data-game="geo"] .geo-wrap { grid-template-rows: auto minmax(0, 1fr); }
-  body.in-game[data-game="geo"] .geo-mapbox { flex: 0 0 auto; aspect-ratio: 16 / 10; max-height: calc(var(--av, 100vh) - 230px); }
-  body.in-game[data-game="geo"] .geo-tags { align-content: start; overflow-y: auto; min-height: 0; }
-}
-@media (min-width: 900px) and (min-aspect-ratio: 1/1) and (min-height: 501px) {
+  body.in-game[data-game="geo"] .geo-top { position: absolute; left: 0; right: 0; top: 0; z-index: 3; border: 0; background: transparent; pointer-events: none; }
+  body.in-game[data-game="geo"] .geo-top > * { pointer-events: auto; }
+  body.in-game[data-game="geo"] .geo-svz { top: 58px; }
   body.in-game[data-game="geo"] .geo-zoomhint, body.in-game[data-game="geo"] .geo-credit { padding-left: 180px; }
+  body.in-game[data-game="geo"] .geo-tags { position: absolute; left: 14px; top: 58px; z-index: 3; display: flex; flex-direction: column; gap: 6px;
+    width: 190px; max-height: calc(100% - 150px); overflow-y: auto; scrollbar-width: none; }
+  body.in-game[data-game="geo"] .geo-tags .tg-tag { background: rgba(5, 14, 24, .82); }
+  body.in-game[data-game="geo"] .geo-side { position: absolute; right: 14px; bottom: 60px; z-index: 5; width: var(--mapw-small, 340px); height: 50px;
+    display: block; pointer-events: none; }
+  body.in-game[data-game="geo"] .geo-mapbox { position: absolute; right: 0; bottom: 60px; width: var(--mapw-big, 760px); height: auto; aspect-ratio: 16 / 10;
+    transform-origin: 100% 100%; transform: scale(var(--mapk, .45)); will-change: transform; pointer-events: auto;
+    transition: transform .55s cubic-bezier(.22, 1, .36, 1) .45s; box-shadow: 0 8px 0 var(--ink); }
+  body.in-game[data-game="geo"] .geo-side:hover .geo-mapbox, body.in-game[data-game="geo"] .geo-wrap.reveal .geo-mapbox {
+    transform: scale(1); transition-delay: 0s; }
+  body.in-game[data-game="geo"] .geo-act { position: absolute; left: 0; right: 0; bottom: 0; padding: 0; background: none; border: 0; box-shadow: none; pointer-events: auto; }
+  body.in-game[data-game="geo"] .geo-act #geo-go { width: 100%; height: 46px; }
+  body.in-game[data-game="geo"] .geo-msg { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 6; max-width: min(760px, 56vw);
+    background: rgba(5, 14, 24, .9); border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); padding: 6px 14px; font-size: 14px; text-align: center; }
+  body.in-game[data-game="geo"] .geo-msg:empty { display: none; }
+  body.in-game[data-game="geo"] .geo-walk { bottom: 64px; }
 }
+@media (prefers-reduced-motion: reduce) { body.in-game[data-game="geo"] .geo-mapbox { transition-duration: .01s; } }
     /* ===== Thirteen / Tiến Lên (thirteen.js) ===== */
     .th-center { display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 120px; justify-content: center; }
     .th-played { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
@@ -15519,6 +15531,11 @@ window.CASE_DEFS.push((face) => {
       function bindMap() {
         const svg = $('geo-map'), box = $('geo-mapbox');
         const aspectNow = () => { const r = box.getBoundingClientRect(); G.aspect = r.width ? r.height / r.width : 0.62; G.view = fit(G.view); drawMap(); };
+        // computers: the corner map is drawn at its big size and shrunk with a transform (see 39-geo.css)
+        const sizeCorner = () => { const w = document.querySelector('.geo-wrap'); if (!w) return; const H = w.clientHeight || innerHeight;
+          const big = Math.round(Math.max(420, Math.min(innerWidth * 0.58, 980, (H - 130) * 1.6))), small = Math.round(Math.max(280, Math.min(innerWidth * 0.24, 420)));
+          w.style.setProperty('--mapw-big', big + 'px'); w.style.setProperty('--mapw-small', small + 'px'); w.style.setProperty('--mapk', (small / big).toFixed(4)); };
+        sizeCorner(); gOn(window, 'resize', sizeCorner);
         aspectNow(); gOn(window, 'resize', aspectNow);
         // the map box changes size with the layout (and grows when you point at it on a computer): keep the map in step
         if (window.ResizeObserver) { let last = ''; const ro = new ResizeObserver(() => { const r = box.getBoundingClientRect(), k = Math.round(r.width) + 'x' + Math.round(r.height);

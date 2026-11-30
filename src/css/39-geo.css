@@ -128,3 +128,7 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
 /* dragging the map never selects the names on it */
 .geo-map, .geo-map * { user-select: none; -webkit-user-select: none; }
 .geo-mapbox { -webkit-user-select: none; user-select: none; }
+
+/* the map slides / scales as one picture while you move it (geo.js quickView): show what lies beyond its edge meanwhile */
+.geo-map { overflow: visible; will-change: transform; }
+.geo-sv { will-change: background-position; }

@@ -1465,6 +1465,11 @@ folder that was handed over, so they do not exist here.)
   states from 9); each street starts zoomed all the way out (`zMin`: never past the picture's top / bottom, at most 180°
   across; `G.look.out`); the map shrinks the moment the pointer leaves (no wait, .2 s); faster loading: the host asks for the
   next two streets ahead, `warm()` starts downloading each picture as soon as it is known, the walk calls wait at most 4 s.
+* **Touch screens smoother** (Nov 30, Inna): while the map is dragged / pinched / wheel-zoomed, `quickView()` only moves the
+  already-drawn map with a CSS transform (from `G.drawn` = the view it was drawn at; `.geo-map { overflow: visible }` shows
+  what lies past the edge); `drawMap()` runs once 140 ms after it stops (`settle()` on the next touch). Pinch keeps the world
+  point between the fingers in place. Street view: two-finger pinch zooms; full-size pictures are skipped on touch screens
+  (too heavy to decode). `test/t_geo_pinch.py` (synthetic touch: 7x zoom, steady 16.7 ms frames).
 * **More places** (Nov 30, Inna): `tools/geo/add_cities.py` searches around every map city not used yet
   (`cities_countries.json` = GEO_CITIES + country from Natural Earth shapes): centre, 8 points at 3 km, 8 at 7 km; keeps
   spots that pass check_streets' test, 3 per tier-1 city, 2 per tier-2, 1 otherwise, >= 1.5 km apart, at the picture's own

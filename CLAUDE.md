@@ -1452,6 +1452,14 @@ folder that was handed over, so they do not exist here.)
   (Nov 28: 226 kept, 129 in 360, 97 wide, 0 upright). With ids it re-checks only those. `flat`: 1 wide / 2 square / 3 upright.
 * mly.js sends `r` (width / height) for every walk picture, `pano` only for full 360s (`full()`), walks only through
   pictures of the same kind (`kind()`), and when the saved picture has no street it tries the next 3 sequences.
+* **Nov 30 round 2 (Inna: "hover more responsive, less laggy; a map that fills the whole box; better quality; some pics
+  way too zoomed in")**: the map's coastlines / countries / borders are built once per map (`svg._map`, strokes with
+  `vector-effect: non-scaling-stroke`), only names + pins are redrawn; dragging / zooming changes just the viewBox
+  (`quickView`, full redraw 120 ms after it stops). `fit()` never shows past the poles (y 4..172) or the world's edges, so
+  the map always fills its box (taller boxes pan sideways; world view starts centred on lon 10). Hover grows in .22 s, shrinks
+  .3 s after a .3 s wait. Sharper streets: mly.js sends `o` = thumb_original_url (4096-5760 px wide); `sharpen()` swaps it
+  in after it loads when the 2048 copy would look soft. 360 framing `bandH()`: ~110° across, up to 140° on wide short boxes
+  (at least ~55-60° top to bottom), never over ~110° top to bottom; − zooms out below the start (`zMin`).
 * **Only 360° views** (Inna, Nov 30): check_streets.py `ONLY360 = True` (looks out to ~2 km for one), mly.js's backup search
   and saved pictures accept only `full()` 360s. 137 places (Europe 31, Asia 30, USA 26, Vietnam 20, Americas 20, Africa 5,
   Oceania 5). Set ONLY360 False to allow wide photos again.

@@ -7,7 +7,7 @@
 // Mapillary picture links expire after a while, so they are fetched when a round starts, never stored in the page.
 const OK_HOSTS = /(^|\.)gamehub\.us\.com$|(^|\.)gamehub-8w2\.pages\.dev$|^localhost$/;
 const API = 'https://graph.mapillary.com';
-const F = 'id,is_pano,camera_type,width,height,thumb_2048_url,computed_compass_angle,compass_angle,sequence,creator,computed_geometry,geometry';
+const F = 'id,is_pano,camera_type,width,height,thumb_2048_url,thumb_original_url,computed_compass_angle,compass_angle,sequence,creator,computed_geometry,geometry';
 const json = (o, status = 200, cache = 0) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': cache ? `public, max-age=${cache}` : 'no-store' } });
 
 // a full 360 picture (one wide image all the way round, twice as wide as tall); other "panoramas" don't wrap round
@@ -94,7 +94,7 @@ export async function onRequestGet({ request, env }) {
         return out; };
       const back = keep(-1).reverse(), fwd = keep(1), ids = back.concat(fwd);
       if (ids.length) {
-        const d = await within(get(`/images?image_ids=${ids.join(',')}&fields=id,is_pano,camera_type,width,height,thumb_2048_url,computed_compass_angle,compass_angle`), 7000, null);
+        const d = await within(get(`/images?image_ids=${ids.join(',')}&fields=id,is_pano,camera_type,width,height,thumb_2048_url,thumb_original_url,computed_compass_angle,compass_angle`), 7000, null);
         // only pictures of the same kind, so walking never jumps from a 360 view to a flat photo (or a sideways one)
         const by = {}; ((d && d.data) || []).forEach((x) => { if (x.thumb_2048_url && kind(x) === kind(pick)) by[x.id] = x; });
         walk = back.map((i) => by[i]).filter(Boolean).concat([pick], fwd.map((i) => by[i]).filter(Boolean));
@@ -122,7 +122,8 @@ export async function onRequestGet({ request, env }) {
     }
     if (!pick) { const res = json({ ok: 0, why: 'none' }, 200, 120); await cache.put(ck, res.clone()); return res; }
     const view = (x) => ({ id: x.id, u: x.thumb_2048_url, h: Math.round(+(x.computed_compass_angle != null ? x.computed_compass_angle : x.compass_angle) || 0),
-      r: x.width && x.height ? +(x.width / x.height).toFixed(3) : 0 });   // r = width / height (shape of the picture)
+      r: x.width && x.height ? +(x.width / x.height).toFixed(3) : 0,
+      o: x.thumb_original_url && x.width > 2048 ? x.thumb_original_url : '' });   // the full-size picture (sharper on big screens)   // r = width / height (shape of the picture)
     const res = json({ ok: 1, pano: full(pick), by: (pick.creator && pick.creator.username) || '', walk: walk.map(view), at: walk.indexOf(pick) }, 200, 1800);
     await cache.put(ck, res.clone());
     return res;

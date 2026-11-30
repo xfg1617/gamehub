@@ -2959,6 +2959,49 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
 /* the map slides / scales as one picture while you move it (geo.js quickView): show what lies beyond its edge meanwhile */
 .geo-map { overflow: visible; will-change: transform; }
 .geo-sv { will-change: background-position; }
+/* the map never draws outside its own box (Nov 30: on phones it spilled over the street while being moved) */
+.geo-mapbox { overflow: hidden; contain: paint; }
+
+/* ---------- phones v2 (Nov 30 2026, Inna: "phone looks bad, fix proportions") ----------
+   the street gets more room and no thick frame (round + clock sit on the picture, the credit is a thin line on it), the
+   map fills the middle, GUESS and the hint share one slim bar, and the players are a slim row that clears the chat buttons */
+@media (max-aspect-ratio: 1/1), (max-width: 899px) and (min-height: 501px) {
+  body.in-game[data-game="geo"] .geo-wrap { gap: 6px; padding-bottom: 56px; }
+  body.in-game[data-game="geo"] .geo-photo { position: relative; border-width: 3px; box-shadow: 0 4px 0 var(--ink); }
+  body.in-game[data-game="geo"] .geo-top { position: absolute; left: 0; right: 0; top: 0; z-index: 3; border: 0; background: transparent; padding: 6px; pointer-events: none; }
+  body.in-game[data-game="geo"] .geo-top > * { pointer-events: auto; }
+  body.in-game[data-game="geo"] .geo-pill { font-size: 16px; padding: 0 8px 1px; }
+  body.in-game[data-game="geo"] .geo-photo .geo-img { height: 45dvh; }
+  body.in-game[data-game="geo"] .geo-svz { top: 40px; right: 6px; gap: 4px; }
+  body.in-game[data-game="geo"] .geo-svz button { width: 30px; height: 30px; font-size: 16px; }
+  body.in-game[data-game="geo"] .geo-credit { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; font-size: 9.5px; padding: 2px 8px;
+    background: rgba(5, 14, 24, .6); color: #C9D8E8; }
+  body.in-game[data-game="geo"] .geo-walk { bottom: 22px; }
+  body.in-game[data-game="geo"] .geo-mapbox { flex: 1 1 auto; min-height: 150px; border-width: 3px; }
+  body.in-game[data-game="geo"] .geo-zbtns { right: 6px; top: 6px; gap: 4px; }
+  body.in-game[data-game="geo"] .geo-zbtns button { width: 30px; height: 30px; font-size: 16px; }
+  body.in-game[data-game="geo"] .geo-act { padding: 4px 6px 4px 10px; gap: 8px; border-width: 3px; }
+  body.in-game[data-game="geo"] .geo-msg { font-size: 12px; line-height: 1.25; }
+  body.in-game[data-game="geo"] #geo-go { padding: 8px 14px; font-size: 13px; }
+  body.in-game[data-game="geo"] .geo-tags { gap: 5px; }
+  body.in-game[data-game="geo"] .geo-tags .geo-tag { flex: 0 0 auto; }
+  body.in-game[data-game="geo"] .geo-tags .tg-tag { padding: 3px 9px 3px 4px; gap: 6px; min-height: 0; border-left-width: 4px; }
+  body.in-game[data-game="geo"] .geo-tags .tg-av { width: 24px; height: 24px; font-size: 14px; }
+  body.in-game[data-game="geo"] .geo-tags .tg-txt b { font-size: 11px; line-height: 1.1; }
+  body.in-game[data-game="geo"] .geo-tags .tg-txt small { font-size: 10px; line-height: 1.1; white-space: nowrap; }
+}
+@media (max-aspect-ratio: 1/1), (max-width: 899px) and (min-height: 501px) {
+  body.in-game[data-game="geo"] .geo-photo .geo-img { height: clamp(190px, calc(100dvh - 420px), 47dvh); }
+}
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  body.in-game[data-game="geo"] .geo-photo { position: relative; }
+  body.in-game[data-game="geo"] .geo-top { position: absolute; left: 0; right: 0; top: 0; z-index: 3; border: 0; background: transparent; padding: 6px; pointer-events: none; }
+  body.in-game[data-game="geo"] .geo-top > * { pointer-events: auto; }
+  body.in-game[data-game="geo"] .geo-pill { font-size: 15px; padding: 0 8px 1px; }
+  body.in-game[data-game="geo"] .geo-svz { top: 38px; }
+  body.in-game[data-game="geo"] .geo-credit { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; font-size: 9px; padding: 2px 8px 2px 120px; background: rgba(5, 14, 24, .6); }
+  body.in-game[data-game="geo"] .geo-walk { bottom: 22px; left: auto; right: 12px; transform: none; }
+}
     /* ===== Thirteen / Tiến Lên (thirteen.js) ===== */
     .th-center { display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 120px; justify-content: center; }
     .th-played { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }

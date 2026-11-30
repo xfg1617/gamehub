@@ -390,7 +390,7 @@
         let w = Math.max(maxx - minx + pad * 2, (maxy - miny + pad * 2) / G.aspect, 10);
         G.view = fit([(minx + maxx) / 2 - w / 2, (miny + maxy) / 2 - (w * G.aspect) / 2, w, w * G.aspect]);
         $('geo-mapbox').classList.add('reveal'); drawMap(); $('geo-credit').innerHTML = creditHTML(p, true);
-        const mine = res[G.me], name = `<b>${esc(p.name)}</b>, ${esc(T(p.country, COUNTRY_VI[p.country] || p.country))}`;
+        const mine = res[G.me], name = `<b>${esc(p.name)}</b>, ${esc(T(p.country, COUNTRY_VI[p.country] || (window.GEO_VI && GEO_VI[p.country]) || p.country))}`;
         $('geo-msg').innerHTML = mine.d == null ? `${T("Time's up! It was", 'Hết giờ! Đây là')} ${name}.` : `${T('It was', 'Đây là')} ${name}. ${T('You were', 'Bạn cách')} <b>${fmtKm(mine.d)}</b> ${T('away', '')}: <b class="text-amber">+${mine.pts.toLocaleString('en-US')}</b>`;
         go.disabled = true; go.textContent = T('NEXT STREET...', 'ĐƯỜNG TIẾP...');
         SFX.play(mine.pts >= 4000 ? 'win' : mine.pts >= 1500 ? 'coin' : 'wrong');

@@ -1460,6 +1460,11 @@ folder that was handed over, so they do not exist here.)
   .3 s after a .3 s wait. Sharper streets: mly.js sends `o` = thumb_original_url (4096-5760 px wide); `sharpen()` swaps it
   in after it loads when the 2048 copy would look soft. 360 framing `bandH()`: ~110° across, up to 140° on wide short boxes
   (at least ~55-60° top to bottom), never over ~110° top to bottom; − zooms out below the start (`zMin`).
+* **Nov 30 round 3 (Inna)**: dragging the map never selects names (`user-select: none` + preventDefault on pointerdown);
+  fewer names at once (countries when size x pixels-per-degree >= 70, seas tiers at 0 / 7 / 14 ppd, cities 6 / 12 / 24,
+  states from 9); each street starts zoomed all the way out (`zMin`: never past the picture's top / bottom, at most 180°
+  across; `G.look.out`); the map shrinks the moment the pointer leaves (no wait, .2 s); faster loading: the host asks for the
+  next two streets ahead, `warm()` starts downloading each picture as soon as it is known, the walk calls wait at most 4 s.
 * **Only 360° views** (Inna, Nov 30): check_streets.py `ONLY360 = True` (looks out to ~2 km for one), mly.js's backup search
   and saved pictures accept only `full()` 360s. 137 places (Europe 31, Asia 30, USA 26, Vietnam 20, Americas 20, Africa 5,
   Oceania 5). Set ONLY360 False to allow wide photos again.

@@ -84,7 +84,7 @@ export async function onRequestGet({ request, env }) {
   // the street: the other pictures of the same drive / walk, in order, at least ~10 m apart, up to 5 each way
   const walkFor = async (pick) => {
     let walk = [pick];
-    const sq = pick.sequence && await within(get(`/images?sequence_ids=${encodeURIComponent(pick.sequence)}&fields=id,captured_at,computed_geometry,geometry`), 7000, null);
+    const sq = pick.sequence && await within(get(`/images?sequence_ids=${encodeURIComponent(pick.sequence)}&fields=id,captured_at,computed_geometry,geometry`), 4000, null);
     const seq = ((sq && sq.data) || []).filter(geom);
     seq.sort((a, b) => (a.captured_at || 0) - (b.captured_at || 0) || (a.id < b.id ? -1 : 1));
     const at = seq.findIndex((x) => x.id === pick.id);
@@ -94,7 +94,7 @@ export async function onRequestGet({ request, env }) {
         return out; };
       const back = keep(-1).reverse(), fwd = keep(1), ids = back.concat(fwd);
       if (ids.length) {
-        const d = await within(get(`/images?image_ids=${ids.join(',')}&fields=id,is_pano,camera_type,width,height,thumb_2048_url,thumb_original_url,computed_compass_angle,compass_angle`), 7000, null);
+        const d = await within(get(`/images?image_ids=${ids.join(',')}&fields=id,is_pano,camera_type,width,height,thumb_2048_url,thumb_original_url,computed_compass_angle,compass_angle`), 4000, null);
         // only pictures of the same kind, so walking never jumps from a 360 view to a flat photo (or a sideways one)
         const by = {}; ((d && d.data) || []).forEach((x) => { if (x.thumb_2048_url && kind(x) === kind(pick)) by[x.id] = x; });
         walk = back.map((i) => by[i]).filter(Boolean).concat([pick], fwd.map((i) => by[i]).filter(Boolean));

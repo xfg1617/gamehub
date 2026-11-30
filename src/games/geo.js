@@ -42,13 +42,14 @@
       async function fetchSV(p, seed) {
         try {
           if (window.__mlyAPI) { const j = await window.__mlyAPI(p, seed); return j && j.ok && j.walk && j.walk.length ? j : null; }
+          const warm = (j) => { try { const w = j.walk[j.at || 0]; if (w) { new Image().src = w.u; } } catch (e) {} return j; };   // start downloading the picture now
           if (!/^https?:$/.test(location.protocol)) return null;
           const ctl = new AbortController(), t = gTimeout(() => ctl.abort(), 45000);
           const r = await fetch(`/api/mly?lat=${p.lat}&lon=${p.lon}&seed=${seed}${p.img ? '&img=' + p.img : ''}`, { signal: ctl.signal });
           gClear(t); const j = await r.json();
           if (!j || !j.ok) { G && (G.svWhy = (j && j.why) || ('http ' + r.status)); try { console.warn('street view:', j); } catch (e) {} }
-          return j && j.ok && j.walk && j.walk.length ? { ok: 1, pano: !!j.pano, by: String(j.by || '').slice(0, 40), at: Math.max(0, Math.min(j.walk.length - 1, +j.at || 0)),
-            walk: j.walk.slice(0, 11).map((w) => ({ id: String(w.id), u: String(w.u), h: +w.h || 0, r: +w.r || 0, o: /^https:/.test(w.o || '') ? String(w.o) : '' })) } : null;
+          return j && j.ok && j.walk && j.walk.length ? warm({ ok: 1, pano: !!j.pano, by: String(j.by || '').slice(0, 40), at: Math.max(0, Math.min(j.walk.length - 1, +j.at || 0)),
+            walk: j.walk.slice(0, 11).map((w) => ({ id: String(w.id), u: String(w.u), h: +w.h || 0, r: +w.r || 0, o: /^https:/.test(w.o || '') ? String(w.o) : '' })) }) : null;
         } catch (e) { if (G) G.svWhy = e && e.name === 'AbortError' ? 'slow' : 'net'; return null; }
       }
       // a computer player's guess: the real spot plus an error that depends on its level
@@ -125,11 +126,11 @@
         const M = mapData(), items = [], x0 = v[0], x1 = v[0] + v[2], y0 = v[1], y1 = v[1] + v[3];
         const cname = (n) => (vi() && window.GEO_VI && GEO_VI[n]) || (window.GEO_SHORT && GEO_SHORT[n]) || n;
         // countries: bigger ones first, a name only when the country is big enough on screen
-        M.labels.forEach(([n, x, y, size]) => { if (size * ppd < 34) return; const px = Math.max(9, Math.min(15, 8 + (size * ppd) / 36));
+        M.labels.forEach(([n, x, y, size]) => { if (size * ppd < 70) return; const px = Math.max(9, Math.min(15, 8 + (size * ppd) / 36));
           items.push({ t: cname(n).toUpperCase(), x, y, px, cls: 'c', pri: 1000 + size }); });
-        (window.GEO_SEAS || []).forEach(([en, vn, lat, lon, tier]) => { if (ppd < [0, 2.4, 5][tier]) return; items.push({ t: vi() ? vn : en, x: lon + 180, y: 90 - lat, px: tier ? 11 : 13, cls: 's', pri: 900 - tier * 10 }); });
-        if (ppd >= 6) M.slabels.forEach(([n, x, y, ab, size]) => { const full = size * ppd >= 46; if (!full && !(ab && ppd >= 12)) return; items.push({ t: full ? n : ab, x, y, px: 10, cls: 'st', pri: 500 + size }); });
-        (window.GEO_CITIES || []).forEach(([n, lat, lon, tier]) => { if (ppd < [0, 2.6, 6.5, 15][tier]) return; items.push({ t: n, x: lon + 180, y: 90 - lat, px: tier === 1 ? 11 : 10, cls: 'ct', pri: 800 - tier * 100, dot: 1 }); });
+        (window.GEO_SEAS || []).forEach(([en, vn, lat, lon, tier]) => { if (ppd < [0, 7, 14][tier]) return; items.push({ t: vi() ? vn : en, x: lon + 180, y: 90 - lat, px: tier ? 11 : 13, cls: 's', pri: 900 - tier * 10 }); });
+        if (ppd >= 9) M.slabels.forEach(([n, x, y, ab, size]) => { const full = size * ppd >= 46; if (!full && !(ab && ppd >= 12)) return; items.push({ t: full ? n : ab, x, y, px: 10, cls: 'st', pri: 500 + size }); });
+        (window.GEO_CITIES || []).forEach(([n, lat, lon, tier]) => { if (ppd < [0, 6, 12, 24][tier]) return; items.push({ t: n, x: lon + 180, y: 90 - lat, px: tier === 1 ? 11 : 10, cls: 'ct', pri: 800 - tier * 100, dot: 1 }); });
         items.sort((a, b) => b.pri - a.pri);
         const placed = [], out = [];
         for (const it of items) {
@@ -208,7 +209,7 @@
           if (k !== last && G) { last = k; aspectNow(); } }); ro.observe(box); G.ro = ro; }
         const pt = (e) => { const r = svg.getBoundingClientRect(), v = G.view; return [v[0] + ((e.clientX - r.left) / r.width) * v[2], v[1] + ((e.clientY - r.top) / r.height) * v[3]]; };
         const ptrs = new Map(); let down = null, pinch = null;
-        gOn(svg, 'pointerdown', (e) => { if (!G) return; svg.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+        gOn(svg, 'pointerdown', (e) => { if (!G) return; e.preventDefault(); svg.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
           if (ptrs.size === 1) down = { x: e.clientX, y: e.clientY, v: G.view.slice(), moved: false };
           else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), v: G.view.slice() }; down = null; } });
         gOn(svg, 'pointermove', (e) => { if (!G || !ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
@@ -276,7 +277,8 @@
       // on wide, short boxes (computers) it shows more, up to 140° across, so you always see at least ~60° top to bottom;
       // on tall boxes (phones) never more than ~110° top to bottom
       const bandH = (r) => { let bh = 1.636 * r.width; if (bh > 3 * r.height) bh = Math.max(3 * r.height, 1.286 * r.width); return Math.max(bh, 1.636 * r.height); };
-      const zMin = () => { const r = $('geo-sv').getBoundingClientRect(); return r.height ? Math.min(1, Math.max(0.6, (r.height * 1.05) / bandH(r))) : 1; };
+      const zMin = () => { const r = $('geo-sv').getBoundingClientRect(); if (!r.height) return 1; const bh = bandH(r), bw = bh * 2;
+        return Math.min(1, Math.max((r.height * 1.02) / bh, (r.width * 2) / bw)); };   // never past the top / bottom, at most 180° across
       function zoomSV(f) { if (!G || !G.sv) return; G.look.z = Math.max(zMin(), Math.min(3.2, G.look.z * f)); paintSV(); }   // − can zoom out further than the start
       function step(d) {
         if (!G || !G.sv) return; const n = G.svAt + d; if (n < 0 || n >= G.sv.walk.length) return;
@@ -284,6 +286,7 @@
       }
       function showSV() {
         const sv = G.sv, w = sv.walk[G.svAt], img = $('geo-pic'), el = $('geo-sv');
+        if (sv.pano && G.look.out) { el.hidden = false; G.look.z = zMin(); G.look.out = false; }   // each street starts zoomed all the way out
         if (sv.pano) { img.style.display = 'none'; el.hidden = false; el.style.backgroundImage = `url("${w.u.replace(/"/g, '%22')}")`; paintSV(); sharpen(w, G.svAt); }
         else { el.hidden = true; img.style.display = ''; img.classList.remove('bad'); img.classList.toggle('tall', (w.r || 1.5) < 1); img.src = w.u; }
         $('geo-walk').hidden = sv.walk.length < 2; $('geo-svz').hidden = !sv.pano;
@@ -295,7 +298,7 @@
       // loads in the background and replaces it (same spot, so nothing jumps)
       function sharpen(w, at) {
         if (!w.o) return; const el = $('geo-sv'), r = el.getBoundingClientRect();
-        if (bandH(r) * (window.devicePixelRatio || 1) < 1100 && !w.big) return;   // the 2048 copy is already sharp enough here
+        if (bandH(r) * G.look.z * (window.devicePixelRatio || 1) < 1100 && !w.big) return;   // the 2048 copy is already sharp enough here
         const im = new Image(); im.onload = () => { w.big = 1; if (G && G.sv && G.sv.walk[G.svAt] === w && G.svAt === at) el.style.backgroundImage = `url("${w.o.replace(/"/g, '%22')}")`; }; im.src = w.o;
       }
       function paintSV() {
@@ -339,7 +342,7 @@
         const ask = (q, seed) => { if (q && !(q.id in G.svp)) G.svp[q.id] = fetchSV(q, seed); return q ? G.svp[q.id] : Promise.resolve(null); };
         let v = null, alt = null;
         if (S.isHost && !NP.catchup) {
-          ask(G.places[G.ri + 1], G.seeds[G.ri + 1]);   // the next street loads while this one does
+          for (let k = 1; k <= 2; k++) ask(G.places[G.ri + k], G.seeds[G.ri + k]);   // the next two streets load while this one does
           v = await ask(p, G.seeds[G.ri]);
           if (!v && G.spare.length) {   // ask three spare streets at once and take the first that answers
             const qs = G.spare.splice(0, 3), got = await Promise.all(qs.map((q) => ask(q, 0)));
@@ -351,7 +354,7 @@
         if (!G || G.tok !== t) throw ABORT;
         if (a.alt) { const q = (window.GEO_STREETS || []).find((x) => x.id === a.alt); if (q) { p = G.places[G.ri] = q; G.spare = G.spare.filter((x) => x.id !== q.id); } }
         $('geo-wait').hidden = true;
-        if (a.v && a.v.walk && a.v.walk.length) { G.sv = a.v; G.svAt = a.v.at || 0; G.look = { yaw: a.v.walk[G.svAt].h || 0, pitch: 0, z: 1 }; }
+        if (a.v && a.v.walk && a.v.walk.length) { G.sv = a.v; G.svAt = a.v.at || 0; G.look = { yaw: a.v.walk[G.svAt].h || 0, pitch: 0, z: 1, out: true }; }
         G.open = true;
         img.classList.remove('bad'); img.onerror = () => img.classList.add('bad');
         if (G.sv) showSV(); else { $('geo-wait').hidden = false; $('geo-wait').innerHTML = esc(T("THIS STREET DIDN'T LOAD", 'KHÔNG TẢI ĐƯỢC ĐƯỜNG PHỐ')) + (G.svWhy ? `<small style="display:block;font-size:12px;opacity:.7;margin-top:6px">(${esc(G.svWhy)})</small>` : ''); }

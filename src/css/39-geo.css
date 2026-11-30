@@ -113,7 +113,7 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
     display: block; pointer-events: none; }
   body.in-game[data-game="geo"] .geo-mapbox { position: absolute; right: 0; bottom: 60px; width: var(--mapw-big, 760px); height: auto; aspect-ratio: 16 / 10;
     transform-origin: 100% 100%; transform: scale(var(--mapk, .45)); will-change: transform; pointer-events: auto;
-    transition: transform .3s cubic-bezier(.2, .9, .3, 1) .3s; box-shadow: 0 8px 0 var(--ink); contain: layout paint; }
+    transition: transform .2s cubic-bezier(.2, .9, .3, 1) 0s; box-shadow: 0 8px 0 var(--ink); contain: layout paint; }   /* shrinks as soon as the pointer leaves */
   body.in-game[data-game="geo"] .geo-side:hover .geo-mapbox, body.in-game[data-game="geo"] .geo-wrap.reveal .geo-mapbox {
     transform: scale(1); transition-duration: .22s; transition-delay: 0s; }
   body.in-game[data-game="geo"] .geo-act { position: absolute; left: 0; right: 0; bottom: 0; padding: 0; background: none; border: 0; box-shadow: none; pointer-events: auto; }
@@ -124,3 +124,7 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
   body.in-game[data-game="geo"] .geo-walk { bottom: 64px; }
 }
 @media (prefers-reduced-motion: reduce) { body.in-game[data-game="geo"] .geo-mapbox { transition-duration: .01s; } }
+
+/* dragging the map never selects the names on it */
+.geo-map, .geo-map * { user-select: none; -webkit-user-select: none; }
+.geo-mapbox { -webkit-user-select: none; user-select: none; }

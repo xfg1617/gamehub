@@ -1465,6 +1465,11 @@ folder that was handed over, so they do not exist here.)
   states from 9); each street starts zoomed all the way out (`zMin`: never past the picture's top / bottom, at most 180°
   across; `G.look.out`); the map shrinks the moment the pointer leaves (no wait, .2 s); faster loading: the host asks for the
   next two streets ahead, `warm()` starts downloading each picture as soon as it is known, the walk calls wait at most 4 s.
+* **More places** (Nov 30, Inna): `tools/geo/add_cities.py` searches around every map city not used yet
+  (`cities_countries.json` = GEO_CITIES + country from Natural Earth shapes): centre, 8 points at 3 km, 8 at 7 km; keeps
+  spots that pass check_streets' test, 3 per tier-1 city, 2 per tier-2, 1 otherwise, >= 1.5 km apart, at the picture's own
+  position; appends to streets.py (`c_` ids). Then `check_streets.py <ids>`. Nov 30: +113 -> 250 places (Europe 58, USA 48,
+  Americas 46, Asia 44, Vietnam 29, Africa 15, Oceania 10). Country names in Vietnamese fall back to `GEO_VI`.
 * **Only 360° views** (Inna, Nov 30): check_streets.py `ONLY360 = True` (looks out to ~2 km for one), mly.js's backup search
   and saved pictures accept only `full()` 360s. 137 places (Europe 31, Asia 30, USA 26, Vietnam 20, Americas 20, Africa 5,
   Oceania 5). Set ONLY360 False to allow wide photos again.

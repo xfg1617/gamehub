@@ -145,7 +145,39 @@
           ${room.items.map((it, i) => [it, i]).sort((a, b) => (FLAT.includes(b[0].k) ? 1 : 0) - (FLAT.includes(a[0].k) ? 1 : 0)).map(([it, i]) => `<g class="cf-it ${looked[i] ? 'looked' : ''}" data-item="${i}">${it.tilt ? `<g transform="rotate(${it.tilt} ${it.x + it.w / 2} ${it.y + it.h / 2})">` : ''}${((G.C.ART && G.C.ART[it.k]) || ART[it.k] || ART.shelfbox)(it.x, it.y, it.w, it.h, it)}${it.tilt ? '</g>' : ''}${opt.uv && it.uv && !/^Nothing/.test(it.uv) ? Array.from({ length: 5 }, (_, j) => `<circle class="uvg" cx="${it.x + it.w * (0.2 + ((j * 37) % 60) / 100)}" cy="${it.y + it.h * (0.25 + ((j * 53) % 50) / 100)}" r="${5 + (j % 3) * 3}"/>`).join('') : ''}<rect class="hit" x="${it.x - 6}" y="${it.y - 6}" width="${it.w + 12}" height="${it.h + 12}"/>${looked[i] && !opt.before ? `<g transform="translate(${it.x + it.w - 4},${it.y - 4})"><rect x="-9" y="-9" width="18" height="18" fill="#F7F4EC" stroke="${INK}" stroke-width="2"/><path d="M-5,0 l3,4 l6,-8" stroke="${INK}" stroke-width="2.5" fill="none"/></g>` : ''}</g>`).join('')}</svg>`;
       }
       const LT = (en, vi) => (typeof LANG !== 'undefined' && LANG.code === 'vi' && vi ? vi : en);
-      const cases = () => { if (!CASES) CASES = (window.CASE_DEFS || []).map((f) => f(face, LT, { R, INK })); return CASES; };
+      // older cases were written in English only: their Vietnamese lives in case_vi.js (window.CASE_VI[id], English -> Vietnamese,
+      // times "9:20 pm" as {T}, 4-digit numbers as {N}); in Vietnamese every string of the case is swapped, times become 21:20
+      const VI_SKIP = { art: 1, col: 1, wall: 1, floor: 1, fl: 1, k: 1, look: 1, icon: 1, id: 1, culprit: 1, variant: 1, S: 1, KEY: 1, who: 1, code: 1 };
+      const VI_NOFN = { ART: 1, BG: 1, check: 1, make: 1 };
+      function viCase(c, dict) {
+        const TIME = /\b(\d{1,2}):(\d\d) ?(am|pm)\b/gi, NUM = /\b\d{4}\b/g;
+        const h24 = (h, m, ap) => ((+h % 12) + (/pm/i.test(ap) ? 12 : 0)) + ':' + m;
+        const tr = (s) => {
+          if (s.length < 2) return s;
+          const ts = [], ns = [];
+          const k = s.replace(TIME, (x, h, m, ap) => { ts.push(h24(h, m, ap)); return '{T}'; }).replace(NUM, (x) => { ns.push(x); return '{N}'; });
+          const v = dict[k];
+          if (v == null) return s.charAt(0) === '<' ? s : s.replace(TIME, (x, h, m, ap) => h24(h, m, ap));
+          let i = 0, j = 0;
+          return v.replace(/\{T\}/g, () => ts[i++] || '').replace(/\{N\}/g, () => ns[j++] || '');
+        };
+        const deep = (o, key) => {
+          if (typeof o === 'string') return VI_SKIP[key] ? o : tr(o);
+          if (typeof o === 'function') return VI_NOFN[key] ? o : key === 'who' ? (n) => tr(o('NAME')).replace('NAME', n) : function () { return deep(o.apply(this, arguments), ''); };
+          if (Array.isArray(o)) return o.map((x) => deep(x, key));
+          if (o && typeof o === 'object') { const r = {}; for (const kk in o) r[kk] = deep(o[kk], kk); return r; }
+          return o;
+        };
+        const vt = (x) => Object.assign(x, x.titleVi ? { title: x.titleVi } : {});
+        return c.make ? vt(Object.assign({}, c, { make: (cfg) => vt(deep(c.make(cfg))) })) : vt(deep(c));
+      }
+      const cases = () => {
+        if (!CASES) CASES = (window.CASE_DEFS || []).map((f) => {
+          const c = f(face, LT, { R, INK }), d = window.CASE_VI && window.CASE_VI[c.id];
+          return d && typeof LANG !== 'undefined' && LANG.code === 'vi' ? viCase(c, d) : c;
+        });
+        return CASES;
+      };
       // switching language mid-case: rebuild the same case (same version) in the new language; all progress is kept by id
       document.addEventListener('ps-lang', () => {
         CASES = null; if (!G || !G.C) return;

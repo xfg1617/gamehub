@@ -1537,3 +1537,16 @@ folder that was handed over, so they do not exist here.)
   `strongFrame`, `check()` (fairness). Figures can carry `L` (torch) and `G` (red bundle).
 * Tests: `test/t_case3_fair.py` (all versions, EN + VI), `test/t_case3.py` (chapters, slow lab, locks, save + continue,
   Vietnamese mid-game, solve, phone width).
+
+## 5aw. Case Files: every case in Vietnamese (Dec 2 2026, Inna: "make vietnamese available for all cases")
+
+* The older cases (The Harbor Pearl, The Night Gallery) stay written in English; their Vietnamese is in
+  `tools/cases/vi_harbor.txt` / `vi_gallery.txt` (pairs of lines: the English as a JSON string with times "9:20 pm" as `{T}`
+  and 4-digit numbers as `{N}`, then the Vietnamese with the same placeholders in the same order).
+  `python3 tools/cases/make_vi.py` turns them into `src/games/case_vi.js` (`window.CASE_VI[id]`); run it, then build.
+* `viCase()` in casefiles.js: in Vietnamese every string of the case (and of `make()` results, `fmt`, `wrong.who`) is swapped;
+  strings not in the list keep their text with times turned into 24-hour form (21:20); the title uses `titleVi`.
+  Ids, art and the minute-by-minute schedule are never touched, so fairness and saved progress are the same in both languages.
+* **Changing an English line in case_001/002 means changing it in the .txt too**, or it shows in English.
+  `test/t_case_vi.py` lists any English sentence left, checks 24-hour times, Night Gallery fairness in Vietnamese and opens
+  both cases. New cases should use `L(en, vi)` like case_003 instead.

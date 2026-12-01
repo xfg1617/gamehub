@@ -1,0 +1,680 @@
+"Grand Harbor Hotel"
+Khách sạn Grand Harbor
+"20-30"
+20-30
+"<p><b>Grand Harbor Hotel, Seabright. A stormy Friday night.</b></p>\n      <p>Mrs. Eleanor Bell, 70, is celebrating fifty years of her family's hotel. Her most precious thing, a pearl and gold brooch called <b>the Harbor Pearl</b>, sits in a locked glass case in the library for guests to admire.</p>\n      <p>At {T} a storm knocks out the power. The hotel goes dark. At <b>{T}</b>, Mrs. Bell walks into the library and finds the case open and empty.</p>\n      <p>Nobody has left the hotel since: the road is flooded. The thief is still here.</p>"
+<p><b>Khách sạn Grand Harbor, thị trấn Seabright. Một đêm thứ Sáu giông bão.</b></p><p>Bà Eleanor Bell, 70 tuổi, đang mừng khách sạn của gia đình tròn năm mươi năm. Món đồ quý nhất của bà, chiếc trâm vàng gắn ngọc trai tên là <b>Viên Ngọc Bến Cảng</b>, được đặt trong tủ kính có khóa ở thư viện để khách chiêm ngưỡng.</p><p>Lúc {T}, cơn bão làm cúp điện. Cả khách sạn tối om. Lúc <b>{T}</b>, bà Bell bước vào thư viện và thấy tủ kính mở toang, bên trong trống trơn.</p><p>Từ đó đến giờ chưa ai rời khách sạn: đường đã ngập. Kẻ trộm vẫn còn ở đây.</p>
+"Who took the Harbor Pearl?"
+Ai đã lấy Viên Ngọc Bến Cảng?
+"How did they open the case?"
+Kẻ đó mở tủ kính bằng cách nào?
+"Why did they do it?"
+Vì sao kẻ đó làm vậy?
+"Owner's grandson, 27"
+Cháu nội bà chủ, 27 tuổi
+"Hotel manager, 58"
+Quản lý khách sạn, 58 tuổi
+"Singer at the dinner, 30"
+Ca sĩ hát trong bữa tiệc, 30 tuổi
+"Guest, antiques collector, 45"
+Khách, nhà sưu tầm đồ cổ, 45 tuổi
+"Housekeeper, 24"
+Nhân viên buồng phòng, 24 tuổi
+"Chef Bao Nguyen"
+Bếp trưởng Nguyễn Bảo
+"Witness · head chef"
+Nhân chứng · bếp trưởng
+"Witness · bartender"
+Nhân chứng · pha chế
+"The display case"
+Tủ kính trưng bày
+"The glass case is open and empty. No scratches, no broken glass. A small brass keyhole on the side. A sticker on the back: \"Alarm: runs on main power.\""
+Tủ kính mở và trống trơn. Không vết xước, không vỡ kính. Bên hông có một ổ khóa nhỏ bằng đồng. Phía sau dán nhãn: "Chuông báo động: chạy bằng điện lưới."
+"Wet prints on the carpet"
+Dấu giày ướt trên thảm
+"Wet, muddy sneaker prints, quite big (about a men's size 11), with a zigzag sole. They come in from the garden door, go to the display case, and go back out the same way."
+Dấu giày thể thao ướt, dính bùn, khá to (cỡ giày nam số 44), đế răng cưa. Dấu chân đi vào từ cửa ra vườn, tới tủ kính rồi quay ra theo đúng lối cũ.
+"The garden door"
+Cửa ra vườn
+"The door from the library to the garden terrace sticks and doesn't shut properly. There is rainwater on the floor just inside it."
+Cánh cửa từ thư viện ra sân vườn bị kẹt, không đóng kín được. Ngay phía trong cửa có nước mưa đọng trên sàn.
+"Prints on the muddy path"
+Dấu chân trên lối đi lầy bùn
+"Fresh zigzag sneaker prints in the mud, going both ways between the library door and the back staircase up to floor 2."
+Dấu giày đế răng cưa còn mới in trên bùn, đi cả hai chiều giữa cửa thư viện và cầu thang sau lên tầng 2.
+"Prints by the bench"
+Dấu chân cạnh ghế đá
+"Small, pointed high-heel prints by the bench under the awning. Someone stood here for a while. They don't go anywhere near the library."
+Dấu giày cao gót nhỏ, mũi nhọn, cạnh chiếc ghế dưới mái hiên. Có người đã đứng đây khá lâu. Dấu chân này không hề tới gần thư viện.
+"The housekeeping cart"
+Xe đẩy buồng phòng
+"Parked right outside room 204, next to the back stairs. A ring of labelled spare keys hangs on it: LAUNDRY, LINEN, BAR-2, LIB-C... The hook marked LIB-C is empty."
+Đậu ngay trước phòng 204, cạnh cầu thang sau. Trên xe treo một chùm chìa khóa dự phòng có dán nhãn: LAUNDRY, LINEN, BAR-2, LIB-C... Móc ghi LIB-C trống không.
+"Sneakers in the closet"
+Giày thể thao trong tủ quần áo
+"A pair of men's sneakers, size 11, zigzag soles, still wet and muddy. A damp hooded jacket hangs above them."
+Một đôi giày thể thao nam cỡ 44, đế răng cưa, vẫn còn ướt và dính bùn. Phía trên treo một chiếc áo khoác có mũ còn ẩm.
+"A business card"
+Một tấm danh thiếp
+"JADE DRAGON PAWN & LOAN. Handwritten on the back: \"Sat {T}. Brooch. Bring it.\""
+TIỆM CẦM ĐỒ RỒNG NGỌC. Mặt sau viết tay: "Thứ Bảy {T}. Cái trâm. Mang tới."
+"Napkin at the bar"
+Khăn giấy ở quầy bar
+"Three empty whisky glasses and a napkin covered in little drawings of brooches and rings."
+Ba ly whisky đã cạn và một tờ khăn giấy vẽ kín những chiếc trâm, chiếc nhẫn nhỏ xíu.
+"The generator"
+Máy phát điện
+"Fresh greasy handprints on the start lever. A flashlight with \"V. HALE\" written on it lies on top."
+Cần khởi động có dấu tay dính dầu còn mới. Trên máy có một cây đèn pin ghi "V. HALE".
+"Headache pills"
+Thuốc đau đầu
+"A box of headache pills on the nightstand. Still sealed: never opened."
+Một hộp thuốc đau đầu trên tủ đầu giường. Vẫn còn nguyên niêm phong: chưa hề mở.
+"Floor 2 door log"
+Nhật ký cửa tầng 2
+"Smart locks on floor 2 (battery powered, they kept working in the power cut)."
+Khóa thông minh tầng 2 (chạy bằng pin, vẫn hoạt động khi cúp điện).
+"Room 201"
+Phòng 201
+"guest card · D. Moreau"
+thẻ khách · D. Moreau
+"Room 204"
+Phòng 204
+"guest card · M. Bell"
+thẻ khách · M. Bell
+"Room 206"
+Phòng 206
+"guest card · E. Cross"
+thẻ khách · E. Cross
+"Linen room"
+Phòng đồ vải
+"staff card · L. Tran"
+thẻ nhân viên · L. Tran
+"opened from INSIDE"
+mở từ BÊN TRONG
+"Guest list"
+Danh sách khách
+"performer, 1 night"
+nghệ sĩ biểu diễn, 1 đêm
+"family, 2 nights (paid by E. Bell)"
+người nhà, 2 đêm (bà E. Bell trả tiền)
+"guest, 3 nights"
+khách, 3 đêm
+"Mr & Mrs Okafor"
+Ông bà Okafor
+"guests, 1 night"
+khách, 1 đêm
+"Lost & found book"
+Sổ đồ thất lạc
+"Thu"
+Thứ Năm
+"umbrella, black"
+ô màu đen
+"Fri 6 pm"
+Thứ Sáu 18:00
+"reading glasses"
+kính đọc sách
+"library armchair"
+ghế bành thư viện
+"Fri 8 pm"
+Thứ Sáu 20:00
+"one earring, gold"
+một chiếc bông tai vàng
+"dining hall"
+phòng ăn
+"Power company notice"
+Thông báo của công ty điện
+"Seabright Power · storm outage report"
+Điện lực Seabright · báo cáo mất điện do bão
+"Harbor Road: power off from {T}."
+Đường Harbor: mất điện từ {T}.
+"Power back on Harbor Road at {T}."
+Đường Harbor có điện lại lúc {T}.
+"Buildings with their own generators may have light sooner."
+Các tòa nhà có máy phát điện riêng có thể có đèn sớm hơn.
+"Generator log"
+Nhật ký máy phát điện
+"Mon 10:00"
+Thứ Hai 10:00
+"Monthly test · V.H."
+Chạy thử hằng tháng · V.H.
+"Fri {T}"
+Thứ Sáu {T}
+"Main power lost"
+Mất điện lưới
+"Manual start · signed V.H."
+Khởi động bằng tay · ký tên V.H.
+"Main power back · generator off"
+Có điện lưới lại · tắt máy phát
+"Repair requests"
+Phiếu yêu cầu sửa chữa
+"Mar"
+Tháng 3
+"Library garden door sticks, won't shut"
+Cửa thư viện ra vườn bị kẹt, không đóng được
+"not fixed"
+chưa sửa
+"Jul"
+Tháng 7
+"Library garden door still sticks"
+Cửa thư viện ra vườn vẫn bị kẹt
+"Oct"
+Tháng 10
+"Room 206 shower drips"
+Vòi sen phòng 206 nhỏ giọt
+"Nov"
+Tháng 11
+"Jukebox skips"
+Máy hát tự động bị nhảy bài
+"Weather report"
+Bản tin thời tiết
+"Friday: heavy storm from 8 pm."
+Thứ Sáu: bão lớn từ 20:00.
+"Harbor Road flooded from {T}."
+Đường Harbor ngập từ {T}.
+"Saturday: clear by morning."
+Thứ Bảy: trời quang từ sáng.
+"Bar receipts"
+Hóa đơn quầy bar
+"The card reader runs on a battery."
+Máy quẹt thẻ chạy bằng pin.
+"card ****{N} (Okafor)"
+thẻ ****{N} (Okafor)
+"two lemonades"
+hai ly nước chanh
+"card ****{N} (E. Cross)"
+thẻ ****{N} (E. Cross)
+"tab closed"
+đã tính tiền
+"Anniversary dinner menu"
+Thực đơn tiệc kỷ niệm
+"Crab soup"
+Súp cua
+"Grilled sea bass, lemon butter"
+Cá vược nướng sốt bơ chanh
+"Anniversary cake: 50 candles"
+Bánh kỷ niệm: 50 ngọn nến
+"Music by Daisy Moreau, 8:30 to 9:20"
+Ca nhạc: Daisy Moreau, 20:30 đến 21:20
+"Kitchen order sheet"
+Phiếu gọi món nhà bếp
+"Table 3"
+Bàn 3
+"extra bread"
+thêm bánh mì
+"Table 1"
+Bàn 1
+"cake served"
+đã ra bánh
+"ALL"
+TẤT CẢ
+"stove off (power cut)"
+bếp tắt (cúp điện)
+"Housekeeping log"
+Sổ buồng phòng
+"Written by Lily Tran."
+Lily Tran ghi.
+"Turned down beds, rooms 201-210"
+Dọn giường buổi tối, phòng 201-210
+"Left cart on floor 2 outside 204, went down to laundry"
+Để xe đẩy ở tầng 2 trước phòng 204, xuống phòng giặt
+"Back to cart"
+Quay lại xe đẩy
+"SPARE KEY LIB-C MISSING!! Told Mr. Hale"
+MẤT CHÌA DỰ PHÒNG LIB-C!! Đã báo ông Hale
+"Night porter's log"
+Sổ trực đêm của nhân viên gác cửa
+"Sam Okafor, night porter."
+Sam Okafor, gác cửa ca đêm.
+"Started shift, front door"
+Bắt đầu ca, cửa chính
+"9:12-{T}"
+21:12-{T}
+"Basement laundry with L. Tran, folding linen by flashlight"
+Phòng giặt dưới tầng hầm cùng L. Tran, gấp đồ vải dưới ánh đèn pin
+"Back at front door"
+Quay lại cửa chính
+"Spare key list"
+Danh sách chìa khóa dự phòng
+"laundry room"
+phòng giặt
+"linen room, floor 2"
+phòng đồ vải, tầng 2
+"bar store room"
+kho quầy bar
+"library display case (for cleaning the glass)"
+tủ kính trưng bày ở thư viện (để lau kính)
+"garden gate"
+cổng vườn
+"Laundry list"
+Danh sách đồ giặt
+"40 towels"
+40 khăn tắm
+"22 sheets"
+22 ga giường
+"2 tablecloths (wine stain)"
+2 khăn trải bàn (dính rượu vang)
+"Mrs. Bell's statement"
+Lời khai của bà Bell
+"\"I locked the Harbor Pearl in its case myself at six o'clock.\""
+"Chính tay tôi khóa Viên Ngọc Bến Cảng vào tủ lúc sáu giờ."
+"\"Mr. Cross offered me $20,000 for it last month. I told him never.\""
+"Tháng trước ông Cross trả tôi 20.000 đô để mua nó. Tôi bảo không bao giờ."
+"\"My grandson Marcus has been asking me for money again. I said no. He was very upset.\""
+"Thằng cháu Marcus lại xin tiền tôi. Tôi không cho. Nó buồn bực lắm."
+"\"Victor has worked here for 30 years. I trust him completely.\""
+"Victor làm ở đây 30 năm rồi. Tôi tin cậu ấy tuyệt đối."
+"Marcus's phone records"
+Lịch sử điện thoại của Marcus
+"From the phone company (with permission)."
+Do nhà mạng cung cấp (đã được cho phép).
+"{T} · from MOM: Be nice to Grandma tonight!"
+{T} · từ MẸ: Tối nay ngoan với bà nhé!
+"{T} · to PIZZA PALACE: call, 2 min"
+{T} · gọi PIZZA PALACE: 2 phút
+"{T} · from RICKY $$: 12k by Monday. Last warning."
+{T} · từ RICKY $$: 12 nghìn đô trước thứ Hai. Cảnh cáo lần cuối.
+"{T} · to RICKY $$: Relax. You'll have it tomorrow."
+{T} · gửi RICKY $$: Bình tĩnh. Mai anh có.
+"{T} · from MOM: How was the party?"
+{T} · từ MẸ: Tiệc vui không con?
+"Daisy's contract"
+Hợp đồng của Daisy
+"Daisy Moreau will sing {T} to {T}."
+Daisy Moreau hát từ {T} đến {T}.
+"Fee: $400, paid in advance."
+Thù lao: 400 đô, đã trả trước.
+"Room 201 for the night is included."
+Bao gồm phòng 201 qua đêm.
+"Ethan's letter"
+Thư của Ethan
+"\"Dear Mrs. Bell, my offer of $20,000 for the Harbor Pearl still stands.\""
+"Thưa bà Bell, lời đề nghị 20.000 đô cho Viên Ngọc Bến Cảng của tôi vẫn còn nguyên."
+"\"If you ever change your mind, I am in room 206 all weekend.\""
+"Nếu bà đổi ý, tôi ở phòng 206 suốt cuối tuần."
+"\"With respect, Ethan Cross\""
+"Trân trọng, Ethan Cross"
+"Library"
+Thư viện
+"Rows of old books. The glass case stands in the middle. Rain taps on the garden door."
+Từng dãy sách cũ. Tủ kính đứng giữa phòng. Mưa gõ lộp độp lên cửa ra vườn.
+"Bookshelf"
+Kệ sách
+"Old sea captains' diaries. Dusty: nobody has touched them for years."
+Nhật ký của các thuyền trưởng xưa. Bụi phủ dày: nhiều năm rồi không ai đụng tới.
+"Painting"
+Bức tranh
+"A painting of the hotel in {N}, with a young Mrs. Bell on the steps."
+Bức tranh khách sạn năm {N}, bà Bell thời trẻ đứng trên bậc thềm.
+"Display case"
+Tủ kính
+"The carpet"
+Tấm thảm
+"Garden door"
+Cửa ra vườn
+"Armchair"
+Ghế bành
+"A soft old armchair. A dent in the cushion where someone sat earlier."
+Một chiếc ghế bành cũ êm ái. Đệm còn lõm chỗ có người ngồi lúc nãy.
+"Fireplace"
+Lò sưởi
+"Cold ashes. Nobody lit it tonight."
+Tro nguội. Tối nay không ai đốt lửa.
+"Writing desk"
+Bàn viết
+"The guest book. The last entry is from this afternoon: \"Happy 50th, Eleanor!\""
+Sổ lưu bút. Dòng cuối viết chiều nay: "Chúc mừng 50 năm, Eleanor!"
+"Garden terrace"
+Sân vườn
+"Dark and wet. A muddy path runs from the library door, past a bench, to the iron back staircase."
+Tối và ướt. Một lối đi lầy bùn chạy từ cửa thư viện, ngang qua ghế đá, tới cầu thang sắt phía sau.
+"Muddy path"
+Lối đi lầy bùn
+"Bench"
+Ghế đá
+"Awning"
+Mái hiên
+"Rain drips off the edge. A pink umbrella leans against the wall."
+Nước mưa nhỏ giọt từ mép hiên. Một chiếc ô hồng dựa vào tường.
+"Flower pot"
+Chậu hoa
+"Wet geraniums. Another pot was knocked over by the wind."
+Hoa phong lữ ướt sũng. Một chậu khác bị gió quật đổ.
+"Garden lamp"
+Đèn sân vườn
+"Off: no power. A moth is stuck inside."
+Tắt: không có điện. Một con bướm đêm mắc kẹt bên trong.
+"Stone mermaid"
+Tượng nàng tiên cá
+"A stone mermaid covered in moss. Nothing else."
+Tượng nàng tiên cá bằng đá phủ rêu. Không có gì khác.
+"Back staircase"
+Cầu thang sau
+"Iron stairs up to the floor 2 hallway. The steps are wet and muddy."
+Cầu thang sắt lên hành lang tầng 2. Các bậc ướt và dính bùn.
+"Dining hall"
+Phòng ăn
+"The anniversary party. Plates are still on the table. A small stage in the corner."
+Bữa tiệc kỷ niệm. Bát đĩa vẫn còn trên bàn. Một sân khấu nhỏ ở góc phòng.
+"Stage"
+Sân khấu
+"Daisy's microphone, switched off. Her set list ends with \"9:20 · last song\"."
+Micro của Daisy, đã tắt. Danh sách bài hát của cô kết thúc bằng "21:20 · bài cuối".
+"Long table"
+Bàn dài
+"Half-eaten anniversary cake and 50 melted candles."
+Chiếc bánh kỷ niệm ăn dở và 50 ngọn nến đã chảy.
+"Piano"
+Đàn piano
+"Sheet music: \"Harbor Waltz\". The lid is down."
+Bản nhạc: "Điệu Valse Bến Cảng". Nắp đàn đã đóng.
+"Window"
+Cửa sổ
+"Rain on the glass. You can just see the garden terrace and the bench."
+Mưa đọng trên kính. Lờ mờ thấy sân vườn và chiếc ghế đá.
+"Coat rack"
+Giá treo áo
+"Coats and umbrellas. One hook is empty."
+Áo khoác và ô. Một móc bỏ trống.
+"Bar"
+Quầy bar
+"A long wooden counter. Rosa the bartender is drying glasses."
+Một quầy gỗ dài. Rosa, cô pha chế, đang lau ly.
+"The counter"
+Mặt quầy
+"Polished wood. A few wet rings from glasses."
+Gỗ bóng loáng. Vài vệt nước tròn do ly để lại.
+"Ethan's seat"
+Chỗ ngồi của Ethan
+"Bottle shelf"
+Kệ rượu
+"Whisky, rum and wine. Nothing odd."
+Whisky, rum và rượu vang. Không có gì lạ.
+"Card reader"
+Máy quẹt thẻ
+"A small card reader with its own battery: it still worked in the power cut."
+Một máy quẹt thẻ nhỏ có pin riêng: vẫn chạy khi cúp điện.
+"Jukebox"
+Máy hát tự động
+"Off: no power. A note on it says \"SKIPS!\""
+Tắt: không có điện. Trên máy dán giấy ghi "HAY NHẢY BÀI!"
+"Bin"
+Thùng rác
+"Lemon peels and paper napkins."
+Vỏ chanh và khăn giấy.
+"Kitchen"
+Nhà bếp
+"Pots everywhere. Chef Bao is cleaning up."
+Nồi niêu khắp nơi. Bếp trưởng Bảo đang dọn dẹp.
+"Stove"
+Bếp lò
+"Pots of crab soup, cold now: the stove went off with the power."
+Mấy nồi súp cua đã nguội: bếp tắt khi cúp điện.
+"Fridge"
+Tủ lạnh
+"Fish, butter and a box of mooncakes with \"BAO\" written on it."
+Cá, bơ và một hộp bánh trung thu ghi chữ "BẢO".
+"Sink"
+Bồn rửa
+"Dishes soaking."
+Bát đĩa đang ngâm.
+"Back door"
+Cửa sau
+"Bolted from the inside. Nobody has used it tonight."
+Cài then từ bên trong. Tối nay chưa ai dùng tới.
+"Shelf"
+Kệ
+"Spices and big jars of fish sauce."
+Gia vị và mấy hũ nước mắm to.
+"Floor 2 hallway"
+Hành lang tầng 2
+"Guest rooms. At the quiet end, next to the door to the back staircase, a housekeeping cart."
+Các phòng khách. Ở cuối hành lang vắng vẻ, cạnh cửa ra cầu thang sau, có một chiếc xe đẩy buồng phòng.
+"Housekeeping cart"
+Xe đẩy buồng phòng
+"Ethan Cross's room. Locked. A \"Do not disturb\" sign hangs on the handle."
+Phòng của Ethan Cross. Khóa cửa. Tay nắm treo biển "Xin đừng làm phiền".
+"Marcus Bell's room. Go into ROOM 204 on the map to look inside."
+Phòng của Marcus Bell. Vào PHÒNG 204 trên bản đồ để xem bên trong.
+"Door to the back stairs"
+Cửa ra cầu thang sau
+"A glass door to the outside staircase. Wet, muddy marks on the mat in front of it."
+Cửa kính ra cầu thang ngoài trời. Tấm thảm chùi chân trước cửa có vết bùn ướt.
+"Fire extinguisher"
+Bình chữa cháy
+"Full. Last checked in June."
+Còn đầy. Kiểm tra lần cuối vào tháng Sáu.
+"Looks down on the garden terrace and the muddy path."
+Nhìn xuống sân vườn và lối đi lầy bùn.
+"Marcus Bell's room. He let you look around."
+Phòng của Marcus Bell. Anh ta cho bạn xem quanh.
+"Bed"
+Giường
+"Barely slept in. The pillow is still neat and cold."
+Gần như chưa ai nằm. Gối vẫn phẳng phiu và lạnh.
+"Nightstand"
+Tủ đầu giường
+"Closet"
+Tủ quần áo
+"Desk"
+Bàn làm việc
+"Waste bin"
+Sọt rác
+"A torn envelope marked \"FINAL NOTICE\". It is empty."
+Một phong bì bị xé, ghi "THÔNG BÁO CUỐI CÙNG". Bên trong trống rỗng.
+"Closed. Below: the garden path and the back staircase."
+Đóng kín. Bên dưới: lối đi trong vườn và cầu thang sau.
+"Bathroom"
+Phòng tắm
+"A wet towel on the floor."
+Một chiếc khăn ướt dưới sàn.
+"Basement"
+Tầng hầm
+"The laundry room and the hotel generator."
+Phòng giặt và máy phát điện của khách sạn.
+"Generator"
+Máy phát điện
+"Washing machine"
+Máy giặt
+"Stopped mid-wash by the power cut."
+Đang giặt dở thì cúp điện.
+"Laundry baskets"
+Giỏ đồ giặt
+"Clean towels, freshly folded. Two people were busy here."
+Khăn sạch vừa gấp xong. Có hai người đã làm việc ở đây.
+"Fuse box"
+Hộp cầu dao
+"The main switch tripped in the storm."
+Cầu dao tổng nhảy trong cơn bão.
+"Shelves"
+Kệ đồ
+"Paint tins and spare light bulbs."
+Thùng sơn và bóng đèn dự phòng.
+"Front desk"
+Quầy lễ tân
+"Maintenance"
+Bảo trì
+"Bar & kitchen"
+Quầy bar & bếp
+"Housekeeping"
+Buồng phòng
+"Statements & phones"
+Lời khai & điện thoại
+"Where were you during dinner?"
+Anh ở đâu trong bữa tối?
+"I had a headache. I went up to my room before nine and slept until Grandma screamed. I didn't leave my room all evening."
+Tôi bị đau đầu. Tôi lên phòng trước chín giờ và ngủ tới khi bà hét lên. Cả buổi tối tôi không ra khỏi phòng.
+"Did you hear anything?"
+Anh có nghe thấy gì không?
+"Thunder. Lots of thunder. That's it."
+Sấm. Sấm rền liên tục. Vậy thôi.
+"How do you get on with your grandmother?"
+Anh với bà nội thế nào?
+"Fine. She's... careful with money. That's all."
+Bình thường. Bà... hơi chặt chẽ chuyện tiền bạc. Chỉ vậy thôi.
+"...Okay, I stepped out for some air. It was stuffy. That's not a crime."
+...Thôi được, tôi có ra ngoài hít thở chút. Trong phòng ngột ngạt quá. Đó đâu phải tội.
+"I... went for a walk in the garden. In the rain. People do that."
+Tôi... ra vườn đi dạo. Dưới mưa. Người ta vẫn làm thế mà.
+"Where did you get that? ...That's private. I want to talk to my grandmother."
+Anh lấy cái đó ở đâu? ...Đó là chuyện riêng. Tôi muốn nói chuyện với bà tôi.
+"(He stares at the card and says nothing.)"
+(Anh ta nhìn chằm chằm tấm thẻ và không nói gì.)
+"I... must have had some others. In my bag."
+Tôi... chắc là có hộp thuốc khác. Trong túi.
+"No idea what that is. Can I go back to bed?"
+Chẳng biết đó là gì. Tôi đi ngủ lại được chưa?
+"Where were you when the lights went out?"
+Ông ở đâu lúc mất điện?
+"In the kitchen with Chef Bao, calming him down. Then I took my flashlight down to the basement and got the generator going."
+Trong bếp với bếp trưởng Bảo, trấn an anh ấy. Rồi tôi cầm đèn pin xuống tầng hầm và cho máy phát chạy.
+"Who has a key to the display case?"
+Ai có chìa khóa tủ kính?
+"I have one, on my belt. It never left me. And there's a spare on the housekeeping key ring, so the girls can clean the glass."
+Tôi có một chiếc, đeo ở thắt lưng. Nó chưa rời tôi bao giờ. Còn một chiếc dự phòng trên chùm chìa của bộ phận buồng phòng, để các cô lau kính.
+"Is the library garden door locked at night?"
+Ban đêm cửa thư viện ra vườn có khóa không?
+"It should be. It sticks; it never really shuts. I've asked Mrs. Bell to fix it for a year."
+Lẽ ra phải khóa. Nó bị kẹt, chẳng bao giờ đóng kín. Tôi xin bà Bell sửa cả năm nay rồi.
+"Lily told me at ten to ten. I was on my way to check the library when Mrs. Bell found the case open."
+Lily báo tôi lúc mười giờ kém mười. Tôi đang trên đường đi kiểm tra thư viện thì bà Bell thấy tủ mở.
+"Yes, that's my flashlight. I left it there after I got the generator going."
+Vâng, đèn pin của tôi. Tôi để quên ở đó sau khi cho máy phát chạy.
+"That's my signature. 9:34, in the basement."
+Chữ ký của tôi. 21:34, dưới tầng hầm.
+"I don't see what that has to do with me, detective."
+Tôi không thấy chuyện đó liên quan gì tới tôi, thám tử ạ.
+"Where were you?"
+Cô ở đâu?
+"I sang until the power went at 9:20. Then I went out to the terrace for some air, under the awning by the bench."
+Tôi hát tới lúc mất điện, 21:20. Rồi tôi ra sân hít thở, đứng dưới mái hiên cạnh ghế đá.
+"Did you see anyone?"
+Cô có thấy ai không?
+"Someone tall in a hooded jacket, with a phone light, walking along the garden path toward the library. Around 9:25. I thought it was staff. A few minutes later the same light went back toward the stairs."
+Một người cao, mặc áo khoác có mũ, soi đèn điện thoại, đi dọc lối vườn về phía thư viện. Khoảng 21:25. Tôi tưởng nhân viên. Vài phút sau, ánh đèn đó quay về phía cầu thang.
+"Yes, those are mine. I stood right there the whole time. My shoes are ruined."
+Vâng, dấu chân của tôi. Tôi đứng đúng chỗ đó suốt. Đôi giày hỏng hết rồi.
+"That's the path the light went along! Toward the library, then back to the stairs."
+Đúng lối ánh đèn đi qua! Về phía thư viện, rồi quay lại cầu thang.
+"Sorry, darling, that means nothing to me."
+Xin lỗi cưng, cái đó chẳng nói lên gì với tôi.
+"At the bar. All night. Ask the bartender."
+Ở quầy bar. Cả tối. Cứ hỏi cô pha chế.
+"What do you think of the Harbor Pearl?"
+Ông nghĩ gì về Viên Ngọc Bến Cảng?
+"Exquisite. I offered Eleanor a fair price for it. She is very sentimental."
+Tuyệt mỹ. Tôi đã trả Eleanor một giá hợp lý. Bà ấy quá nặng tình.
+"I sketch jewelry. It's my job. Sketching isn't stealing."
+Tôi phác họa trang sức. Nghề của tôi mà. Vẽ đâu phải là trộm.
+"Exactly. Paid for a drink in the middle of the blackout. At the bar."
+Chính xác. Trả tiền một ly ngay giữa lúc mất điện. Tại quầy bar.
+"I wanted to BUY it. Honestly. Thieves don't write letters."
+Tôi muốn MUA nó. Thật lòng. Kẻ trộm đâu có viết thư.
+"Fascinating. Is there a point to this?"
+Thú vị đấy. Nhưng có ý gì không?
+"At ten past nine I left my cart outside room 204 and went down to the laundry with Sam. When I came back up, the LIB-C key was gone."
+Chín giờ mười, tôi để xe đẩy trước phòng 204 rồi xuống phòng giặt với Sam. Lúc quay lên thì chìa LIB-C đã mất.
+"Who could reach your cart?"
+Ai có thể tới chỗ xe đẩy của cô?
+"It's at the quiet end, by the back stairs. Only Mr. Marcus's room is down there. His light was off."
+Nó ở cuối hành lang vắng, cạnh cầu thang sau. Ở đó chỉ có phòng anh Marcus. Đèn phòng anh ấy tắt.
+"Did you take the key?"
+Cô có lấy chìa không?
+"No! I would lose my job. Sam was with me the whole time."
+Không! Tôi sẽ mất việc mất. Sam ở cạnh tôi suốt.
+"Yes, that's my cart. The LIB-C hook was full when I left it, I promise."
+Vâng, xe của tôi. Lúc tôi đi, móc LIB-C vẫn còn chìa, tôi thề.
+"See? Sam wrote it down. We were together the whole time."
+Thấy chưa? Sam có ghi lại. Chúng tôi ở cùng nhau suốt.
+"I don't know anything about that, sorry."
+Tôi không biết gì về cái đó, xin lỗi.
+"Where was Victor during the blackout?"
+Lúc mất điện, Victor ở đâu?
+"With me, from when the lights went out until about half past nine. Then he grabbed his flashlight and went down to the basement. The lights came back a few minutes later."
+Ở với tôi, từ lúc mất điện tới khoảng chín rưỡi. Rồi ông ấy cầm đèn pin xuống tầng hầm. Vài phút sau thì có đèn lại.
+"I only know about my kitchen."
+Tôi chỉ biết chuyện trong bếp của tôi.
+"Did Ethan Cross leave the bar?"
+Ethan Cross có rời quầy bar không?
+"Not once, from nine until about quarter to ten. He complained about the dark the whole time and kept ordering whisky."
+Không lần nào, từ chín giờ tới khoảng mười giờ kém mười lăm. Ông ta than tối suốt và cứ gọi whisky liên tục.
+"He drew on napkins all night. Brooches, rings. Strange man."
+Ông ta vẽ lên khăn giấy cả tối. Trâm, nhẫn. Người kỳ lạ.
+"Never seen that before."
+Chưa thấy cái này bao giờ.
+"Start with WHEN: the case alarm needs main power. When was it off? (It's in the records: maintenance.)"
+Bắt đầu với KHI NÀO: chuông báo động của tủ cần điện lưới. Điện tắt lúc nào? (Có trong hồ sơ: bảo trì.)
+"HOW: the case wasn't forced, so someone used a key. Victor's never left his belt... where was the other one? (Look upstairs.)"
+BẰNG CÁCH NÀO: tủ không bị phá, vậy ai đó đã dùng chìa. Chìa của Victor chưa rời thắt lưng... còn chiếc kia ở đâu? (Hãy lên tầng trên.)
+"WHO: check every alibi against a record. Whose story does a record prove false?"
+AI: đối chiếu mọi bằng chứng ngoại phạm với hồ sơ. Lời kể của ai bị hồ sơ chứng minh là sai?
+"Used Victor's own key while he was busy"
+Dùng chính chìa của Victor lúc ông ấy bận
+"Took the spare key from the housekeeping cart and came in through the garden door during the blackout"
+Lấy chìa dự phòng trên xe đẩy buồng phòng và vào qua cửa vườn lúc mất điện
+"Forced the case open"
+Phá tủ kính
+"Swapped it for a fake before dinner"
+Đánh tráo bằng đồ giả trước bữa tối
+"Wanted it for a collection"
+Muốn có nó cho bộ sưu tập
+"Needed money fast to pay a debt"
+Cần tiền gấp để trả nợ
+"Revenge on Mrs. Bell"
+Trả thù bà Bell
+"To get someone else fired"
+Để khiến người khác bị đuổi việc
+"Marcus Bell took the Harbor Pearl."
+Marcus Bell đã lấy Viên Ngọc Bến Cảng.
+"The police find the Harbor Pearl sewn into the lining of Marcus's hooded jacket. He owed $12,000 to a man called Ricky and had booked a pawn shop for Saturday morning. His grandmother had refused to lend him the money that week."
+Cảnh sát tìm thấy Viên Ngọc Bến Cảng được khâu trong lớp lót áo khoác có mũ của Marcus. Anh ta nợ một gã tên Ricky 12.000 đô và đã hẹn tiệm cầm đồ sáng thứ Bảy. Tuần đó bà nội đã từ chối cho anh ta vay tiền.
+"Marcus goes up to room 204 \"with a headache\" (the pills are never opened)."
+Marcus lên phòng 204 vì "đau đầu" (hộp thuốc chưa hề mở).
+"Ricky texts: \"12k by Monday. Last warning.\""
+Ricky nhắn: "12 nghìn đô trước thứ Hai. Cảnh cáo lần cuối."
+"Lily parks her cart outside 204 and goes down to the laundry with Sam. Marcus sees the spare keys hanging on it."
+Lily để xe đẩy trước phòng 204 rồi xuống phòng giặt với Sam. Marcus thấy chùm chìa dự phòng treo trên xe.
+"Marcus slips out of 204 and takes the LIB-C spare key from the cart."
+Marcus lẻn ra khỏi phòng 204 và lấy chìa dự phòng LIB-C trên xe đẩy.
+"The storm cuts the power. The case alarm goes dead."
+Bão làm cúp điện. Chuông báo động của tủ tắt ngấm.
+"Hooded, using his phone light, he goes down the back stairs, along the garden path and in through the library door that never shuts. Daisy sees a tall figure on the path."
+Trùm mũ, soi đèn điện thoại, anh ta xuống cầu thang sau, đi dọc lối vườn và vào qua cánh cửa thư viện không bao giờ đóng kín. Daisy thấy một bóng người cao trên lối đi.
+"~{T}"
+~{T}
+"He opens the case with the key, takes the Harbor Pearl and goes back the same way, leaving zigzag prints."
+Anh ta mở tủ bằng chìa, lấy Viên Ngọc Bến Cảng rồi quay lại theo lối cũ, để lại dấu giày răng cưa.
+"Victor gets the generator running. The lights come back."
+Victor cho máy phát chạy. Đèn sáng trở lại.
+"Marcus's card opens room 204. At {T} he texts Ricky: \"You'll have it tomorrow.\""
+Thẻ của Marcus mở phòng 204. Lúc {T} anh ta nhắn Ricky: "Mai anh có."
+"Lily notices the key is gone. At {T} Mrs. Bell finds the empty case."
+Lily phát hiện mất chìa. Lúc {T} bà Bell thấy tủ trống.
+"wanted the brooch, but his card paid at the bar at 9:28, in the middle of the blackout, and Rosa says he never left."
+muốn có chiếc trâm, nhưng thẻ của ông ta thanh toán ở quầy bar lúc 21:28, ngay giữa lúc mất điện, và Rosa nói ông ta không hề rời đi.
+"has a key, but Chef Bao was with him until 9:30 and he signed the generator log at 9:34 in the basement."
+có chìa, nhưng bếp trưởng Bảo ở cùng ông tới 21:30 và ông ký sổ máy phát lúc 21:34 dưới tầng hầm.
+"was outside, but her prints are small heels by the bench, not size 11 sneakers. She's the witness."
+ở ngoài sân, nhưng dấu chân của cô là gót nhọn nhỏ cạnh ghế đá, không phải giày thể thao cỡ 44. Cô là nhân chứng.
+"had the key on her cart, but Sam's log puts her in the laundry from 9:12 to 9:47."
+có chìa trên xe đẩy, nhưng sổ của Sam cho thấy cô ở phòng giặt từ 21:12 đến 21:47.
+"Right person, but that is not how it was done. Look at the case and the keys again."
+Đúng người, nhưng không phải cách làm đó. Xem lại tủ kính và chìa khóa.
+"Right person and method, but think about the motive again."
+Đúng người và cách làm, nhưng hãy nghĩ lại về động cơ.
+"NAME has an alibi that holds up. Check the records again."
+NAME có bằng chứng ngoại phạm vững chắc. Xem lại hồ sơ.
+"empty"
+trống
+"lobby"
+sảnh
+"fixed"
+đã sửa
+"whisky"
+whisky
+"cash"
+tiền mặt
+"beer"
+bia
+"tea"
+trà

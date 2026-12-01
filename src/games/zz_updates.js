@@ -5,6 +5,13 @@
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-02', id: '2026-12-02b',
+        en: ['Case Files in Vietnamese',
+          'Every case can now be played in Vietnamese: "The Harbor Pearl" and "The Night Gallery" are fully translated, from the briefing and the rooms to the documents, interviews and the final reveal.',
+          'Switch the language any time with EN / VI, even in the middle of a case: nothing you found is lost.'],
+        vi: ['Hồ Sơ Vụ Án bằng tiếng Việt',
+          'Giờ mọi vụ án đều chơi được bằng tiếng Việt: "Viên Ngọc Bến Cảng" và "Phòng Tranh Lúc Nửa Đêm" đã được dịch đầy đủ, từ phần tóm tắt, các căn phòng đến giấy tờ, lời khai và màn công bố cuối cùng.',
+          'Đổi ngôn ngữ bất cứ lúc nào bằng nút EN / VI, kể cả giữa vụ án: những gì bạn đã tìm được vẫn còn nguyên.'] },
       { date: '2026-12-02',
         en: ['Case Files: a big Tết case',
           'New big case "Gold on New Year\'s Eve": ten taels of gold vanish from under the ancestor altar during a power cut on New Year\'s Eve, at an old villa in Đà Lạt.',

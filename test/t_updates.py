@@ -30,7 +30,7 @@ with sync_playwright() as p:
         n = pg.evaluate("document.querySelectorAll('#upd-modal .upd').length")
         first = pg.evaluate("document.querySelector('#upd-modal .upd-date').textContent")
         check(n == pg.evaluate("UPDATES.length") and n >= 5, f'{name}: every update is listed ({n})')
-        check('November' in first and '2026' in first, f'{name}: newest first with its date ({first})')
+        check('2026' in first and any(m in first for m in ('November', 'December')), f'{name}: newest first with its date ({first})')
         pg.screenshot(path=f'test/shots/{name}.png')
         if not mob:
             pg.evaluate("setLang('vi')"); pg.wait_for_timeout(600)

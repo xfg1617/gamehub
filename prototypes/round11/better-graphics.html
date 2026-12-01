@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Case Files graphics</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Jersey+15&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#050E18; --bone:#F7F4EC; --amber:#F5B041; --muted:#9DB4CC; }
+  body { margin:0; background:#0B1B2E; color:var(--bone); font-family:Outfit,system-ui,sans-serif; padding:24px; }
+  h2 { font-family:'Jersey 15',monospace; color:var(--amber); font-size:30px; margin:0 0 10px; letter-spacing:.03em; }
+  .win { border:3px solid var(--ink); box-shadow:6px 6px 0 var(--ink); background:#0F2236; margin-bottom:28px; max-width:1100px; }
+  .bar { background:#0A1828; padding:8px 14px; font-family:'Jersey 15',monospace; font-size:22px; color:var(--amber); border-bottom:3px solid var(--ink); display:flex; justify-content:space-between; }
+  .bar small { font-family:Outfit; font-size:13px; color:var(--muted); }
+  svg { display:block; width:100%; height:auto; }
+  .it { cursor:pointer; transition: filter .2s; } .it:hover { filter: brightness(1.18); }
+  #cam { display:block; width:100%; image-rendering:auto; background:#000; }
+  .ctl { display:flex; gap:10px; align-items:center; padding:10px 14px; }
+  .ctl input { flex:1; accent-color:var(--amber); }
+  .ctl b { font-family:'Jersey 15',monospace; font-size:24px; color:var(--amber); min-width:120px; text-align:right; }
+  .btn { background:var(--amber); color:var(--ink); border:3px solid var(--ink); box-shadow:0 4px 0 var(--ink); font-weight:800; padding:4px 14px; cursor:pointer; }
+</style></head><body>
+<h2>CASE FILES · NEW LOOK (MOCK-UP)</h2>
+
+<div class="win" id="room">
+  <div class="bar"><span>MAIN HALL</span><small>lamp light, shadows, real wallpaper and parquet, objects with depth</small></div>
+  <svg viewBox="0 0 600 340" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+    <defs>
+      <pattern id="wp" width="24" height="24" patternUnits="userSpaceOnUse">
+        <rect width="24" height="24" fill="#1F4A45"/><rect x="11" width="2" height="24" fill="#245650"/>
+        <path d="M12 6 l4 6 l-4 6 l-4 -6z" fill="#2A5E57"/><rect x="11" y="11" width="2" height="2" fill="#C9A24A" opacity=".5"/>
+      </pattern>
+      <pattern id="pq" width="40" height="16" patternUnits="userSpaceOnUse">
+        <rect width="40" height="16" fill="#7A4A26"/>
+        <rect width="20" height="8" fill="#8A5630"/><rect x="20" y="8" width="20" height="8" fill="#8A5630"/>
+        <rect y="7" width="40" height="1" fill="#5E3519"/><rect y="15" width="40" height="1" fill="#5E3519"/>
+        <rect x="19" width="1" height="8" fill="#5E3519"/><rect x="39" y="8" width="1" height="8" fill="#5E3519"/>
+        <rect x="4" y="3" width="9" height="1" fill="#9A6538" opacity=".7"/><rect x="25" y="11" width="9" height="1" fill="#9A6538" opacity=".7"/>
+      </pattern>
+      <pattern id="carpet" width="16" height="16" patternUnits="userSpaceOnUse">
+        <rect width="16" height="16" fill="#7E1F2B"/><path d="M8 3 l5 5 l-5 5 l-5 -5z" fill="#922634"/><rect x="7" y="7" width="2" height="2" fill="#C9A24A" opacity=".6"/>
+      </pattern>
+      <radialGradient id="lamp" cx=".5" cy=".2" r=".7"><stop offset="0" stop-color="#FFD98A" stop-opacity=".42"/><stop offset=".55" stop-color="#FFC46B" stop-opacity=".12"/><stop offset="1" stop-color="#FFC46B" stop-opacity="0"/></radialGradient>
+      <radialGradient id="pool" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFE2A0" stop-opacity=".28"/><stop offset="1" stop-color="#FFE2A0" stop-opacity="0"/></radialGradient>
+      <radialGradient id="vig" cx=".5" cy=".45" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
+      <linearGradient id="curt" x1="0" x2="1"><stop offset="0" stop-color="#5C1420"/><stop offset=".25" stop-color="#8E2333"/><stop offset=".5" stop-color="#6A1825"/><stop offset=".75" stop-color="#9A2838"/><stop offset="1" stop-color="#5C1420"/></linearGradient>
+      <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2D27A"/><stop offset=".5" stop-color="#C9962E"/><stop offset="1" stop-color="#8C6318"/></linearGradient>
+      <linearGradient id="floorShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".3" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+    </defs>
+    <!-- wall: wallpaper, wood wainscot, crown moulding -->
+    <rect width="600" height="190" fill="url(#wp)"/>
+    <rect width="600" height="10" fill="#3A2614"/><rect y="10" width="600" height="3" fill="#C9962E"/><rect y="13" width="600" height="3" fill="#2A1A0C"/>
+    <rect y="130" width="600" height="60" fill="#5A3519"/>
+    <g>
+      <rect y="128" width="600" height="4" fill="#7C4D26"/><rect y="186" width="600" height="6" fill="#2A1A0C"/>
+      <rect x="10" y="138" width="60" height="42" fill="#4E2E15" stroke="#3A2210" stroke-width="2"/><rect x="90" y="138" width="60" height="42" fill="#4E2E15" stroke="#3A2210" stroke-width="2"/>
+      <rect x="410" y="138" width="60" height="42" fill="#4E2E15" stroke="#3A2210" stroke-width="2"/><rect x="490" y="138" width="60" height="42" fill="#4E2E15" stroke="#3A2210" stroke-width="2"/>
+    </g>
+    <!-- floor: parquet + carpet runner in perspective -->
+    <rect y="190" width="600" height="150" fill="url(#pq)"/>
+    <path d="M230 190 L370 190 L470 340 L130 340 Z" fill="url(#carpet)"/>
+    <path d="M230 190 L236 190 L140 340 L130 340 Z M364 190 L370 190 L470 340 L460 340 Z" fill="#C9962E"/>
+    <rect y="190" width="600" height="150" fill="url(#floorShade)"/>
+    <!-- lamp light from the chandelier -->
+    <rect width="600" height="340" fill="url(#lamp)"/>
+    <!-- stage with curtain -->
+    <g class="it"><rect x="20" y="40" width="150" height="150" fill="url(#curt)"/>
+      <path d="M20 40 h150 v14 q-10 8 -18 0 q-10 8 -18 0 q-10 8 -19 0 q-10 8 -19 0 q-10 8 -19 0 q-10 8 -19 0 q-10 8 -19 0 q-10 8 -19 0z" fill="#B83246"/>
+      <rect x="20" y="36" width="150" height="6" fill="url(#gold)"/>
+      <rect x="10" y="190" width="170" height="16" fill="#4A2B13"/><rect x="10" y="190" width="170" height="3" fill="#8A5630"/><rect x="10" y="206" width="170" height="5" fill="#000" opacity=".35"/>
+      <rect x="92" y="122" width="3" height="68" fill="#2A2A2A"/><rect x="86" y="114" width="15" height="10" fill="#3B3B3B" stroke="#111"/><ellipse cx="93" cy="190" rx="12" ry="3" fill="#111"/>
+    </g>
+    <!-- paintings in gilt frames -->
+    <g class="it"><rect x="205" y="38" width="76" height="58" fill="url(#gold)" stroke="#5A3D0C" stroke-width="2"/><rect x="212" y="45" width="62" height="44" fill="#22405E"/>
+      <rect x="212" y="70" width="62" height="19" fill="#2E5A7C"/><rect x="238" y="52" width="6" height="22" fill="#E9E2CF"/><rect x="236" y="49" width="10" height="5" fill="#C24C3A"/><circle cx="262" cy="56" r="5" fill="#F7C873"/>
+      <rect x="203" y="98" width="80" height="5" fill="#000" opacity=".25"/></g>
+    <g class="it"><rect x="318" y="44" width="58" height="48" fill="url(#gold)" stroke="#5A3D0C" stroke-width="2"/><rect x="324" y="50" width="46" height="36" fill="#3B2C1C"/>
+      <circle cx="347" cy="64" r="8" fill="#E2B892"/><rect x="337" y="72" width="20" height="14" fill="#D9A53A"/><rect x="341" y="56" width="12" height="5" fill="#3A2210"/></g>
+    <!-- chandelier -->
+    <g><rect x="298" y="0" width="4" height="24" fill="#8C6318"/><rect x="276" y="24" width="48" height="6" fill="url(#gold)"/>
+      <rect x="278" y="16" width="4" height="10" fill="#F7F4EC"/><rect x="298" y="14" width="4" height="12" fill="#F7F4EC"/><rect x="318" y="16" width="4" height="10" fill="#F7F4EC"/>
+      <rect x="279" y="12" width="2" height="4" fill="#FFD26B"/><rect x="299" y="10" width="2" height="4" fill="#FFD26B"/><rect x="319" y="12" width="2" height="4" fill="#FFD26B"/>
+      <path d="M276 30 l6 8 h36 l6 -8z" fill="#C9962E"/></g>
+    <!-- doors -->
+    <g class="it"><rect x="400" y="62" width="62" height="128" fill="#3A2210"/><rect x="404" y="66" width="54" height="124" fill="#6B3F1D"/>
+      <rect x="410" y="74" width="42" height="46" fill="#5A3417" stroke="#3A2210" stroke-width="2"/><rect x="410" y="128" width="42" height="54" fill="#5A3417" stroke="#3A2210" stroke-width="2"/>
+      <rect x="448" y="124" width="6" height="6" fill="url(#gold)"/><rect x="408" y="44" width="46" height="14" fill="#F7F4EC" stroke="#050E18" stroke-width="2"/>
+      <text x="431" y="55" text-anchor="middle" font-family="Jersey 15, monospace" font-size="12" fill="#050E18">STAFF</text>
+      <path d="M404 190 l-18 22 h76 l4 -22z" fill="#000" opacity=".18"/></g>
+    <g class="it"><rect x="486" y="62" width="62" height="128" fill="#3A2210"/><rect x="490" y="66" width="54" height="124" fill="#6B3F1D"/>
+      <rect x="497" y="76" width="40" height="22" fill="#9FC6D8" stroke="#3A2210" stroke-width="2"/><rect x="497" y="76" width="12" height="22" fill="#C9E3EE" opacity=".6"/>
+      <rect x="496" y="110" width="42" height="72" fill="#5A3417" stroke="#3A2210" stroke-width="2"/><rect x="491" y="122" width="5" height="18" fill="#B8B8B8"/>
+      <rect x="488" y="44" width="58" height="14" fill="#F7F4EC" stroke="#050E18" stroke-width="2"/>
+      <text x="517" y="55" text-anchor="middle" font-family="Jersey 15, monospace" font-size="12" fill="#050E18">KITCHEN</text></g>
+    <!-- camera with red light -->
+    <g class="it"><rect x="560" y="22" width="30" height="14" fill="#D8DEE5" stroke="#050E18" stroke-width="2"/><rect x="552" y="26" width="10" height="7" fill="#3A4652"/><rect x="584" y="18" width="4" height="6" fill="#6B7785"/><rect x="566" y="27" width="4" height="4" fill="#E2463F"/></g>
+    <!-- round tables with cloth, candles, shadows, chairs -->
+    <g class="it">
+      <ellipse cx="250" cy="282" rx="66" ry="14" fill="#000" opacity=".35"/>
+      <rect x="198" y="252" width="14" height="24" fill="#5A3417"/><rect x="290" y="252" width="14" height="24" fill="#5A3417"/>
+      <ellipse cx="250" cy="248" rx="58" ry="16" fill="#E9E4D6"/><path d="M192 248 v20 q58 18 116 0 v-20 q-58 18 -116 0z" fill="#D8D1BF"/>
+      <path d="M192 268 q58 18 116 0" fill="none" stroke="#B9B09A" stroke-width="2"/>
+      <rect x="236" y="232" width="4" height="12" fill="#F7F4EC"/><rect x="237" y="228" width="2" height="4" fill="#FFB347"/><circle cx="238" cy="230" r="9" fill="url(#pool)"/>
+      <rect x="256" y="240" width="14" height="4" fill="#C9962E"/><rect x="216" y="244" width="12" height="3" fill="#FFFFFF"/>
+    </g>
+    <g class="it">
+      <ellipse cx="420" cy="312" rx="66" ry="14" fill="#000" opacity=".35"/>
+      <rect x="368" y="282" width="14" height="26" fill="#5A3417"/><rect x="460" y="282" width="14" height="26" fill="#5A3417"/>
+      <ellipse cx="420" cy="278" rx="58" ry="16" fill="#E9E4D6"/><path d="M362 278 v20 q58 18 116 0 v-20 q-58 18 -116 0z" fill="#D8D1BF"/>
+      <rect x="402" y="262" width="4" height="12" fill="#F7F4EC"/><rect x="403" y="258" width="2" height="4" fill="#FFB347"/><circle cx="404" cy="260" r="9" fill="url(#pool)"/>
+      <path d="M428 266 h20 l-3 8 h-14z" fill="#F2D27A"/><rect x="434" y="262" width="8" height="4" fill="#F7F4EC"/>
+    </g>
+    <!-- auction easel -->
+    <g class="it"><path d="M90 230 l-14 70 M130 230 l14 70 M110 230 v70" stroke="#5A3417" stroke-width="5"/>
+      <rect x="70" y="212" width="80" height="54" fill="#1C2E44" stroke="#050E18" stroke-width="3"/>
+      <rect x="78" y="222" width="50" height="3" fill="#F7F4EC"/><rect x="78" y="232" width="62" height="3" fill="#F7F4EC"/><rect x="78" y="242" width="40" height="3" fill="#F5B041"/><rect x="78" y="252" width="56" height="3" fill="#F7F4EC"/>
+      <ellipse cx="110" cy="302" rx="36" ry="5" fill="#000" opacity=".3"/></g>
+    <!-- bin with paper -->
+    <g class="it"><ellipse cx="560" cy="324" rx="20" ry="5" fill="#000" opacity=".35"/><path d="M544 286 h32 l-4 38 h-24z" fill="#58697A" stroke="#050E18" stroke-width="2"/><rect x="542" y="282" width="36" height="6" fill="#71849A" stroke="#050E18" stroke-width="2"/><path d="M552 282 l4 -8 l6 8" fill="#F7F4EC"/></g>
+    <rect width="600" height="340" fill="url(#vig)" pointer-events="none"/>
+  </svg>
+</div>
+
+<div class="win">
+  <div class="bar"><span>CAMERA 3 · BACK CORRIDOR</span><small>people walk smoothly, second by second, real CCTV look</small></div>
+  <canvas id="cam" width="960" height="540"></canvas>
+  <div class="ctl"><button class="btn" id="play">❚❚</button><input type="range" id="sl" min="0" max="2400" value="1290"><b id="clock">9:41:30 pm</b></div>
+</div>
+
+<script>
+const cv = document.getElementById('cam'), c = cv.getContext('2d'), W = 960, H = 540, S = 3; // drawn at 320x180 "pixels" x3, positions in sub-pixels
+const P = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x * S), Math.round(y * S), Math.round(w * S), Math.round(h * S)); };
+// a corridor in perspective: far wall with doors, side walls, floor tiles
+function scene() {
+  c.fillStyle = '#4F5A63'; c.fillRect(0, 0, W, H);
+  P(0, 0, 320, 98, '#69747C'); P(0, 96, 320, 3, '#3C454C');
+  P(0, 99, 320, 81, '#6E7A80');
+  for (let i = 0; i < 9; i++) { c.fillStyle = 'rgba(0,0,0,.09)'; c.fillRect(0, (99 + i * 9) * S, W, S); }
+  for (let i = -6; i < 14; i++) { c.strokeStyle = 'rgba(0,0,0,.10)'; c.lineWidth = S; c.beginPath(); c.moveTo((160 + (i - 4) * 18) * S, 99 * S); c.lineTo((160 + (i - 4) * 46) * S, 180 * S); c.stroke(); }
+  const doors = [[40, 'SECURITY'], [110, 'OFFICE'], [180, 'STUDIO'], [250, 'KITCHEN']];
+  doors.forEach(([x, n], i) => { P(x - 2, 40, 34, 58, '#2E2418'); P(x, 42, 30, 56, open[i] > 0 ? '#1A140D' : '#7A5432'); if (open[i] > 0) P(x, 42, 30 * (1 - open[i]), 56, '#7A5432'); P(x + 24, 70, 3, 3, '#D4B060');
+    c.fillStyle = '#E8ECEF'; c.font = `${7 * S}px monospace`; c.textAlign = 'center'; c.fillText(n, (x + 15) * S, 36 * S); });
+  P(0, 22, 320, 2, '#58636B'); for (let x = 20; x < 320; x += 70) { P(x, 6, 24, 4, '#EDEFD8'); c.fillStyle = 'rgba(255,250,220,.08)'; c.beginPath(); c.ellipse((x + 12) * S, 20 * S, 40 * S, 18 * S, 0, 0, 7); c.fill(); }
+}
+// a person sprite at float x/y (feet), walking phase t, facing dir
+function person(p, x, y, t, dir) {
+  const k = 0.75 + (y - 100) / 80 * 0.45; // farther = smaller
+  const sw = Math.sin(t * 9) * 3 * k, bob = Math.abs(Math.sin(t * 9)) * 0.8 * k;
+  c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(x * S, y * S, 7 * k * S, 2 * k * S, 0, 0, 7); c.fill();
+  P(x - 3 * k + sw * .4, y - 10 * k, 2.6 * k, 10 * k, p.legs); P(x + 0.4 * k - sw * .4, y - 10 * k, 2.6 * k, 10 * k, p.legs);
+  P(x - 4.5 * k, y - 23 * k - bob, 9 * k, 14 * k, p.coat); P(x - 4.5 * k, y - 23 * k - bob, 9 * k, 2 * k, 'rgba(255,255,255,.18)');
+  P(x - 6 * k, y - 21 * k - bob + sw * .3, 2 * k, 9 * k, p.coat); P(x + 4 * k, y - 21 * k - bob - sw * .3, 2 * k, 9 * k, p.coat);
+  if (p.cart) { P(x + dir * 7 * k - 5 * k, y - 12 * k, 14 * k, 2 * k, '#B9C2C9'); P(x + dir * 7 * k - 5 * k, y - 4 * k, 14 * k, 2 * k, '#B9C2C9'); P(x + dir * 7 * k - 4 * k, y - 2 * k, 2 * k, 2 * k, '#222'); P(x + dir * 7 * k + 6 * k, y - 2 * k, 2 * k, 2 * k, '#222'); P(x + dir * 7 * k - 3 * k, y - 11 * k, 12 * k, 3 * k, '#C7A774'); }
+  P(x - 3.5 * k, y - 31 * k - bob, 7 * k, 8 * k, p.skin); P(x - 3.5 * k, y - 32 * k - bob, 7 * k, 3 * k, p.hair);
+  P(x + dir * 1.5 * k, y - 28 * k - bob, 1.2 * k, 1.2 * k, '#111');
+}
+// three people with paths (time in seconds from 9:20:00 pm, path points [t, x, y])
+const PEOPLE = [
+  { coat: '#E8E8E8', legs: '#2B2B2B', skin: '#C98E64', hair: '#1D140C', cart: 1, path: [[0, -20, 150], [60, 330, 170], [700, 330, 170], [1260, 330, 170], [1300, 190, 120], [1310, 195, 98]] },
+  { coat: '#2B3E5C', legs: '#1F2838', skin: '#E5B994', hair: '#8A8A8A', path: [[0, 125, 98], [1200, 125, 98], [1250, 140, 140], [1330, 340, 150]] },
+  { coat: '#3A8A5E', legs: '#3A3A3A', skin: '#F0C9A6', hair: '#6B3A1E', path: [[0, 55, 98], [1240, 55, 98], [1300, 80, 130], [1400, -20, 160]] },
+];
+let open = [0, 0, 0, 0];
+function at(path, s) { // smooth position between points (ease in/out), plus whether walking
+  if (s <= path[0][0]) return [path[0][1], path[0][2], 0, 1];
+  for (let i = 1; i < path.length; i++) { const [t1, x1, y1] = path[i], [t0, x0, y0] = path[i - 1];
+    if (s <= t1) { const f = (s - t0) / (t1 - t0), e = f * f * (3 - 2 * f), still = x0 === x1 && y0 === y1; return [x0 + (x1 - x0) * e, y0 + (y1 - y0) * e, still ? 0 : 1, x1 >= x0 ? 1 : -1]; } }
+  const l = path[path.length - 1]; return [l[1], l[2], 0, 1];
+}
+const noise = document.createElement('canvas'); noise.width = 320; noise.height = 180;
+function draw(s) {
+  open = [0, 0, 0, 0];
+  [[1305, 2], [1290, 0]].forEach(([t, d]) => { const f = 1 - Math.min(1, Math.abs(s - t) / 8); if (f > 0) open[d] = f; });
+  scene();
+  PEOPLE.map((p) => [p, at(p.path, s)]).sort((a, b) => a[1][1] - b[1][1]).forEach(([p, [x, y, walk, dir]]) => { if (x > -15 && x < 335 && !(y < 100 && !walk && s > 1310 && p.cart)) person(p, x, y, walk ? s : 0, dir); });
+  // CCTV look: slight green-grey grade, scanlines, grain, vignette, timestamp
+  c.fillStyle = 'rgba(40,70,60,.18)'; c.fillRect(0, 0, W, H);
+  const nc = noise.getContext('2d'), id = nc.createImageData(320, 180); for (let i = 0; i < id.data.length; i += 4) { const v = Math.random() * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 18; } nc.putImageData(id, 0, 0);
+  c.imageSmoothingEnabled = false; c.drawImage(noise, 0, 0, W, H);
+  for (let y = 0; y < H; y += 3) { c.fillStyle = 'rgba(0,0,0,.16)'; c.fillRect(0, y, W, 1); }
+  const g = c.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, W * .62); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.6)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const tt = 21 * 3600 + 20 * 60 + Math.floor(s), hh = Math.floor(tt / 3600), mm = Math.floor(tt / 60) % 60, ss = tt % 60, t12 = `${hh - 12}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')} pm`;
+  c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(18, 16, 300, 38); c.fillStyle = '#F2F2E8'; c.font = 'bold 26px monospace'; c.textAlign = 'left'; c.fillText('CAM 3  ' + t12, 28, 44);
+  if (Math.floor(performance.now() / 600) % 2) { c.fillStyle = '#E2463F'; c.beginPath(); c.arc(W - 70, 34, 9, 0, 7); c.fill(); c.fillStyle = '#F2F2E8'; c.fillText('REC', W - 54, 44); }
+  document.getElementById('clock').textContent = t12;
+}
+let s = 1240, playing = true, last = performance.now();
+const sl = document.getElementById('sl');
+sl.oninput = () => { s = +sl.value; draw(s); };
+document.getElementById('play').onclick = (e) => { playing = !playing; e.target.textContent = playing ? '❚❚' : '▶'; };
+function loop(t) { const dt = (t - last) / 1000; last = t; if (playing) { s += dt * 6; if (s > 1420) s = 1240; sl.value = s; } draw(s); requestAnimationFrame(loop); }
+window.__at = (v) => { playing = false; s = v; draw(s); };
+requestAnimationFrame(loop);
+</script>
+</body></html>

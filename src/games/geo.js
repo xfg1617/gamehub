@@ -15,7 +15,7 @@
       const COLS = ['#2DD4BF', '#FB7185', '#F5B041', '#A78BFA', '#34D399', '#7DD3FC', '#F472B6', '#FDE047'];
       // region: map view (x0, y0, w, h in map units: x = lon + 180, y = 90 - lat) and how forgiving the scoring is (km)
       const REG = {
-        world: { v: [0, 8, 360, 150], km: 2000 }, usa: { v: [52, 20, 76, 46], km: 700 }, vietnam: { v: [276, 60, 38, 38], km: 220 },
+        world: { v: [10, 8, 360, 150], km: 2000 }, usa: { v: [52, 20, 76, 46], km: 700 }, vietnam: { v: [276, 60, 38, 38], km: 220 },
         asia: { v: [212, 12, 150, 110], km: 1400 }, europe: { v: [158, 18, 70, 46], km: 550 },
       };
       const T = (en, vi) => (typeof LANG !== 'undefined' && LANG.code === 'vi' ? vi : en);
@@ -42,13 +42,14 @@
       async function fetchSV(p, seed) {
         try {
           if (window.__mlyAPI) { const j = await window.__mlyAPI(p, seed); return j && j.ok && j.walk && j.walk.length ? j : null; }
+          const warm = (j) => { try { const w = j.walk[j.at || 0]; if (w) { new Image().src = w.u; } } catch (e) {} return j; };   // start downloading the picture now
           if (!/^https?:$/.test(location.protocol)) return null;
           const ctl = new AbortController(), t = gTimeout(() => ctl.abort(), 45000);
           const r = await fetch(`/api/mly?lat=${p.lat}&lon=${p.lon}&seed=${seed}${p.img ? '&img=' + p.img : ''}`, { signal: ctl.signal });
           gClear(t); const j = await r.json();
           if (!j || !j.ok) { G && (G.svWhy = (j && j.why) || ('http ' + r.status)); try { console.warn('street view:', j); } catch (e) {} }
-          return j && j.ok && j.walk && j.walk.length ? { ok: 1, pano: !!j.pano, by: String(j.by || '').slice(0, 40), at: Math.max(0, Math.min(j.walk.length - 1, +j.at || 0)),
-            walk: j.walk.slice(0, 11).map((w) => ({ id: String(w.id), u: String(w.u), h: +w.h || 0, r: +w.r || 0 })) } : null;
+          return j && j.ok && j.walk && j.walk.length ? warm({ ok: 1, pano: !!j.pano, by: String(j.by || '').slice(0, 40), at: Math.max(0, Math.min(j.walk.length - 1, +j.at || 0)),
+            walk: j.walk.slice(0, 11).map((w) => ({ id: String(w.id), u: String(w.u), h: +w.h || 0, r: +w.r || 0, o: /^https:/.test(w.o || '') ? String(w.o) : '' })) }) : null;
         } catch (e) { if (G) G.svWhy = e && e.name === 'AbortError' ? 'slow' : 'net'; return null; }
       }
       // a computer player's guess: the real spot plus an error that depends on its level
@@ -125,11 +126,11 @@
         const M = mapData(), items = [], x0 = v[0], x1 = v[0] + v[2], y0 = v[1], y1 = v[1] + v[3];
         const cname = (n) => (vi() && window.GEO_VI && GEO_VI[n]) || (window.GEO_SHORT && GEO_SHORT[n]) || n;
         // countries: bigger ones first, a name only when the country is big enough on screen
-        M.labels.forEach(([n, x, y, size]) => { if (size * ppd < 34) return; const px = Math.max(9, Math.min(15, 8 + (size * ppd) / 36));
+        M.labels.forEach(([n, x, y, size]) => { if (size * ppd < 70) return; const px = Math.max(9, Math.min(15, 8 + (size * ppd) / 36));
           items.push({ t: cname(n).toUpperCase(), x, y, px, cls: 'c', pri: 1000 + size }); });
-        (window.GEO_SEAS || []).forEach(([en, vn, lat, lon, tier]) => { if (ppd < [0, 2.4, 5][tier]) return; items.push({ t: vi() ? vn : en, x: lon + 180, y: 90 - lat, px: tier ? 11 : 13, cls: 's', pri: 900 - tier * 10 }); });
-        if (ppd >= 6) M.slabels.forEach(([n, x, y, ab, size]) => { const full = size * ppd >= 46; if (!full && !(ab && ppd >= 12)) return; items.push({ t: full ? n : ab, x, y, px: 10, cls: 'st', pri: 500 + size }); });
-        (window.GEO_CITIES || []).forEach(([n, lat, lon, tier]) => { if (ppd < [0, 2.6, 6.5, 15][tier]) return; items.push({ t: n, x: lon + 180, y: 90 - lat, px: tier === 1 ? 11 : 10, cls: 'ct', pri: 800 - tier * 100, dot: 1 }); });
+        (window.GEO_SEAS || []).forEach(([en, vn, lat, lon, tier]) => { if (ppd < [0, 7, 14][tier]) return; items.push({ t: vi() ? vn : en, x: lon + 180, y: 90 - lat, px: tier ? 11 : 13, cls: 's', pri: 900 - tier * 10 }); });
+        if (ppd >= 9) M.slabels.forEach(([n, x, y, ab, size]) => { const full = size * ppd >= 46; if (!full && !(ab && ppd >= 12)) return; items.push({ t: full ? n : ab, x, y, px: 10, cls: 'st', pri: 500 + size }); });
+        (window.GEO_CITIES || []).forEach(([n, lat, lon, tier]) => { if (ppd < [0, 6, 12, 24][tier]) return; items.push({ t: n, x: lon + 180, y: 90 - lat, px: tier === 1 ? 11 : 10, cls: 'ct', pri: 800 - tier * 100, dot: 1 }); });
         items.sort((a, b) => b.pri - a.pri);
         const placed = [], out = [];
         for (const it of items) {
@@ -158,47 +159,77 @@
           G.players.forEach((q) => { const g = G.reveal.g[q.seat]; if (!g || g.lat == null) return; const [x, y] = toXY(g.lat, g.lon); marks += pinG(x, y, q.col, q.seat === G.me ? T('YOU', 'BẠN') : q.name.slice(0, 10)); });
           marks += `<g transform="translate(${tx},${ty}) scale(${k * 1.3})"><rect x="-1" y="-14" width="1.6" height="14" fill="#050E18"/><path d="M0.6,-14 L9,-11 L0.6,-8 Z" fill="#34D399" stroke="#050E18" stroke-width="0.9"/><circle r="2" fill="#34D399" stroke="#050E18" stroke-width="0.9"/></g>`;
         } else if (G.pin) { const [x, y] = toXY(G.pin.lat, G.pin.lon); marks = pinG(x, y, G.players[G.me].col, '', true); }
-        const grid = [];
-        for (let x = 0; x <= 360; x += 30) grid.push(`M${x},0V180`);
-        for (let y = 0; y <= 180; y += 30) grid.push(`M0,${y}H360`);
-        svg.setAttribute('viewBox', v.join(' '));
-        const lw = (px) => px / ppd;   // a line px wide on screen, whatever the zoom
-        svg.innerHTML = `<rect x="-360" y="-90" width="1080" height="360" fill="#1D5C8C"/><path d="${grid.join('')}" stroke="#2C6EA0" stroke-width="${lw(0.8)}" fill="none"/>
-          ${M.byCol.map((d, c) => `<path d="${d}" fill="${PAL[c]}"/>`).join('')}
-          ${ppd >= 4 ? `<path d="${M.states}" fill="none" stroke="#A8936A" stroke-width="${lw(0.9)}" stroke-dasharray="${lw(3)} ${lw(2)}"/>` : ''}
-          <path d="${M.borders}" fill="none" stroke="#7A6A48" stroke-width="${lw(1.1)}" stroke-linejoin="round"/><path d="${M.land}" fill="none" stroke="#050E18" stroke-width="${lw(1.3)}" stroke-linejoin="round"/>
-          <g class="geo-labels">${labelsSVG(v, ppd)}</g>${marks}`;
+        svg.setAttribute('viewBox', v.join(' ')); svg.style.transform = ''; G.drawn = v.slice();
+        // the coastlines, countries and borders are built ONCE per map (their lines stay the same width on screen at any
+        // zoom: non-scaling strokes); only the names and pins are redrawn. Moving / zooming the map is then just a viewBox change.
+        if (svg._map !== M || !svg.querySelector('#geo-dyn')) {
+          const grid = [];
+          for (let x = 0; x <= 360; x += 30) grid.push(`M${x},0V180`);
+          for (let y = 0; y <= 180; y += 30) grid.push(`M0,${y}H360`);
+          const ns = 'vector-effect="non-scaling-stroke"';
+          svg.innerHTML = `<rect x="-360" y="-90" width="1080" height="360" fill="#1D5C8C"/><path d="${grid.join('')}" stroke="#2C6EA0" stroke-width="0.8" ${ns} fill="none"/>
+            ${M.byCol.map((d, c) => `<path d="${d}" fill="${PAL[c]}"/>`).join('')}
+            <path id="geo-states" d="${M.states}" fill="none" stroke="#B5A27A" stroke-width="0.9" ${ns}/>
+            <path d="${M.borders}" fill="none" stroke="#7A6A48" stroke-width="1.1" ${ns} stroke-linejoin="round"/><path d="${M.land}" fill="none" stroke="#050E18" stroke-width="1.3" ${ns} stroke-linejoin="round"/>
+            <g id="geo-dyn"></g>`;
+          svg._map = M;
+        }
+        svg.querySelector('#geo-states').style.display = ppd >= 4 ? '' : 'none';
+        svg.querySelector('#geo-dyn').innerHTML = `<g class="geo-labels">${labelsSVG(v, ppd)}</g>${marks}`;
       }
-      function fit(v) {   // keep the view on the map and not smaller than ~a city
-        v[2] = Math.max(3, Math.min(370, v[2])); v[3] = v[2] * G.aspect;     // the whole world always fits across (tall boxes get sea above / below)
-        v[0] = Math.max(-10, Math.min(370 - v[2], v[0]));
-        v[1] = v[3] >= 175 ? 90 - v[3] / 2 : Math.max(-5, Math.min(185 - v[3], v[1]));
+      // while the map is being dragged / zoomed: move the view at once, redraw the names a moment after it stops
+      // while the map is being dragged / pinched / zoomed (Nov 30 2026, Inna: "smoother on touch screens"): the map that is
+      // already drawn is only slid and scaled with a GPU transform (no redrawing of the whole world); the real redraw
+      // happens once, 140 ms after the movement stops
+      function quickView() {
+        const svg = $('geo-map'); if (!svg || !G) return;
+        const d = G.drawn || G.view, v = G.view, W = svg.clientWidth || 1, H = svg.clientHeight || 1;
+        const s = d[2] / v[2], tx = ((d[0] - v[0]) * W) / v[2], ty = ((d[1] - v[1]) * H) / v[3];
+        svg.style.transformOrigin = '0 0'; svg.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+        if (G.redrawT) gClear(G.redrawT); G.redrawT = gTimeout(() => { G.redrawT = 0; drawMap(); }, 140);
+      }
+      function settle() { if (G && G.redrawT) { gClear(G.redrawT); G.redrawT = 0; drawMap(); } }
+      function fit(v) {   // the map always fills its box (no empty strips): never past the poles or the world's edges
+        const Y0 = 4, Y1 = 172, maxW = Math.min(360, (Y1 - Y0) / (G.aspect || 0.62)), cx = v[0] + v[2] / 2, cy = v[1] + (v[3] || v[2] * G.aspect) / 2;
+        v[2] = Math.max(3, Math.min(maxW, v[2])); v[3] = v[2] * G.aspect; v[0] = cx - v[2] / 2; v[1] = cy - v[3] / 2;   // keep the middle where it was
+        v[0] = Math.max(0, Math.min(360 - v[2], v[0]));
+        v[1] = Math.max(Y0, Math.min(Y1 - v[3], v[1]));
         return v;
       }
       function zoomAt(f, cx, cy) {
         const v = G.view, nx = v[2] * f;
         if (cx == null) { cx = v[0] + v[2] / 2; cy = v[1] + v[3] / 2; }
-        G.view = fit([cx - (cx - v[0]) * f, cy - (cy - v[1]) * f, nx, v[3] * f]); drawMap();
+        G.view = fit([cx - (cx - v[0]) * f, cy - (cy - v[1]) * f, nx, v[3] * f]); quickView();
       }
       function bindMap() {
         const svg = $('geo-map'), box = $('geo-mapbox');
         const aspectNow = () => { const r = box.getBoundingClientRect(); G.aspect = r.width ? r.height / r.width : 0.62; G.view = fit(G.view); drawMap(); };
+        // computers: the corner map is drawn at its big size and shrunk with a transform (see 39-geo.css)
+        const sizeCorner = () => { const w = document.querySelector('.geo-wrap'); if (!w) return; const H = w.clientHeight || innerHeight;
+          const big = Math.round(Math.max(420, Math.min(innerWidth * 0.58, 980, (H - 130) * 1.6))), small = Math.round(Math.max(280, Math.min(innerWidth * 0.24, 420)));
+          w.style.setProperty('--mapw-big', big + 'px'); w.style.setProperty('--mapw-small', small + 'px'); w.style.setProperty('--mapk', (small / big).toFixed(4)); };
+        sizeCorner(); gOn(window, 'resize', sizeCorner);
         aspectNow(); gOn(window, 'resize', aspectNow);
         // the map box changes size with the layout (and grows when you point at it on a computer): keep the map in step
         if (window.ResizeObserver) { let last = ''; const ro = new ResizeObserver(() => { const r = box.getBoundingClientRect(), k = Math.round(r.width) + 'x' + Math.round(r.height);
           if (k !== last && G) { last = k; aspectNow(); } }); ro.observe(box); G.ro = ro; }
-        const pt = (e) => { const r = svg.getBoundingClientRect(), v = G.view; return [v[0] + ((e.clientX - r.left) / r.width) * v[2], v[1] + ((e.clientY - r.top) / r.height) * v[3]]; };
+        const pt = (e) => { const r = svg.getBoundingClientRect(), v = G.drawn || G.view; return [v[0] + ((e.clientX - r.left) / r.width) * v[2], v[1] + ((e.clientY - r.top) / r.height) * v[3]]; };
         const ptrs = new Map(); let down = null, pinch = null;
-        gOn(svg, 'pointerdown', (e) => { if (!G) return; svg.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
-          if (ptrs.size === 1) down = { x: e.clientX, y: e.clientY, v: G.view.slice(), moved: false };
-          else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), v: G.view.slice() }; down = null; } });
+        const startPinch = () => { const [a, b] = [...ptrs.values()], m = { clientX: (a[0] + b[0]) / 2, clientY: (a[1] + b[1]) / 2 };
+          pinch = { d: Math.max(10, Math.hypot(a[0] - b[0], a[1] - b[1])), v: G.view.slice(), r: svg.getBoundingClientRect(), w: pt(m) }; down = null; };
+        gOn(svg, 'pointerdown', (e) => { if (!G) return; e.preventDefault(); settle(); try { svg.setPointerCapture(e.pointerId); } catch (x) {} ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+          if (ptrs.size === 1) down = { x: e.clientX, y: e.clientY, v: G.view.slice(), r: svg.getBoundingClientRect(), moved: false };
+          else if (ptrs.size === 2) startPinch(); });
         gOn(svg, 'pointermove', (e) => { if (!G || !ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
-          const r = svg.getBoundingClientRect();
-          if (pinch && ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d > 10) { const f = pinch.d / d, c = pt({ clientX: (a[0] + b[0]) / 2, clientY: (a[1] + b[1]) / 2 }); G.view = pinch.v.slice(); zoomAt(f, c[0], c[1]); } return; }
+          if (pinch && ptrs.size === 2) {
+            const [a, b] = [...ptrs.values()], d = Math.max(10, Math.hypot(a[0] - b[0], a[1] - b[1])), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, P = pinch;
+            const w = P.v[2] * (P.d / d), h = w * G.aspect;
+            G.view = fit([P.w[0] - ((mx - P.r.left) / P.r.width) * w, P.w[1] - ((my - P.r.top) / P.r.height) * h, w, h]); quickView(); return; }
           if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y;
           if (Math.abs(dx) + Math.abs(dy) > 6) down.moved = true;
-          if (down.moved) { G.view = fit([down.v[0] - (dx / r.width) * down.v[2], down.v[1] - (dy / r.height) * down.v[3], down.v[2], down.v[3]]); drawMap(); } });
-        const up = (e) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null;
+          if (down.moved) { G.view = fit([down.v[0] - (dx / down.r.width) * down.v[2], down.v[1] - (dy / down.r.height) * down.v[3], down.v[2], down.v[3]]); quickView(); } });
+        const up = (e) => { ptrs.delete(e.pointerId);
+          if (ptrs.size < 2 && pinch) { pinch = null; if (ptrs.size === 1) { const [q] = [...ptrs.values()]; down = { x: q[0], y: q[1], v: G.view.slice(), r: svg.getBoundingClientRect(), moved: true }; } return; }
           if (down && !down.moved && e.type === 'pointerup') place(pt(e)); down = null; };
         gOn(svg, 'pointerup', up); gOn(svg, 'pointercancel', up);
         gOn(svg, 'wheel', (e) => { e.preventDefault(); const c = pt(e); zoomAt(e.deltaY > 0 ? 1.25 : 0.8, c[0], c[1]); }, { passive: false });
@@ -242,7 +273,15 @@
       // turns you on the spot. Flat street pictures use the photo zoom above.
       function bindStreet() {
         const el = $('geo-sv'); let drag = null;
-        gOn(el, 'pointerdown', (e) => { if (!G || !G.sv) return; el.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, yaw: G.look.yaw, pitch: G.look.pitch }; el.classList.add('drag'); });
+        const fingers = new Map(); let pz = null;
+        gOn(el, 'pointerdown', (e) => { if (!G || !G.sv) return; try { el.setPointerCapture(e.pointerId); } catch (x) {} fingers.set(e.pointerId, [e.clientX, e.clientY]);
+          if (fingers.size === 2) { const [a, b] = [...fingers.values()]; pz = { d: Math.max(10, Math.hypot(a[0] - b[0], a[1] - b[1])), z: G.look.z }; drag = null; return; }
+          drag = { x: e.clientX, y: e.clientY, yaw: G.look.yaw, pitch: G.look.pitch }; el.classList.add('drag'); });
+        gOn(el, 'pointermove', (e) => { if (!fingers.has(e.pointerId)) return; fingers.set(e.pointerId, [e.clientX, e.clientY]);
+          if (pz && fingers.size === 2) { const [a, b] = [...fingers.values()], d = Math.max(10, Math.hypot(a[0] - b[0], a[1] - b[1]));
+            G.look.z = Math.max(zMin(), Math.min(3.2, pz.z * (d / pz.d))); paintSV(); } });
+        const lift = (e) => { fingers.delete(e.pointerId); if (fingers.size < 2) pz = null; };
+        gOn(el, 'pointerup', lift); gOn(el, 'pointercancel', lift);
         gOn(el, 'pointermove', (e) => { if (!drag || !G || !G.sv) return; const r = el.getBoundingClientRect(), bh = bandH(r) * G.look.z, bw = bh * ((G.sv.walk[G.svAt] || {}).r || 2);
           G.look.yaw = drag.yaw - ((e.clientX - drag.x) / bw) * 360; G.look.pitch = drag.pitch - (e.clientY - drag.y) / bh; paintSV(); });
         const up = () => { drag = null; el.classList.remove('drag'); };
@@ -253,22 +292,33 @@
         gOn($('geo-back'), 'click', () => step(-1)); gOn($('geo-fwd'), 'click', () => step(1));
         gOn(window, 'resize', () => paintSV());
       }
-      // how tall the 360 picture is drawn: about 100° seen across the box (like looking through a camera), never less
-      // than ~110° top to bottom, so wide and tall boxes both look natural (no stretched fish-eye on wide screens)
-      const bandH = (r) => Math.max(r.width * 1.8, r.height * 1.65);
-      function zoomSV(f) { if (!G || !G.sv) return; G.look.z = Math.max(1, Math.min(3.2, G.look.z * f)); paintSV(); }
+      // how tall the 360 picture is drawn (Nov 30 2026, Inna: "some pics are way too zoomed in"): about 110° seen across;
+      // on wide, short boxes (computers) it shows more, up to 140° across, so you always see at least ~60° top to bottom;
+      // on tall boxes (phones) never more than ~110° top to bottom
+      const bandH = (r) => { let bh = 1.636 * r.width; if (bh > 3 * r.height) bh = Math.max(3 * r.height, 1.286 * r.width); return Math.max(bh, 1.636 * r.height); };
+      const zMin = () => { const r = $('geo-sv').getBoundingClientRect(); if (!r.height) return 1; const bh = bandH(r), bw = bh * 2;
+        return Math.min(1, Math.max((r.height * 1.02) / bh, (r.width * 2) / bw)); };   // never past the top / bottom, at most 180° across
+      function zoomSV(f) { if (!G || !G.sv) return; G.look.z = Math.max(zMin(), Math.min(3.2, G.look.z * f)); paintSV(); }   // − can zoom out further than the start
       function step(d) {
         if (!G || !G.sv) return; const n = G.svAt + d; if (n < 0 || n >= G.sv.walk.length) return;
         G.svAt = n; SFX.play('click'); showSV();
       }
       function showSV() {
         const sv = G.sv, w = sv.walk[G.svAt], img = $('geo-pic'), el = $('geo-sv');
-        if (sv.pano) { img.style.display = 'none'; el.hidden = false; el.style.backgroundImage = `url("${w.u.replace(/"/g, '%22')}")`; paintSV(); }
+        if (sv.pano && G.look.out) { el.hidden = false; G.look.z = zMin(); G.look.out = false; }   // each street starts zoomed all the way out
+        if (sv.pano) { img.style.display = 'none'; el.hidden = false; el.style.backgroundImage = `url("${w.u.replace(/"/g, '%22')}")`; paintSV(); sharpen(w, G.svAt); }
         else { el.hidden = true; img.style.display = ''; img.classList.remove('bad'); img.classList.toggle('tall', (w.r || 1.5) < 1); img.src = w.u; }
         $('geo-walk').hidden = sv.walk.length < 2; $('geo-svz').hidden = !sv.pano;
         $('geo-back').disabled = G.svAt <= 0; $('geo-fwd').disabled = G.svAt >= sv.walk.length - 1;
         $('geo-step').textContent = `${G.svAt + 1} / ${sv.walk.length}`;
         [G.svAt - 1, G.svAt + 1].forEach((i) => { const x = sv.walk[i]; if (x) new Image().src = x.u; });   // the next steps load while you look
+      }
+      // sharper pictures: the 2048-wide copy shows at once; on screens where it would look soft, the full-size picture
+      // loads in the background and replaces it (same spot, so nothing jumps)
+      function sharpen(w, at) {
+        if (!w.o || (window.matchMedia && matchMedia('(pointer: coarse)').matches)) return; const el = $('geo-sv'), r = el.getBoundingClientRect();
+        if (bandH(r) * G.look.z * (window.devicePixelRatio || 1) < 1100 && !w.big) return;   // the 2048 copy is already sharp enough here
+        const im = new Image(); im.onload = () => { w.big = 1; if (G && G.sv && G.sv.walk[G.svAt] === w && G.svAt === at) el.style.backgroundImage = `url("${w.o.replace(/"/g, '%22')}")`; }; im.src = w.o;
       }
       function paintSV() {
         const el = $('geo-sv'); if (!G || !G.sv || !G.sv.pano || !el || el.hidden) return;
@@ -311,7 +361,7 @@
         const ask = (q, seed) => { if (q && !(q.id in G.svp)) G.svp[q.id] = fetchSV(q, seed); return q ? G.svp[q.id] : Promise.resolve(null); };
         let v = null, alt = null;
         if (S.isHost && !NP.catchup) {
-          ask(G.places[G.ri + 1], G.seeds[G.ri + 1]);   // the next street loads while this one does
+          for (let k = 1; k <= 2; k++) ask(G.places[G.ri + k], G.seeds[G.ri + k]);   // the next two streets load while this one does
           v = await ask(p, G.seeds[G.ri]);
           if (!v && G.spare.length) {   // ask three spare streets at once and take the first that answers
             const qs = G.spare.splice(0, 3), got = await Promise.all(qs.map((q) => ask(q, 0)));
@@ -323,7 +373,7 @@
         if (!G || G.tok !== t) throw ABORT;
         if (a.alt) { const q = (window.GEO_STREETS || []).find((x) => x.id === a.alt); if (q) { p = G.places[G.ri] = q; G.spare = G.spare.filter((x) => x.id !== q.id); } }
         $('geo-wait').hidden = true;
-        if (a.v && a.v.walk && a.v.walk.length) { G.sv = a.v; G.svAt = a.v.at || 0; G.look = { yaw: a.v.walk[G.svAt].h || 0, pitch: 0, z: 1 }; }
+        if (a.v && a.v.walk && a.v.walk.length) { G.sv = a.v; G.svAt = a.v.at || 0; G.look = { yaw: a.v.walk[G.svAt].h || 0, pitch: 0, z: 1, out: true }; }
         G.open = true;
         img.classList.remove('bad'); img.onerror = () => img.classList.add('bad');
         if (G.sv) showSV(); else { $('geo-wait').hidden = false; $('geo-wait').innerHTML = esc(T("THIS STREET DIDN'T LOAD", 'KHÔNG TẢI ĐƯỢC ĐƯỜNG PHỐ')) + (G.svWhy ? `<small style="display:block;font-size:12px;opacity:.7;margin-top:6px">(${esc(G.svWhy)})</small>` : ''); }
@@ -359,7 +409,7 @@
         let w = Math.max(maxx - minx + pad * 2, (maxy - miny + pad * 2) / G.aspect, 10);
         G.view = fit([(minx + maxx) / 2 - w / 2, (miny + maxy) / 2 - (w * G.aspect) / 2, w, w * G.aspect]);
         $('geo-mapbox').classList.add('reveal'); drawMap(); $('geo-credit').innerHTML = creditHTML(p, true);
-        const mine = res[G.me], name = `<b>${esc(p.name)}</b>, ${esc(T(p.country, COUNTRY_VI[p.country] || p.country))}`;
+        const mine = res[G.me], name = `<b>${esc(p.name)}</b>, ${esc(T(p.country, COUNTRY_VI[p.country] || (window.GEO_VI && GEO_VI[p.country]) || p.country))}`;
         $('geo-msg').innerHTML = mine.d == null ? `${T("Time's up! It was", 'Hết giờ! Đây là')} ${name}.` : `${T('It was', 'Đây là')} ${name}. ${T('You were', 'Bạn cách')} <b>${fmtKm(mine.d)}</b> ${T('away', '')}: <b class="text-amber">+${mine.pts.toLocaleString('en-US')}</b>`;
         go.disabled = true; go.textContent = T('NEXT STREET...', 'ĐƯỜNG TIẾP...');
         SFX.play(mine.pts >= 4000 ? 'win' : mine.pts >= 1500 ? 'coin' : 'wrong');

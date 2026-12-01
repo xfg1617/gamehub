@@ -8,7 +8,7 @@ def check(ok, what): print('PASS' if ok else 'FAIL', what); fails.append(what) i
 with sync_playwright() as p:
     STUB = open('test/geo_stub.js').read()
     br = launch(p); pg = open_page(br, 1440, 900); pg.evaluate(STUB)
-    n = pg.evaluate("(window.GEO_STREETS || []).length"); check(n >= 140, f'{n} streets in the game')
+    n = pg.evaluate("(window.GEO_STREETS || []).length"); check(n >= 120, f'{n} streets in the game (all 360)')
     check(pg.evaluate("typeof window.GEO_PLACES") == 'undefined', 'no Wikimedia photos left in the game')
     d = pg.evaluate(f"{E}.km([21.03, 105.85], [10.77, 106.70])"); check(1100 < d < 1200, f'Hanoi to Saigon ≈ 1,140 km ({d:.0f})')
     check(pg.evaluate(f"{E}.score(0, 'world')") == 5000 and pg.evaluate(f"{E}.score(2000, 'world')") < 2000, 'spot on = 5,000; far away = less')

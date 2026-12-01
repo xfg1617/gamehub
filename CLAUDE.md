@@ -1452,9 +1452,42 @@ folder that was handed over, so they do not exist here.)
   (Nov 28: 226 kept, 129 in 360, 97 wide, 0 upright). With ids it re-checks only those. `flat`: 1 wide / 2 square / 3 upright.
 * mly.js sends `r` (width / height) for every walk picture, `pano` only for full 360s (`full()`), walks only through
   pictures of the same kind (`kind()`), and when the saved picture has no street it tries the next 3 sequences.
-* **Layout v2** (39-geo.css, end): computers = **simple side by side** (Inna, Nov 28: "simple like before"; the corner-map
-  version was dropped): street left (fills the height), right column = map 16:10 + GUESS bar, player tags under them; checked
-  on Mac screens 1280x800 / 1440x900 / 1470x956 / 1512x982 / 1728x1117 (`shot_geo_sizes.py pano mac`); phones upright = street (40dvh)
+* **Nov 30 round 2 (Inna: "hover more responsive, less laggy; a map that fills the whole box; better quality; some pics
+  way too zoomed in")**: the map's coastlines / countries / borders are built once per map (`svg._map`, strokes with
+  `vector-effect: non-scaling-stroke`), only names + pins are redrawn; dragging / zooming changes just the viewBox
+  (`quickView`, full redraw 120 ms after it stops). `fit()` never shows past the poles (y 4..172) or the world's edges, so
+  the map always fills its box (taller boxes pan sideways; world view starts centred on lon 10). Hover grows in .22 s, shrinks
+  .3 s after a .3 s wait. Sharper streets: mly.js sends `o` = thumb_original_url (4096-5760 px wide); `sharpen()` swaps it
+  in after it loads when the 2048 copy would look soft. 360 framing `bandH()`: ~110° across, up to 140° on wide short boxes
+  (at least ~55-60° top to bottom), never over ~110° top to bottom; − zooms out below the start (`zMin`).
+* **Nov 30 round 3 (Inna)**: dragging the map never selects names (`user-select: none` + preventDefault on pointerdown);
+  fewer names at once (countries when size x pixels-per-degree >= 70, seas tiers at 0 / 7 / 14 ppd, cities 6 / 12 / 24,
+  states from 9); each street starts zoomed all the way out (`zMin`: never past the picture's top / bottom, at most 180°
+  across; `G.look.out`); the map shrinks the moment the pointer leaves (no wait, .2 s); faster loading: the host asks for the
+  next two streets ahead, `warm()` starts downloading each picture as soon as it is known, the walk calls wait at most 4 s.
+* **Touch screens smoother** (Nov 30, Inna): while the map is dragged / pinched / wheel-zoomed, `quickView()` only moves the
+  already-drawn map with a CSS transform (from `G.drawn` = the view it was drawn at; `.geo-map { overflow: visible }` shows
+  what lies past the edge); `drawMap()` runs once 140 ms after it stops (`settle()` on the next touch). Pinch keeps the world
+  point between the fingers in place. Street view: two-finger pinch zooms; full-size pictures are skipped on touch screens
+  (too heavy to decode). `test/t_geo_pinch.py` (synthetic touch: 7x zoom, steady 16.7 ms frames).
+* **Phones v2** (Nov 30, Inna: "phone looks bad"): `.geo-mapbox { overflow: hidden; contain: paint }` (the smooth-drag
+  map had spilled over the street on phones); round + clock and the credit sit ON the picture; street height
+  `clamp(190px, 100dvh - 420px, 47dvh)`; map fills the middle; slim GUESS bar; compact player row clear of CHAT. Sideways
+  phones: same overlays, walk arrows bottom-right. `test/shot_geo_phone.py` (5 phone sizes, round + answer).
+* **More places** (Nov 30, Inna): `tools/geo/add_cities.py` searches around every map city not used yet
+  (`cities_countries.json` = GEO_CITIES + country from Natural Earth shapes): centre, 8 points at 3 km, 8 at 7 km; keeps
+  spots that pass check_streets' test, 3 per tier-1 city, 2 per tier-2, 1 otherwise, >= 1.5 km apart, at the picture's own
+  position; appends to streets.py (`c_` ids). Then `check_streets.py <ids>`. Nov 30: +113 -> 250 places (Europe 58, USA 48,
+  Americas 46, Asia 44, Vietnam 29, Africa 15, Oceania 10). Country names in Vietnamese fall back to `GEO_VI`.
+* **Only 360° views** (Inna, Nov 30): check_streets.py `ONLY360 = True` (looks out to ~2 km for one), mly.js's backup search
+  and saved pictures accept only `full()` 360s. 137 places (Europe 31, Asia 30, USA 26, Vietnam 20, Americas 20, Africa 5,
+  Oceania 5). Set ONLY360 False to allow wide photos again.
+* **Layout v3** (Nov 30, Inna sent a GeoGuessr-style picture: "map gets bigger when hover, extremely smooth"): computers =
+  street fills the screen, map in the bottom-right corner. The map is laid out at its BIG size (`--mapw-big`) and shrunk with
+  `transform: scale(var(--mapk))` (vars set by `sizeCorner()` in geo.js), so hover = one GPU transform animation (.55 s,
+  no redraw, pin clicks stay exact because pt() reads the live box); shrinking waits .45 s; `.geo-wrap.reveal` keeps it big.
+  GUESS = full-width button under it; the message is a pill at the top centre (`.geo-msg` fixed). Replaced the Nov 28
+  side-by-side version (v2), which was checked 1280x800 / 1440x900 / 1470x956 / 1512x982 / 1728x1117 (`shot_geo_sizes.py pano mac`); phones upright = street (40dvh)
   over map (fills the rest), nothing scrolls (`main` padding removed for this game); phones sideways = street left, map
   right. A ResizeObserver keeps the map drawn for its box. 360 band height = max(1.8 x width, 1.65 x height) (~100° across);
   flat photos `object-fit: contain`. `test/shot_geo_sizes.py [pano|flat|tall] [few]` screenshots 11 sizes and reports

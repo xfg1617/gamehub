@@ -94,21 +94,84 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
   body.in-game[data-game="geo"] .geo-wrap { height: calc(100dvh - 64px); }
 }
 @media (max-height: 500px) and (min-aspect-ratio: 1/1) { body.in-game[data-game="geo"] .geo-credit { padding-left: 100px; } }
-/* computers (Mac screens included): street left, map + GUESS + players right, everything fits the screen height */
+/* computers (Nov 30 2026, Inna: "like this, the map gets bigger when you hover, extremely smooth"): the street fills the
+   screen; the map sits in the bottom-right corner. The map is always drawn at its big size and only SHRUNK with a
+   transform (--mapk, set by geo.js), so growing is one smooth GPU animation with no redrawing; it waits a moment before
+   shrinking back, so it doesn't snap shut if the mouse slips off. GUESS sits under it, the message is a pill at the top. */
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) and (min-height: 501px) {
-  body.in-game[data-game="geo"] .geo-wrap { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto; gap: 10px 16px; height: calc(var(--av, 100vh) - 8px); min-height: 440px; }
-  body.in-game[data-game="geo"] .geo-photo { grid-row: 1 / 3; display: flex; flex-direction: column; min-height: 0; }
+  body.in-game[data-game="geo"] .geo-wrap { display: block; position: relative; height: calc(var(--av, 100vh) - 8px); min-height: 440px; }
+  body.in-game[data-game="geo"] .geo-photo { position: absolute; inset: 0; display: flex; flex-direction: column; }
   body.in-game[data-game="geo"] .geo-photo .geo-img { flex: 1; min-height: 0; height: auto; max-height: none; aspect-ratio: auto; }
-  body.in-game[data-game="geo"] .geo-side { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
-  body.in-game[data-game="geo"] .geo-mapbox { flex: 1; min-height: 0; height: auto; aspect-ratio: auto; }
-  body.in-game[data-game="geo"] .geo-tags { grid-column: 2; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-}
-@media (min-width: 900px) and (min-aspect-ratio: 1/1) and (min-height: 501px) {
-  body.in-game[data-game="geo"] .geo-wrap { grid-template-rows: auto minmax(0, 1fr); }
-  body.in-game[data-game="geo"] .geo-mapbox { flex: 0 0 auto; aspect-ratio: 16 / 10; max-height: calc(var(--av, 100vh) - 230px); }
-  body.in-game[data-game="geo"] .geo-tags { align-content: start; overflow-y: auto; min-height: 0; }
-}
-@media (min-width: 900px) and (min-aspect-ratio: 1/1) and (min-height: 501px) {
+  body.in-game[data-game="geo"] .geo-top { position: absolute; left: 0; right: 0; top: 0; z-index: 3; border: 0; background: transparent; pointer-events: none; }
+  body.in-game[data-game="geo"] .geo-top > * { pointer-events: auto; }
+  body.in-game[data-game="geo"] .geo-svz { top: 58px; }
   body.in-game[data-game="geo"] .geo-zoomhint, body.in-game[data-game="geo"] .geo-credit { padding-left: 180px; }
+  body.in-game[data-game="geo"] .geo-tags { position: absolute; left: 14px; top: 58px; z-index: 3; display: flex; flex-direction: column; gap: 6px;
+    width: 190px; max-height: calc(100% - 150px); overflow-y: auto; scrollbar-width: none; }
+  body.in-game[data-game="geo"] .geo-tags .tg-tag { background: rgba(5, 14, 24, .82); }
+  body.in-game[data-game="geo"] .geo-side { position: absolute; right: 14px; bottom: 60px; z-index: 5; width: var(--mapw-small, 340px); height: 50px;
+    display: block; pointer-events: none; }
+  body.in-game[data-game="geo"] .geo-mapbox { position: absolute; right: 0; bottom: 60px; width: var(--mapw-big, 760px); height: auto; aspect-ratio: 16 / 10;
+    transform-origin: 100% 100%; transform: scale(var(--mapk, .45)); will-change: transform; pointer-events: auto;
+    transition: transform .2s cubic-bezier(.2, .9, .3, 1) 0s; box-shadow: 0 8px 0 var(--ink); contain: layout paint; }   /* shrinks as soon as the pointer leaves */
+  body.in-game[data-game="geo"] .geo-side:hover .geo-mapbox, body.in-game[data-game="geo"] .geo-wrap.reveal .geo-mapbox {
+    transform: scale(1); transition-duration: .22s; transition-delay: 0s; }
+  body.in-game[data-game="geo"] .geo-act { position: absolute; left: 0; right: 0; bottom: 0; padding: 0; background: none; border: 0; box-shadow: none; pointer-events: auto; }
+  body.in-game[data-game="geo"] .geo-act #geo-go { width: 100%; height: 46px; }
+  body.in-game[data-game="geo"] .geo-msg { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 6; max-width: min(760px, 56vw);
+    background: rgba(5, 14, 24, .9); border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); padding: 6px 14px; font-size: 14px; text-align: center; }
+  body.in-game[data-game="geo"] .geo-msg:empty { display: none; }
+  body.in-game[data-game="geo"] .geo-walk { bottom: 64px; }
+}
+@media (prefers-reduced-motion: reduce) { body.in-game[data-game="geo"] .geo-mapbox { transition-duration: .01s; } }
+
+/* dragging the map never selects the names on it */
+.geo-map, .geo-map * { user-select: none; -webkit-user-select: none; }
+.geo-mapbox { -webkit-user-select: none; user-select: none; }
+
+/* the map slides / scales as one picture while you move it (geo.js quickView): show what lies beyond its edge meanwhile */
+.geo-map { overflow: visible; will-change: transform; }
+.geo-sv { will-change: background-position; }
+/* the map never draws outside its own box (Nov 30: on phones it spilled over the street while being moved) */
+.geo-mapbox { overflow: hidden; contain: paint; }
+
+/* ---------- phones v2 (Nov 30 2026, Inna: "phone looks bad, fix proportions") ----------
+   the street gets more room and no thick frame (round + clock sit on the picture, the credit is a thin line on it), the
+   map fills the middle, GUESS and the hint share one slim bar, and the players are a slim row that clears the chat buttons */
+@media (max-aspect-ratio: 1/1), (max-width: 899px) and (min-height: 501px) {
+  body.in-game[data-game="geo"] .geo-wrap { gap: 6px; padding-bottom: 56px; }
+  body.in-game[data-game="geo"] .geo-photo { position: relative; border-width: 3px; box-shadow: 0 4px 0 var(--ink); }
+  body.in-game[data-game="geo"] .geo-top { position: absolute; left: 0; right: 0; top: 0; z-index: 3; border: 0; background: transparent; padding: 6px; pointer-events: none; }
+  body.in-game[data-game="geo"] .geo-top > * { pointer-events: auto; }
+  body.in-game[data-game="geo"] .geo-pill { font-size: 16px; padding: 0 8px 1px; }
+  body.in-game[data-game="geo"] .geo-photo .geo-img { height: 45dvh; }
+  body.in-game[data-game="geo"] .geo-svz { top: 40px; right: 6px; gap: 4px; }
+  body.in-game[data-game="geo"] .geo-svz button { width: 30px; height: 30px; font-size: 16px; }
+  body.in-game[data-game="geo"] .geo-credit { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; font-size: 9.5px; padding: 2px 8px;
+    background: rgba(5, 14, 24, .6); color: #C9D8E8; }
+  body.in-game[data-game="geo"] .geo-walk { bottom: 22px; }
+  body.in-game[data-game="geo"] .geo-mapbox { flex: 1 1 auto; min-height: 150px; border-width: 3px; }
+  body.in-game[data-game="geo"] .geo-zbtns { right: 6px; top: 6px; gap: 4px; }
+  body.in-game[data-game="geo"] .geo-zbtns button { width: 30px; height: 30px; font-size: 16px; }
+  body.in-game[data-game="geo"] .geo-act { padding: 4px 6px 4px 10px; gap: 8px; border-width: 3px; }
+  body.in-game[data-game="geo"] .geo-msg { font-size: 12px; line-height: 1.25; }
+  body.in-game[data-game="geo"] #geo-go { padding: 8px 14px; font-size: 13px; }
+  body.in-game[data-game="geo"] .geo-tags { gap: 5px; }
+  body.in-game[data-game="geo"] .geo-tags .geo-tag { flex: 0 0 auto; }
+  body.in-game[data-game="geo"] .geo-tags .tg-tag { padding: 3px 9px 3px 4px; gap: 6px; min-height: 0; border-left-width: 4px; }
+  body.in-game[data-game="geo"] .geo-tags .tg-av { width: 24px; height: 24px; font-size: 14px; }
+  body.in-game[data-game="geo"] .geo-tags .tg-txt b { font-size: 11px; line-height: 1.1; }
+  body.in-game[data-game="geo"] .geo-tags .tg-txt small { font-size: 10px; line-height: 1.1; white-space: nowrap; }
+}
+@media (max-aspect-ratio: 1/1), (max-width: 899px) and (min-height: 501px) {
+  body.in-game[data-game="geo"] .geo-photo .geo-img { height: clamp(190px, calc(100dvh - 420px), 47dvh); }
+}
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  body.in-game[data-game="geo"] .geo-photo { position: relative; }
+  body.in-game[data-game="geo"] .geo-top { position: absolute; left: 0; right: 0; top: 0; z-index: 3; border: 0; background: transparent; padding: 6px; pointer-events: none; }
+  body.in-game[data-game="geo"] .geo-top > * { pointer-events: auto; }
+  body.in-game[data-game="geo"] .geo-pill { font-size: 15px; padding: 0 8px 1px; }
+  body.in-game[data-game="geo"] .geo-svz { top: 38px; }
+  body.in-game[data-game="geo"] .geo-credit { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; font-size: 9px; padding: 2px 8px 2px 120px; background: rgba(5, 14, 24, .6); }
+  body.in-game[data-game="geo"] .geo-walk { bottom: 22px; left: auto; right: 12px; transform: none; }
 }

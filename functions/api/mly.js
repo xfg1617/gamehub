@@ -14,6 +14,17 @@ const json = (o, status = 200, cache = 0) => new Response(JSON.stringify(o), { s
 const full = (x) => !!(x && x.is_pano && /spherical|equirectangular/.test(x.camera_type || '') && x.width && x.height && Math.abs(x.width / x.height - 2) < 0.1);
 // 0 = full 360, 1 = wide photo, 2 = square-ish / upright photo (the game shows these whole, never cut)
 const kind = (x) => (full(x) ? 0 : x && x.width && x.height && x.width < x.height * 1.25 ? 2 : 1);
+// Inna, Dec 1 2026 ("some images are still very low quality"): prefer daylight pictures (sun >= 8 degrees up), at least
+// 4000 px wide, Mapillary's quality score >= 0.7; night shots and cheap cameras look blurry and grainy
+function sunUp(lat, lon, ms) {
+  const t = new Date(ms), r = Math.PI / 180, n = Math.floor((t - Date.UTC(t.getUTCFullYear(), 0, 0)) / 864e5);
+  const dec = 23.44 * Math.sin(2 * Math.PI * (284 + n) / 365), b = 2 * Math.PI * (n - 81) / 364;
+  const eot = 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b);
+  const ha = ((t.getUTCHours() * 60 + t.getUTCMinutes() + lon * 4 + eot) / 4 - 180) * r;
+  return Math.asin(Math.sin(lat * r) * Math.sin(dec * r) + Math.cos(lat * r) * Math.cos(dec * r) * Math.cos(ha)) / r;
+}
+const goodPic = (x) => { const c = (x.computed_geometry || x.geometry || {}).coordinates;
+  return full(x) && (x.quality_score || 0) >= 0.7 && x.width >= 4000 && !!x.captured_at && !!c && sunUp(c[1], c[0], x.captured_at) >= 8; };
 const geom = (im) => (im.computed_geometry || im.geometry || {}).coordinates || null;
 function metres(a, b) {   // [lon, lat]
   const r = Math.PI / 180, x = (b[0] - a[0]) * r * Math.cos(((a[1] + b[1]) / 2) * r), y = (b[1] - a[1]) * r;
@@ -72,12 +83,12 @@ export async function onRequestGet({ request, env }) {
   const near = async (la, lo) => {
     for (const d of [0.0004, 0.0008, 0.0015, 0.003, 0.006, 0.012, 0.02]) {
       const bb = `${(lo - d).toFixed(5)},${(la - d).toFixed(5)},${(lo + d).toFixed(5)},${(la + d).toFixed(5)}`;
-      const NF = 'id,is_pano,camera_type,width,height,computed_geometry,geometry,sequence';
+      const NF = 'id,is_pano,camera_type,width,height,computed_geometry,geometry,sequence,quality_score,captured_at';
       let j = await get(`/images?fields=${NF}&limit=100&bbox=${bb}`);
       if (j.error) j = await get(`/images?fields=${NF}&limit=25&bbox=${bb}`);
       if (j.error) return [];
       const list = (j.data || []).filter(geom);
-      if (list.some(full)) return list;   // keep looking further out until there is a 360 view
+      if (list.some(goodPic) || (d >= 0.006 && list.some(full))) return list;   // keep looking further out for a good 360 view
     }
     return [];
   };
@@ -94,9 +105,9 @@ export async function onRequestGet({ request, env }) {
         return out; };
       const back = keep(-1).reverse(), fwd = keep(1), ids = back.concat(fwd);
       if (ids.length) {
-        const d = await within(get(`/images?image_ids=${ids.join(',')}&fields=id,is_pano,camera_type,width,height,thumb_2048_url,thumb_original_url,computed_compass_angle,compass_angle`), 4000, null);
+        const d = await within(get(`/images?image_ids=${ids.join(',')}&fields=id,is_pano,camera_type,width,height,quality_score,thumb_2048_url,thumb_original_url,computed_compass_angle,compass_angle`), 4000, null);
         // only pictures of the same kind, so walking never jumps from a 360 view to a flat photo (or a sideways one)
-        const by = {}; ((d && d.data) || []).forEach((x) => { if (x.thumb_2048_url && kind(x) === kind(pick)) by[x.id] = x; });
+        const by = {}; ((d && d.data) || []).forEach((x) => { if (x.thumb_2048_url && kind(x) === kind(pick) && (x.quality_score == null || x.quality_score >= 0.5)) by[x.id] = x; });
         walk = back.map((i) => by[i]).filter(Boolean).concat([pick], fwd.map((i) => by[i]).filter(Boolean));
       }
     }
@@ -109,7 +120,7 @@ export async function onRequestGet({ request, env }) {
     if (!pick || walk.length < 3) {
       // search near the spot: 360 views first, then wide photos; take the first one on a street you can walk along
       const list = (await near(lat, lon)).filter(full);   // only full 360 views (Inna, Nov 30 2026)
-      list.sort((a, b) => kind(a) - kind(b) || metres([lon, lat], geom(a)) - metres([lon, lat], geom(b)) || (a.id < b.id ? -1 : 1));
+      list.sort((a, b) => goodPic(b) - goodPic(a) || metres([lon, lat], geom(a)) - metres([lon, lat], geom(b)) || (a.id < b.id ? -1 : 1));
       const seqs = [], order = [];
       list.forEach((x) => { if (!seqs.includes(x.sequence)) { seqs.push(x.sequence); order.push(x); } });
       const tries = order.slice(seed % Math.max(1, Math.min(order.length, 2))).slice(0, 3);

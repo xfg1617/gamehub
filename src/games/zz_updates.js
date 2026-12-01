@@ -5,6 +5,11 @@
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-01', id: '2026-12-01-geo',
+        en: ['Where Am I?: sharper streets',
+          'Blurry, grainy night-time pictures are gone. Every place is now a clear daytime 360° view from a good camera.'],
+        vi: ['Tôi Ở Đâu?: đường phố rõ nét hơn',
+          'Đã bỏ những ảnh chụp ban đêm bị mờ và nhiễu hạt. Mọi địa điểm giờ là ảnh 360° ban ngày rõ nét, chụp bằng máy tốt.'] },
       { date: '2026-12-01',
         en: ['Smoother everywhere',
           'Buttons and game tiles now press and lift softly, pages and pop-ups glide in, and lists appear one after another.',

@@ -115,8 +115,8 @@ def best(lat, lon):
     for d in (0.0004, 0.0008, 0.0015, 0.003, 0.006, 0.012, 0.02):
         bb = f'{lon - d:.5f},{lat - d:.5f},{lon + d:.5f},{lat + d:.5f}'
         data = None
-        for lim in (100, 25):
-            j = get(f'/images?fields={F}&limit={lim}&bbox={bb}')
+        for lim in (500, 100, 25):   # only panoramas (busy cities have thousands of flat photos that hid the 360s)
+            j = get(f'/images?fields={F}&is_pano=true&limit={lim}&bbox={bb}')
             if 'error' not in j:
                 data = j.get('data', []); break
         if data is None:

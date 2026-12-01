@@ -84,8 +84,8 @@ export async function onRequestGet({ request, env }) {
     for (const d of [0.0004, 0.0008, 0.0015, 0.003, 0.006, 0.012, 0.02]) {
       const bb = `${(lo - d).toFixed(5)},${(la - d).toFixed(5)},${(lo + d).toFixed(5)},${(la + d).toFixed(5)}`;
       const NF = 'id,is_pano,camera_type,width,height,computed_geometry,geometry,sequence,quality_score,captured_at';
-      let j = await get(`/images?fields=${NF}&limit=100&bbox=${bb}`);
-      if (j.error) j = await get(`/images?fields=${NF}&limit=25&bbox=${bb}`);
+      let j = await get(`/images?fields=${NF}&is_pano=true&limit=200&bbox=${bb}`);   // only panoramas
+      if (j.error) j = await get(`/images?fields=${NF}&is_pano=true&limit=25&bbox=${bb}`);
       if (j.error) return [];
       const list = (j.data || []).filter(geom);
       if (list.some(goodPic) || (d >= 0.006 && list.some(full))) return list;   // keep looking further out for a good 360 view

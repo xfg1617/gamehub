@@ -1571,3 +1571,13 @@ folder that was handed over, so they do not exist here.)
   minute before and in from the edge in the second half; on whole minutes it equals `whereAt()`, so pinned frames, photos
   and `fair()` are unchanged. Walking figures swing their legs and bob; everyone has a floor shadow. The stamp shows seconds
   (`secStr`). Stopping snaps back to the whole minute. CCTV look in CSS: scanlines, moving grain, dark corners, blinking REC.
+* **The feel of the job** (same day, Inna: "make the player feel like they are actually doing the job", "very smooth
+  animation"): all in casefiles.js + CSS, one-shot classes only, skipped when `calm()` (tests / reduce motion; tests switch
+  them on with `window.__cfFx`). `caseIntro()` = the case folder (org tab, CONFIDENTIAL stamp, cover swings open, ~2.9 s,
+  tap to skip, once per game: `G._intro`). `labCall(id)` = after your own lab test the lab "phones" (ring, result typed
+  out; the result is in the Lab as before). `afterRender()`: tabs glide in, a new room fades in, a document slides onto the
+  desk, a drawer opens, a new interview answer slides in and a caught-out suspect shakes with a sweat drop (`hot`).
+  `flyPin(rect)` sends a card to the Evidence board tab (it bumps). Sounds made with SFX.def: cfType, cfStamp, cfPaper,
+  cfRing, cfRadio (partner pinned something), cfDrawer. `reportHTML()` = typed police report at the top of the reveal
+  (org, case, detectives, minutes, rank from the stars: Rookie / Junior Detective / Detective / Inspector / Chief
+  Inspector) with a CASE CLOSED stamp. Cameras: 🔍 zoom (2.4×, follows the pointer via --zx / --zy). `test/t_case_fx.py`.

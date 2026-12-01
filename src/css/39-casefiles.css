@@ -339,3 +339,61 @@
     @keyframes cfRec { 50% { opacity: 0; } }
     .cf-sbtn.spd { min-width: 44px; }
     @media (prefers-reduced-motion: reduce) { .cf-cam::before, .cf-cam .lbl::after { animation: none; } }
+
+    /* Dec 2026: the feel of the job (one-shot classes from casefiles.js; nothing here replays on a redraw) */
+    .cf-enter { animation: cfEnter .38s cubic-bezier(.22,.9,.3,1) both; }
+    @keyframes cfEnter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .cf-enter-room .cf-roomsvg { animation: cfRoom .5s ease both; }
+    @keyframes cfRoom { from { opacity: 0; transform: scale(1.03); filter: brightness(.6); } to { opacity: 1; transform: none; filter: none; } }
+    .cf-slide-in { animation: cfSlideIn .5s cubic-bezier(.2,.9,.25,1.1) both; transform-origin: 30% 0; }
+    @keyframes cfSlideIn { from { opacity: 0; transform: translate(-30px, -14px) rotate(-4deg); } to { opacity: 1; transform: none; } }
+    .cf-drawer-open { animation: cfDrw .46s cubic-bezier(.22,.9,.3,1) both; }
+    @keyframes cfDrw { from { opacity: 0; transform: translateY(-14px) scaleY(.85); transform-origin: top; } to { opacity: 1; transform: none; } }
+    .cf-convo .cf-new { animation: cfEnter .45s ease both; }
+    .cf-nervous svg { animation: cfShake .5s ease 2; }
+    .cf-nervous { position: relative; }
+    .cf-nervous::after { content: ''; position: absolute; left: 62%; top: 22%; width: 8px; height: 12px; background: #9FD3F0; border: 2px solid #050E18; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; animation: cfSweat 1.3s ease-in forwards; }
+    @keyframes cfShake { 0%, 100% { transform: none; } 20% { transform: translateX(-3px) rotate(-1.5deg); } 40% { transform: translateX(3px) rotate(1.5deg); } 60% { transform: translateX(-2px); } 80% { transform: translateX(2px); } }
+    @keyframes cfSweat { from { opacity: 0; transform: translateY(-4px); } 25% { opacity: 1; } to { opacity: 0; transform: translateY(26px); } }
+    .cf-fly { position: fixed; z-index: 9995; width: 80px; height: 52px; background: #F4ECD8; border: 3px solid #050E18; border-top: 6px solid #F5B041; box-shadow: 3px 4px 0 rgba(5,14,24,.5); pointer-events: none;
+      transition: transform .55s cubic-bezier(.5,0,.75,.2), opacity .55s ease; }
+    .cf-tab.cf-bump { animation: cfBump .45s cubic-bezier(.34,1.6,.64,1); }
+    @keyframes cfBump { 40% { transform: scale(1.14); background: #F5B041; color: #050E18; } }
+    /* the case folder on the desk */
+    .cf-intro { position: fixed; inset: 0; z-index: 9996; background: rgba(5,14,24,.82); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; animation: smFade .3s ease both; perspective: 1400px; }
+    .cf-intro.out { animation: smFadeOut .4s ease both; }
+    .cf-folder { position: relative; width: min(520px, 86vw); height: min(340px, 56vw); animation: cfFolderIn .7s cubic-bezier(.2,.9,.25,1.05) both; }
+    @keyframes cfFolderIn { from { opacity: 0; transform: translateY(60px) rotate(-6deg) scale(.9); } to { opacity: 1; transform: rotate(-1.5deg); } }
+    .cf-folder .tab { position: absolute; top: -26px; left: 24px; background: #D9B978; border: 3px solid #050E18; border-bottom: 0; padding: 4px 14px; color: #3A2A12; font-size: 15px; }
+    .cf-folder .inside { position: absolute; inset: 0; background: #F4ECD8; border: 3px solid #050E18; box-shadow: 8px 8px 0 #050E18; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #2A2116; gap: 6px; }
+    .cf-folder .inside p { margin: 0; color: #8A7A5A; font-size: 16px; } .cf-folder .inside b { font-size: 22px; font-family: 'Courier New', monospace; }
+    .cf-folder .cover { position: absolute; inset: 0; z-index: 2; background: linear-gradient(160deg, #E2C48A, #C9A35E); border: 3px solid #050E18; box-shadow: 8px 8px 0 #050E18; transform-origin: left center; transition: transform .9s cubic-bezier(.6,0,.3,1); display: flex; flex-direction: column; justify-content: center; padding: 0 36px; color: #3A2A12; backface-visibility: hidden; }
+    .cf-folder .cover .t { font-size: 18px; opacity: .7; } .cf-folder .cover .n { font-size: clamp(22px, 4.4vw, 38px); line-height: 1.05; }
+    .cf-folder .cover .clip { position: absolute; top: -10px; right: 60px; width: 22px; height: 46px; border: 4px solid #9AA4AE; border-bottom: 0; }
+    .cf-folder .stamp, .cf-report .stamp { position: absolute; right: 26px; bottom: 26px; border: 4px solid #B0362A; color: #B0362A; padding: 2px 12px; font-size: 26px; transform: rotate(-12deg) scale(2.4); opacity: 0; }
+    .cf-intro.stamped .stamp { animation: cfStampIn .35s cubic-bezier(.5,0,.6,1.4) forwards; }
+    @keyframes cfStampIn { to { transform: rotate(-12deg) scale(1); opacity: .92; } }
+    .cf-intro.open .cover { transform: rotateY(-115deg); }
+    .cf-skip { color: #9DB4CC; font-size: 13px; margin-top: 28px; }
+    /* the lab on the phone */
+    .cf-call { position: fixed; right: 18px; bottom: 90px; z-index: 9994; width: min(360px, calc(100vw - 36px)); display: flex; gap: 12px; align-items: flex-start; background: #0F2236; color: #F7F4EC; border: 3px solid #050E18; box-shadow: 6px 6px 0 #050E18; padding: 12px 14px; animation: cfCallIn .45s cubic-bezier(.2,.9,.25,1.1) both; }
+    .cf-call.out { animation: smFadeOut .3s ease both; }
+    @keyframes cfCallIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+    .cf-call .ph { font-size: 30px; line-height: 1; animation: cfShake .35s ease infinite; } .cf-call.talk .ph { animation: none; }
+    .cf-call b { color: #F5B041; font-size: 18px; } .cf-call p { margin: 2px 0 0; font-size: 13px; color: #C9D8E8; } .cf-call .res { color: #F7F4EC; font-family: 'Courier New', monospace; min-height: 1em; }
+    .cf-call .x { position: absolute; right: 6px; top: 4px; color: #9DB4CC; font-weight: 900; }
+    /* the typed police report at the end */
+    .cf-report { position: relative; background: #F4ECD8; color: #2A2116; border: 3px solid #050E18; box-shadow: 5px 6px 0 #050E18; padding: 14px 18px 18px; margin-bottom: 16px; font-family: 'Courier New', monospace; max-width: 640px; }
+    .cf-report .hd { display: flex; justify-content: space-between; border-bottom: 2px dashed #8A7A5A; padding-bottom: 6px; margin-bottom: 8px; } .cf-report .hd b { font-size: 18px; color: #3A2A12; }
+    .cf-report .row { display: flex; gap: 10px; padding: 2px 0; } .cf-report .row span { min-width: 160px; color: #6B5A3A; } .cf-report .rk { color: #B0362A; font-size: 18px; }
+    .cf-report .stamp { opacity: .92; transform: rotate(-12deg); right: 18px; bottom: 14px; font-size: 22px; }
+    .cf-report.cf-stamp-in .stamp { opacity: 0; transform: rotate(-12deg) scale(2.4); animation: cfStampIn .35s cubic-bezier(.5,0,.6,1.4) .45s forwards; }
+    .cf-report.cf-stamp-in { animation: cfSlideIn .5s ease both; }
+    /* zooming into a camera picture */
+    .cf-camsbig .cf-cam.big { overflow: hidden; }
+    .cf-camsbig .cf-cam.big .cf-frame { transition: transform .35s cubic-bezier(.22,.9,.3,1); transform-origin: var(--zx, 50%) var(--zy, 50%); }
+    .cf-camsbig.zoom .cf-cam.big .cf-frame { transform: scale(2.4); }
+    .cf-camsbig.zoom .cf-cam.big { cursor: zoom-in; }
+    .cf-sbtn.on { background: #F5B041; color: #050E18; }
+    @media (max-width: 640px) { .cf-report .row span { min-width: 110px; } .cf-call { bottom: 70px; } }
+    @media (prefers-reduced-motion: reduce) { .cf-enter, .cf-enter-room .cf-roomsvg, .cf-slide-in, .cf-drawer-open, .cf-nervous svg, .cf-call, .cf-call .ph, .cf-fly, .cf-folder { animation: none !important; transition: none !important; } }

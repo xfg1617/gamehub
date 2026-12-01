@@ -5,6 +5,17 @@
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-02', id: '2026-12-02c',
+        en: ['Case Files: feels like the real job',
+          'New look for every room: wallpaper, wood panelling, lamp light and shadows. Things lift a little when you point at them.',
+          'Security cameras play smoothly: people walk from place to place, the clock shows seconds, and you can zoom in and change the speed.',
+          'A case now arrives as a folder stamped CONFIDENTIAL, the lab phones you with its results, suspects flinch when you catch them out, and solving a case gives you a police report with your detective rank.',
+          'The evidence board grows to fit every card you pin.'],
+        vi: ['Hồ Sơ Vụ Án: như làm thám tử thật',
+          'Mọi căn phòng có diện mạo mới: giấy dán tường, ốp gỗ, ánh đèn và bóng đổ. Đồ vật nhấc nhẹ lên khi bạn chỉ vào.',
+          'Camera an ninh phát mượt: người đi lại từ chỗ này sang chỗ khác, đồng hồ có giây, bạn có thể phóng to và đổi tốc độ.',
+          'Vụ án mở ra như một tập hồ sơ đóng dấu MẬT, phòng xét nghiệm gọi điện báo kết quả, nghi phạm giật mình khi bị bắt bài, và phá án xong bạn nhận biên bản kèm cấp bậc thám tử.',
+          'Bảng chứng cứ tự nới rộng để hiện mọi thẻ bạn ghim.'] },
       { date: '2026-12-02', id: '2026-12-02b',
         en: ['Case Files in Vietnamese',
           'Every case can now be played in Vietnamese: "The Harbor Pearl" and "The Night Gallery" are fully translated, from the briefing and the rooms to the documents, interviews and the final reveal.',

@@ -327,7 +327,7 @@
         else if (a.t === 'untl') { G.tl.splice(a.i, 1); }
         else if (a.t === 'mark') { const p = G.pins.find((q) => q.id === a.id); if (p) { if (a.rows) p.rows = a.rows.slice(0, 20); if (a.note != null) p.note = String(a.note).slice(0, 160); feed(a.s, `${T('updated the card', 'cập nhật thẻ')} <b>${esc(title(a.id))}</b>`); } }
         else if (a.t === 'show') { const tk = C.TALK[a.sus]; if (tk) { const fr = frameReact(a.sus, a.id); (G.log[a.sus] = G.log[a.sus] || []).push({ q: `${T('Shows', 'Đưa ra')}: ${title(a.id)}`, a: tk.show[a.id] || (fr && fr.a) || tk.shrug, hot: !!(tk.show[a.id] || (fr && fr.hot)), ev: 1, sid: a.id }); feed(a.s, `${T('showed', 'đưa')} <b>${esc(title(a.id))}</b> ${T('to', 'cho')} <b>${esc(C.PEOPLE[a.sus].name)}</b>`); } }
-        else if (a.t === 'pin') { if (!G.pins.some((p) => p.id === a.id)) { G.pins.push({ id: a.id, by: a.s, x: a.x, y: a.y, text: a.text, rows: a.rows, note: a.note ? String(a.note).slice(0, 160) : '' }); feed(a.s, `${T('pinned', 'đã ghim')} <b>${esc(a.text ? T('a sticky note', 'một ghi chú') : title(a.id))}</b>`); if (a.s !== G.me) toast(`📌 ${esc(G.S.name(a.s))} ${T('pinned', 'đã ghim')} "${esc(a.text ? T('a note', 'ghi chú') : title(a.id))}"`); } }
+        else if (a.t === 'pin') { if (!G.pins.some((p) => p.id === a.id)) { G.pins.push({ id: a.id, by: a.s, x: a.x, y: a.y, text: a.text, rows: a.rows, note: a.note ? String(a.note).slice(0, 160) : '' }); feed(a.s, `${T('pinned', 'đã ghim')} <b>${esc(a.text ? T('a sticky note', 'một ghi chú') : title(a.id))}</b>`); if (a.s !== G.me && !(typeof NP !== 'undefined' && NP.catchup) && !cfSnd('cfRadio')) toast(`📌 ${esc(G.S.name(a.s))} ${T('pinned', 'đã ghim')} "${esc(a.text ? T('a note', 'ghi chú') : title(a.id))}"`); } }
         else if (a.t === 'unpin') { G.pins = G.pins.filter((p) => p.id !== a.id); G.strings = G.strings.filter((s) => !s.includes(a.id)); G.acc.ev = G.acc.ev.filter((x) => x !== a.id); feed(a.s, T('took a card off the board', 'gỡ một thẻ khỏi bảng')); }
         else if (a.t === 'move') { const p = G.pins.find((q) => q.id === a.id); if (p) { p.x = a.x; p.y = a.y; } }
         else if (a.t === 'tie') { const i = G.strings.findIndex((s) => s.includes(a.a) && s.includes(a.b)); if (i >= 0) G.strings.splice(i, 1); else { G.strings.push([a.a, a.b]); feed(a.s, `${T('tied', 'nối')} <b>${esc(title(a.a))}</b> ${T('to', 'với')} <b>${esc(title(a.b))}</b>`); } }
@@ -547,6 +547,82 @@
       }
       const act = (a) => G.S.act(Object.assign({ s: G.me }, a));
       let toastT = null;
+
+      // ---------- the feel of the job (Dec 2026, Inna: "make the player feel like they are actually doing the job") ----------
+      // one-shot effects only (a class added, then removed), so redraws never replay them; skipped in tests and for less motion
+      const calm = () => !window.__cfFx && (navigator.webdriver || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches));
+      const once = (el, cls, ms) => { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); };
+      let sndReady = false;
+      function cfSnd(n) {
+        if (typeof SFX === 'undefined') return;
+        if (!sndReady && SFX.def) { sndReady = true;
+          SFX.def('cfType', () => { SFX.noise({ type: 'bandpass', f1: 2600, q: 3, d: 0.025, v: 0.22 }); SFX.tone({ type: 'square', f1: 140, f2: 90, d: 0.02, v: 0.06 }); });
+          SFX.def('cfStamp', () => { SFX.noise({ type: 'lowpass', f1: 900, f2: 200, d: 0.16, v: 0.5 }); SFX.tone({ f1: 110, f2: 55, d: 0.14, v: 0.35 }); });
+          SFX.def('cfPaper', () => { SFX.noise({ type: 'highpass', f1: 2500, f2: 5000, a: 0.03, d: 0.18, v: 0.12 }); });
+          SFX.def('cfRing', () => { [0, 0.09, 0.18, 0.5, 0.59, 0.68].forEach((t) => SFX.tone({ type: 'triangle', f1: 1320, t, d: 0.06, v: 0.12 })); });
+          SFX.def('cfRadio', () => { SFX.noise({ type: 'bandpass', f1: 1800, q: 1.5, d: 0.12, v: 0.18 }); SFX.tone({ type: 'square', f1: 900, t: 0.12, d: 0.05, v: 0.05 }); });
+          SFX.def('cfDrawer', () => { SFX.noise({ type: 'lowpass', f1: 600, f2: 300, a: 0.05, d: 0.28, v: 0.25 }); SFX.tone({ f1: 160, t: 0.3, d: 0.06, v: 0.2 }); });
+        }
+        try { SFX.play(n); } catch (e) {}
+      }
+      // 1. the case arrives as a folder on the desk: CONFIDENTIAL is stamped on it, it opens, the briefing is inside
+      function caseIntro() {
+        if (calm() || (typeof NP !== 'undefined' && NP.catchup) || !G || !G.C || G._intro) return; G._intro = 1;
+        const C = G.C, el = document.createElement('div'); el.className = 'cf-intro';
+        el.innerHTML = `<div class="cf-folder"><div class="tab pix">${esc(C.org || '')}</div><div class="cover"><span class="pix t">${T('CASE FILE', 'HỒ SƠ VỤ ÁN')}</span><b class="pix n">${esc(C.title).toUpperCase()}</b>
+          <span class="stamp pix">${T('CONFIDENTIAL', 'MẬT')}</span><span class="clip"></span></div><div class="inside"><p class="pix">${T('ASSIGNED TO', 'GIAO CHO')}</p><b>${esc(G.solo ? T('Detective', 'Thám tử') + ' ' + (profile && profile.name || '') : G.S.name(0) + ' & ' + G.S.name(1))}</b></div></div><p class="cf-skip">${T('Tap to open', 'Chạm để mở')}</p>`;
+        document.body.appendChild(el);
+        const go = () => { if (!el.isConnected) return; el.classList.add('out'); setTimeout(() => el.remove(), 450); };
+        el.onclick = go; setTimeout(() => cfSnd('cfPaper'), 150); setTimeout(() => { el.classList.add('stamped'); cfSnd('cfStamp'); }, 900); setTimeout(() => el.classList.add('open'), 1700); setTimeout(go, 2900);
+      }
+      // 2. the lab phones with a result: the phone rings, then the result is typed out (it is also in the Lab as before)
+      function labCall(id) {
+        if (calm()) return; const c = card(id); if (!c) return;
+        const old = $('#cf-call'); if (old) old.remove();
+        const el = document.createElement('div'); el.id = 'cf-call'; el.className = 'cf-call';
+        el.innerHTML = `<div class="ph">☎</div><div class="tx"><b class="pix">${T('THE LAB IS CALLING', 'PHÒNG XÉT NGHIỆM GỌI')}</b><p>${esc(c.title)}</p><p class="res"></p></div><button class="x" aria-label="Close">✕</button>`;
+        document.body.appendChild(el); cfSnd('cfRing');
+        el.querySelector('.x').onclick = () => { el.classList.add('out'); setTimeout(() => el.remove(), 350); };
+        const full = plain(c.text || ''), res = el.querySelector('.res'); let i = 0;
+        setTimeout(() => { el.classList.add('talk'); const tick = () => { if (!el.isConnected) return; i = Math.min(full.length, i + 2); res.textContent = full.slice(0, i); if (i % 6 === 0) cfSnd('cfType'); if (i < full.length) setTimeout(tick, 28); else setTimeout(() => { if (el.isConnected) { el.classList.add('out'); setTimeout(() => el.remove(), 350); } }, 6500); }; tick(); }, 1100);
+      }
+      // 3. after every redraw: tabs / rooms glide in, a suspect caught out flinches, the report gets its stamp
+      function afterRender() {
+        if (!G || !G.C) return; G._fx = G._fx || {};
+        if (!G._intro) caseIntro();
+        if (calm()) return;
+        const view = $('#cf-view');
+        if (G._fx.doc !== G.doc && G.doc) once($('.cf-desk .cf-sheet'), 'cf-slide-in', 520);
+        if (G._fx.drawer !== G.drawer && G.drawer != null) once($('.cf-drin'), 'cf-drawer-open', 480);
+        G._fx.doc = G.doc; G._fx.drawer = G.drawer;
+        if (G._fx.tab !== G.tab || G._fx.view !== G.view) once(view, 'cf-enter', 420);
+        if (G.tab === 'inv' && G._fx.room !== G.room) once($('.cf-roomwrap'), 'cf-enter-room', 520);
+        if (G.tab === 'sus') { const n = (G.log[G.sus] || []).length, l = (G.log[G.sus] || [])[n - 1];
+          if (G._fx.sus === G.sus && n > G._fx.n) { const last = [...document.querySelectorAll('.cf-convo .cf-ans')].pop(); once(last, 'cf-new', 500); if (l && l.hot) { once($('.cf-talk .big'), 'cf-nervous', 1400); } }
+          G._fx.n = n; G._fx.sus = G.sus; }
+        if (G.solved && !G._fx.stamped) { G._fx.stamped = 1; const r = $('.cf-report'); if (r) { once(r, 'cf-stamp-in', 1200); setTimeout(() => cfSnd('cfStamp'), 500); } }
+        G._fx.tab = G.tab; G._fx.view = G.view; G._fx.room = G.room;
+      }
+      // 4. a pinned card flies to the Evidence board tab
+      function flyPin(from) {
+        if (calm() || !from) return; const to = $('[data-tab="board"]'); if (!to) return; const b = to.getBoundingClientRect();
+        const g = document.createElement('div'); g.className = 'cf-fly'; Object.assign(g.style, { left: from.left + from.width / 2 - 40 + 'px', top: from.top + from.height / 2 - 26 + 'px' });
+        document.body.appendChild(g); cfSnd('cfType');
+        requestAnimationFrame(() => { g.style.transform = `translate(${b.left + b.width / 2 - (from.left + from.width / 2)}px, ${b.top + b.height / 2 - (from.top + from.height / 2)}px) scale(.25) rotate(-8deg)`; g.style.opacity = '.2'; });
+        setTimeout(() => { g.remove(); once($('[data-tab="board"]'), 'cf-bump', 500); }, 560);
+      }
+      // 5. the detective's rank from the stars, shown on the typed report at the end (and kept in the stats)
+      const RANKS = () => [[5, T('CHIEF INSPECTOR', 'CHÁNH THANH TRA')], [4, T('INSPECTOR', 'THANH TRA')], [3, T('DETECTIVE', 'THÁM TỬ')], [2, T('JUNIOR DETECTIVE', 'THÁM TỬ TẬP SỰ')], [0, T('ROOKIE', 'TÂN BINH')]];
+      const rankOf = (st) => RANKS().find(([n]) => st >= n)[1];
+      function reportHTML() {
+        const st = stars(), mins = G.mins || Math.max(1, Math.round((Date.now() - (G.t0 || Date.now())) / 60000)), d = new Date();
+        return `<div class="cf-report"><div class="hd"><b class="pix">${esc(G.C.org || '')} · ${T('POLICE REPORT', 'BIÊN BẢN')}</b><span>${d.toLocaleDateString()}</span></div>
+          <div class="row"><span>${T('Case', 'Vụ án')}</span><b>${esc(G.C.title)}</b></div>
+          <div class="row"><span>${T('Detectives', 'Thám tử')}</span><b>${esc(G.solo ? (profile && profile.name) || T('You', 'Bạn') : G.S.name(0) + ' & ' + G.S.name(1))}</b></div>
+          <div class="row"><span>${T('Time on the case', 'Thời gian điều tra')}</span><b>${mins} ${T('min', 'phút')}</b></div>
+          <div class="row"><span>${T('Rank earned', 'Cấp bậc đạt được')}</span><b class="rk">${rankOf(st)}</b></div>
+          <span class="stamp pix">${T('CASE CLOSED', 'ĐÃ PHÁ ÁN')}</span></div>`;
+      }
       function toast(t) { const el = $('#cf-toast') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'cf-toast', className: 'cf-toast' })); el.innerHTML = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); }
 
       // ---------- views ----------
@@ -571,6 +647,7 @@
         const el = $('#cf-view');
         el.innerHTML = G.tab === 'brief' ? briefHTML() : G.tab === 'inv' ? (v === 'A' ? sceneHTML() : recordsHTML()) : G.tab === 'sus' ? susHTML() : G.tab === 'board' ? boardHTML() : accHTML();
         if (G.tab === 'board') drawStrings();
+        afterRender();
       }
       function briefHTML() {
         const C = G.C;
@@ -650,13 +727,13 @@
         const C = G.C, m = G.cam.m, big = G.cam.big;
         const one = (cam, cls) => `<button class="cf-cam ${cls || ''} ${big === cam.id ? 'on' : ''}" data-cam="${cam.id}"><span class="lbl">${esc(cam.name)}</span>${frameSVG(frameOf(`cam:${cam.id}:${m}`))}</button>`;
         if (big) { const cam = C.CAMS.find((c) => c.id === big);
-          return `<div class="cf-camsbig">${one(cam, 'big')}<div class="cf-camside">${C.CAMS.filter((c) => c.id !== big).map((c) => one(c)).join('')}</div></div>`; }
+          return `<div class="cf-camsbig ${G.cam.zoom ? 'zoom' : ''}">${one(cam, 'big')}<div class="cf-camside">${C.CAMS.filter((c) => c.id !== big).map((c) => one(c)).join('')}</div></div>`; }
         return `<div class="cf-camgrid">${C.CAMS.map((c) => one(c)).join('')}</div>`;
       }
       function camsHTML() {
         const m = G.cam.m, big = G.cam.big;
         return `<div class="cf-panel"><div class="cf-ph">${T('SECURITY CAMERAS', 'CAMERA AN NINH')} <small>${G.C.camText ? G.C.camText : T('7:00 pm to 11:00 pm · tap a screen to make it big', '7:00 đến 11:00 tối · chạm màn hình để phóng to')}</small></div><div class="cf-pb">
-          <div class="cf-scrub"><button class="cf-sbtn" data-step="-10">−10</button><button class="cf-sbtn" data-step="-1">◀</button><button class="cf-sbtn play" data-play>${G.cam.play ? '❚❚' : '▶'}</button><button class="cf-sbtn" data-step="1">▶</button><button class="cf-sbtn" data-step="10">+10</button><button class="cf-sbtn spd" data-speed title="${T('Playback speed', 'Tốc độ phát')}">${G.cam.sp || 3}×</button>
+          <div class="cf-scrub"><button class="cf-sbtn" data-step="-10">−10</button><button class="cf-sbtn" data-step="-1">◀</button><button class="cf-sbtn play" data-play>${G.cam.play ? '❚❚' : '▶'}</button><button class="cf-sbtn" data-step="1">▶</button><button class="cf-sbtn" data-step="10">+10</button><button class="cf-sbtn spd" data-speed title="${T('Playback speed', 'Tốc độ phát')}">${G.cam.sp || 3}×</button>${big ? `<button class="cf-sbtn ${G.cam.zoom ? 'on' : ''}" data-zoomcam title="${T('Zoom in', 'Phóng to')}">🔍</button>` : ''}
             <input type="range" id="cf-slider" min="0" max="${SPAN()}" step="1" value="${m}"><span class="cf-clock" id="cf-clock">${fmtM(m)}</span></div>
           <div id="cf-cams">${camsInner()}</div>
           <div class="cf-camacts">${big ? (G.pins.some((p) => p.id === `cam:${big}:${m}`) ? `<span class="cf-pinned">📌 ${T('This frame is on the board', 'Khung hình này đã ở trên bảng')}</span>` : `<button class="btn-game btn-teal py-1.5 px-3 text-xs" data-pinframe>📌 ${T('Pin this frame to the board', 'Ghim khung hình này lên bảng')}</button>`) : `<span class="text-muted text-sm">${T('Make a camera big to pin a frame.', 'Phóng to một camera để ghim khung hình.')}</span>`}</div>
@@ -812,7 +889,7 @@
       function revealHTML() {
         const C = G.C, s = stars(), all = C.KEYLIST || Object.keys(C.CLUES).filter((k) => C.CLUES[k].who === 'A' || C.STRONG.includes(k) || (C.USEFUL || []).includes(k)), got = all.filter((k) => G.found[k]), miss = all.filter((k) => !G.found[k]);
         return `<div class="cf-panel"><div class="cf-ph">${T('CASE CLOSED', 'ĐÃ PHÁ ÁN')} <small>${esc(C.title)}</small></div><div class="cf-pb">
-          <div class="cf-verdict"><div class="pic">${C.PEOPLE[C.culprit].art}</div><div><div class="big">${T('SOLVED!', 'PHÁ ÁN!')}</div><div class="who">${C.solved}</div>
+          ${reportHTML()}<div class="cf-verdict"><div class="pic">${C.PEOPLE[C.culprit].art}</div><div><div class="big">${T('SOLVED!', 'PHÁ ÁN!')}</div><div class="who">${C.solved}</div>
             <div class="cf-stars">${'★'.repeat(s)}<i>${'★'.repeat(5 - s)}</i></div><div class="text-muted text-sm">${G.hints} ${T('hints', 'gợi ý')} · ${G.tries} ${T('wrong accusations', 'lần buộc tội sai')}${G.weak ? ' · ' + T('weaker evidence picked', 'bằng chứng chưa mạnh') : ''}${G.mins ? ` · ${G.mins} min` : ''}</div></div></div>
           <p class="cf-story">${C.story}</p>
           <b class="pix cf-h">${T('WHAT REALLY HAPPENED', 'CHUYỆN GÌ ĐÃ XẢY RA')}</b>
@@ -852,7 +929,7 @@
       // ---------- input ----------
       function bind(body) {
         gOn(body, 'click', (e) => {
-          const t = e.target.closest('[data-tool],[data-before],[data-ctab],[data-btab],[data-cam],[data-step],[data-play],[data-pinframe],[data-ph],[data-zoom],[data-labsel],[data-test],[data-tladd],[data-untl],[data-item],[data-drawer],[data-doc],[data-row],[data-remark],[data-showmenu],[data-show],[data-tab],[data-view],[data-room],[data-search],[data-pin],[data-sus],[data-ask],[data-unpin],[data-addnote],[data-acc],[data-ev],[data-propose],[data-answer],[data-cancel],[data-hint],[data-again],[data-chsel],[data-chap],[data-unlock],[data-continue],[data-fresh]');
+          const t = e.target.closest('[data-tool],[data-before],[data-ctab],[data-btab],[data-cam],[data-step],[data-play],[data-speed],[data-zoomcam],[data-pinframe],[data-ph],[data-zoom],[data-labsel],[data-test],[data-tladd],[data-untl],[data-item],[data-drawer],[data-doc],[data-row],[data-remark],[data-showmenu],[data-show],[data-tab],[data-view],[data-room],[data-search],[data-pin],[data-sus],[data-ask],[data-unpin],[data-addnote],[data-acc],[data-ev],[data-propose],[data-answer],[data-cancel],[data-hint],[data-again],[data-chsel],[data-chap],[data-unlock],[data-continue],[data-fresh]');
           if (!t || !G) return;
           const C = G.C;
           if (t.dataset.tool) { G.tool = t.dataset.tool; G.itemMode = ''; G.before = false; SFX.play('click'); }
@@ -862,12 +939,13 @@
           else if (t.dataset.cam) { G.cam.big = G.cam.big === t.dataset.cam ? null : t.dataset.cam; }
           else if (t.dataset.step) { stopPlay(true); G.cam.m = Math.max(0, Math.min(SPAN(), G.cam.m + +t.dataset.step)); paintCams(); return; }
           else if (t.dataset.play !== undefined) { if (G.cam.play) stopPlay(); else { G.cam.play = true; if (G.cam.m >= SPAN()) G.cam.m = 0; G.cam.t = G.cam.m; const b = $('[data-play]'); if (b) b.textContent = '❚❚'; playLoop(); } }
+          else if (t.dataset.zoomcam !== undefined) { G.cam.zoom = !G.cam.zoom; t.classList.toggle('on', G.cam.zoom); const w = $('.cf-camsbig'); if (w) w.classList.toggle('zoom', G.cam.zoom); return; }
           else if (t.dataset.speed !== undefined) { const L = [1, 3, 8]; G.cam.sp = L[(L.indexOf(G.cam.sp || 3) + 1) % L.length]; t.textContent = G.cam.sp + '×'; return; }
-          else if (t.dataset.pinframe !== undefined) { const id = `cam:${G.cam.big}:${G.cam.m}`, n = G.pins.length; act({ t: 'pin', id, ...spot() }); SFX.play('click'); return; }
+          else if (t.dataset.pinframe !== undefined) { flyPin(t.getBoundingClientRect()); const id = `cam:${G.cam.big}:${G.cam.m}`, n = G.pins.length; act({ t: 'pin', id, ...spot() }); SFX.play('click'); return; }
           else if (t.dataset.ph !== undefined) { G.ph = +t.dataset.ph; G.zoom = false; SFX.play('card'); }
           else if (t.dataset.zoom !== undefined) { G.zoom = !G.zoom; }
           else if (t.dataset.labsel) G.labSel = t.dataset.labsel;
-          else if (t.dataset.test) { act({ t: 'test', k: t.dataset.k, test: t.dataset.test }); SFX.play('reveal'); return; }
+          else if (t.dataset.test) { const lid = `lab:${t.dataset.k}:${t.dataset.test}`, had = !!G.labRes[lid]; act({ t: 'test', k: t.dataset.k, test: t.dataset.test }); SFX.play('reveal'); if (!had) gTimeout(() => { if (G && !labWait(lid)) labCall(lid); }, 400); return; }
           else if (t.dataset.tladd !== undefined) { const v = (id) => (body.querySelector(id) || {}).value; act({ t: 'tl', who: v('#cf-tlwho'), m: +v('#cf-tlm'), place: v('#cf-tlp') }); return; }
           else if (t.dataset.untl !== undefined) { act({ t: 'untl', i: +t.dataset.untl }); return; }
           else if (t.dataset.item !== undefined) {
@@ -880,8 +958,8 @@
             const md = G.itemMode, lk = G.room + ':' + i + (md ? ':' + md : '');
             if (room.dark && tool !== 'light' && !md) { render(); return; }
             if (!G.looked[lk]) { act({ t: 'look', room: G.room, i, tool: md || undefined }); return; } }
-          else if (t.dataset.drawer !== undefined) { const d = +t.dataset.drawer; G.drawer = d; G.doc = null; SFX.play('click'); }
-          else if (t.dataset.doc) { G.doc = t.dataset.doc; SFX.play('card'); if (!G.found[G.doc] && !isLocked(G.doc)) { act({ t: 'find', id: G.doc }); return; } }
+          else if (t.dataset.drawer !== undefined) { const d = +t.dataset.drawer; G.drawer = d; G.doc = null; cfSnd('cfDrawer'); }
+          else if (t.dataset.doc) { G.doc = t.dataset.doc; cfSnd('cfPaper'); if (!G.found[G.doc] && !isLocked(G.doc)) { act({ t: 'find', id: G.doc }); return; } }
           else if (t.dataset.row !== undefined) { const i = +t.dataset.row, pin = G.pins.find((p) => p.id === G.doc), cur = (G.marks[G.doc] || (pin && pin.rows) || []).slice(); const k = cur.indexOf(i); if (k >= 0) cur.splice(k, 1); else cur.push(i); G.marks[G.doc] = cur; }
           else if (t.dataset.remark) { const id = t.dataset.remark, pin = G.pins.find((p) => p.id === id); act({ t: 'mark', id, rows: G.marks[id] ? G.marks[id].slice() : undefined, note: G.notes[id] != null ? G.notes[id] : (pin && pin.note) }); return; }
           else if (t.dataset.showmenu !== undefined) G.showing = !G.showing;
@@ -890,7 +968,7 @@
           else if (t.dataset.view) { G.view = t.dataset.view; G.item = null; }
           else if (t.dataset.room) { G.room = t.dataset.room; G.item = null; }
           else if (t.dataset.search) { const id = t.dataset.search; G.open = id; if (!G.found[id]) { act({ t: 'find', id }); SFX.play('reveal'); return; } }
-          else if (t.dataset.pin) { const n = G.pins.length, id = t.dataset.pin; act({ t: 'pin', id, note: G.notes[id] || '', rows: G.C.CLUES[id] && G.C.CLUES[id].who === 'B' ? (G.marks[id] || []).slice() : undefined, ...spot() }); SFX.play('click'); return; }
+          else if (t.dataset.pin) { flyPin(t.getBoundingClientRect()); const n = G.pins.length, id = t.dataset.pin; act({ t: 'pin', id, note: G.notes[id] || '', rows: G.C.CLUES[id] && G.C.CLUES[id].who === 'B' ? (G.marks[id] || []).slice() : undefined, ...spot() }); SFX.play('click'); return; }
           else if (t.dataset.unpin) { e.stopPropagation(); act({ t: 'unpin', id: t.dataset.unpin }); return; }
           else if (t.dataset.sus) { G.sus = t.dataset.sus; G.showing = false; }
           else if (t.dataset.ask !== undefined) { if (!G.asked[G.sus + t.dataset.ask]) { act({ t: 'ask', sus: G.sus, i: +t.dataset.ask }); return; } }
@@ -920,6 +998,7 @@
         // flashlight: the circle of light follows the pointer
         gOn(body, 'pointermove', (e) => { const w = e.target.closest && e.target.closest('#cf-roomwrap'); const d = $('#cf-dark'); if (!w || !d) return; const r = w.getBoundingClientRect(); d.style.setProperty('--lx', (e.clientX - r.left) + 'px'); d.style.setProperty('--ly', (e.clientY - r.top) + 'px'); });
         gOn(body, 'pointerdown', (e) => { const w = e.target.closest && e.target.closest('#cf-roomwrap'); const d = $('#cf-dark'); if (!w || !d) return; const r = w.getBoundingClientRect(); d.style.setProperty('--lx', (e.clientX - r.left) + 'px'); d.style.setProperty('--ly', (e.clientY - r.top) + 'px'); });
+        gOn(body, 'pointermove', (e) => { const b = e.target.closest && e.target.closest('.cf-camsbig.zoom .cf-cam.big'); if (!b) return; const r = b.getBoundingClientRect(); b.style.setProperty('--zx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%'); b.style.setProperty('--zy', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%'); });
         // dragging + tying cards on the board (the move is shared when you let go)
         let drag = null;
         gOn(body, 'pointerdown', (e) => {

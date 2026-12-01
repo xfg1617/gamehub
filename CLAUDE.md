@@ -1186,8 +1186,8 @@ folder that was handed over, so they do not exist here.)
   picture, then night / morning / talk / vote (15 lines). The "voice changed half way" bug: two lines were recorded after
   the last build, so the live site was missing them and fell back to the device voice. `make_voices.py` now also writes
   new files into `dist/site/voice/`. Rule: after recording, rebuild before committing.
-* **Refreshed look everywhere** (`src/css/95-refresh.css`, Inna liked the prototypes): navy grid background on every page
-  (games with their own scenery keep theirs), and the game's top bar is a row of separate chips (no panel): ← Lobby, the
+* **Refreshed look everywhere** (`src/css/95-refresh.css`, Inna liked the prototypes): plain dark blue background on every
+  page since Dec 1 2026 (Inna: "just dark blue"; the grid and water texture are switched off; games with their own scenery keep theirs), and the game's top bar is a row of separate chips (no panel): ← Lobby, the
   game's name as an amber pixel chip (`.gs-name`), icon chips ⚙ 📜 ? (+ 🎨 Table in card games), ▶ Video, ♪, VI.
   All how-to pictures and gameplay clips were retaken with the new look.
 * **No ▶ Video button in game bars** (Inna: the ? Guide pop-up has the video). `t_hv_voice.py` opens it from the Guide.

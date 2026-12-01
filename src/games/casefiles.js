@@ -344,7 +344,7 @@
           if (want && !G.unlocked[a.id]) { if (String(a.code) === String(want)) { G.unlocked[a.id] = 1; G.found[a.id] = 1; feed(a.s, `${T('opened', 'đã mở')} <b>${esc(lockName(a.id))}</b>`); if (!G.loading) SFX.play('reveal'); }
             else { feed(a.s, `${T('tried a wrong code on', 'nhập sai mã')} <b>${esc(lockName(a.id))}</b>`); if (!G.loading && a.s === G.me) { SFX.play('wrong'); toast(T('Wrong code.', 'Sai mã.')); } } }
         }
-        else if (a.t === 'hint') { if (G.hints < C.HINTS.length) { G.hints++; feed(a.s, T('used a hint (−1 star)', 'dùng một gợi ý (−1 sao)')); } }
+        else if (a.t === 'hint') { if (G.hints < HINTN()) { G.hints++; feed(a.s, T('used a hint (−1 star)', 'dùng một gợi ý (−1 sao)')); } }
         else if (a.t === 'propose') { G.prop = { s: a.s, who: a.who, how: a.how, why: a.why, ev: a.ev }; if (G.solo) return decide(true); feed(a.s, T('wants to make an accusation', 'muốn buộc tội')); if (a.s !== G.me) { G.tab = 'acc'; SFX.play('reveal'); } }
         else if (a.t === 'answer') { if (G.prop && a.s !== G.prop.s) return decide(!!a.ok); }
         else if (a.t === 'cancel') { G.prop = null; }
@@ -356,14 +356,19 @@
         const C = G.C, p = G.prop; G.prop = null;
         if (!ok) { feed(1 - p.s, T('wants to keep looking', 'muốn điều tra thêm')); toast(T('Not yet: your partner wants to keep looking.', 'Chưa: cộng sự muốn điều tra thêm.')); render(); return 0; }
         if (p.who === C.KEY.who && p.how === C.KEY.how && p.why === C.KEY.why) {
-          G.weak = p.ev.filter((x) => isStrong(x)).length < 3 ? 1 : 0; G.solved = true; G.tab = 'acc'; G.over = true; GT.over = true;
+          G.weak = p.ev.filter((x) => isStrong(x)).length < EVN() ? 1 : 0; G.solved = true; G.tab = 'acc'; G.over = true; GT.over = true;
           SFX.play('win'); render(); finish(); return 0;
         }
         G.tries++; SFX.play('wrong');
-        toast('❌ ' + (p.who !== C.KEY.who ? C.wrong.who(C.PEOPLE[p.who].name) : p.how !== C.KEY.how ? C.wrong.how : C.wrong.why));
+        toast('❌ ' + (hard() ? T('That doesn\'t hold up. Something in your accusation is wrong: who, how or why. Look again.', 'Lời buộc tội chưa đứng vững. Có điều sai: ai, cách nào hoặc vì sao. Hãy xem lại.') : p.who !== C.KEY.who ? C.wrong.who(C.PEOPLE[p.who].name) : p.how !== C.KEY.how ? C.wrong.how : C.wrong.why));
         render(); return 0;
       }
-      const stars = () => Math.max(1, 5 - G.hints - G.tries - (G.weak || 0) - Math.floor((G.chMiss || 0) / 2));
+      // harder cases (Dec 2026, Inna: "we solved it in 10 minutes"): every case but the quick one needs 4 pieces of evidence,
+      // gives 2 hints, a wrong accusation costs 2 stars and doesn't say which part was wrong
+      const hard = () => !!G.C && (G.C.cat || 'standard') !== 'quick';
+      const EVN = () => (hard() ? 4 : 3);
+      const HINTN = () => (hard() ? Math.min(2, G.C.HINTS.length) : G.C.HINTS.length);
+      const stars = () => Math.max(1, 5 - G.hints - G.tries * (hard() ? 2 : 1) - (G.weak || 0) - Math.floor((G.chMiss || 0) / 2));
       function finish() {
         const s = stars(), mins = Math.max(1, Math.round((Date.now() - G.t0) / 60000));
         const st = gstat('casefiles'); st.cases = (st.cases || 0) + 1; st.stars = Math.max(st.stars || 0, s); if (st.saves) delete st.saves[G.base.id];
@@ -432,6 +437,9 @@
         return Object.assign({ walk: Math.abs(dx) > 0.0004 ? 1 : 0, dir: dx >= 0 ? 1 : -1 }, w);
       }
       function peopleAtT(place, t) { const out = []; Object.entries(G.C.S).forEach(([k, sch]) => { const w = whereSmooth(sch, t); if (w.place === place) out.push({ k, x: w.x, f: w.f, walk: w.walk ? t : 0 }); }); return out; }
+      // everyone's shoes have their own colour (shown in WHO'S WHO): with a hood up, the shoes give a person away
+      const SHOES = ['#E2463F', '#F7F4EC', '#2DD4BF', '#F5B041', '#3B82F6', '#34D399', '#FB7185', '#A3E635', '#F97316', '#94A3B8', '#FDE047', '#0EA5E9'];
+      const shoeOf = (k) => { const C = G.C, all = Object.keys(C.PEOPLE).concat(Object.keys(C.EXTRA || {})), i = all.indexOf(k); return SHOES[(i < 0 ? k.length : i) % SHOES.length]; };
       const colOf = (k) => (G.C.PEOPLE[k] || G.C.EXTRA[k] || {}).col || ['#333', '#C68A62', '#777'];
       function peopleAt(place, m) { const out = []; Object.entries(G.C.S).forEach(([k, sch]) => { const w = whereAt(sch, m); if (w.place === place) out.push({ k, x: w.x, f: w.f }); }); return out; }
       const camOff = (cam, m) => (cam.off || []).some(([a, b]) => m >= a && m < b);
@@ -469,7 +477,10 @@
         const sw = walk ? Math.sin(walk * 60) * 2.6 : 0, by = by0 - (walk ? Math.abs(Math.sin(walk * 60)) * 0.9 : 0);
         let o = `<ellipse cx="${px.toFixed(1)}" cy="${by0}" rx="10" ry="2.5" fill="rgba(0,0,0,.3)"/>`;
         if (f.includes('T')) o += R0(px + 8, by - 18, 30, 3, '#C0C7D0', 1) + R0(px + 10, by - 15, 26, 8, '#A0703A', 1) + R0(px + 8, by - 7, 30, 3, '#C0C7D0', 1) + `<circle cx="${px + 12}" cy="${by - 2}" r="2.5" fill="#222"/><circle cx="${px + 34}" cy="${by - 2}" r="2.5" fill="#222"/>`;
-        o += R0(px - 6 + sw, by0 - 9, 5, 9, '#1B1B1B') + R0(px + 1 - sw, by0 - 9, 5, 9, '#1B1B1B') + R0(px - 7, by - 23, 14, 15, cl, 1) + R0(px - 5, by - 32, 10, 10, sk, 1) + R0(px - 5, by - 34, 10, 4, hr);
+        const sh = shoeOf(k), hood = f.includes('H');
+        o += R0(px - 6 + sw, by0 - 9, 5, 9, '#1B1B1B') + R0(px + 1 - sw, by0 - 9, 5, 9, '#1B1B1B') + R0(px - 7 + sw, by0 - 3, 7, 3, sh) + R0(px + 1 - sw, by0 - 3, 7, 3, sh)
+          + (hood ? R0(px - 7, by - 23, 14, 15, '#2B2F36', 1) + R0(px - 6, by - 35, 12, 14, '#2B2F36', 1) + R0(px - 3, by - 31, 6, 7, '#15171B')
+            : R0(px - 7, by - 23, 14, 15, cl, 1) + R0(px - 5, by - 32, 10, 10, sk, 1) + R0(px - 5, by - 34, 10, 4, hr));
         if (f.includes('B')) o += R0(px - 16, by - 24, 32, 7, '#C9A27A', 1);
         if (f.includes('S')) o += R0(px - 13, by - 28, 24, 19, '#F1E7CF', 1);
         if (f.includes('P')) o += R0(px + 5, by - 27, 15, 21, '#2A2A2A', 1);
@@ -656,8 +667,8 @@
           <div class="cf-roles"><div class="cf-role a"><b>${T('Detective A · the scene', 'Thám tử A · hiện trường')}</b><p>${C.TOOLS ? T('Searches the rooms with a tool belt (flashlight, UV light, magnifier, evidence bags) and talks to the suspects.', 'Lục soát các phòng với thắt lưng dụng cụ (đèn pin, đèn UV, kính lúp, túi chứng cứ) và thẩm vấn nghi phạm.') : T('Walks the hotel, searches rooms and talks to the suspects. Sees what is physically there.', 'Đi khắp khách sạn, lục soát các phòng và thẩm vấn nghi phạm. Thấy những gì có thật ở hiện trường.')}</p></div>
             <div class="cf-role b"><b>${C.desk === 'control' ? T('Detective B · the control room', 'Thám tử B · phòng điều khiển') : T('Detective B · the records', 'Thám tử B · hồ sơ')}</b><p>${C.desk === 'control' ? T('Watches the security cameras, digs through the party photos, runs lab tests on what A sends, and reads the files.', 'Xem camera an ninh, lục ảnh buổi tiệc, làm xét nghiệm những gì A gửi, và đọc hồ sơ.') : T('Has the paperwork: door logs, receipts, the power company, phone records, written statements.', 'Giữ giấy tờ: nhật ký cửa, hóa đơn, công ty điện, dữ liệu điện thoại, lời khai.')}</p></div>
             <div class="cf-panel"><div class="cf-ph">${T('HOW TO PLAY', 'CÁCH CHƠI')}</div><div class="cf-pb cf-how">
-              1. ${T('Each detective digs through their own half.', 'Mỗi thám tử điều tra nửa của mình.')}<br>2. ${T('<b>Pin</b> anything useful to the shared evidence board, so your partner sees it.', '<b>Ghim</b> manh mối hữu ích lên bảng chứng cứ chung để cộng sự thấy.')}<br>3. ${T('Talk it through: a record can prove someone is lying.', 'Bàn bạc: một hồ sơ có thể chứng minh ai đó nói dối.')}<br>4. ${T('Use the board\'s clues to <b>confront</b> suspects.', 'Dùng manh mối trên bảng để <b>chất vấn</b> nghi phạm.')}<br>5. ${T('Accuse: who, how and why, with your 3 best pieces of evidence. Your partner has to agree.', 'Buộc tội: ai, bằng cách nào, vì sao, kèm 3 bằng chứng tốt nhất. Cộng sự phải đồng ý.')}<br><br>
-              ${T('Stuck?', 'Bí?')} <button class="btn-game btn-amber py-1 px-3 text-xs" data-hint ${G.hints >= G.C.HINTS.length ? 'disabled' : ''}>${T('Get a hint', 'Xem gợi ý')}</button> <span class="text-muted">${T('(each hint costs a star)', '(mỗi gợi ý trừ một sao)')}</span>
+              1. ${T('Each detective digs through their own half.', 'Mỗi thám tử điều tra nửa của mình.')}<br>2. ${T('<b>Pin</b> anything useful to the shared evidence board, so your partner sees it.', '<b>Ghim</b> manh mối hữu ích lên bảng chứng cứ chung để cộng sự thấy.')}<br>3. ${T('Talk it through: a record can prove someone is lying.', 'Bàn bạc: một hồ sơ có thể chứng minh ai đó nói dối.')}<br>4. ${T('Use the board\'s clues to <b>confront</b> suspects.', 'Dùng manh mối trên bảng để <b>chất vấn</b> nghi phạm.')}<br>5. ${T('Accuse: who, how and why, with your ${EVN()} best pieces of evidence. Your partner has to agree.', 'Buộc tội: ai, bằng cách nào, vì sao, kèm ${EVN()} bằng chứng tốt nhất. Cộng sự phải đồng ý.')}<br><br>
+              ${T('Stuck?', 'Bí?')} <button class="btn-game btn-amber py-1 px-3 text-xs" data-hint ${G.hints >= HINTN() ? 'disabled' : ''}>${T('Get a hint', 'Xem gợi ý')}</button> <span class="text-muted">${T('(each hint costs a star)', '(mỗi gợi ý trừ một sao)')}</span>
               ${G.C.HINTS.slice(0, G.hints).map((h, i) => `<div class="cf-hint"><b>${T('Hint', 'Gợi ý')} ${i + 1}:</b> ${h}</div>`).join('')}</div></div></div></div>`;
       }
       function chapterHTML() {
@@ -721,7 +732,7 @@
       }
       function legendHTML() {
         const C = G.C;
-        return `<div class="cf-legend2"><b>${T('WHO\'S WHO (by their clothes)', 'AI LÀ AI (theo quần áo)')}</b>${Object.keys(C.PEOPLE).filter((k) => C.S[k]).concat(C.LEGEND || (C.EXTRA && C.EXTRA.price ? ['price'] : [])).map((k) => { const q = fig(k, -1 / 30, ''); return `<span><svg viewBox="-10 ${q.by - 36} 20 38" class="mini">${q.o}</svg>${k === 'price' ? T('Auctioneer', 'Người đấu giá') : esc(((C.PEOPLE[k] || C.EXTRA[k]).short) || (C.PEOPLE[k] || C.EXTRA[k]).name.split(' ')[0])}</span>`; }).join('')}</div>`;
+        return `<div class="cf-legend2"><b>${T('WHO\'S WHO (by their clothes and shoes)', 'AI LÀ AI (theo quần áo và giày)')}</b>${Object.keys(C.PEOPLE).filter((k) => C.S[k]).concat(C.LEGEND || (C.EXTRA && C.EXTRA.price ? ['price'] : [])).map((k) => { const q = fig(k, -1 / 30, ''); return `<span><svg viewBox="-10 ${q.by - 36} 20 38" class="mini">${q.o}</svg>${k === 'price' ? T('Auctioneer', 'Người đấu giá') : esc(((C.PEOPLE[k] || C.EXTRA[k]).short) || (C.PEOPLE[k] || C.EXTRA[k]).name.split(' ')[0])}</span>`; }).join('')}</div>`;
       }
       function camsInner() {
         const C = G.C, m = G.cam.m, big = G.cam.big;
@@ -876,12 +887,12 @@
             <div class="cf-propbox"><div>${C.PEOPLE[p.who].art}</div><div><b>${C.PEOPLE[p.who].name}</b><br>${T('How', 'Cách')}: ${esc((C.HOW.find((h) => h[0] === p.how) || ['', ''])[1])}<br>${T('Why', 'Vì sao')}: ${esc((C.WHY.find((h) => h[0] === p.why) || ['', ''])[1])}<br>${T('Evidence', 'Bằng chứng')}: ${p.ev.map((x) => esc(card(x) ? card(x).title : '')).join(' · ')}</div></div>
             <div class="flex gap-3 flex-wrap mt-3">${mine ? `<button class="btn-game btn-graphite py-2 px-4 text-sm" data-cancel>${T('Take it back', 'Rút lại')}</button>` : `<button class="btn-game btn-coral py-2 px-5 text-sm" data-answer="1">⚖ ${T('Agree, accuse!', 'Đồng ý, buộc tội!')}</button><button class="btn-game btn-graphite py-2 px-4 text-sm" data-answer="0">${T('Not yet', 'Chưa')}</button>`}</div></div></div>`;
         }
-        const ready = a.who && a.how && a.why && a.ev.length === 3;
+        const ready = a.who && a.how && a.why && a.ev.length === EVN();
         return `<div class="cf-acc">
           <div class="cf-accq"><b>1 · ${T('WHO DID IT?', 'AI LÀM?')}</b><div class="cf-opts">${C.SUSPECTS.map((k) => `<button class="cf-opt ${a.who === k ? 'on' : ''}" data-acc="who" data-v="${k}">${C.PEOPLE[k].art}${C.PEOPLE[k].name}</button>`).join('')}</div></div>
           <div class="cf-accq"><b>2 · ${T('HOW?', 'BẰNG CÁCH NÀO?')}</b><div class="cf-opts">${C.HOW.map(([k, t]) => `<button class="cf-opt ${a.how === k ? 'on' : ''}" data-acc="how" data-v="${k}">${t}</button>`).join('')}</div></div>
           <div class="cf-accq"><b>3 · ${T('WHY?', 'VÌ SAO?')}</b><div class="cf-opts">${C.WHY.map(([k, t]) => `<button class="cf-opt ${a.why === k ? 'on' : ''}" data-acc="why" data-v="${k}">${t}</button>`).join('')}</div></div>
-          <div class="cf-accq"><b>4 · ${T('YOUR 3 BEST PIECES OF EVIDENCE', '3 BẰNG CHỨNG TỐT NHẤT')}</b><p class="cf-sub">${T('Picked from the board', 'Chọn từ trên bảng')} (${a.ev.length}/3)</p>
+          <div class="cf-accq"><b>4 · ${T(`YOUR ${EVN()} BEST PIECES OF EVIDENCE`, `${EVN()} BẰNG CHỨNG TỐT NHẤT`)}</b><p class="cf-sub">${T('Picked from the board', 'Chọn từ trên bảng')} (${a.ev.length}/${EVN()})</p>
             <div class="cf-opts">${pinned.length ? pinned.map((p) => `<button class="cf-opt ${a.ev.includes(p.id) ? 'on' : ''}" data-ev="${p.id}"><span class="ic">${icon(card(p.id).icon)}</span>${esc(card(p.id).title)}</button>`).join('') : `<span class="text-muted">${T('Pin clues to the board first.', 'Hãy ghim manh mối lên bảng trước.')}</span>`}</div></div>
           <div class="flex gap-3 items-center flex-wrap"><button class="btn-game btn-coral py-2.5 px-5 text-sm" data-propose ${ready ? '' : 'disabled'}>⚖ ${G.solo ? T('Make the accusation', 'Buộc tội') : T('Propose this accusation', 'Đề xuất buộc tội')}</button>
             <span class="text-muted text-sm">${G.solo ? '' : T('Your partner has to agree. ', 'Cộng sự phải đồng ý. ')}${T('A wrong accusation costs a star.', 'Buộc tội sai bị trừ một sao.')}${G.tries ? ` ${T('Wrong so far', 'Sai')}: ${G.tries}.` : ''}</span></div></div>`;
@@ -974,7 +985,7 @@
           else if (t.dataset.ask !== undefined) { if (!G.asked[G.sus + t.dataset.ask]) { act({ t: 'ask', sus: G.sus, i: +t.dataset.ask }); return; } }
           else if (t.dataset.addnote !== undefined) { const v = ((body.querySelector('#cf-notetxt') || {}).value || '').trim(); if (!v) return; const n = G.pins.length; act({ t: 'pin', id: 'note' + G.me + '_' + (++G.noteN) + '_' + rnd(9999), text: v.slice(0, 160), ...spot() }); return; }
           else if (t.dataset.acc) G.acc[t.dataset.acc] = t.dataset.v;
-          else if (t.dataset.ev) { const id = t.dataset.ev, ev = G.acc.ev; if (ev.includes(id)) G.acc.ev = ev.filter((x) => x !== id); else if (ev.length < 3) ev.push(id); }
+          else if (t.dataset.ev) { const id = t.dataset.ev, ev = G.acc.ev; if (ev.includes(id)) G.acc.ev = ev.filter((x) => x !== id); else if (ev.length < EVN()) ev.push(id); }
           else if (t.dataset.propose !== undefined) { const a = G.acc; act({ t: 'propose', who: a.who, how: a.how, why: a.why, ev: a.ev.slice() }); return; }
           else if (t.dataset.answer !== undefined) { act({ t: 'answer', ok: t.dataset.answer === '1' ? 1 : 0 }); return; }
           else if (t.dataset.cancel !== undefined) { act({ t: 'cancel' }); return; }
@@ -1034,7 +1045,7 @@
           '<strong class="text-bone">Two halves:</strong> Detective A searches the scene and interviews suspects; Detective B reads the records.',
           '<strong class="text-bone">Share:</strong> pin clues to the shared evidence board so your partner can see them, tie them with string, add notes.',
           '<strong class="text-bone">Confront:</strong> some questions only unlock when the right clue is on the board.',
-          '<strong class="text-bone">Accuse:</strong> who, how and why, with your 3 best pieces of evidence. Your partner has to agree.',
+          '<strong class="text-bone">Accuse:</strong> who, how and why, with your best pieces of evidence (3 in a quick case, 4 in the longer ones). Your partner has to agree.',
         ], tip: 'Check every alibi against a record. Whose story does a record prove false?' },
         profileTiles: (s) => [['CASES SOLVED', s.cases || 0, 'text-amber'], ['BEST STARS', (s.stars || 0) + '★', 'text-teal']],
         engine: { get G() { return G; }, cases, act: (a) => act(a), apply: (a) => apply(a), fair: (C) => fair(C), frameOf: (id) => frameOf(id), visibleIn: (f) => visibleIn(f), photos: () => photos(), isStrong: (id) => isStrong(id) },

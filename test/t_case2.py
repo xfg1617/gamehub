@@ -101,7 +101,7 @@ with sync_playwright() as p:
     key = C('C.KEY')
     pg.click(f'[data-acc="who"][data-v="{wrong}"]'); pg.click(f'[data-acc="how"][data-v="{key["how"]}"]'); pg.click(f'[data-acc="why"][data-v="{key["why"]}"]')
     strong = C("G.pins.filter(p => " + E + ".isStrong(p.id)).map(p => p.id)")
-    for pid in (strong + [x for x in C("G.pins.map(p => p.id)") if x not in strong])[:3]: pg.click(f'[data-ev="{pid}"]')
+    for pid in (strong + [x for x in C("G.pins.map(p => p.id)") if x not in strong])[:4]: pg.click(f'[data-ev="{pid}"]')
     print("   acc:", len(C("G.acc.ev")), C("!!(G.acc.who && G.acc.how && G.acc.why)")); pg.click("[data-propose]", timeout=4000); pg.wait_for_timeout(150)
     check(C('G.tries') == 1 and not C('G.solved'), 'a wrong accusation costs a star')
     pg.click(f'[data-acc="who"][data-v="{cul}"]'); pg.click('[data-propose]'); pg.wait_for_timeout(300)

@@ -71,6 +71,8 @@ window.CASE_DEFS.push((face) => {
       EXTRA['g' + g] = { name: 'Guest', col: [['#2A2A2A', '#5A3A22', '#C9A227', '#9AA6A0'][g % 4], ['#E8B48C', '#C68A62', '#F1C6A0', '#8D5A3B'][(g + 1) % 4], c] };
     });
     Object.keys(S).forEach((k) => S[k].sort((a, b) => a[0] - b[0]));
+    // harder (Dec 2026, Inna): while sneaking about, the culprit has a hood up on camera; their shoes give them away
+    S[V] = S[V].map((e) => (e[0] >= W - 3 && e[0] <= W + 10 && e[1] === 'corridor' ? [e[0], e[1], e[2], (e[3] || '') + 'H'] : e));
     const CAMS = [{ id: 'c1', name: 'Camera 1 · Main hall (stage side)', place: 'hall', from: 0, to: 0.62 }, { id: 'c2', name: 'Camera 2 · East Gallery', place: 'gallery', off: [[W, W + 11]] },
       { id: 'c3', name: 'Camera 3 · Back corridor', place: 'corridor' }, { id: 'c4', name: 'Camera 4 · Loading dock (night view)', place: 'dock' }];
 

@@ -1581,3 +1581,9 @@ folder that was handed over, so they do not exist here.)
   cfRing, cfRadio (partner pinned something), cfDrawer. `reportHTML()` = typed police report at the top of the reveal
   (org, case, detectives, minutes, rank from the stars: Rookie / Junior Detective / Detective / Inspector / Chief
   Inspector) with a CASE CLOSED stamp. Cameras: 🔍 zoom (2.4×, follows the pointer via --zx / --zy). `test/t_case_fx.py`.
+* **Harder longer cases** (same day, Inna: "we solved the pearl case in 10 minutes; the pearl can be the intro"): every
+  case that isn't `cat: 'quick'` (`hard()`) needs 4 pieces of evidence (`EVN()`), allows 2 hints (`HINTN()`), a wrong
+  accusation costs 2 stars and only says "something is wrong: who, how or why". The Night Gallery: the culprit has a hood
+  up on camera while sneaking through the corridor (flag `H` added in case_002's make), so they are recognised by their
+  shoes: everyone has their own shoe colour (`SHOES`, `shoeOf`, in the order of the cast) shown in WHO'S WHO. Every version
+  still has 12+ strong clues. Tests pick 4 pieces of evidence now (t_case2 / t_case3).

@@ -86,7 +86,7 @@ with sync_playwright() as p:
     pg.click('[data-tab="acc"]'); pg.wait_for_timeout(100)
     key = G("C.KEY")
     pg.click(f'[data-acc="who"][data-v="{key["who"]}"]'); pg.click(f'[data-acc="how"][data-v="{key["how"]}"]'); pg.click(f'[data-acc="why"][data-v="{key["why"]}"]')
-    for i in range(3): pg.evaluate(f"(() => {{ const b = [...document.querySelectorAll('[data-ev]')].filter(x => !x.classList.contains('on'))[0]; b && b.click(); }})()"); pg.wait_for_timeout(60)
+    for i in range(4): pg.evaluate(f"(() => {{ const b = [...document.querySelectorAll('[data-ev]')].filter(x => !x.classList.contains('on'))[0]; b && b.click(); }})()"); pg.wait_for_timeout(60)
     pg.click('[data-propose]'); pg.wait_for_timeout(300)
     check(G("G.solved") is True, 'the right accusation solves the case')
     pg.screenshot(path='test/shots/cf3_solved.png')

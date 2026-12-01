@@ -1557,3 +1557,17 @@ folder that was handed over, so they do not exist here.)
   pinned"): new cards go to the first free spot in a grid as wide as the board (`spot()`), and `fitBoard()` (run before
   the strings are drawn) pulls cards in from past the right edge and makes the cork taller than its lowest card. Dragging
   a card past the bottom grows the board. Checked with 30 notes at 1440, 1024 and 390 px: all visible, none overlapping.
+
+## 5ax. Case Files new look + smooth cameras (Dec 2 2026, Inna approved `prototypes/round11/`)
+
+* Rooms (all cases, engine-level in casefiles.js): `wallSVG` (wallpaper pattern from `room.wall`, crown moulding, panelled
+  lower wall, skirting; gardens = night-sky gradient, stars, rain, hedges), new `FLOOR` patterns (planks, checked tiles,
+  flagstones, patterned carpet, tufted grass), `itemShadow` (soft ellipse under floor furniture, drop shadow behind wall
+  things), `roomLight` (warm ceiling light, depth shading, dark corners; taps go through). SVG ids use the `SVGN` counter.
+  `shade(hex, k)` darkens/lightens. Objects lift 3 px under the pointer and their dashed outline crawls (CSS).
+* Camera footage plays smoothly: `playLoop()` (gRaf) runs `G.cam.t` in fractions of a minute at `G.cam.sp` minutes per
+  second (speed button 1× / 3× / 8×, default 3×) and only swaps the pictures (big camera every frame, small ones every
+  third). `whereSmooth()` / `peopleAtT()`: someone changing place walks out to the nearest edge in the first half of the
+  minute before and in from the edge in the second half; on whole minutes it equals `whereAt()`, so pinned frames, photos
+  and `fair()` are unchanged. Walking figures swing their legs and bob; everyone has a floor shadow. The stamp shows seconds
+  (`secStr`). Stopping snaps back to the whole minute. CCTV look in CSS: scanlines, moving grain, dark corners, blinking REC.

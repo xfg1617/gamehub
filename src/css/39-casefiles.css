@@ -107,6 +107,13 @@
     .cf-it { cursor: pointer; } .cf-it .hit { fill: transparent; stroke: transparent; stroke-width: 3; }
     .cf-it:hover .hit { stroke: #F5B041; stroke-dasharray: 8 5; }
     .cf-it:hover > :not(.hit) { filter: brightness(1.15); }
+    /* Dec 2026 new look: things lift a little under the pointer, the dashed outline crawls */
+    .cf-it { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .28s cubic-bezier(.22,.9,.3,1); }
+    .cf-it > :not(.hit) { transition: filter .25s ease; }
+    .cf-it:hover { transform: translateY(-3px); }
+    .cf-it:hover .hit { animation: cfAnts .6s linear infinite; }
+    @keyframes cfAnts { to { stroke-dashoffset: -13; } }
+    @media (prefers-reduced-motion: reduce) { .cf-it, .cf-it:hover { transform: none; transition: none; } .cf-it:hover .hit { animation: none; } }
     .cf-tip { font-size: 12px; color: #7B93AC; margin: 0 0 8px; }
     .cf-look { background: #F1E7CF; color: #2A2116; border: 3px solid #050E18; box-shadow: 0 5px 0 #050E18; padding: 12px 14px; margin-top: 10px; font-size: 14px; line-height: 1.5; }
     .cf-look b { font-size: 15px; } .cf-look p { margin: 4px 0 8px; } .cf-look .nothing { font-size: 12px; font-weight: 800; color: #8A7A5A; }
@@ -319,3 +326,16 @@
     .cf-sheet .cf-keypad input { background: #fff; color: #050E18; }
     .cf-labres.wait { opacity: .8; border-style: dashed; }
     @media (max-width: 640px) { .cf-chap { font-size: 12px; white-space: normal; } }
+
+    /* Dec 2026 new look: security camera screens look like real CCTV (scanlines, film grain, dark corners, a blinking REC) */
+    .cf-cam::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px), radial-gradient(ellipse at 50% 48%, transparent 58%, rgba(0,0,0,.55) 100%); }
+    .cf-cam::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: .09; mix-blend-mode: screen;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+      animation: cfGrain .5s steps(4) infinite; }
+    @keyframes cfGrain { 0% { background-position: 0 0; } 25% { background-position: -37px 21px; } 50% { background-position: 18px -44px; } 75% { background-position: -9px 52px; } }
+    .cf-cam .cf-frame { filter: saturate(.75) contrast(1.06); }
+    .cf-cam .lbl::after { content: '● REC'; float: right; color: #E2463F; animation: cfRec 1.2s steps(1) infinite; }
+    @keyframes cfRec { 50% { opacity: 0; } }
+    .cf-sbtn.spd { min-width: 44px; }
+    @media (prefers-reduced-motion: reduce) { .cf-cam::before, .cf-cam .lbl::after { animation: none; } }

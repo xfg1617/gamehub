@@ -2590,6 +2590,13 @@
     .cf-it { cursor: pointer; } .cf-it .hit { fill: transparent; stroke: transparent; stroke-width: 3; }
     .cf-it:hover .hit { stroke: #F5B041; stroke-dasharray: 8 5; }
     .cf-it:hover > :not(.hit) { filter: brightness(1.15); }
+    /* Dec 2026 new look: things lift a little under the pointer, the dashed outline crawls */
+    .cf-it { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .28s cubic-bezier(.22,.9,.3,1); }
+    .cf-it > :not(.hit) { transition: filter .25s ease; }
+    .cf-it:hover { transform: translateY(-3px); }
+    .cf-it:hover .hit { animation: cfAnts .6s linear infinite; }
+    @keyframes cfAnts { to { stroke-dashoffset: -13; } }
+    @media (prefers-reduced-motion: reduce) { .cf-it, .cf-it:hover { transform: none; transition: none; } .cf-it:hover .hit { animation: none; } }
     .cf-tip { font-size: 12px; color: #7B93AC; margin: 0 0 8px; }
     .cf-look { background: #F1E7CF; color: #2A2116; border: 3px solid #050E18; box-shadow: 0 5px 0 #050E18; padding: 12px 14px; margin-top: 10px; font-size: 14px; line-height: 1.5; }
     .cf-look b { font-size: 15px; } .cf-look p { margin: 4px 0 8px; } .cf-look .nothing { font-size: 12px; font-weight: 800; color: #8A7A5A; }
@@ -2802,6 +2809,19 @@
     .cf-sheet .cf-keypad input { background: #fff; color: #050E18; }
     .cf-labres.wait { opacity: .8; border-style: dashed; }
     @media (max-width: 640px) { .cf-chap { font-size: 12px; white-space: normal; } }
+
+    /* Dec 2026 new look: security camera screens look like real CCTV (scanlines, film grain, dark corners, a blinking REC) */
+    .cf-cam::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px), radial-gradient(ellipse at 50% 48%, transparent 58%, rgba(0,0,0,.55) 100%); }
+    .cf-cam::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: .09; mix-blend-mode: screen;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+      animation: cfGrain .5s steps(4) infinite; }
+    @keyframes cfGrain { 0% { background-position: 0 0; } 25% { background-position: -37px 21px; } 50% { background-position: 18px -44px; } 75% { background-position: -9px 52px; } }
+    .cf-cam .cf-frame { filter: saturate(.75) contrast(1.06); }
+    .cf-cam .lbl::after { content: '● REC'; float: right; color: #E2463F; animation: cfRec 1.2s steps(1) infinite; }
+    @keyframes cfRec { 50% { opacity: 0; } }
+    .cf-sbtn.spd { min-width: 44px; }
+    @media (prefers-reduced-motion: reduce) { .cf-cam::before, .cf-cam .lbl::after { animation: none; } }
     /* ===== Funny Answers (funny.js) ===== */
     body.in-game[data-game="funny"] { background-color: #0B1B2B; background-image: repeating-linear-gradient(45deg, rgba(245, 176, 65, .05) 0 18px, transparent 18px 36px); }
     .fa-wrap { display: flex; flex-direction: column; align-items: center; gap: 22px; }
@@ -12524,20 +12544,55 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
         rtable: (x, y, w, h) => R(x, y, w, h * 0.5, '#F7F4EC') + R(x + w * 0.1, y + h * 0.5, 8, h * 0.5, '#6B4423') + R(x + w * 0.9 - 8, y + h * 0.5, 8, h * 0.5, '#6B4423') + [0, 1, 2].map((i) => R(x + 10 + i * (w - 30) / 2, y + 6, 12, 8, '#C9A227', 0)).join(''),
       });
       FLAT.push('floormarks');
+      // colour helper for the new look: k < 0 darker, k > 0 lighter (hex colours from the cases)
+      function shade(c, k) {
+        const m = /^#?([0-9a-f]{6})$/i.exec(String(c || '').trim()); if (!m) return c;
+        const n = parseInt(m[1], 16), f = (v) => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k);
+        return '#' + [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.max(0, Math.min(255, f(v))).toString(16).padStart(2, '0')).join('');
+      }
+      // floors (Dec 2026 new look): planks with a staggered pattern, checked tiles, flagstones, patterned carpet, tufted grass
       const FLOOR = {
-        wood: (c) => R(0, 150, 600, 190, c, 0) + Array.from({ length: 7 }, (_, i) => `<path d="M0,${170 + i * 26} L600,${170 + i * 26}" stroke="rgba(0,0,0,.25)" stroke-width="2"/>`).join(''),
-        tile: (c) => R(0, 150, 600, 190, c, 0) + Array.from({ length: 12 }, (_, i) => `<path d="M${i * 50},150 L${i * 50},340" stroke="rgba(0,0,0,.18)" stroke-width="2"/>`).join('') + Array.from({ length: 4 }, (_, i) => `<path d="M0,${150 + i * 48} L600,${150 + i * 48}" stroke="rgba(0,0,0,.18)" stroke-width="2"/>`).join(''),
-        grass: (c) => R(0, 150, 600, 190, c, 0) + Array.from({ length: 60 }, (_, i) => R((i * 97) % 600, 160 + (i * 53) % 170, 3, 6, '#2F5E34', 0)).join(''),
-        carpet: (c) => R(0, 150, 600, 190, c, 0) + Array.from({ length: 40 }, (_, i) => R((i * 61) % 600, 160 + (i * 37) % 170, 10, 4, 'rgba(255,255,255,.08)', 0)).join(''),
-        stone: (c) => R(0, 150, 600, 190, c, 0) + Array.from({ length: 24 }, (_, i) => R((i % 6) * 100 + (Math.floor(i / 6) % 2) * 50, 150 + Math.floor(i / 6) * 48, 100, 48, 'none', 2)).join(''),
+        wood: (c) => R(0, 150, 600, 190, c, 0) + Array.from({ length: 8 }, (_, r) => { const y = 150 + r * 24; return `<path d="M0,${y} L600,${y}" stroke="${shade(c, -0.35)}" stroke-width="2"/>`
+          + Array.from({ length: 6 }, (_, i) => { const x = ((i * 120 + (r % 2) * 60 + r * 17) % 660) - 30; return `<path d="M${x},${y} l0,24" stroke="${shade(c, -0.3)}" stroke-width="2"/>` + R(x + 8, y + 6, 40 + ((r + i) % 3) * 14, 2, shade(c, 0.12), 0); }).join(''); }).join(''),
+        tile: (c) => R(0, 150, 600, 190, c, 0) + Array.from({ length: 48 }, (_, i) => { const cx = i % 12, cy = Math.floor(i / 12); return (cx + cy) % 2 ? R(cx * 50, 150 + cy * 48, 50, 48, shade(c, -0.1), 0) : R(cx * 50 + 3, 150 + cy * 48 + 3, 20, 2, shade(c, 0.18), 0); }).join('')
+          + Array.from({ length: 12 }, (_, i) => `<path d="M${i * 50},150 L${i * 50},340" stroke="rgba(0,0,0,.2)" stroke-width="2"/>`).join('') + Array.from({ length: 4 }, (_, i) => `<path d="M0,${150 + i * 48} L600,${150 + i * 48}" stroke="rgba(0,0,0,.2)" stroke-width="2"/>`).join(''),
+        grass: (c) => R(0, 150, 600, 190, c, 0) + Array.from({ length: 6 }, (_, i) => R(0, 150 + i * 32, 600, 16, shade(c, 0.05), 0)).join('') + Array.from({ length: 90 }, (_, i) => { const x = (i * 97) % 600, y = 158 + (i * 53) % 176; return `<path d="M${x},${y + 7} l2,-7 l2,7 l2,-5" stroke="${shade(c, -0.3)}" stroke-width="2" fill="none"/>`; }).join('')
+          + Array.from({ length: 10 }, (_, i) => R((i * 131) % 580, 170 + (i * 71) % 150, 4, 4, ['#F2D27A', '#F7F4EC', '#E58FA0'][i % 3], 0)).join(''),
+        carpet: (c) => R(0, 150, 600, 190, c, 0) + Array.from({ length: 64 }, (_, i) => { const x = (i % 16) * 40 + (Math.floor(i / 16) % 2) * 20, y = 162 + Math.floor(i / 16) * 46; return `<path d="M${x},${y - 7} l7,7 l-7,7 l-7,-7z" fill="${shade(c, 0.1)}"/>` + R(x - 1, y - 1, 2, 2, '#C9A24A', 0); }).join('')
+          + R(0, 150, 600, 4, shade(c, -0.3), 0),
+        stone: (c) => R(0, 150, 600, 190, c, 0) + Array.from({ length: 24 }, (_, i) => { const x = (i % 6) * 100 + (Math.floor(i / 6) % 2) * 50 - 50, y = 150 + Math.floor(i / 6) * 48; return R(x, y, 100, 48, shade(c, ((i * 7) % 5 - 2) * 0.04), 0) + R(x + 4, y + 4, 30, 2, shade(c, 0.15), 0) + `<rect x="${x}" y="${y}" width="100" height="48" fill="none" stroke="${shade(c, -0.35)}" stroke-width="2"/>`; }).join(''),
       };
+      // walls: wallpaper, crown moulding, a panelled lower wall and skirting; gardens get a night-sky gradient
+      let SVGN = 0;
+      function wallSVG(room, n) {
+        const w = room.wall || '#5A3A22';
+        if (room.fl === 'grass') return `<defs><linearGradient id="cfsky${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(w, -0.45)}"/><stop offset="1" stop-color="${shade(w, 0.08)}"/></linearGradient></defs>`
+          + `<rect x="0" y="0" width="600" height="150" fill="url(#cfsky${n})"/>` + Array.from({ length: 14 }, (_, i) => R((i * 89) % 590, 8 + (i * 37) % 60, 2, 2, '#F7F4EC', 0)).join('')
+          + Array.from({ length: 20 }, (_, i) => `<path d="M${(i * 71) % 600},${(i * 37) % 130} l-4,12" stroke="rgba(190,220,240,.55)" stroke-width="2"/>`).join('')
+          + Array.from({ length: 13 }, (_, i) => `<path d="M${i * 50 - 10},150 q25,-34 50,0z" fill="${shade('#2F5E34', -0.25 + (i % 3) * 0.08)}"/>`).join('');
+        const pat = `<pattern id="cfwp${n}" width="26" height="26" patternUnits="userSpaceOnUse"><rect width="26" height="26" fill="${w}"/><rect x="12" width="2" height="26" fill="${shade(w, 0.07)}"/><path d="M13 7 l4 6 l-4 6 l-4 -6z" fill="${shade(w, 0.12)}"/></pattern>`;
+        const wain = shade(w, -0.38);
+        return `<defs>${pat}</defs><rect x="0" y="0" width="600" height="150" fill="url(#cfwp${n})"/>`
+          + R(0, 0, 600, 8, shade(w, -0.55), 0) + R(0, 8, 600, 2, '#C9962E', 0) + R(0, 10, 600, 3, shade(w, -0.45), 0)
+          + R(0, 104, 600, 46, wain, 0) + R(0, 102, 600, 3, shade(wain, 0.25), 0)
+          + Array.from({ length: 8 }, (_, i) => `<rect x="${i * 76 + 8}" y="111" width="60" height="31" fill="none" stroke="${shade(wain, -0.3)}" stroke-width="2"/>`).join('')
+          + R(0, 144, 600, 7, shade(wain, -0.45), 0);
+      }
+      // light, depth and the edges of the picture, laid over everything (taps go through)
+      const roomLight = (n, fl) => `<defs><radialGradient id="cfl${n}" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#FFE1A0" stop-opacity="${fl === 'grass' ? 0.08 : 0.26}"/><stop offset=".6" stop-color="#FFD089" stop-opacity=".05"/><stop offset="1" stop-color="#FFD089" stop-opacity="0"/></radialGradient>
+          <linearGradient id="cfd${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset=".35" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+          <radialGradient id="cfv${n}" cx=".5" cy=".45" r=".75"><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient></defs>
+          <g pointer-events="none"><rect x="0" y="150" width="600" height="190" fill="url(#cfd${n})"/><rect width="600" height="340" fill="url(#cfl${n})"/><rect width="600" height="340" fill="url(#cfv${n})"/></g>`;
+      // a soft shadow under furniture standing on the floor, a small drop shadow behind things on the wall
+      const itemShadow = (it, room) => (FLAT.includes(it.k) || (room && room.fl === 'grass' && it.y + it.h < 160) ? '' : it.y + it.h >= 160
+        ? `<ellipse cx="${it.x + it.w / 2}" cy="${it.y + it.h + 1}" rx="${it.w * 0.56}" ry="${Math.max(4, Math.min(10, it.w * 0.08))}" fill="#000" opacity=".32"/>`
+        : `<rect x="${it.x + 5}" y="${it.y + 6}" width="${it.w}" height="${it.h}" fill="#000" opacity=".2"/>`);
       function roomSVG(room, looked, opt) {
         opt = opt || {};
         if (opt.before && room.before) room = Object.assign({}, room, { items: room.items.map((it, i) => Object.assign({}, it, room.before[i] || {})) });
-        const wall = room.fl === 'grass' ? `<rect x="0" y="0" width="600" height="150" fill="${room.wall}"/>` + Array.from({ length: 20 }, (_, i) => `<path d="M${(i * 71) % 600},${(i * 37) % 130} l-4,12" stroke="#7DB8E0" stroke-width="2"/>`).join('')
-          : `<rect x="0" y="0" width="600" height="150" fill="${room.wall}"/><rect x="0" y="140" width="600" height="12" fill="rgba(0,0,0,.3)"/>`;
+        const n = ++SVGN, wall = wallSVG(room, n);
         return `<svg class="cf-roomsvg" viewBox="0 0 600 340" xmlns="http://www.w3.org/2000/svg">${wall}${(FLOOR[room.fl] || FLOOR.wood)(room.floor)}
-          ${room.items.map((it, i) => [it, i]).sort((a, b) => (FLAT.includes(b[0].k) ? 1 : 0) - (FLAT.includes(a[0].k) ? 1 : 0)).map(([it, i]) => `<g class="cf-it ${looked[i] ? 'looked' : ''}" data-item="${i}">${it.tilt ? `<g transform="rotate(${it.tilt} ${it.x + it.w / 2} ${it.y + it.h / 2})">` : ''}${((G.C.ART && G.C.ART[it.k]) || ART[it.k] || ART.shelfbox)(it.x, it.y, it.w, it.h, it)}${it.tilt ? '</g>' : ''}${opt.uv && it.uv && !/^Nothing/.test(it.uv) ? Array.from({ length: 5 }, (_, j) => `<circle class="uvg" cx="${it.x + it.w * (0.2 + ((j * 37) % 60) / 100)}" cy="${it.y + it.h * (0.25 + ((j * 53) % 50) / 100)}" r="${5 + (j % 3) * 3}"/>`).join('') : ''}<rect class="hit" x="${it.x - 6}" y="${it.y - 6}" width="${it.w + 12}" height="${it.h + 12}"/>${looked[i] && !opt.before ? `<g transform="translate(${it.x + it.w - 4},${it.y - 4})"><rect x="-9" y="-9" width="18" height="18" fill="#F7F4EC" stroke="${INK}" stroke-width="2"/><path d="M-5,0 l3,4 l6,-8" stroke="${INK}" stroke-width="2.5" fill="none"/></g>` : ''}</g>`).join('')}</svg>`;
+          ${room.items.map((it, i) => [it, i]).sort((a, b) => (FLAT.includes(b[0].k) ? 1 : 0) - (FLAT.includes(a[0].k) ? 1 : 0)).map(([it, i]) => `${itemShadow(it, room)}<g class="cf-it ${looked[i] ? 'looked' : ''}" data-item="${i}">${it.tilt ? `<g transform="rotate(${it.tilt} ${it.x + it.w / 2} ${it.y + it.h / 2})">` : ''}${((G.C.ART && G.C.ART[it.k]) || ART[it.k] || ART.shelfbox)(it.x, it.y, it.w, it.h, it)}${it.tilt ? '</g>' : ''}${opt.uv && it.uv && !/^Nothing/.test(it.uv) ? Array.from({ length: 5 }, (_, j) => `<circle class="uvg" cx="${it.x + it.w * (0.2 + ((j * 37) % 60) / 100)}" cy="${it.y + it.h * (0.25 + ((j * 53) % 50) / 100)}" r="${5 + (j % 3) * 3}"/>`).join('') : ''}<rect class="hit" x="${it.x - 6}" y="${it.y - 6}" width="${it.w + 12}" height="${it.h + 12}"/>${looked[i] && !opt.before ? `<g transform="translate(${it.x + it.w - 4},${it.y - 4})"><rect x="-9" y="-9" width="18" height="18" fill="#F7F4EC" stroke="${INK}" stroke-width="2"/><path d="M-5,0 l3,4 l6,-8" stroke="${INK}" stroke-width="2.5" fill="none"/></g>` : ''}</g>`).join('')}${roomLight(n, room.fl)}</svg>`;
       }
       // interview lines are rebuilt from the case each time, so they follow a language switch (Dec 2026, Inna)
       function talkLine(sus, l) {
@@ -12768,6 +12823,8 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
 
       // ---------- cameras and photos: drawn from where everyone was, minute by minute ----------
       const fmtM = (m) => (G.C.fmt ? G.C.fmt(m) : m);
+      // a clock with seconds for the camera stamp: 9:41 pm -> 9:41:25 pm (21:41 -> 21:41:25)
+      const secStr = (t) => { const ss = Math.floor((t - Math.floor(t)) * 60); return String(fmtM(Math.floor(t))).replace(/(\d+:\d\d)/, `$1:${String(ss).padStart(2, '0')}`); };
       const SPAN = () => (G.C.SPAN || 240);   // camera night length in minutes (Case #002: 7-11 pm)
       function whereAt(sch, m) {
         let i = 0; for (let j = 0; j < sch.length; j++) { if (sch[j][0] <= m) i = j; else break; }
@@ -12775,6 +12832,21 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
         if (n && n[1] === e[1] && n[0] > e[0]) x = e[2] + (n[2] - e[2]) * Math.min(1, (m - e[0]) / (n[0] - e[0]));
         return { place: e[1], x, f: e[3] || '' };
       }
+      // camera footage played smoothly (Dec 2026, Inna): between whole minutes people walk. Someone moving to another
+      // place walks out to the nearest edge in the first half of the minute before, and in from the edge in the second
+      // half. On whole minutes this gives exactly whereAt(), so pinned frames, photos and fairness are unchanged.
+      function whereSmooth(sch, t) {
+        const w = whereAt(sch, t), m0 = Math.floor(t); if (t === m0) return Object.assign({ walk: 0, dir: 1 }, w);
+        const near = (t2) => whereAt(sch, t2), nx = sch.find((e) => e[0] > t);
+        if (nx && nx[0] - t < 1 && nx[1] !== w.place) {
+          const d = nx[0] - t, out = (x) => (x < 0.5 ? -0.12 : 1.12);
+          if (d > 0.5) { const k = (1 - d) / 0.5, e = out(w.x); return Object.assign({}, w, { x: w.x + (e - w.x) * k, walk: 1, dir: e > w.x ? 1 : -1 }); }
+          const k = (0.5 - d) / 0.5, s0 = out(nx[2]); return { place: nx[1], x: s0 + (nx[2] - s0) * k, f: nx[3] || '', walk: 1, dir: nx[2] > s0 ? 1 : -1 };
+        }
+        const a = near(Math.max(0, t - 0.05)); const dx = w.x - a.x;
+        return Object.assign({ walk: Math.abs(dx) > 0.0004 ? 1 : 0, dir: dx >= 0 ? 1 : -1 }, w);
+      }
+      function peopleAtT(place, t) { const out = []; Object.entries(G.C.S).forEach(([k, sch]) => { const w = whereSmooth(sch, t); if (w.place === place) out.push({ k, x: w.x, f: w.f, walk: w.walk ? t : 0 }); }); return out; }
       const colOf = (k) => (G.C.PEOPLE[k] || G.C.EXTRA[k] || {}).col || ['#333', '#C68A62', '#777'];
       function peopleAt(place, m) { const out = []; Object.entries(G.C.S).forEach(([k, sch]) => { const w = whereAt(sch, m); if (w.place === place) out.push({ k, x: w.x, f: w.f }); }); return out; }
       const camOff = (cam, m) => (cam.off || []).some(([a, b]) => m >= a && m < b);
@@ -12807,17 +12879,18 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
       }
       const PX = (x) => 10 + x * 300;
       const R0 = (x, y, w, h, f, s) => `<rect x="${x.toFixed ? x.toFixed(1) : x}" y="${y}" width="${w}" height="${h}" fill="${f}"${s ? ` stroke="${INK}" stroke-width="${s}"` : ''}/>`;
-      function fig(k, x, f) {
-        const [hr, sk, cl] = colOf(k), px = PX(x), d = (k.charCodeAt(0) + k.length * 7) % 3, by = 158 + d * 6;
-        let o = '';
+      function fig(k, x, f, walk) {
+        const [hr, sk, cl] = colOf(k), px = PX(x), d = (k.charCodeAt(0) + k.length * 7) % 3, by0 = 158 + d * 6;
+        const sw = walk ? Math.sin(walk * 60) * 2.6 : 0, by = by0 - (walk ? Math.abs(Math.sin(walk * 60)) * 0.9 : 0);
+        let o = `<ellipse cx="${px.toFixed(1)}" cy="${by0}" rx="10" ry="2.5" fill="rgba(0,0,0,.3)"/>`;
         if (f.includes('T')) o += R0(px + 8, by - 18, 30, 3, '#C0C7D0', 1) + R0(px + 10, by - 15, 26, 8, '#A0703A', 1) + R0(px + 8, by - 7, 30, 3, '#C0C7D0', 1) + `<circle cx="${px + 12}" cy="${by - 2}" r="2.5" fill="#222"/><circle cx="${px + 34}" cy="${by - 2}" r="2.5" fill="#222"/>`;
-        o += R0(px - 6, by - 9, 5, 9, '#1B1B1B') + R0(px + 1, by - 9, 5, 9, '#1B1B1B') + R0(px - 7, by - 23, 14, 15, cl, 1) + R0(px - 5, by - 32, 10, 10, sk, 1) + R0(px - 5, by - 34, 10, 4, hr);
+        o += R0(px - 6 + sw, by0 - 9, 5, 9, '#1B1B1B') + R0(px + 1 - sw, by0 - 9, 5, 9, '#1B1B1B') + R0(px - 7, by - 23, 14, 15, cl, 1) + R0(px - 5, by - 32, 10, 10, sk, 1) + R0(px - 5, by - 34, 10, 4, hr);
         if (f.includes('B')) o += R0(px - 16, by - 24, 32, 7, '#C9A27A', 1);
         if (f.includes('S')) o += R0(px - 13, by - 28, 24, 19, '#F1E7CF', 1);
         if (f.includes('P')) o += R0(px + 5, by - 27, 15, 21, '#2A2A2A', 1);
         if (f.includes('L')) o += `<circle cx="${px + 9}" cy="${by - 20}" r="7" fill="rgba(255,240,170,.55)"/>` + R0(px + 7, by - 22, 4, 4, '#FFF3B0');   // a phone torch / candle in the dark
         if (f.includes('G')) o += R0(px + 4, by - 16, 11, 8, '#B0362A', 1);   // a small red cloth bundle
-        return { by, o };
+        return { by: by0, o };
       }
       const BG = {
         hall: () => R0(0, 0, 320, 100, '#5A3A22') + R0(0, 100, 320, 80, '#7A2E3A') + R0(4, 88, 76, 30, '#3E2614', 1) + R0(40, 50, 3, 40, '#2A2A2A') + R0(34, 46, 15, 8, '#C0C7D0', 1)
@@ -12834,10 +12907,10 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
         let inner;
         if (f.off) inner = R0(0, 0, 320, 180, '#111') + Array.from({ length: 160 }, (_, i) => { const r = ((i * 2654435761) >>> 0) % 57600; return R0(r % 320, Math.floor(r / 320), 5 + (i % 4) * 2, 2, i % 3 ? '#333' : '#555'); }).join('') + `<text x="${vx + vw / 2}" y="94" font-size="14" fill="#F7F4EC" text-anchor="middle" font-family="monospace">NO SIGNAL</text>`;
         else {
-          const figs = peopleAt(f.place, f.m).map((p) => fig(p.k, p.x, p.f)).sort((a, b) => a.by - b.by).map((q) => q.o).join('');
+          const figs = (f.t != null ? peopleAtT(f.place, f.t) : peopleAt(f.place, f.m)).map((p) => fig(p.k, p.x, p.f, p.walk)).sort((a, b) => a.by - b.by).map((q) => q.o).join('');
           inner = (G.C.BG && G.C.BG[f.place] ? G.C.BG[f.place]({ R0, PX }) : BG[f.place]()) + figs + (f.place === 'dock' ? R0(0, 0, 320, 180, 'rgba(60,255,120,.16)') : '');
         }
-        const stamp = f.kind === 'cam' ? `<rect x="${vx + 2}" y="2" width="${Math.min(vw - 4, 96)}" height="12" fill="rgba(0,0,0,.6)"/><text x="${vx + 5}" y="11" font-size="8" fill="#F7F4EC" font-family="monospace">${f.cam.id.toUpperCase()} ${fmtM(f.m)}</text>` : '';
+        const stamp = f.kind === 'cam' ? `<rect x="${vx + 2}" y="2" width="${Math.min(vw - 4, 112)}" height="12" fill="rgba(0,0,0,.6)"/><text x="${vx + 5}" y="11" font-size="8" fill="#F7F4EC" font-family="monospace">${f.cam.id.toUpperCase()} ${secStr(f.t != null ? f.t : f.m)}</text>` : '';
         return `<svg class="cf-frame ${opt.cls || ''}" viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">${inner}${stamp}</svg>`;
       }
       // a suspect shown a camera frame or photo: the guilty one squirms if it's from around the swap
@@ -12998,7 +13071,7 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
       function camsHTML() {
         const m = G.cam.m, big = G.cam.big;
         return `<div class="cf-panel"><div class="cf-ph">${T('SECURITY CAMERAS', 'CAMERA AN NINH')} <small>${G.C.camText ? G.C.camText : T('7:00 pm to 11:00 pm · tap a screen to make it big', '7:00 đến 11:00 tối · chạm màn hình để phóng to')}</small></div><div class="cf-pb">
-          <div class="cf-scrub"><button class="cf-sbtn" data-step="-10">−10</button><button class="cf-sbtn" data-step="-1">◀</button><button class="cf-sbtn play" data-play>${G.cam.play ? '❚❚' : '▶'}</button><button class="cf-sbtn" data-step="1">▶</button><button class="cf-sbtn" data-step="10">+10</button>
+          <div class="cf-scrub"><button class="cf-sbtn" data-step="-10">−10</button><button class="cf-sbtn" data-step="-1">◀</button><button class="cf-sbtn play" data-play>${G.cam.play ? '❚❚' : '▶'}</button><button class="cf-sbtn" data-step="1">▶</button><button class="cf-sbtn" data-step="10">+10</button><button class="cf-sbtn spd" data-speed title="${T('Playback speed', 'Tốc độ phát')}">${G.cam.sp || 3}×</button>
             <input type="range" id="cf-slider" min="0" max="${SPAN()}" step="1" value="${m}"><span class="cf-clock" id="cf-clock">${fmtM(m)}</span></div>
           <div id="cf-cams">${camsInner()}</div>
           <div class="cf-camacts">${big ? (G.pins.some((p) => p.id === `cam:${big}:${m}`) ? `<span class="cf-pinned">📌 ${T('This frame is on the board', 'Khung hình này đã ở trên bảng')}</span>` : `<button class="btn-game btn-teal py-1.5 px-3 text-xs" data-pinframe>📌 ${T('Pin this frame to the board', 'Ghim khung hình này lên bảng')}</button>`) : `<span class="text-muted text-sm">${T('Make a camera big to pin a frame.', 'Phóng to một camera để ghim khung hình.')}</span>`}</div>
@@ -13167,8 +13240,30 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
 
       // cameras repaint on their own (no full redraw), so the slider keeps working smoothly
       function paintCams() { const el = $('#cf-cams'); if (!el) return; el.innerHTML = camsInner(); const s = $('#cf-slider'); if (s && +s.value !== G.cam.m) s.value = G.cam.m; const c = $('#cf-clock'); if (c) c.textContent = fmtM(G.cam.m);
-        const a = $('.cf-camacts'); if (a && G.cam.big) { const id = `cam:${G.cam.big}:${G.cam.m}`; a.innerHTML = G.pins.some((p) => p.id === id) ? `<span class="cf-pinned">📌 ${T('This frame is on the board', 'Khung hình này đã ở trên bảng')}</span>` : `<button class="btn-game btn-teal py-1.5 px-3 text-xs" data-pinframe>📌 ${T('Pin this frame to the board', 'Ghim khung hình này lên bảng')}</button>`; } }
-      function stopPlay(keep) { if (G && G.cam.play) { G.cam.play = false; if (G.camT) gClearInt(G.camT); const b = $('[data-play]'); if (b) b.textContent = '▶'; } }
+        camActs(); }
+      function camActs() { const a = $('.cf-camacts'); if (a && G.cam.big) { const id = `cam:${G.cam.big}:${G.cam.m}`; a.innerHTML = G.pins.some((p) => p.id === id) ? `<span class="cf-pinned">📌 ${T('This frame is on the board', 'Khung hình này đã ở trên bảng')}</span>` : `<button class="btn-game btn-teal py-1.5 px-3 text-xs" data-pinframe>📌 ${T('Pin this frame to the board', 'Ghim khung hình này lên bảng')}</button>`; } }
+      // playing the footage: the time runs smoothly (G.cam.t, minutes with fractions) and only the pictures are redrawn,
+      // the big camera every frame, the small ones every third frame; stopping snaps back to the whole minute
+      function stopPlay(keep) { if (G && G.cam.play) { G.cam.play = false; G.cam.t = null; const b = $('[data-play]'); if (b) b.textContent = '▶'; if (!keep) paintCams(); } }
+      function playLoop() {
+        let last = performance.now(), n = 0;
+        const step = (now) => {
+          if (!G || !G.cam.play) return; if (!$('#cf-cams')) { G.cam.play = false; return; }
+          const dt = Math.min(0.1, (now - last) / 1000); last = now;
+          G.cam.t = (G.cam.t == null ? G.cam.m : G.cam.t) + dt * (G.cam.sp || 3);
+          if (G.cam.t >= SPAN()) { G.cam.m = SPAN(); stopPlay(); return; }
+          const m = Math.floor(G.cam.t), changed = m !== G.cam.m; G.cam.m = m; n++;
+          $('#cf-cams').querySelectorAll('.cf-cam[data-cam]').forEach((b) => {
+            if (G.cam.big && !b.classList.contains('big') && n % 3) return;
+            const f = frameOf(`cam:${b.dataset.cam}:${m}`); if (!f) return; f.t = G.cam.t;
+            const old = b.querySelector('svg.cf-frame'); if (old) old.outerHTML = frameSVG(f);
+          });
+          const c = $('#cf-clock'); if (c) c.textContent = secStr(G.cam.t);
+          if (changed) { const sl = $('#cf-slider'); if (sl) sl.value = m; camActs(); }
+          gRaf(step);
+        };
+        gRaf(step);
+      }
       // ---------- input ----------
       function bind(body) {
         gOn(body, 'click', (e) => {
@@ -13180,8 +13275,9 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
           else if (t.dataset.ctab) { G.ctab = t.dataset.ctab; stopPlay(); }
           else if (t.dataset.btab) G.btab = t.dataset.btab;
           else if (t.dataset.cam) { G.cam.big = G.cam.big === t.dataset.cam ? null : t.dataset.cam; }
-          else if (t.dataset.step) { G.cam.m = Math.max(0, Math.min(SPAN(), G.cam.m + +t.dataset.step)); paintCams(); return; }
-          else if (t.dataset.play !== undefined) { if (G.cam.play) stopPlay(); else { G.cam.play = true; if (G.cam.m >= SPAN()) G.cam.m = 0; G.camT = gInterval(() => { if (!G || !G.cam.play) return; G.cam.m++; if (G.cam.m >= SPAN()) stopPlay(); paintCams(); }, 260); } }
+          else if (t.dataset.step) { stopPlay(true); G.cam.m = Math.max(0, Math.min(SPAN(), G.cam.m + +t.dataset.step)); paintCams(); return; }
+          else if (t.dataset.play !== undefined) { if (G.cam.play) stopPlay(); else { G.cam.play = true; if (G.cam.m >= SPAN()) G.cam.m = 0; G.cam.t = G.cam.m; const b = $('[data-play]'); if (b) b.textContent = '❚❚'; playLoop(); } }
+          else if (t.dataset.speed !== undefined) { const L = [1, 3, 8]; G.cam.sp = L[(L.indexOf(G.cam.sp || 3) + 1) % L.length]; t.textContent = G.cam.sp + '×'; return; }
           else if (t.dataset.pinframe !== undefined) { const id = `cam:${G.cam.big}:${G.cam.m}`, n = G.pins.length; act({ t: 'pin', id, ...spot() }); SFX.play('click'); return; }
           else if (t.dataset.ph !== undefined) { G.ph = +t.dataset.ph; G.zoom = false; SFX.play('card'); }
           else if (t.dataset.zoom !== undefined) { G.zoom = !G.zoom; }

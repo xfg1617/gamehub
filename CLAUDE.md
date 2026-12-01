@@ -1587,3 +1587,14 @@ folder that was handed over, so they do not exist here.)
   up on camera while sneaking through the corridor (flag `H` added in case_002's make), so they are recognised by their
   shoes: everyone has their own shoe colour (`SHOES`, `shoeOf`, in the order of the cast) shown in WHO'S WHO. Every version
   still has 12+ strong clues. Tests pick 4 pieces of evidence now (t_case2 / t_case3).
+
+## 5ay. Vietnamese letters in one font (Dec 2 2026, Inna: screenshot of "nằm" / "mạc" in a different font, "fix font")
+
+* Outfit has no Vietnamese letters (Google only has latin / latin-ext for it), so "ằ", "ạ"... came from a system font in the
+  middle of a word. `zz_lang.js`: in Vietnamese, `viFont(true)` adds `@font-face` rules named 'Outfit' that point at Plus
+  Jakarta Sans (latin, latin-ext, vietnamese files from fonts.gstatic.com, weights 400-800; declared after Google's, so
+  they win): all Outfit text is drawn in Jakarta and every letter matches. English removes them. In English, a smaller
+  set (`#vi-glyphs`, only the Vietnamese letter range) still gives Vietnamese words Jakarta's accented letters.
+  Trivia Rush with Vietnamese questions marks its table `lang="vi"` and uses Jakarta for all its text (39-trivia.css).
+  If Google renames the font files, re-make the list: fetch fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800
+  with a browser user agent and rename the family to 'Outfit'.

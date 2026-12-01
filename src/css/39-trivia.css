@@ -34,3 +34,6 @@
       .tv-q { padding: 16px; min-height: 0; }
       .tv-cat { font-size: 15px; }
     }
+
+    /* Vietnamese questions (even when the site is in English): one font with every Vietnamese letter, so accents match */
+    .tv-wrap[lang="vi"] :not(.pix) { font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important; }

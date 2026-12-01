@@ -76,7 +76,7 @@
         const players = S.seats.map((x, i) => ({ seat: i, name: x.name, av: x.avatar, pts: 0, right: 0, streak: 0, best: 0 }));
         G = { S, sel, me: S.online ? S.me : 0, players, qs: build(sel, S.rng, n), qi: -1, secs: +sel.secs || 15, lvl: +sel.lvl || 2, over: false, tok: ++GT.cur, L: vi(sel) };
         GT.started = true; GT.over = false;
-        body.innerHTML = `<div class="tv-wrap"><div class="tv-col">
+        body.innerHTML = `<div class="tv-wrap" ${G.L ? 'lang="vi"' : ''}><div class="tv-col">
           <div class="tv-top"><span id="tv-cat" class="tv-cat"></span><span id="tv-num" class="tv-num pix"></span></div>
           <div id="tv-q" class="tv-q"></div>
           <div class="tv-time" id="tv-time"><b id="tv-sec"></b><div class="tb"><i id="tv-bar"></i></div></div>

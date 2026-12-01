@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameHub · Smooth details</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #050E18; --canvas: #0B1E33; --card: #12304F; --elevated: #1A3F63; --well: #081626; --line: #23517D;
+    --bone: #F7F4EC; --muted: #9DB4CC; --amber: #F5B041; --teal: #2DD4BF; --coral: #FB7185; --emerald: #34D399;
+    --ease: cubic-bezier(.22, .9, .3, 1);          /* fast start, soft landing */
+    --spring: cubic-bezier(.34, 1.45, .64, 1);     /* tiny overshoot */
+    --t: 1;                                         /* 0 = "without" mode */
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--canvas); color: var(--bone); font-family: Outfit, system-ui, sans-serif; min-height: 100vh; overflow-x: hidden;
+    background-image: linear-gradient(#ffffff08 1px, transparent 1px), linear-gradient(90deg, #ffffff08 1px, transparent 1px); background-size: 32px 32px; }
+  .pix { font-family: 'Jersey 15', monospace; letter-spacing: .04em; }
+  main { max-width: 1080px; margin: 0 auto; padding: 22px 16px 110px; }
+  h1 { font-size: clamp(40px, 7vw, 64px); margin: 0; font-weight: 400; text-shadow: 4px 4px 0 var(--ink); }
+  h1 b { color: var(--amber); font-weight: 400; }
+  h2 { font-size: 28px; color: var(--amber); font-weight: 400; margin: 36px 0 4px; }
+  h2 small { font-family: Outfit; font-size: 14px; color: var(--muted); margin-left: 8px; letter-spacing: 0; }
+  .note { color: var(--muted); margin: 0 0 14px; font-size: 15px; }
+  .panel { background: var(--card); border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 16px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+
+  /* compare switch */
+  .cmp { position: sticky; top: 0; z-index: 30; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    background: var(--well); border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); padding: 8px 12px; margin: 14px 0 6px; }
+  .seg { position: relative; display: inline-flex; background: var(--ink); border: 3px solid var(--ink); }
+  .seg button { position: relative; z-index: 1; background: none; border: 0; color: var(--muted); font: 20px 'Jersey 15', monospace; letter-spacing: .05em; padding: 4px 14px; cursor: pointer; transition: color .25s; }
+  .seg button.on { color: var(--ink); }
+  .seg .knob { position: absolute; top: 0; bottom: 0; background: var(--amber); transition: transform .35s var(--spring), width .35s var(--ease); }
+  body.off *, body.off *::before, body.off *::after { transition: none !important; animation: none !important; }
+
+  /* ---------- 1, 2. buttons + hover lift ---------- */
+  .btn { font: 21px 'Jersey 15', monospace; letter-spacing: .05em; border: 3px solid var(--ink); padding: 8px 18px; cursor: pointer;
+    background: var(--elevated); color: var(--bone); box-shadow: 0 5px 0 var(--ink); position: relative; overflow: hidden;
+    transition: transform .18s var(--spring), box-shadow .18s var(--spring), background-color .2s; }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--ink); }
+  .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); transition-duration: .06s; }
+  .btn.amber { background: var(--amber); color: var(--ink); }
+  .btn.teal { background: var(--teal); color: var(--ink); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; }
+  .tile { position: relative; overflow: hidden; background: var(--elevated); border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); padding: 10px; cursor: pointer;
+    transition: transform .28s var(--ease), box-shadow .28s var(--ease); }
+  .tile:hover { transform: translate(-2px, -6px); box-shadow: 8px 12px 0 var(--ink); }
+  .tile:active { transform: translate(1px, 1px); box-shadow: 3px 3px 0 var(--ink); transition-duration: .08s; }
+  .tile .art { height: 64px; display: grid; place-items: center; background: var(--well); border: 2px solid var(--ink); margin-bottom: 8px; }
+  .tile .art svg { width: 44px; height: 44px; shape-rendering: crispEdges; transition: transform .35s var(--spring); }
+  .tile:hover .art svg { transform: scale(1.14) rotate(-4deg); }
+  .tile .nm { font-size: 20px; text-align: center; }
+
+  /* ---------- 3. tap ripple ---------- */
+  .rip { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 2px solid #ffffffaa; pointer-events: none;
+    animation: rip .55s var(--ease) forwards; }
+  @keyframes rip { from { transform: scale(.4); opacity: .9; } to { transform: scale(7); opacity: 0; } }
+
+  /* ---------- 10. tab slider + 4. page glide + 6. cascade ---------- */
+  .tabs { position: relative; display: flex; border: 3px solid var(--ink); background: var(--well); width: max-content; max-width: 100%; }
+  .tabs button { position: relative; z-index: 1; background: none; border: 0; color: var(--muted); font: 21px 'Jersey 15', monospace; letter-spacing: .05em; padding: 6px 16px; cursor: pointer; transition: color .3s; }
+  .tabs button.on { color: var(--ink); }
+  .tabs .knob { position: absolute; top: 0; bottom: 0; left: 0; background: var(--amber); transition: transform .4s var(--spring), width .4s var(--ease); }
+  .pages { position: relative; margin-top: 14px; min-height: 250px; }
+  .page { display: none; }
+  .page.on { display: block; animation: glide .45s var(--ease) both; }
+  @keyframes glide { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .list > * { animation: casc .45s var(--ease) both; animation-delay: calc(var(--i) * 45ms); }
+  @keyframes casc { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .lrow { display: flex; align-items: center; gap: 10px; background: var(--elevated); border: 3px solid var(--ink); padding: 8px 10px; margin-bottom: 8px; transition: transform .25s var(--ease), background-color .25s; }
+  .lrow:hover { transform: translateX(4px); background: #20496F; }
+  .lrow .av { width: 34px; height: 34px; display: grid; place-items: center; background: var(--well); border: 2px solid var(--ink); font-size: 20px; }
+  .lrow .n { flex: 1; font-weight: 800; }
+  .lrow .s { color: var(--muted); font-size: 13px; }
+  .dot { width: 10px; height: 10px; background: var(--emerald); border: 2px solid var(--ink); }
+
+  /* ---------- 5. pop-up ---------- */
+  .scrim { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: #050E18cc; opacity: 0; pointer-events: none; transition: opacity .3s var(--ease); padding: 16px; }
+  .scrim.on { opacity: 1; pointer-events: auto; }
+  .modal { width: min(420px, 100%); background: var(--card); border: 3px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); padding: 18px;
+    transform: translateY(18px) scale(.94); opacity: 0; transition: transform .4s var(--spring), opacity .25s var(--ease); }
+  .scrim.on .modal { transform: none; opacity: 1; }
+  .modal h3 { margin: 0 0 8px; font-size: 30px; color: var(--amber); font-weight: 400; }
+
+  /* ---------- 7. rolling numbers ---------- */
+  .odo { display: inline-flex; font: 46px 'Jersey 15', monospace; color: var(--amber); text-shadow: 3px 3px 0 var(--ink); line-height: 1; }
+  .odo .d { display: inline-block; height: 1em; overflow: hidden; }
+  .odo .d span { display: block; transition: transform .7s var(--ease); }
+  .odo .d span i { display: block; font-style: normal; height: 1em; }
+  .delta { font: 24px 'Jersey 15', monospace; color: var(--emerald); opacity: 0; }
+  .delta.go { animation: delta 1.2s var(--ease); }
+  @keyframes delta { 0% { opacity: 0; transform: translateY(8px); } 20% { opacity: 1; transform: none; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px); } }
+
+  /* ---------- 8. smooth bar ---------- */
+  .bar { height: 22px; background: var(--well); border: 3px solid var(--ink); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 100%; background: repeating-linear-gradient(90deg, var(--emerald) 0 16px, #2BC089 16px 18px);
+    transform-origin: left; transform: scaleX(var(--p, .3)); transition: transform .9s var(--ease); }
+
+  /* ---------- 9. turn ring + 14. breathing ---------- */
+  .tags { display: flex; gap: 18px; flex-wrap: wrap; }
+  .tag { position: relative; display: flex; align-items: center; gap: 8px; background: var(--well); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 6px 14px 6px 6px; min-width: 150px; }
+  .tag .av { width: 36px; height: 36px; display: grid; place-items: center; background: var(--elevated); border: 2px solid var(--ink); font-size: 21px; }
+  .tag .nm { font-weight: 800; }
+  .tag .sub { font-size: 12px; color: var(--muted); }
+  .tag svg.ring { position: absolute; inset: -7px; width: calc(100% + 14px); height: calc(100% + 14px); pointer-events: none; overflow: visible; }
+  .tag svg.ring rect { fill: none; stroke: var(--amber); stroke-width: 3; }
+  .tag.low svg.ring rect { stroke: var(--coral); }
+  .breathe { animation: breathe 2.6s ease-in-out infinite; }
+  @keyframes breathe { 50% { filter: brightness(1.12); } }
+  .tag.breathe { animation: breatheTag 2.6s ease-in-out infinite; }
+  @keyframes breatheTag { 50% { box-shadow: 4px 4px 0 var(--ink), 0 0 0 3px #F5B04155; } }
+
+  /* ---------- 11. toasts ---------- */
+  #toasts { position: fixed; left: 50%; bottom: 20px; translate: -50% 0; z-index: 70; display: flex; flex-direction: column-reverse; gap: 8px; align-items: center; pointer-events: none; }
+  .toast { background: var(--bone); color: var(--ink); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 8px 16px; font-weight: 800;
+    animation: tin .4s var(--spring) both; }
+  .toast.out { animation: tout .3s var(--ease) both; }
+  @keyframes tin { from { opacity: 0; transform: translateY(20px) scale(.96); } to { opacity: 1; transform: none; } }
+  @keyframes tout { to { opacity: 0; transform: translateY(10px); } }
+
+  /* ---------- 12. phone drawer + 13. chat ---------- */
+  .phone { position: relative; width: 280px; height: 420px; margin: 0 auto; background: var(--canvas); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); overflow: hidden; }
+  .phone .top { display: flex; align-items: center; gap: 10px; background: var(--well); border-bottom: 3px solid var(--ink); padding: 8px 10px; }
+  .burger { width: 34px; height: 30px; display: grid; gap: 4px; align-content: center; justify-items: center; background: var(--elevated); border: 2px solid var(--ink); cursor: pointer; }
+  .burger i { width: 18px; height: 3px; background: var(--bone); transition: transform .3s var(--ease), opacity .2s; }
+  .phone.open .burger i:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .phone.open .burger i:nth-child(2) { opacity: 0; }
+  .phone.open .burger i:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  .drawer { position: absolute; top: 49px; bottom: 0; left: 0; width: 78%; background: var(--card); border-right: 3px solid var(--ink); padding: 12px;
+    transform: translateX(-104%); transition: transform .42s var(--ease); z-index: 2; }
+  .phone.open .drawer { transform: none; }
+  .shade { position: absolute; inset: 49px 0 0; background: #050E1899; opacity: 0; pointer-events: none; transition: opacity .35s; z-index: 1; }
+  .phone.open .shade { opacity: 1; pointer-events: auto; }
+  .drawer a { display: block; color: var(--bone); text-decoration: none; font: 22px 'Jersey 15', monospace; padding: 8px 6px; border-bottom: 2px solid #ffffff10;
+    opacity: 0; transform: translateX(-16px); transition: opacity .3s, transform .35s var(--ease); }
+  .phone.open .drawer a { opacity: 1; transform: none; transition-delay: calc(.08s + var(--i) * .045s); }
+  .chat { display: flex; flex-direction: column; height: 330px; background: var(--card); border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+  .chat .hd { padding: 8px 10px; background: var(--well); border-bottom: 3px solid var(--ink); font-size: 20px; }
+  .msgs { flex: 1; overflow-y: auto; padding: 10px; scroll-behavior: smooth; }
+  .msg { max-width: 80%; margin-bottom: 8px; padding: 6px 10px; background: var(--elevated); border: 2px solid var(--ink); animation: msg .35s var(--spring) both; transform-origin: left bottom; }
+  .msg.me { margin-left: auto; background: var(--teal); color: var(--ink); transform-origin: right bottom; }
+  .msg b { display: block; font-size: 12px; opacity: .7; }
+  @keyframes msg { from { opacity: 0; transform: translateY(10px) scale(.95); } to { opacity: 1; transform: none; } }
+  .chat form { display: flex; gap: 6px; padding: 8px; border-top: 3px solid var(--ink); }
+  .chat input { flex: 1; min-width: 0; background: var(--well); color: var(--bone); border: 3px solid var(--ink); padding: 6px 8px; font: 15px Outfit; }
+
+  footer { color: var(--muted); font-size: 14px; margin-top: 32px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1 class="pix">GAME<b>HUB</b></h1>
+  <p class="note">Smooth small details. Nothing jumps any more: things glide in, settle softly and answer every tap.
+    Use the switch to feel the difference between <b>Smooth</b> and <b>Without</b>.</p>
+
+  <div class="cmp"><span class="pix" style="font-size:22px">COMPARE</span>
+    <div class="seg" id="cmp"><span class="knob"></span><button class="on" data-v="1">SMOOTH</button><button data-v="0">WITHOUT</button></div>
+  </div>
+
+  <h2 class="pix">Buttons and taps <small>1 soft press · 2 hover lift · 3 tap ripple</small></h2>
+  <p class="note">Point at things and press them. On a phone, every tap leaves a small square ripple.</p>
+  <div class="row" style="margin-bottom:16px">
+    <button class="btn amber breathe">＋ CREATE A ROOM</button>
+    <button class="btn">JOIN</button>
+    <button class="btn teal">PLAY</button>
+  </div>
+  <div class="tiles">
+    <div class="tile"><div class="art"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="#F7F4EC"/><g fill="#050E18"><rect x="4" y="4" width="2" height="2"/><rect x="7" y="7" width="2" height="2"/><rect x="10" y="10" width="2" height="2"/></g></svg></div><div class="nm pix">Landlord</div></div>
+    <div class="tile"><div class="art"><svg viewBox="0 0 16 16"><path fill="#F5B041" d="M3 5h2v-2h1v2h4v-2h1v2h2v8H3z"/><rect x="5" y="7" width="2" height="2" fill="#050E18"/><rect x="9" y="7" width="2" height="2" fill="#050E18"/></svg></div><div class="nm pix">Kaboom Cats</div></div>
+    <div class="tile"><div class="art"><svg viewBox="0 0 16 16"><rect x="5" y="4" width="6" height="8" fill="#F5B041"/><rect x="4" y="5" width="8" height="6" fill="#F5B041"/><rect x="7" y="6" width="2" height="3" fill="#F7F4EC"/></svg></div><div class="nm pix">Pool</div></div>
+    <div class="tile"><div class="art"><svg viewBox="0 0 16 16"><g fill="#F7F4EC"><rect x="4" y="12" width="8" height="2"/><rect x="5" y="10" width="6" height="2"/><rect x="6" y="5" width="4" height="5"/><rect x="5" y="3" width="4" height="3"/><rect x="4" y="5" width="2" height="2"/></g></svg></div><div class="nm pix">Chess</div></div>
+    <div class="tile"><div class="art"><svg viewBox="0 0 16 16"><rect x="4" y="3" width="8" height="10" fill="#F7F4EC"/><rect x="7" y="6" width="2" height="2" fill="#FB7185"/><rect x="6" y="7" width="4" height="2" fill="#FB7185"/></svg></div><div class="nm pix">Poker</div></div>
+  </div>
+
+  <h2 class="pix">Moving between screens <small>4 page glide · 5 pop-ups · 6 cascading lists · 10 tab slider</small></h2>
+  <div class="row" style="justify-content:space-between">
+    <div class="tabs" id="tabs"><span class="knob"></span><button class="on" data-p="0">FRIENDS</button><button data-p="1">LEADERBOARD</button><button data-p="2">GAMES</button></div>
+    <button class="btn" onclick="openModal()">Open a pop-up (5)</button>
+  </div>
+  <div class="pages panel" id="pages">
+    <div class="page on" data-p="0"><div class="list">
+      <div class="lrow" style="--i:0"><div class="av">🐙</div><div class="n">Luna<div class="s">PLAYING POKER</div></div><span class="dot"></span></div>
+      <div class="lrow" style="--i:1"><div class="av">🦉</div><div class="n">Bao<div class="s">IN A CHESS ROOM</div></div><span class="dot"></span></div>
+      <div class="lrow" style="--i:2"><div class="av">🐻</div><div class="n">Mia<div class="s">ONLINE</div></div><span class="dot"></span></div>
+      <div class="lrow" style="--i:3"><div class="av">🦈</div><div class="n">Kenji<div class="s">Last seen 2 h ago</div></div></div>
+    </div></div>
+    <div class="page" data-p="1"><div class="list">
+      <div class="lrow" style="--i:0"><div class="pix" style="font-size:24px;color:var(--amber);width:28px">1</div><div class="av">🦁</div><div class="n">Tuan</div><div class="pix" style="font-size:22px">412</div></div>
+      <div class="lrow" style="--i:1"><div class="pix" style="font-size:24px;width:28px">2</div><div class="av">🐙</div><div class="n">Luna</div><div class="pix" style="font-size:22px">388</div></div>
+      <div class="lrow" style="--i:2"><div class="pix" style="font-size:24px;width:28px">3</div><div class="av">🦊</div><div class="n">You</div><div class="pix" style="font-size:22px">351</div></div>
+      <div class="lrow" style="--i:3"><div class="pix" style="font-size:24px;width:28px">4</div><div class="av">🐸</div><div class="n">Ava</div><div class="pix" style="font-size:22px">290</div></div>
+      <div class="lrow" style="--i:4"><div class="pix" style="font-size:24px;width:28px">5</div><div class="av">🦉</div><div class="n">Bao</div><div class="pix" style="font-size:22px">244</div></div>
+    </div></div>
+    <div class="page" data-p="2"><div class="list tiles" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))">
+      <div class="tile" style="--i:0"><div class="nm pix">Uno</div></div><div class="tile" style="--i:1"><div class="nm pix">Bullshit</div></div>
+      <div class="tile" style="--i:2"><div class="nm pix">Werewolf</div></div><div class="tile" style="--i:3"><div class="nm pix">Trivia Rush</div></div>
+      <div class="tile" style="--i:4"><div class="nm pix">Caro</div></div><div class="tile" style="--i:5"><div class="nm pix">Bump Off</div></div>
+    </div></div>
+  </div>
+
+  <h2 class="pix">Numbers and progress <small>7 rolling numbers · 8 smooth bars · 9 turn ring</small></h2>
+  <div class="grid2">
+    <div class="panel">
+      <div class="row"><div class="odo" id="odo"></div><span class="pix" style="font-size:22px;color:var(--muted)">POINTS</span><span class="delta" id="delta">+0</span></div>
+      <div class="row" style="margin-top:12px"><button class="btn sm amber" onclick="addPts(10)">+10</button><button class="btn" onclick="addPts(275)">+275</button><button class="btn" onclick="addPts(-40)">−40</button></div>
+      <div class="pix" style="font-size:20px;margin:16px 0 6px">LEVEL 5 · XP</div>
+      <div class="bar" id="bar"><i></i></div>
+      <div class="row" style="margin-top:10px"><button class="btn" onclick="xp(.25)">Earn XP</button></div>
+    </div>
+    <div class="panel">
+      <div class="pix" style="font-size:20px;margin-bottom:12px">THE TURN TIMER RUNS ROUND THE TAG</div>
+      <div class="tags">
+        <div class="tag" id="ring"><svg class="ring"><rect x="1.5" y="1.5" rx="0" ry="0" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/></svg><div class="av">🦊</div><div><div class="nm">You</div><div class="sub">your turn</div></div></div>
+        <div class="tag breathe"><div class="av">🐙</div><div><div class="nm">Luna</div><div class="sub">waiting (14)</div></div></div>
+      </div>
+      <div class="row" style="margin-top:16px"><button class="btn" onclick="startRing()">Start a 10 s turn</button></div>
+    </div>
+  </div>
+
+  <h2 class="pix">Small alive touches <small>11 toasts · 12 phone menu · 13 chat · 14 gentle breathing</small></h2>
+  <div class="row" style="margin-bottom:16px">
+    <button class="btn" onclick="toast('Room link copied!')">Copy link</button>
+    <button class="btn" onclick="toast('Friend request sent to Luna')">Add friend</button>
+  </div>
+  <div class="grid2">
+    <div><div class="phone" id="phone">
+      <div class="top"><div class="burger" onclick="document.getElementById('phone').classList.toggle('open')"><i></i><i></i><i></i></div><span class="pix" style="font-size:24px">GAME<b style="color:var(--amber);font-weight:400">HUB</b></span></div>
+      <div class="shade" onclick="document.getElementById('phone').classList.remove('open')"></div>
+      <div class="drawer">
+        <a href="#" style="--i:0">Home</a><a href="#" style="--i:1">Friends</a><a href="#" style="--i:2">Leaderboard</a><a href="#" style="--i:3">How to Play</a><a href="#" style="--i:4">Sound & Music</a><a href="#" style="--i:5">Profile</a>
+      </div>
+      <div style="padding:14px;color:var(--muted);font-size:14px">Tap ☰ to open the menu.</div>
+    </div></div>
+    <div class="chat"><div class="hd pix">TABLE CHAT</div>
+      <div class="msgs" id="msgs"><div class="msg"><b>Luna</b>anyone up for poker?</div><div class="msg"><b>Bao</b>yes! make a room</div></div>
+      <form onsubmit="send(event)"><input id="in" placeholder="Type a message..." autocomplete="off"><button class="btn sm teal">SEND</button></form>
+    </div>
+  </div>
+  <p class="note" style="margin-top:14px">The amber Create button and Luna's tag slowly brighten and dim, like breathing (14).</p>
+
+  <footer>Every movement is short (under half a second) and only moves or fades things, so it stays smooth on older phones too. People who switch on "reduce motion" get the calm version.</footer>
+</main>
+
+<div class="scrim" id="scrim" onclick="if(event.target===this)closeModal()"><div class="modal"><h3 class="pix">HOW TO PLAY</h3>
+  <p style="color:var(--muted);margin:0 0 14px">This pop-up grows in softly and the background fades. Closing it reverses the same way.</p>
+  <button class="btn amber" onclick="closeModal()">GOT IT</button></div></div>
+<div id="toasts"></div>
+
+<script>
+  const $ = (s) => document.querySelector(s);
+  // sliding knob for a segmented control / tab row
+  function knob(box) { const k = box.querySelector('.knob'), on = box.querySelector('button.on'); if (!on) return; k.style.width = on.offsetWidth + 'px'; k.style.transform = `translateX(${on.offsetLeft}px)`; }
+  function seg(box, cb) { box.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; box.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); knob(box); cb && cb(b); }); requestAnimationFrame(() => knob(box)); }
+  seg($('#cmp'), (b) => document.body.classList.toggle('off', b.dataset.v === '0'));
+  seg($('#tabs'), (b) => { document.querySelectorAll('.page').forEach((p) => p.classList.toggle('on', p.dataset.p === b.dataset.p)); });
+  addEventListener('resize', () => { knob($('#cmp')); knob($('#tabs')); });
+  document.fonts && document.fonts.ready.then(() => { knob($('#cmp')); knob($('#tabs')); });
+
+  // 3. tap ripple on buttons, tiles, rows
+  document.addEventListener('pointerdown', (e) => {
+    if (document.body.classList.contains('off')) return;
+    const t = e.target.closest('.btn, .tile, .lrow'); if (!t) return;
+    const r = t.getBoundingClientRect(), d = document.createElement('span'); d.className = 'rip';
+    d.style.left = (e.clientX - r.left) + 'px'; d.style.top = (e.clientY - r.top) + 'px';
+    if (getComputedStyle(t).position === 'static') t.style.position = 'relative';
+    t.appendChild(d); setTimeout(() => d.remove(), 600);
+  });
+
+  // 5. pop-up
+  const openModal = () => $('#scrim').classList.add('on');
+  const closeModal = () => $('#scrim').classList.remove('on');
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+  // 7. rolling digits
+  let pts = 351;
+  function paintOdo() {
+    const s = String(pts), o = $('#odo');
+    while (o.children.length < s.length) { const d = document.createElement('span'); d.className = 'd'; d.innerHTML = '<span>' + [...'0123456789'].map((n) => `<i>${n}</i>`).join('') + '</span>'; o.prepend(d); }
+    while (o.children.length > s.length) o.firstChild.remove();
+    [...s].forEach((c, i) => { o.children[i].firstChild.style.transform = `translateY(${-c}em)`; });
+  }
+  function addPts(n) {
+    pts = Math.max(0, pts + n); paintOdo();
+    const d = $('#delta'); d.textContent = (n > 0 ? '+' : '−') + Math.abs(n); d.style.color = n > 0 ? 'var(--emerald)' : 'var(--coral)';
+    d.classList.remove('go'); void d.offsetWidth; d.classList.add('go');
+  }
+  paintOdo();
+  // 8. bar
+  let p = .3; function xp(a) { p = p + a > 1 ? .1 : p + a; $('#bar').style.setProperty('--p', p); }
+  // 9. ring: smooth, one frame at a time
+  let ringT = null;
+  function startRing() {
+    const tag = $('#ring'), rect = tag.querySelector('rect'), svg = tag.querySelector('svg');
+    const w = svg.clientWidth - 3, h = svg.clientHeight - 3; rect.setAttribute('width', w); rect.setAttribute('height', h);
+    cancelAnimationFrame(ringT); const t0 = performance.now(), dur = 10000;
+    const step = (t) => { const left = Math.max(0, 1 - (t - t0) / dur); rect.setAttribute('stroke-dashoffset', String(100 * (1 - left))); tag.classList.toggle('low', left < .3); if (left > 0) ringT = requestAnimationFrame(step); };
+    ringT = requestAnimationFrame(step);
+  }
+  addEventListener('load', startRing);
+  // 11. toasts
+  function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; $('#toasts').appendChild(t); setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 320); }, 2200); }
+  // 13. chat
+  const REPLIES = ['nice 😄', 'ok joining!', 'gg', 'one more round?', 'haha'];
+  function add(txt, me, who) { const m = document.createElement('div'); m.className = 'msg' + (me ? ' me' : ''); m.innerHTML = (me ? '' : `<b>${who}</b>`) + txt.replace(/</g, '&lt;'); const box = $('#msgs'); box.appendChild(m); box.scrollTop = box.scrollHeight; }
+  function send(e) { e.preventDefault(); const v = $('#in').value.trim(); if (!v) return; $('#in').value = ''; add(v, true); setTimeout(() => add(REPLIES[Math.floor(Math.random() * REPLIES.length)], false, Math.random() < .5 ? 'Luna' : 'Bao'), 900); }
+</script>
+</body>
+</html>

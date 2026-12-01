@@ -5,6 +5,13 @@
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-01',
+        en: ['Smoother everywhere',
+          'Buttons and game tiles now press and lift softly, pages and pop-ups glide in, and lists appear one after another.',
+          'Numbers on your profile count up, the turn timer runs smoothly round the name tag, and notices, the phone menu and chat messages slide into place.'],
+        vi: ['Mượt mà hơn ở mọi nơi',
+          'Nút bấm và ô trò chơi giờ nhấn và nổi lên nhẹ nhàng, các trang và cửa sổ hiện ra mượt mà, danh sách lần lượt xuất hiện.',
+          'Số trên hồ sơ của bạn đếm dần lên, đồng hồ lượt chạy mượt quanh thẻ tên, thông báo, menu điện thoại và tin nhắn trò chuyện trượt vào nhẹ nhàng.'] },
       { date: '2026-11-30', id: '2026-11-30-geo',
         en: ['Where Am I?: full-screen streets, all in 360°',
           'The street now fills your screen on computers. The map waits in the corner and smoothly grows when you point at it.',

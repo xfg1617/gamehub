@@ -908,7 +908,7 @@
       const ring = (frac, low) => { const r = document.documentElement; r.style.setProperty('--turn-left', frac.toFixed(3)); document.body.classList.add('clk-on'); document.body.classList.toggle('clk-low', !!low); };
       const ringOff = () => { document.body.classList.remove('clk-on', 'clk-low'); };
       const api = {
-        stop() { if (t) gClearInt(t.id); t = null; ringOff(); },
+        stop() { if (t) gClearInt(t.id); t = null; ringOff(); if (window.smTurnRing) smTurnRing(null); },
         idle(label, txt) { api.stop(); q('.clk-lab').textContent = label; look(txt || '...', 0, false); },
         start(sec, label, onOut, lowAt = 5) {
           api.stop();
@@ -925,6 +925,7 @@
           };
           t.id = gInterval(tick, 200);
           tick();
+          if (window.smTurnRing) smTurnRing(end, total);   // smooth ring between the ticks (zz_smooth.js)
         },
       };
       return api;
@@ -1280,7 +1281,7 @@
         closeDrawer(); try { new Function(b.dataset.on)(); } catch (err) { console.error(err); }
       });
     }
-    function closeDrawer() { const d = document.getElementById('m-drawer'); if (!d) return; d.classList.remove('open'); setTimeout(() => d.remove(), 220); }
+    function closeDrawer() { const d = document.getElementById('m-drawer'); if (!d) return; d.classList.remove('open'); setTimeout(() => d.remove(), 400); }
     window.openDrawer = openDrawer; window.closeDrawer = closeDrawer;
 
     /* ---------- name tags (Inna, Nov 2026, from her reference picture): instead of a big box per player, the cards lie on

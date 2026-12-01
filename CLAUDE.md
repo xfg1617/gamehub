@@ -1501,3 +1501,16 @@ folder that was handed over, so they do not exist here.)
   `assets/site/music/nonstop.mp3` → live site `/music/nonstop.mp3`, streamed by an `<audio>` element only when picked
   (not part of Auto or Shuffle; only offered on http/https, not in file:// copies). Pauses on tab switch, resumes from
   the same spot; volume = music slider. `test/t_music_file.py` (nplib serves gamehub.test/music/*).
+
+## 5au. Smooth small details (Dec 1 2026, Inna chose all of `prototypes/round10/smooth.html`)
+
+* `src/css/96-smooth.css` + `src/games/zz_smooth.js`. Buttons / tiles sink and spring back, lift on hover; tap ripple (a
+  box laid OVER the tapped thing, nothing added inside buttons); pages glide in (game view only fades: a moving parent
+  would shift its fixed bar); every dark full-screen pop-up (`.fixed.inset-0.bg-black/..`) grows in when shown and fades
+  out through `closeModal`; lists cascade when their page opens (`smCascade`, home tiles also on category change);
+  segmented buttons' highlight slides (`.sm-slide`, remembered on pointerdown, found again by position if the screen was
+  redrawn); profile numbers count up and numbers that change roll with a floating +N / −N; the turn ring updates every
+  frame (`smTurnRing`, called from makeClock); toasts, phone menu items and chat messages slide in; Create a Room and the
+  turn tag breathe. All one-shot classes (never replayed by redraws). Off for "reduce motion"; the JS parts are off
+  under `navigator.webdriver` (tests). Known older failures (not from this): t_setup "Daily Word hard mode rule",
+  t_lang "switching back gives English at once".

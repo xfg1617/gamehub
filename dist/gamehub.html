@@ -3613,6 +3613,110 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
     .seg:has(> .seg-btn:nth-child(6)) { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
     .seg:has(> .seg-btn:nth-child(6)) > .seg-btn { flex: none !important; min-width: 0; white-space: normal; line-height: 1.15; padding: .5rem .4rem; }
     @media (max-width: 640px) { .seg:has(> .seg-btn:nth-child(6)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    /* =========================================================================
+       SMOOTH SMALL DETAILS (Dec 2026, Inna chose them from prototypes/round10/smooth.html).
+       Only transform / opacity move, short and soft: things glide in and settle, nothing snaps.
+       Helpers in src/games/zz_smooth.js (tap ripple, pop-up grow-in, list cascade, tab slide, rolling numbers).
+       Never put these entry animations on HTML that a game redraws: zz_smooth adds one-shot classes instead.
+       ========================================================================= */
+    :root { --sm-ease: cubic-bezier(.22, .9, .3, 1); --sm-spring: cubic-bezier(.34, 1.45, .64, 1); }
+
+    /* 1 + 2. buttons sink softly and spring back; lift a little on hover */
+    .btn-game { transition: transform .2s var(--sm-spring), box-shadow .2s var(--sm-spring), background-color .2s ease, filter .2s ease; }
+    .btn-game:hover:not(:disabled) { transform: translateY(-2px); }
+    .btn-game:active:not(:disabled) { transition-duration: .06s; }
+    .gart { transition: transform .3s var(--sm-ease), box-shadow .3s var(--sm-ease); }
+    .gart svg { transition: transform .4s var(--sm-spring); }
+    .gtile:hover .gart { transform: translateY(-6px); }
+    .gtile:hover .gart svg { transform: scale(1.08) rotate(-3deg); }
+    .gtile:active .gart { transition-duration: .08s; }
+    .fr-row, .pb-row { transition: transform .25s var(--sm-ease), background-color .25s ease; }
+    .fr-row:hover, .pb-row:hover { transform: translateX(3px); }
+    .seg-btn, .nav-pill, .hp-tabs button, .chat-tabs button { transition: color .25s ease, background-color .25s ease, box-shadow .25s ease, transform .2s var(--sm-spring); }
+    .side-link { transition: background-color .2s ease, color .2s ease, transform .25s var(--sm-ease); }
+    .side-link:hover { transform: translateX(3px); }
+
+    /* 3. tap ripple (drawn by zz_smooth.js in a box laid over the tapped thing) */
+    .sm-rip-box { position: fixed; overflow: hidden; pointer-events: none; z-index: 9990; }
+    .sm-rip { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 2px solid rgba(255, 255, 255, .7);
+      animation: smRip .55s var(--sm-ease) forwards; }
+    @keyframes smRip { from { transform: scale(.4); opacity: .9; } to { transform: scale(7); opacity: 0; } }
+
+    /* 4. pages glide in (the game view only fades: a moving parent would shift its fixed bar) */
+    #view-play:not(.hidden), #view-leaderboard:not(.hidden), #view-rules:not(.hidden), #view-profile:not(.hidden), #view-friends:not(.hidden) { animation: smGlide .42s var(--sm-ease) both; }
+    @keyframes smGlide { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+    /* 5. pop-ups: the dark background fades, the window grows in (and fades out on close) */
+    .sm-open { animation: smFade .28s ease both; }
+    .sm-open > :first-child { animation: smPop .42s var(--sm-spring) both; }
+    .sm-close { animation: smFadeOut .2s ease both; pointer-events: none; }
+    .sm-close > :first-child { animation: smPopOut .2s var(--sm-ease) both; }
+    @keyframes smFade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes smFadeOut { to { opacity: 0; } }
+    @keyframes smPop { from { opacity: 0; transform: translateY(16px) scale(.94); } to { opacity: 1; transform: none; } }
+    @keyframes smPopOut { to { opacity: 0; transform: translateY(8px) scale(.97); } }
+
+    /* 6. lists appear one after another (one-shot class from zz_smooth.js) */
+    .sm-in { animation: smCasc .45s var(--sm-ease) both; animation-delay: calc(var(--sm-i, 0) * 40ms); }
+    @keyframes smCasc { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+    /* 7. rolling numbers: a small +N / -N floats away beside them */
+    .sm-delta { position: fixed; z-index: 9991; pointer-events: none; font-family: 'Arcade Pixel', monospace; font-size: 18px;
+      text-shadow: 2px 2px 0 #050E18; animation: smDelta 1.1s var(--sm-ease) forwards; }
+    @keyframes smDelta { 0% { opacity: 0; transform: translateY(6px); } 20% { opacity: 1; transform: none; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-12px); } }
+
+    /* 8. bars sweep */
+    .xp-fill { transition: width .8s var(--sm-ease); }
+    .clk-bar { transition: width .2s linear; }
+
+    /* 10. the highlight slides from the old choice to the new one (segmented buttons) */
+    .seg-btn.sm-slide { background: transparent !important; box-shadow: none !important; border-color: transparent !important; position: relative; isolation: isolate; }
+    .seg-btn.sm-slide::before { content: ''; position: absolute; inset: -2px; z-index: -1; background: var(--sm-bg, #F5B041); border: 2px solid #050E18;
+      box-shadow: 0 3px 0 #050E18, inset 0 2px 0 rgba(255, 255, 255, .35); transform-origin: 0 50%; animation: smSlide .4s var(--sm-spring) both; }
+    @keyframes smSlide { from { transform: translateX(var(--sm-dx, 0)) scaleX(var(--sm-sx, 1)); } to { transform: none; } }
+
+    /* 11. notices slide up and fade */
+    .animate-toast { animation: smToastIn .42s var(--sm-spring) both; }
+    .sm-toast-out { animation: smToastOut .3s var(--sm-ease) both !important; }
+    @keyframes smToastIn { from { opacity: 0; transform: translateY(18px) scale(.96); } to { opacity: 1; transform: none; } }
+    @keyframes smToastOut { to { opacity: 0; transform: translateY(10px); } }
+
+    /* 12. phone menu: the drawer slides softly, its items follow one by one, ☰ turns into ✕ */
+    .m-drawer { transition: background .35s ease; }
+    .m-panel { transition: transform .42s var(--sm-ease); }
+    .m-drawer .m-item { opacity: 0; transform: translateX(-14px); transition: opacity .3s ease, transform .35s var(--sm-ease); }
+    .m-drawer.open .m-item { opacity: 1; transform: none; transition-delay: .08s; }
+    .m-drawer.open .m-item:nth-child(2) { transition-delay: 0.115s; }
+    .m-drawer.open .m-item:nth-child(3) { transition-delay: 0.150s; }
+    .m-drawer.open .m-item:nth-child(4) { transition-delay: 0.185s; }
+    .m-drawer.open .m-item:nth-child(5) { transition-delay: 0.220s; }
+    .m-drawer.open .m-item:nth-child(6) { transition-delay: 0.255s; }
+    .m-drawer.open .m-item:nth-child(7) { transition-delay: 0.290s; }
+    .m-drawer.open .m-item:nth-child(8) { transition-delay: 0.325s; }
+    .m-drawer.open .m-item:nth-child(9) { transition-delay: 0.360s; }
+    .m-drawer.open .m-item:nth-child(10) { transition-delay: 0.395s; }
+    .m-drawer.open .m-item:nth-child(11) { transition-delay: 0.430s; }
+    .m-drawer.open .m-item:nth-child(12) { transition-delay: 0.465s; }
+    .m-drawer.open .m-item:nth-child(13) { transition-delay: 0.500s; }
+    .m-drawer .m-item:hover, .m-drawer .m-item:active { transition-delay: 0s; }
+
+    /* 13. chat messages slide into place */
+    .chat-msg.new { animation: smMsg .36s var(--sm-spring) both; transform-origin: left bottom; }
+    .chat-msg.me.new { transform-origin: right bottom; }
+    @keyframes smMsg { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+
+    /* 14. gentle breathing: Create a room and the tag whose turn it is slowly brighten and dim */
+    .nh-create { animation: smBreath 2.8s ease-in-out infinite; }
+    .nh-create:hover, .nh-create:active { animation: none; }
+    .tg-tag.turn .av, .tg-tag.turn > :first-child, .pl-tag.turn > :first-child { animation: smBreath 2.4s ease-in-out infinite; }
+    @keyframes smBreath { 50% { filter: brightness(1.13); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sm-in, .sm-open, .sm-open > :first-child, .sm-close, .sm-close > :first-child, .seg-btn.sm-slide::before, .animate-toast, .chat-msg.new,
+      #view-play, #view-leaderboard, #view-rules, #view-profile, #view-friends,   .nh-create, .tg-tag.turn > :first-child, .pl-tag.turn > :first-child { animation: none !important; }
+      .sm-rip-box, .sm-delta { display: none !important; }
+      .m-drawer .m-item { opacity: 1; transform: none; transition: none; }
+    }
   </style>
   <script>
     /* bigger word lists: SCOWL (c) Kevin Atkinson, used under its permissive licence (src/WORDS-LICENSE.txt) */
@@ -7842,7 +7946,7 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
       const ring = (frac, low) => { const r = document.documentElement; r.style.setProperty('--turn-left', frac.toFixed(3)); document.body.classList.add('clk-on'); document.body.classList.toggle('clk-low', !!low); };
       const ringOff = () => { document.body.classList.remove('clk-on', 'clk-low'); };
       const api = {
-        stop() { if (t) gClearInt(t.id); t = null; ringOff(); },
+        stop() { if (t) gClearInt(t.id); t = null; ringOff(); if (window.smTurnRing) smTurnRing(null); },
         idle(label, txt) { api.stop(); q('.clk-lab').textContent = label; look(txt || '...', 0, false); },
         start(sec, label, onOut, lowAt = 5) {
           api.stop();
@@ -7859,6 +7963,7 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
           };
           t.id = gInterval(tick, 200);
           tick();
+          if (window.smTurnRing) smTurnRing(end, total);   // smooth ring between the ticks (zz_smooth.js)
         },
       };
       return api;
@@ -8214,7 +8319,7 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
         closeDrawer(); try { new Function(b.dataset.on)(); } catch (err) { console.error(err); }
       });
     }
-    function closeDrawer() { const d = document.getElementById('m-drawer'); if (!d) return; d.classList.remove('open'); setTimeout(() => d.remove(), 220); }
+    function closeDrawer() { const d = document.getElementById('m-drawer'); if (!d) return; d.classList.remove('open'); setTimeout(() => d.remove(), 400); }
     window.openDrawer = openDrawer; window.closeDrawer = closeDrawer;
 
     /* ---------- name tags (Inna, Nov 2026, from her reference picture): instead of a big box per player, the cards lie on
@@ -26988,6 +27093,172 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
       window.ROUTER = { here, open, idFor, gameSlug, sync };
     })();
     /* =========================================================================
+       SMOOTH SMALL DETAILS (Dec 2026, Inna): the helpers behind src/css/96-smooth.css.
+       Tap ripple, pop-ups that grow in / fade out, lists that cascade when a page opens, the segmented-button highlight
+       that slides, rolling numbers on the profile, smooth turn ring. Everything is one-shot (a class added and removed),
+       so a game redrawing its HTML never replays an animation. Skipped for people who ask for less motion; tests
+       (navigator.webdriver) get the instant version of the JS parts.
+       ========================================================================= */
+    (() => {
+      const calm = () => navigator.webdriver || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+      const once = (el, cls, ms) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); };
+
+      /* 3. tap ripple: a box laid over the tapped thing, so nothing is added inside buttons */
+      const RIP = '.nh-create, .nh-code button, .btn-game, .gtile, .fr-row, .pb-row, .seg-btn, .side-link, .m-item, .hp-tabs button';
+      document.addEventListener('pointerdown', (e) => {
+        if (calm() || e.button > 0) return;
+        const t = e.target.closest && e.target.closest(RIP); if (!t || t.disabled) return;
+        const host = t.classList.contains('gtile') ? (t.querySelector('.gart') || t) : t;
+        const r = host.getBoundingClientRect(); if (r.width < 8) return;
+        const box = document.createElement('div'); box.className = 'sm-rip-box';
+        Object.assign(box.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+        const d = document.createElement('span'); d.className = 'sm-rip';
+        d.style.left = (e.clientX - r.left) + 'px'; d.style.top = (e.clientY - r.top) + 'px';
+        box.appendChild(d); document.body.appendChild(box); setTimeout(() => box.remove(), 600);
+      }, { capture: true, passive: true });
+
+      /* 5. pop-ups: every dark full-screen window grows in when it appears */
+      const isPop = (el) => el && el.nodeType === 1 && el.classList.contains('fixed') && el.classList.contains('inset-0') && /\bbg-black\//.test(el.className);
+      const popIn = (el) => { if (calm() || el.classList.contains('hidden')) return; once(el, 'sm-open', 520); };
+      const seen = new WeakMap();   // last "hidden" state per pop-up, so only a real show animates
+      new MutationObserver((list) => {
+        for (const m of list) {
+          if (m.type === 'childList') m.addedNodes.forEach((n) => { if (isPop(n)) { seen.set(n, n.classList.contains('hidden')); popIn(n); } });
+          else if (isPop(m.target)) {
+            const was = seen.has(m.target) ? seen.get(m.target) : true, now = m.target.classList.contains('hidden');
+            seen.set(m.target, now);
+            if (was && !now) popIn(m.target);
+          }
+        }
+      }).observe(document.body, { childList: true, attributes: true, attributeFilter: ['class'], subtree: true });
+      // closing through closeModal fades out first
+      if (typeof window.closeModal === 'function') {
+        const close0 = window.closeModal;
+        window.closeModal = function (id) {
+          const el = document.getElementById(id);
+          if (!el || calm() || el.classList.contains('hidden')) return close0.apply(this, arguments);
+          el.classList.add('sm-close');
+          setTimeout(() => { el.classList.remove('sm-close'); close0(id); }, 190);
+        };
+      }
+
+      /* 6. lists appear one after another when their page opens */
+      const LISTS = { play: '.hp-grid .gtile', friends: '.fr-row', leaderboard: '.pb-row', rules: '#view-rules button, #view-rules .hw-card', profile: '#view-profile .stat, #view-profile .badge-tile' };
+      function cascade(sel, root) {
+        if (calm()) return;
+        [...(root || document).querySelectorAll(sel)].filter((x) => x.offsetParent).slice(0, 28).forEach((el, i) => { el.style.setProperty('--sm-i', i); once(el, 'sm-in', 450 + i * 40 + 60); });
+      }
+      window.smCascade = cascade;
+      if (typeof window.navigateTo === 'function') {
+        const nav0 = window.navigateTo;
+        window.navigateTo = function (view) {
+          const before = typeof activeView !== 'undefined' ? activeView : null;
+          const r = nav0.apply(this, arguments);
+          if (typeof activeView !== 'undefined' && activeView === view && view !== before && LISTS[view]) requestAnimationFrame(() => cascade(LISTS[view], document.getElementById('view-' + view)));
+          if (view === 'profile' && view !== before) requestAnimationFrame(rollProfile);
+          return r;
+        };
+      }
+      if (typeof window.openProfileModal === 'function') {
+        const prof0 = window.openProfileModal;
+        window.openProfileModal = function () { const r = prof0.apply(this, arguments); requestAnimationFrame(rollProfile); return r; };
+      }
+      // home page category buttons: the new set of tiles cascades in
+      document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.hp-tabs [data-cat]'); if (b) requestAnimationFrame(() => cascade('.hp-grid .gtile')); });
+
+      /* 10. segmented buttons: the highlight slides from the old choice to the new one */
+      const ON = ['on', 'on-emerald', 'on-coral', 'on-teal'];
+      const activeIn = (p) => p && [...p.children].find((c) => c.classList && c.classList.contains('seg-btn') && ON.some((k) => c.classList.contains(k)));
+      // remember the highlighted button when the press starts (some screens switch on pointerdown), check after the click
+      let segAt = null;
+      const segDown = (e) => {
+        segAt = null; if (calm()) return;
+        const b = e.target.closest && e.target.closest('.seg-btn'); if (!b || !b.parentElement) return;
+        const old = activeIn(b.parentElement); if (!old || old === b) return;
+        segAt = { p: b.parentElement, old, r0: old.getBoundingClientRect(), rb: b.getBoundingClientRect() };
+      };
+      document.addEventListener('pointerdown', segDown, true);
+      document.addEventListener('click', (e) => {
+        if (!segAt) segDown(e);
+        const S = segAt; segAt = null; if (!S) return;
+        setTimeout(() => {
+          const { p, old, r0, rb } = S;
+          // the screen may have been redrawn: find the new highlighted button where the tapped one was
+          let nw = p.isConnected ? activeIn(p) : null;
+          if (!nw) { const at = document.elementFromPoint(rb.left + rb.width / 2, rb.top + rb.height / 2); nw = at && at.closest && at.closest('.seg-btn'); if (nw && !ON.some((k) => nw.classList.contains(k))) nw = null; }
+          if (!nw || nw === old) return;
+          const r1 = nw.getBoundingClientRect();
+          if (Math.abs(r1.top - r0.top) > 4 || !r1.width) return;   // only along one row
+          const bg = getComputedStyle(nw).backgroundColor;
+          nw.style.setProperty('--sm-bg', bg); nw.style.setProperty('--sm-dx', (r0.left - r1.left) + 'px'); nw.style.setProperty('--sm-sx', (r0.width / r1.width).toFixed(3));
+          once(nw, 'sm-slide', 430);
+        }, 0);
+      }, true);
+
+      /* 7. rolling numbers: the profile's numbers count up when it opens; numbers that change roll to the new value */
+      const NUM = /^(\D*?)(-?\d[\d,]*)(\D*)$/;
+      function roll(el, from, to, ms) {
+        const m = NUM.exec(el.textContent.trim()); if (!m) return;
+        const [, pre, , post] = m, t0 = performance.now(), comma = /,/.test(m[2]) || Math.abs(to) >= 10000;
+        const fmt = (v) => pre + (comma ? v.toLocaleString('en-US') : String(v)) + post;
+        el._smRoll = (el._smRoll || 0) + 1; const me = el._smRoll;
+        const step = (t) => {
+          if (el._smRoll !== me) return;
+          const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3), v = Math.round(from + (to - from) * e);
+          el._smLast = fmt(v); el.textContent = el._smLast;
+          if (k < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }
+      const ROLL = '#profile-modal .stat .val, #view-profile .stat .val, #view-profile .bigstat .val, #prof-stat-elo, .pb-me .val, [data-roll]';
+      function rollProfile() {
+        if (calm()) return;
+        document.querySelectorAll('#profile-modal .stat .val, #view-profile .stat .val, #view-profile .bigstat .val').forEach((el) => {
+          const m = NUM.exec(el.textContent.trim()); if (!m) return;
+          const to = parseInt(m[2].replace(/,/g, ''), 10), from = /Lv/i.test(m[1]) ? 1 : 0; if (to <= from || Math.abs(to) > 1e7) return;
+          el._smVal = to; roll(el, from, to, 750);
+        });
+      }
+      new MutationObserver((list) => {
+        if (calm()) return;
+        const done = new Set();
+        for (const m of list) {
+          const el = m.target.nodeType === 3 ? m.target.parentElement : m.target;
+          if (!el || done.has(el) || !el.matches || !el.matches(ROLL)) continue;
+          done.add(el);
+          const txt = el.textContent.trim(); if (txt === el._smLast) continue;
+          const mm = NUM.exec(txt); if (!mm) continue;
+          const to = parseInt(mm[2].replace(/,/g, ''), 10), from = el._smVal;
+          el._smVal = to;
+          if (from === undefined || from === to || Math.abs(to - from) > 1e6) continue;
+          roll(el, from, to, 650);
+          const r = el.getBoundingClientRect();
+          if (r.width) { const d = document.createElement('div'); d.className = 'sm-delta'; d.textContent = (to > from ? '+' : '−') + Math.abs(to - from); d.style.color = to > from ? '#34D399' : '#FB7185'; d.style.left = (r.right + 6) + 'px'; d.style.top = (r.top - 2) + 'px'; document.body.appendChild(d); setTimeout(() => d.remove(), 1150); }
+        }
+      }).observe(document.body, { childList: true, characterData: true, subtree: true });
+
+      /* 9. the turn ring runs round the tag every frame (makeClock only updates 5 times a second) */
+      let ringAt = null;
+      window.smTurnRing = (end, total) => { ringAt = end ? { end, total } : null; if (ringAt && !calm()) requestAnimationFrame(ringLoop); if (!ringAt) document.querySelectorAll('.sm-ring').forEach((e) => { e.style.removeProperty('--turn-left'); e.classList.remove('sm-ring'); }); };
+      function ringLoop() {
+        if (!ringAt) return;
+        const f = Math.max(0, (ringAt.end - Date.now()) / ringAt.total);
+        document.querySelectorAll('.tg-tag.turn, .pl-tag.turn').forEach((e) => { e.classList.add('sm-ring'); e.style.setProperty('--turn-left', f.toFixed(4)); });
+        if (f > 0) requestAnimationFrame(ringLoop);
+      }
+
+      /* 11. notices slide away instead of just fading */
+      if (typeof window.showToast === 'function') {
+        const toast0 = window.showToast;
+        window.showToast = function () {
+          const r = toast0.apply(this, arguments);
+          const box = document.getElementById('toast-container'), el = box && box.lastElementChild;
+          if (el && !calm()) setTimeout(() => el.classList.add('sm-toast-out'), 2250);
+          return r;
+        };
+      }
+    })();
+    /* =========================================================================
        TABLE DESIGNS (Nov 2026, Inna picked them from prototypes/table-designs.html)
        Six looks for the card-game tables: Classic Felt, Harbor Night, Royal Red, Saloon Planks, Arcade Grid, Lagoon.
        Each = a background for the whole screen, a table with stepped pixel corners (a rim + the cloth + a faint
@@ -27098,6 +27369,13 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-01',
+        en: ['Smoother everywhere',
+          'Buttons and game tiles now press and lift softly, pages and pop-ups glide in, and lists appear one after another.',
+          'Numbers on your profile count up, the turn timer runs smoothly round the name tag, and notices, the phone menu and chat messages slide into place.'],
+        vi: ['Mượt mà hơn ở mọi nơi',
+          'Nút bấm và ô trò chơi giờ nhấn và nổi lên nhẹ nhàng, các trang và cửa sổ hiện ra mượt mà, danh sách lần lượt xuất hiện.',
+          'Số trên hồ sơ của bạn đếm dần lên, đồng hồ lượt chạy mượt quanh thẻ tên, thông báo, menu điện thoại và tin nhắn trò chuyện trượt vào nhẹ nhàng.'] },
       { date: '2026-11-30', id: '2026-11-30-geo',
         en: ['Where Am I?: full-screen streets, all in 360°',
           'The street now fills your screen on computers. The map waits in the corner and smoothly grows when you point at it.',

@@ -13103,7 +13103,27 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
             <button class="btn-game btn-amber py-1.5 px-3 text-xs" data-addnote>${T('Add sticky note', 'Thêm ghi chú')}</button>
             <div class="cf-feed">${G.feed.slice(0, 16).map((f) => `<div><b class="${f.s === 0 ? 'a' : 'b'}">${esc(myName(f.s))}</b> ${f.txt}</div>`).join('') || T('Board activity shows here.', 'Hoạt động trên bảng hiện ở đây.')}</div></div></div></div>`;
       }
+      // the board grows to fit every card (Dec 2026, Inna: "if I pin more than it can show, it doesn't appear"):
+      // cards that would sit past the right edge are pulled in, and the cork gets taller than its lowest card
+      function fitBoard() {
+        const cork = $('#cf-cork'); if (!cork) return;
+        const W = cork.clientWidth; let bottom = 0;
+        cork.querySelectorAll('.cf-pin').forEach((el) => {
+          const p = G.pins.find((q) => q.id === el.dataset.p); if (!p) return;
+          const x = Math.max(0, Math.min(W - el.offsetWidth - 4, p.x)), y = Math.max(8, p.y);
+          el.style.left = x + 'px'; el.style.top = y + 'px'; bottom = Math.max(bottom, y + el.offsetHeight);
+        });
+        cork.style.height = Math.max(innerWidth <= 900 ? 540 : 600, bottom + 60) + 'px';
+      }
+      // a free spot for a new card: the first place in a grid (as wide as the board) where no card sits yet
+      function spot() {
+        const cork = $('#cf-cork'), W = cork ? cork.clientWidth : 760, cw = innerWidth <= 480 ? 148 : 182, cols = Math.max(1, Math.floor((W - 16) / cw));
+        const busy = (x, y) => G.pins.some((p) => Math.abs(p.x - x) < cw - 20 && Math.abs(p.y - y) < 110);
+        for (let i = 0; i < 400; i++) { const x = 16 + (i % cols) * cw, y = 18 + Math.floor(i / cols) * 130; if (!busy(x, y)) return { x: x + rnd(10), y: y + rnd(10) }; }
+        return { x: 16, y: 18 + G.pins.length * 20 };
+      }
       function drawStrings() {
+        fitBoard();
         const svg = $('#cf-strings'), cork = $('#cf-cork'); if (!svg || !cork) return;
         const cr = cork.getBoundingClientRect();
         const at = (id) => { const el = cork.querySelector(`[data-p="${id}"]`); if (!el) return null; const r = el.getBoundingClientRect(); return [r.left - cr.left + r.width / 2, r.top - cr.top + 4]; };
@@ -13162,7 +13182,7 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
           else if (t.dataset.cam) { G.cam.big = G.cam.big === t.dataset.cam ? null : t.dataset.cam; }
           else if (t.dataset.step) { G.cam.m = Math.max(0, Math.min(SPAN(), G.cam.m + +t.dataset.step)); paintCams(); return; }
           else if (t.dataset.play !== undefined) { if (G.cam.play) stopPlay(); else { G.cam.play = true; if (G.cam.m >= SPAN()) G.cam.m = 0; G.camT = gInterval(() => { if (!G || !G.cam.play) return; G.cam.m++; if (G.cam.m >= SPAN()) stopPlay(); paintCams(); }, 260); } }
-          else if (t.dataset.pinframe !== undefined) { const id = `cam:${G.cam.big}:${G.cam.m}`, n = G.pins.length; act({ t: 'pin', id, x: 16 + (n % 4) * 182 + rnd(12), y: 18 + Math.floor(n / 4) * 130 + rnd(12) }); SFX.play('click'); return; }
+          else if (t.dataset.pinframe !== undefined) { const id = `cam:${G.cam.big}:${G.cam.m}`, n = G.pins.length; act({ t: 'pin', id, ...spot() }); SFX.play('click'); return; }
           else if (t.dataset.ph !== undefined) { G.ph = +t.dataset.ph; G.zoom = false; SFX.play('card'); }
           else if (t.dataset.zoom !== undefined) { G.zoom = !G.zoom; }
           else if (t.dataset.labsel) G.labSel = t.dataset.labsel;
@@ -13189,11 +13209,11 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
           else if (t.dataset.view) { G.view = t.dataset.view; G.item = null; }
           else if (t.dataset.room) { G.room = t.dataset.room; G.item = null; }
           else if (t.dataset.search) { const id = t.dataset.search; G.open = id; if (!G.found[id]) { act({ t: 'find', id }); SFX.play('reveal'); return; } }
-          else if (t.dataset.pin) { const n = G.pins.length, id = t.dataset.pin; act({ t: 'pin', id, note: G.notes[id] || '', rows: G.C.CLUES[id] && G.C.CLUES[id].who === 'B' ? (G.marks[id] || []).slice() : undefined, x: 16 + (n % 4) * 182 + rnd(12), y: 18 + Math.floor(n / 4) * 130 + rnd(12) }); SFX.play('click'); return; }
+          else if (t.dataset.pin) { const n = G.pins.length, id = t.dataset.pin; act({ t: 'pin', id, note: G.notes[id] || '', rows: G.C.CLUES[id] && G.C.CLUES[id].who === 'B' ? (G.marks[id] || []).slice() : undefined, ...spot() }); SFX.play('click'); return; }
           else if (t.dataset.unpin) { e.stopPropagation(); act({ t: 'unpin', id: t.dataset.unpin }); return; }
           else if (t.dataset.sus) { G.sus = t.dataset.sus; G.showing = false; }
           else if (t.dataset.ask !== undefined) { if (!G.asked[G.sus + t.dataset.ask]) { act({ t: 'ask', sus: G.sus, i: +t.dataset.ask }); return; } }
-          else if (t.dataset.addnote !== undefined) { const v = ((body.querySelector('#cf-notetxt') || {}).value || '').trim(); if (!v) return; const n = G.pins.length; act({ t: 'pin', id: 'note' + G.me + '_' + (++G.noteN) + '_' + rnd(9999), text: v.slice(0, 160), x: 30 + (n % 4) * 170, y: 30 + Math.floor(n / 4) * 120 }); return; }
+          else if (t.dataset.addnote !== undefined) { const v = ((body.querySelector('#cf-notetxt') || {}).value || '').trim(); if (!v) return; const n = G.pins.length; act({ t: 'pin', id: 'note' + G.me + '_' + (++G.noteN) + '_' + rnd(9999), text: v.slice(0, 160), ...spot() }); return; }
           else if (t.dataset.acc) G.acc[t.dataset.acc] = t.dataset.v;
           else if (t.dataset.ev) { const id = t.dataset.ev, ev = G.acc.ev; if (ev.includes(id)) G.acc.ev = ev.filter((x) => x !== id); else if (ev.length < 3) ev.push(id); }
           else if (t.dataset.propose !== undefined) { const a = G.acc; act({ t: 'propose', who: a.who, how: a.how, why: a.why, ev: a.ev.slice() }); return; }
@@ -13231,7 +13251,7 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
           if (!drag || !G) return; if (Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 5) drag.moved = true;
           if (!drag.moved) return; G.dragging = true;
           const cr = $('#cf-cork').getBoundingClientRect();
-          drag.p.x = Math.round(Math.max(0, Math.min(cr.width - drag.el.offsetWidth, e.clientX - cr.left - drag.dx))); drag.p.y = Math.round(Math.max(8, Math.min(cr.height - drag.el.offsetHeight, e.clientY - cr.top - drag.dy)));
+          drag.p.x = Math.round(Math.max(0, Math.min(cr.width - drag.el.offsetWidth, e.clientX - cr.left - drag.dx))); drag.p.y = Math.round(Math.max(8, Math.min(cr.height + 60 - drag.el.offsetHeight, e.clientY - cr.top - drag.dy)));
           drag.el.style.left = drag.p.x + 'px'; drag.el.style.top = drag.p.y + 'px'; drawStrings();
         });
         gOn(body, 'pointerup', () => {

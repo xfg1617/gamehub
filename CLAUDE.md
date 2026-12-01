@@ -1553,3 +1553,7 @@ folder that was handed over, so they do not exist here.)
 * **Interview lines follow a language switch** (Dec 2 2026, Inna: "click the button and it doesn't change"): the interview
   log keeps the question index (`i`) / shown card (`sid`) and `talkLine()` rebuilds the words from the case at every
   draw; before, questions already asked stayed in the language they were asked in. Lines saved before this keep their text.
+* **Evidence board fits every card** (Dec 2 2026, Inna: "if I pin more than it can show it doesn't appear but still shows
+  pinned"): new cards go to the first free spot in a grid as wide as the board (`spot()`), and `fitBoard()` (run before
+  the strings are drawn) pulls cards in from past the right edge and makes the cork taller than its lowest card. Dragging
+  a card past the bottom grows the board. Checked with 30 notes at 1440, 1024 and 390 px: all visible, none overlapping.

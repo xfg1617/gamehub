@@ -1550,3 +1550,6 @@ folder that was handed over, so they do not exist here.)
 * **Changing an English line in case_001/002 means changing it in the .txt too**, or it shows in English.
   `test/t_case_vi.py` lists any English sentence left, checks 24-hour times, Night Gallery fairness in Vietnamese and opens
   both cases. New cases should use `L(en, vi)` like case_003 instead.
+* **Interview lines follow a language switch** (Dec 2 2026, Inna: "click the button and it doesn't change"): the interview
+  log keeps the question index (`i`) / shown card (`sid`) and `talkLine()` rebuilds the words from the case at every
+  draw; before, questions already asked stayed in the language they were asked in. Lines saved before this keep their text.

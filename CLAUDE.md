@@ -1482,6 +1482,12 @@ folder that was handed over, so they do not exist here.)
 * **Only 360° views** (Inna, Nov 30): check_streets.py `ONLY360 = True` (looks out to ~2 km for one), mly.js's backup search
   and saved pictures accept only `full()` 360s. 137 places (Europe 31, Asia 30, USA 26, Vietnam 20, Americas 20, Africa 5,
   Oceania 5). Set ONLY360 False to allow wide photos again.
+* **Sharp daytime pictures only** (224 places after it: Europe 54, USA 46, Americas 43, Asia 37, Vietnam 23, Africa 13, Oceania 8; Dec 1 2026, Inna: "some images are still very low quality"): check_streets.py `good()` =
+  full 360, Mapillary `quality_score` >= 0.7, width >= 4000 px, sun >= 8 degrees up when taken (`sun()`: lat / lon /
+  captured_at). Searches ask for panoramas only (`is_pano=true`, limit 500): with plain searches busy cities returned 100
+  flat photos and the 360s were missed. mly.js's backup search does the same (`goodPic`, `sunUp`) and its walk skips
+  pictures with quality < 0.5. Re-check everything: `python3 tools/geo/check_streets.py` (slow: run in the background
+  with a long timeout; it only writes at the end).
 * **Layout v3** (Nov 30, Inna sent a GeoGuessr-style picture: "map gets bigger when hover, extremely smooth"): computers =
   street fills the screen, map in the bottom-right corner. The map is laid out at its BIG size (`--mapw-big`) and shrunk with
   `transform: scale(var(--mapk))` (vars set by `sizeCorner()` in geo.js), so hover = one GPU transform animation (.55 s,

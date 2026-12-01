@@ -4,8 +4,8 @@
 For every spot it looks for a picture that
   * sits on a street you can walk along: its drive / walk has at least 2 more pictures (>= 10 m apart, within 400 m),
     so the game's arrows always work;
-  * has the right shape: a full 360 picture (spherical, 2:1) first, then a wide photo, an upright (portrait) photo
-    only if there is nothing else.
+  * is a full 360 picture (spherical, 2:1), taken in daylight (sun >= 8 degrees up), at least 4000 px wide, with
+    Mapillary's quality score >= 0.7 (night shots and cheap cameras looked blurry and grainy).
 Spots with no walkable street are left out.
 
   python3 tools/geo/check_streets.py            check every spot again
@@ -20,7 +20,7 @@ from streets import STREETS
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
 OUT = os.path.join(ROOT, 'src', 'games', 'geo_streets.js')
-F = 'id,is_pano,camera_type,width,height,computed_geometry,geometry,sequence'
+F = 'id,is_pano,camera_type,width,height,computed_geometry,geometry,sequence,quality_score,captured_at'
 API = 'https://graph.mapillary.com'
 
 
@@ -91,27 +91,59 @@ def walk_len(x):
 ONLY360 = True   # Inna, Nov 30 2026: only full 360 views in the game
 
 
+def sun(lat, lon, ms):
+    """how high the sun was (degrees) where and when the picture was taken; below ~8 = dusk / night"""
+    import datetime
+    t = datetime.datetime.fromtimestamp(ms / 1000, datetime.timezone.utc)
+    n = t.timetuple().tm_yday; r = math.pi / 180
+    dec = 23.44 * math.sin(2 * math.pi * (284 + n) / 365)
+    b = 2 * math.pi * (n - 81) / 364
+    eot = 9.87 * math.sin(2 * b) - 7.53 * math.cos(b) - 1.5 * math.sin(b)
+    ha = ((t.hour * 60 + t.minute + lon * 4 + eot) / 4 - 180) * r
+    return math.asin(math.sin(lat * r) * math.sin(dec * r) + math.cos(lat * r) * math.cos(dec * r) * math.cos(ha)) / r
+
+
+def good(x):
+    """Inna, Dec 1 2026 ("some images are still very low quality"): daylight, sharp enough, Mapillary's quality score"""
+    c = g(x)
+    return (shape(x) == 0 and (x.get('quality_score') or 0) >= 0.7 and (x.get('width') or 0) >= 4000
+            and x.get('captured_at') and c and sun(c[1], c[0], x['captured_at']) >= 8)
+
+
+def area(x0, y0, x1, y1, depth=0):
+    """panoramas in a box; busy cities refuse big boxes ("reduce the amount of data"), so a refused box is searched as
+    four smaller ones (twice at most)"""
+    bb = f'{x0:.5f},{y0:.5f},{x1:.5f},{y1:.5f}'
+    for lim in (500, 100):   # only panoramas (busy cities have thousands of flat photos that hid the 360s)
+        j = get(f'/images?fields={F}&is_pano=true&limit={lim}&bbox={bb}', tries=2)
+        if 'error' not in j:
+            return j.get('data', [])
+    if depth >= 2:
+        return None
+    mx, my, out, any_ok = (x0 + x1) / 2, (y0 + y1) / 2, [], False
+    for a in ((x0, y0, mx, my), (mx, y0, x1, my), (x0, my, mx, y1), (mx, my, x1, y1)):
+        r = area(*a, depth=depth + 1)
+        if r is not None:
+            out += r; any_ok = True
+    return out if any_ok else None
+
+
 def best(lat, lon):
     seen = {}
     for d in (0.0004, 0.0008, 0.0015, 0.003, 0.006, 0.012, 0.02):
-        bb = f'{lon - d:.5f},{lat - d:.5f},{lon + d:.5f},{lat + d:.5f}'
-        data = None
-        for lim in (100, 25):
-            j = get(f'/images?fields={F}&limit={lim}&bbox={bb}')
-            if 'error' not in j:
-                data = j.get('data', []); break
+        data = area(lon - d, lat - d, lon + d, lat + d)
         if data is None:
             break                      # too busy to search wider; use what we have
         for x in data:
             if g(x) and x['id'] not in seen:
                 seen[x['id']] = x
-        good = [x for x in seen.values() if shape(x) == 0]
-        if len(good) >= 3 or (seen and d >= 0.003 and (good or not ONLY360)):
+        ok = [x for x in seen.values() if good(x)]
+        if len(ok) >= 3 or (seen and d >= 0.003 and ok):
             break
     cands = sorted(seen.values(), key=lambda x: (shape(x), metres([lon, lat], g(x))))
     tried = set()
     for x in cands:
-        if shape(x) == 9 or (ONLY360 and shape(x) != 0):
+        if not good(x):
             continue
         if x.get('sequence') in tried and len(tried) < 8:
             continue

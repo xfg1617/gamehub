@@ -3586,8 +3586,8 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
        Card games keep their table designs (🎨 Table chip); games with their own scenery keep it.
        ========================================================================= */
     html, body { background-color: #0A1A2B; }
-    body::before { background-image: linear-gradient(rgba(45, 212, 191, .05) 2px, transparent 2px), linear-gradient(90deg, rgba(45, 212, 191, .05) 2px, transparent 2px) !important;
-      background-size: 40px 40px !important; opacity: 1 !important; }
+    /* plain dark blue, no grid or texture (Inna, Dec 2026) */
+    body::before { background-image: none !important; opacity: 0 !important; }
     /* games that paint their own scene (felt tables, the village, quiz grid, stripes) don't get the grid on top */
     body.in-game:is([data-game="poker"], [data-game="kittens"], [data-game="colorclash"], [data-game="dominoes"], [data-game="blackjack"], [data-game="fibber"], [data-game="thirteen"], [data-game="werewolf"], [data-game="funny"], [data-game="trivia"])::before { opacity: 0 !important; }
 

@@ -5,6 +5,13 @@
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-02',
+        en: ['Case Files: a big Tết case',
+          'New big case "Gold on New Year\'s Eve": ten taels of gold vanish from under the ancestor altar during a power cut on New Year\'s Eve, at an old villa in Đà Lạt.',
+          'Three chapters, a different culprit each time, locks that need a code from your partner, a lab that takes a chapter to answer, and your progress is saved so you can finish another day.'],
+        vi: ['Hồ Sơ Vụ Án: vụ án lớn ngày Tết',
+          'Vụ án lớn mới "Vàng Đêm Giao Thừa": mười cây vàng biến mất khỏi ngăn kéo bàn thờ trong lúc cúp điện đêm Giao thừa, ở một biệt thự cổ tại Đà Lạt.',
+          'Ba chương, mỗi lần chơi một thủ phạm khác, ổ khóa cần mã số từ cộng sự, phòng lab trả kết quả ở chương sau, và tiến độ được lưu để chơi tiếp hôm khác.'] },
       { date: '2026-12-01',
         en: ['Smoother everywhere',
           'Buttons and game tiles now press and lift softly, pages and pop-ups glide in, and lists appear one after another.',

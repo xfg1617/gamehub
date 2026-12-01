@@ -301,3 +301,21 @@
       .cf-ph small { display: none; }
     }
     @media (max-width: 900px) { .cf-recs.has-doc > .cf-panel:last-child { order: -1; } }
+
+    /* ---------- big cases (Dec 2026): chapters, check-in questions, code locks, slow lab ---------- */
+    .cf-chap { background: #F5B041; color: #231505; border: 3px solid #050E18; box-shadow: 0 3px 0 #050E18; padding: 1px 10px 2px; font-size: 15px; white-space: nowrap; }
+    .cf-chapters .cf-chtext p { margin: 0 0 8px; }
+    .cf-chdone { border-left: 4px solid #34D399; background: rgba(52, 211, 153, .08); padding: 6px 10px; margin-bottom: 8px; }
+    .cf-chdone span { color: #34D399; font-weight: 800; margin-left: 6px; }
+    .cf-lead { margin: 4px 0 0; color: #F5B041; }
+    .cf-check { margin-top: 12px; border-top: 2px dashed rgba(247, 244, 236, .15); padding-top: 10px; }
+    .cf-check > b { font-size: 18px; color: #F5B041; }
+    .cf-lock { text-align: center; padding: 10px 6px; }
+    .cf-lockic { font-size: 34px; line-height: 1; }
+    .cf-lock p { margin: 6px 0; }
+    .cf-keypad { display: flex; gap: 8px; justify-content: center; margin: 8px 0; }
+    .cf-keypad input { width: 120px; text-align: center; letter-spacing: .3em; font: 22px 'Arcade Pixel', monospace; background: #081626; color: #F7F4EC; border: 3px solid #050E18; padding: 4px 6px; }
+    .cf-sheet .cf-lock { color: inherit; }
+    .cf-sheet .cf-keypad input { background: #fff; color: #050E18; }
+    .cf-labres.wait { opacity: .8; border-style: dashed; }
+    @media (max-width: 640px) { .cf-chap { font-size: 12px; white-space: normal; } }

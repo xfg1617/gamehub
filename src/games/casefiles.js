@@ -142,9 +142,16 @@
         const wall = room.fl === 'grass' ? `<rect x="0" y="0" width="600" height="150" fill="${room.wall}"/>` + Array.from({ length: 20 }, (_, i) => `<path d="M${(i * 71) % 600},${(i * 37) % 130} l-4,12" stroke="#7DB8E0" stroke-width="2"/>`).join('')
           : `<rect x="0" y="0" width="600" height="150" fill="${room.wall}"/><rect x="0" y="140" width="600" height="12" fill="rgba(0,0,0,.3)"/>`;
         return `<svg class="cf-roomsvg" viewBox="0 0 600 340" xmlns="http://www.w3.org/2000/svg">${wall}${(FLOOR[room.fl] || FLOOR.wood)(room.floor)}
-          ${room.items.map((it, i) => [it, i]).sort((a, b) => (FLAT.includes(b[0].k) ? 1 : 0) - (FLAT.includes(a[0].k) ? 1 : 0)).map(([it, i]) => `<g class="cf-it ${looked[i] ? 'looked' : ''}" data-item="${i}">${it.tilt ? `<g transform="rotate(${it.tilt} ${it.x + it.w / 2} ${it.y + it.h / 2})">` : ''}${(ART[it.k] || ART.shelfbox)(it.x, it.y, it.w, it.h, it)}${it.tilt ? '</g>' : ''}${opt.uv && it.uv && !/^Nothing/.test(it.uv) ? Array.from({ length: 5 }, (_, j) => `<circle class="uvg" cx="${it.x + it.w * (0.2 + ((j * 37) % 60) / 100)}" cy="${it.y + it.h * (0.25 + ((j * 53) % 50) / 100)}" r="${5 + (j % 3) * 3}"/>`).join('') : ''}<rect class="hit" x="${it.x - 6}" y="${it.y - 6}" width="${it.w + 12}" height="${it.h + 12}"/>${looked[i] && !opt.before ? `<g transform="translate(${it.x + it.w - 4},${it.y - 4})"><rect x="-9" y="-9" width="18" height="18" fill="#F7F4EC" stroke="${INK}" stroke-width="2"/><path d="M-5,0 l3,4 l6,-8" stroke="${INK}" stroke-width="2.5" fill="none"/></g>` : ''}</g>`).join('')}</svg>`;
+          ${room.items.map((it, i) => [it, i]).sort((a, b) => (FLAT.includes(b[0].k) ? 1 : 0) - (FLAT.includes(a[0].k) ? 1 : 0)).map(([it, i]) => `<g class="cf-it ${looked[i] ? 'looked' : ''}" data-item="${i}">${it.tilt ? `<g transform="rotate(${it.tilt} ${it.x + it.w / 2} ${it.y + it.h / 2})">` : ''}${((G.C.ART && G.C.ART[it.k]) || ART[it.k] || ART.shelfbox)(it.x, it.y, it.w, it.h, it)}${it.tilt ? '</g>' : ''}${opt.uv && it.uv && !/^Nothing/.test(it.uv) ? Array.from({ length: 5 }, (_, j) => `<circle class="uvg" cx="${it.x + it.w * (0.2 + ((j * 37) % 60) / 100)}" cy="${it.y + it.h * (0.25 + ((j * 53) % 50) / 100)}" r="${5 + (j % 3) * 3}"/>`).join('') : ''}<rect class="hit" x="${it.x - 6}" y="${it.y - 6}" width="${it.w + 12}" height="${it.h + 12}"/>${looked[i] && !opt.before ? `<g transform="translate(${it.x + it.w - 4},${it.y - 4})"><rect x="-9" y="-9" width="18" height="18" fill="#F7F4EC" stroke="${INK}" stroke-width="2"/><path d="M-5,0 l3,4 l6,-8" stroke="${INK}" stroke-width="2.5" fill="none"/></g>` : ''}</g>`).join('')}</svg>`;
       }
-      const cases = () => { if (!CASES) CASES = (window.CASE_DEFS || []).map((f) => f(face)); return CASES; };
+      const LT = (en, vi) => (typeof LANG !== 'undefined' && LANG.code === 'vi' && vi ? vi : en);
+      const cases = () => { if (!CASES) CASES = (window.CASE_DEFS || []).map((f) => f(face, LT, { R, INK })); return CASES; };
+      // switching language mid-case: rebuild the same case (same version) in the new language; all progress is kept by id
+      document.addEventListener('ps-lang', () => {
+        CASES = null; if (!G || !G.C) return;
+        const b = cases().find((c) => c.id === G.base.id); if (!b) return;
+        G.base = b; G.C = b.make ? b.make(G.cfg) : b; G._itemOf = null; render();
+      });
 
       // ---------- setup ----------
       function open(root) {
@@ -170,7 +177,7 @@
         const C = !base.make ? base : shuffled ? null : base.make({ v: 0, off: 0, code: '4417' });
         const solo = S.n === 1;
         G = { S, C, base, hist: {}, solo, me: S.online ? S.me : 0, view: 'A', tab: 'brief', room: C ? Object.keys(C.ROOMS)[0] : null, open: null, sus: C ? C.SUSPECTS[0] : null,
-          found: {}, looked: {}, marks: {}, notes: {}, tool: 'hand', bag: [], labRes: {}, tl: [], btab: 'board', ctab: 'cams', cam: { m: 0, big: null, play: false }, ph: null, zoom: false, before: false, labSel: null, drawer: -1, doc: null, item: null, log: {}, pins: [], strings: [], asked: {}, feed: [], hints: 0, tries: 0, acc: { who: null, how: null, why: null, ev: [] }, prop: null, solved: false, selPin: null, noteN: 0, over: false, tok: ++GT.cur, t0: Date.now() };
+          found: {}, looked: {}, marks: {}, notes: {}, ch: 1, chMiss: 0, chLog: [], chSel: {}, unlocked: {}, acts: [], code: {}, tool: 'hand', bag: [], labRes: {}, tl: [], btab: 'board', ctab: 'cams', cam: { m: 0, big: null, play: false }, ph: null, zoom: false, before: false, labSel: null, drawer: -1, doc: null, item: null, log: {}, pins: [], strings: [], asked: {}, feed: [], hints: 0, tries: 0, acc: { who: null, how: null, why: null, ev: [] }, prop: null, solved: false, selPin: null, noteN: 0, over: false, tok: ++GT.cur, t0: Date.now() };
         G.role = solo ? 'both' : G.me === 0 ? 'A' : 'B';
         if (G.role === 'B') G.view = 'B';
         GT.started = true; GT.over = false;
@@ -180,7 +187,23 @@
         bind(body);
         npBar('');
         render();
-        if (shuffled) { act({ t: 'hist', seen: seenList(base.id), last: (gstat('casefiles').last || {})[base.id] }); if (S.isHost !== false) gTimeout(() => { if (G && !G.C) act({ t: 'go' }); }, 5000); }
+        const saved = base.save && (gstat('casefiles').saves || {})[base.id];
+        if (shuffled && saved && S.isHost !== false) { G.choose = saved; render(); return; }   // a big case you were in the middle of: continue or start again
+        if (shuffled) beginShuffle();
+      }
+      function beginShuffle() {
+        G.choose = null;
+        act({ t: 'hist', seen: seenList(G.base.id), last: (gstat('casefiles').last || {})[G.base.id] });
+        if (G.S.isHost !== false) gTimeout(() => { if (G && !G.C) act({ t: 'go' }); }, 5000);
+        render();
+      }
+      // big cases save their progress (every action, so the board comes back exactly) with the profile, so it follows an account
+      let saveT = null;
+      function saveNow() {
+        if (!G || !G.base.save || !G.C || G.over) return;
+        const st = gstat('casefiles'); st.saves = st.saves || {};
+        st.saves[G.base.id] = { cfg: G.cfg, acts: G.acts.slice(-1500), ch: G.ch, at: Date.now() };
+        clearTimeout(saveT); saveT = setTimeout(() => { try { saveProfileToStorage(); } catch (e) {} }, 1500);
       }
       // which versions of a case this player already had (saved with the profile, so it follows an account to other devices)
       const seenList = (id) => ((gstat('casefiles').seen || {})[id] || []).slice();
@@ -197,7 +220,7 @@
         if (!pool.length) pool = all.filter((v) => !last.has(v));
         if (!pool.length) pool = all;
         const v = pool[G.S.rng.rnd(pool.length)];
-        G.C = b.make({ v, off: G.S.rng.rnd(3), code: String(1000 + G.S.rng.rnd(9000)) });
+        G.cfg = { v, off: G.S.rng.rnd(3), code: String(1000 + G.S.rng.rnd(9000)) }; G.C = b.make(G.cfg);
         G.room = Object.keys(G.C.ROOMS)[0]; G.sus = G.C.SUSPECTS[0]; G.version = v;
         remember(b.id, v, b.variants);
       }
@@ -209,16 +232,23 @@
       // ---------- every change, in the same order on both screens ----------
       function apply(a) {
         if (!G) return 0;
+        if (a.t === 'load') {
+          if (G.C) return 0;
+          G.choose = null; G.cfg = a.cfg; G.C = G.base.make(a.cfg); G.version = a.cfg.v; G.room = Object.keys(G.C.ROOMS)[0]; G.sus = G.C.SUSPECTS[0];
+          G.loading = true; (a.acts || []).forEach((x) => { try { apply(x); } catch (e) {} }); G.loading = false;
+          render(); return 0;
+        }
+        if (G.C && !['hist', 'go', '_left', '_gone', '_back'].includes(a.t)) { G.acts.push(a); if (!G.loading) saveNow(); }
         if (a.t === 'hist' || a.t === 'go') { if (!G.C) { if (a.t === 'hist') { G.hist[a.s] = a.seen || []; (G.lastOf = G.lastOf || {})[a.s] = a.last; } if (a.t === 'go' || Object.keys(G.hist).length >= G.S.n) buildCase(); render(); } return 0; }
         if (!G.C) return 0;
         const C = G.C, title = (id) => (card(id) ? card(id).title : T('a note', 'một ghi chú'));
         if ((a.t === 'pin' || a.t === 'mark') && a.s === G.me) delete G.notes[a.id];
         if (a.t === 'find') { if (!G.found[a.id]) { G.found[a.id] = 1; if (a.s !== G.me) feed(a.s, `${T('found', 'tìm thấy')} <b>${esc(title(a.id))}</b>`); } }
-        else if (a.t === 'look') { G.looked[a.room + ':' + a.i + (a.tool ? ':' + a.tool : '')] = 1; G.looked[a.room + ':' + a.i] = 1; const it = C.ROOMS[a.room] && C.ROOMS[a.room].items[a.i]; const cid = it && (a.tool === 'uv' ? it.cu : a.tool === 'mag' ? it.cm : it.c); if (cid && !G.found[cid]) { G.found[cid] = 1; if (a.s !== G.me) feed(a.s, `${T('found', 'tìm thấy')} <b>${esc(title(cid))}</b>`); } }
+        else if (a.t === 'look') { G.looked[a.room + ':' + a.i + (a.tool ? ':' + a.tool : '')] = 1; G.looked[a.room + ':' + a.i] = 1; const it = C.ROOMS[a.room] && C.ROOMS[a.room].items[a.i]; const cid = it && !(it.lock && !G.unlocked['it:' + a.room + ':' + a.i]) && (a.tool === 'uv' ? it.cu : a.tool === 'mag' ? it.cm : it.c); if (cid && !G.found[cid]) { G.found[cid] = 1; if (a.s !== G.me) feed(a.s, `${T('found', 'tìm thấy')} <b>${esc(title(cid))}</b>`); } }
         else if (a.t === 'bag') { const it = C.ROOMS[a.room] && C.ROOMS[a.room].items[a.i]; if (it && it.lab) { const k = labKey(it, a.room, a.i), at = G.bag.findIndex((b) => b.k === k);
             if (at >= 0) { G.bag.splice(at, 1); feed(a.s, `${T('took out of the evidence bag', 'lấy ra khỏi túi chứng cứ')}: <b>${esc(it.n)}</b>`); }
             else if (G.bag.length < (C.BAG || 6)) { G.bag.push({ k, room: a.room, i: a.i }); feed(a.s, `${T('sent to the lab', 'gửi đến phòng lab')}: <b>${esc(it.n)}</b>`); if (a.s !== G.me && G.role !== 'A') toast(`🧪 ${T('New in the lab', 'Mới ở phòng lab')}: ${esc(it.n)}`); } } }
-        else if (a.t === 'test') { const id = `lab:${a.k}:${a.test}`; if (!G.labRes[id]) { G.labRes[id] = 1; G.found[id] = 1; feed(a.s, `${T('ran a lab test on', 'làm xét nghiệm')} <b>${esc(title(id))}</b>`); } }
+        else if (a.t === 'test') { const id = `lab:${a.k}:${a.test}`; if (!G.labRes[id]) { G.labRes[id] = G.ch || 1; G.found[id] = 1; feed(a.s, `${T('ran a lab test on', 'làm xét nghiệm')} <b>${esc(title(id))}</b>`); } }
         else if (a.t === 'tl') { G.tl.push({ who: a.who, m: a.m, place: a.place, s: a.s }); }
         else if (a.t === 'untl') { G.tl.splice(a.i, 1); }
         else if (a.t === 'mark') { const p = G.pins.find((q) => q.id === a.id); if (p) { if (a.rows) p.rows = a.rows.slice(0, 20); if (a.note != null) p.note = String(a.note).slice(0, 160); feed(a.s, `${T('updated the card', 'cập nhật thẻ')} <b>${esc(title(a.id))}</b>`); } }
@@ -228,12 +258,24 @@
         else if (a.t === 'move') { const p = G.pins.find((q) => q.id === a.id); if (p) { p.x = a.x; p.y = a.y; } }
         else if (a.t === 'tie') { const i = G.strings.findIndex((s) => s.includes(a.a) && s.includes(a.b)); if (i >= 0) G.strings.splice(i, 1); else { G.strings.push([a.a, a.b]); feed(a.s, `${T('tied', 'nối')} <b>${esc(title(a.a))}</b> ${T('to', 'với')} <b>${esc(title(a.b))}</b>`); } }
         else if (a.t === 'ask') { const k = a.sus + a.i; if (!G.asked[k]) { G.asked[k] = 1; const q = C.TALK[a.sus].q[a.i]; if (q) (G.log[a.sus] = G.log[a.sus] || []).push({ q: q[0], a: q[1] }); } }
+        else if (a.t === 'chap') {
+          const CH = C.CHAPTERS; if (!CH || a.ch !== G.ch || G.ch >= CH.length) { if (!G.loading) render(); return 0; }
+          const cur = CH[G.ch - 1], right = cur.check.filter((q, i) => (a.ans || [])[i] === q.right).length, n = cur.check.length;
+          G.chMiss += n - right; G.chLog.push({ ch: G.ch, right, n, ans: a.ans }); G.ch++; G.tab = 'brief'; G.chSel = {};
+          feed(a.s, `${T('closed chapter', 'khép lại chương')} ${G.ch - 1}: ${right}/${n} ${T('right', 'đúng')}`);
+          if (!G.loading) { SFX.play(right === n ? 'win' : 'reveal'); toast(`📖 ${T('Chapter', 'Chương')} ${G.ch}: ${esc(CH[G.ch - 1].title)}`); }
+        }
+        else if (a.t === 'unlock') {
+          const want = lockOf(a.id);
+          if (want && !G.unlocked[a.id]) { if (String(a.code) === String(want)) { G.unlocked[a.id] = 1; G.found[a.id] = 1; feed(a.s, `${T('opened', 'đã mở')} <b>${esc(lockName(a.id))}</b>`); if (!G.loading) SFX.play('reveal'); }
+            else { feed(a.s, `${T('tried a wrong code on', 'nhập sai mã')} <b>${esc(lockName(a.id))}</b>`); if (!G.loading && a.s === G.me) { SFX.play('wrong'); toast(T('Wrong code.', 'Sai mã.')); } } }
+        }
         else if (a.t === 'hint') { if (G.hints < C.HINTS.length) { G.hints++; feed(a.s, T('used a hint (−1 star)', 'dùng một gợi ý (−1 sao)')); } }
         else if (a.t === 'propose') { G.prop = { s: a.s, who: a.who, how: a.how, why: a.why, ev: a.ev }; if (G.solo) return decide(true); feed(a.s, T('wants to make an accusation', 'muốn buộc tội')); if (a.s !== G.me) { G.tab = 'acc'; SFX.play('reveal'); } }
         else if (a.t === 'answer') { if (G.prop && a.s !== G.prop.s) return decide(!!a.ok); }
         else if (a.t === 'cancel') { G.prop = null; }
         else if (a.t === '_left' || a.t === '_gone') { /* handled by onLeft */ }
-        if (!G.dragging) render();
+        if (!G.dragging && !G.loading) render();
         return 0;
       }
       function decide(ok) {
@@ -247,15 +289,28 @@
         toast('❌ ' + (p.who !== C.KEY.who ? C.wrong.who(C.PEOPLE[p.who].name) : p.how !== C.KEY.how ? C.wrong.how : C.wrong.why));
         render(); return 0;
       }
-      const stars = () => Math.max(1, 5 - G.hints - G.tries - (G.weak || 0));
+      const stars = () => Math.max(1, 5 - G.hints - G.tries - (G.weak || 0) - Math.floor((G.chMiss || 0) / 2));
       function finish() {
         const s = stars(), mins = Math.max(1, Math.round((Date.now() - G.t0) / 60000));
-        const st = gstat('casefiles'); st.cases = (st.cases || 0) + 1; st.stars = Math.max(st.stars || 0, s);
+        const st = gstat('casefiles'); st.cases = (st.cases || 0) + 1; st.stars = Math.max(st.stars || 0, s); if (st.saves) delete st.saves[G.base.id];
         reportGame('casefiles', 'win', { solo: G.solo, xp: 20 + s * 8, label: `${G.C.title} solved, ${s}★` });
         G.S.over = true; try { if (G.S.online) localStorage.removeItem('ps_np_cur:' + (NET.me && NET.me.id)); } catch (e) {}   // nothing to rejoin
         G.mins = mins;
       }
       const plain = (h) => String(h || '').replace(/<[^>]+>/g, '');
+      // locks: an object in a room (it.lock) or a document (CLUES[id].lock) opens with a code the partner can find
+      function lockOf(id) { const m = /^it:(\w+):(\d+)$/.exec(id); if (m) { const r = G.C.ROOMS[m[1]]; const it = r && r.items[+m[2]]; return it && it.lock; } const c = G.C.CLUES[id]; return c && c.lock; }
+      function lockName(id) { const m = /^it:(\w+):(\d+)$/.exec(id); if (m) { const r = G.C.ROOMS[m[1]]; return r ? r.items[+m[2]].n : ''; } return (G.C.CLUES[id] || {}).title || ''; }
+      const isLocked = (id) => !!lockOf(id) && !G.unlocked[id];
+      function keypadHTML(id, what, len) {
+        return `<div class="cf-lock"><div class="cf-lockic">🔒</div><p>${what}</p><div class="cf-keypad"><input id="cf-code-${id.replace(/\W/g, '_')}" inputmode="numeric" maxlength="${len || 6}" placeholder="${'•'.repeat(len || 4)}" autocomplete="off" value="${esc(G.code[id] || '')}"><button class="btn-game btn-amber py-1.5 px-3 text-xs" data-unlock="${id}">${T('Open', 'Mở')}</button></div>
+          <p class="cf-tip">${T('The code is written down somewhere. Ask your partner!', 'Mã số được ghi ở đâu đó. Hỏi cộng sự nhé!')}</p></div>`;
+      }
+      // chapters (big cases): rooms, drawers, people and questions open chapter by chapter
+      const CHN = () => (G.C.CHAPTERS ? G.C.CHAPTERS.length : 1);
+      const inCh = (o) => !o || (o.ch || 1) <= (G.ch || 1);
+      // slow lab: tests sent off before the last chapter come back in the next chapter
+      const labWait = (id) => !!(G.C.slowLab && G.labRes[id] && G.labRes[id] >= G.ch && G.ch < CHN());
       // any card: a document, any object in a room (as seen, under UV, or up close), a camera frame, a photo or a lab result
       function itemOf(id) {
         const C = G.C; if (!G._itemOf) { G._itemOf = {}; Object.entries(C.ROOMS).forEach(([rk, r]) => r.items.forEach((it, i) => {
@@ -268,7 +323,7 @@
       function card(id) {
         const C = G.C, c = C.CLUES[id];
         let m = /^lab:(.+):(\w+)$/.exec(id);
-        if (m) { const o = itemOf(m[1]); if (!o) return null; return { who: 'B', icon: 'lab', title: `${T('Lab', 'Phòng lab')} · ${o.it.n} · ${(TESTS_().find((x) => x[0] === m[2]) || ['', ''])[1]}`, text: labText(o.it, m[2]) }; }
+        if (m) { const o = itemOf(m[1]); if (!o) return null; return { who: 'B', icon: 'lab', title: `${T('Lab', 'Phòng lab')} · ${o.it.n} · ${(TESTS_().find((x) => x[0] === m[2]) || ['', ''])[1]}`, text: labWait(id) ? T('Sent to the lab in town. The result comes back next chapter.', 'Đã gửi về phòng lab dưới phố. Kết quả có ở chương sau.') : labText(o.it, m[2]) }; }
         m = /^(cam|ph):(\w+):(\d+)$/.exec(id);
         if (m) { const f = frameOf(id); return f ? { who: 'B', icon: 'cam', title: f.title, text: '', snap: f } : null; }
         const o = itemOf(id);
@@ -279,6 +334,7 @@
 
       // ---------- cameras and photos: drawn from where everyone was, minute by minute ----------
       const fmtM = (m) => (G.C.fmt ? G.C.fmt(m) : m);
+      const SPAN = () => (G.C.SPAN || 240);   // camera night length in minutes (Case #002: 7-11 pm)
       function whereAt(sch, m) {
         let i = 0; for (let j = 0; j < sch.length; j++) { if (sch[j][0] <= m) i = j; else break; }
         const e = sch[i], n = sch[i + 1]; let x = e[2];
@@ -298,7 +354,7 @@
       const visibleIn = (f) => (f.off ? [] : peopleAt(f.place, f.m).filter((p) => p.x >= f.a - 0.02 && p.x <= f.b + 0.02).map((p) => p.k));
       // the photographer's pictures (the same on every screen: worked out from the case, no dice)
       function photos() {
-        const C = G.C; if (C._ph) return C._ph;
+        const C = G.C; if (C._ph) return C._ph; if (C.PHOTOS === false) return (C._ph = []);
         let h = 0; String(C.code + C.W).split('').forEach((ch) => { h = (h * 31 + ch.charCodeAt(0)) >>> 0; });
         const rnd = () => { h = (h * 1103515245 + 12345) >>> 0; return (h >>> 8) / 16777216; };
         const out = [], CL = [0, 1, 27, 44, 46];
@@ -325,6 +381,8 @@
         if (f.includes('B')) o += R0(px - 16, by - 24, 32, 7, '#C9A27A', 1);
         if (f.includes('S')) o += R0(px - 13, by - 28, 24, 19, '#F1E7CF', 1);
         if (f.includes('P')) o += R0(px + 5, by - 27, 15, 21, '#2A2A2A', 1);
+        if (f.includes('L')) o += `<circle cx="${px + 9}" cy="${by - 20}" r="7" fill="rgba(255,240,170,.55)"/>` + R0(px + 7, by - 22, 4, 4, '#FFF3B0');   // a phone torch / candle in the dark
+        if (f.includes('G')) o += R0(px + 4, by - 16, 11, 8, '#B0362A', 1);   // a small red cloth bundle
         return { by, o };
       }
       const BG = {
@@ -343,7 +401,7 @@
         if (f.off) inner = R0(0, 0, 320, 180, '#111') + Array.from({ length: 160 }, (_, i) => { const r = ((i * 2654435761) >>> 0) % 57600; return R0(r % 320, Math.floor(r / 320), 5 + (i % 4) * 2, 2, i % 3 ? '#333' : '#555'); }).join('') + `<text x="${vx + vw / 2}" y="94" font-size="14" fill="#F7F4EC" text-anchor="middle" font-family="monospace">NO SIGNAL</text>`;
         else {
           const figs = peopleAt(f.place, f.m).map((p) => fig(p.k, p.x, p.f)).sort((a, b) => a.by - b.by).map((q) => q.o).join('');
-          inner = BG[f.place]() + figs + (f.place === 'dock' ? R0(0, 0, 320, 180, 'rgba(60,255,120,.16)') : '');
+          inner = (G.C.BG && G.C.BG[f.place] ? G.C.BG[f.place]({ R0, PX }) : BG[f.place]()) + figs + (f.place === 'dock' ? R0(0, 0, 320, 180, 'rgba(60,255,120,.16)') : '');
         }
         const stamp = f.kind === 'cam' ? `<rect x="${vx + 2}" y="2" width="${Math.min(vw - 4, 96)}" height="12" fill="rgba(0,0,0,.6)"/><text x="${vx + 5}" y="11" font-size="8" fill="#F7F4EC" font-family="monospace">${f.cam.id.toUpperCase()} ${fmtM(f.m)}</text>` : '';
         return `<svg class="cf-frame ${opt.cls || ''}" viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">${inner}${stamp}</svg>`;
@@ -358,12 +416,14 @@
       function isStrong(id) {
         const C = G.C; if ((C.STRONG || []).includes(id)) return true;
         const f = /^(cam|ph):/.test(id) && frameOf(id); if (!f) return false;
+        if (C.strongFrame) return !!C.strongFrame(f, visibleIn(f));
         if (f.off) return true;
         return f.m >= C.W - 8 && f.m <= C.W + 22 && visibleIn(f).includes(C.culprit) && f.place !== 'hall';
       }
       // fairness check for every version of a replayable case (used by test/t_case2_fair.py)
       function fair(C) {
         const G0 = G; G = Object.assign({}, G0 || {}, { C, _itemOf: null }); const bad = [];
+        if (C.check) { try { C.check({ whereAt, visibleIn, frameOf, card, camOff, bad }); } catch (e) { bad.push('error: ' + e.message); } G = G0; return bad; }
         try {
           const win = []; for (let m = C.W; m < C.W + 11; m++) win.push(m);
           Object.entries(C.S).forEach(([k, s]) => { if (s[0][0] > 0) bad.push(k + ' has no place at 7 pm'); for (let i = 1; i < s.length; i++) if (s[i][0] < s[i - 1][0]) bad.push(k + ' times out of order'); });
@@ -400,12 +460,17 @@
       // ---------- views ----------
       function render() {
         if (!G || !$('#cf-view')) return;
+        if (!G.C && G.choose) { const sv = G.choose, d = new Date(sv.at);
+          $('#cf-top').innerHTML = `<span class="cf-case pix">${esc(G.base.title).toUpperCase()}</span>`; $('#cf-tabs').innerHTML = '';
+          $('#cf-view').innerHTML = `<div class="cf-panel"><div class="cf-ph">${T('YOU HAVE A SAVED CASE', 'BẠN CÓ VỤ ÁN ĐANG LƯU')}</div><div class="cf-pb"><p class="cf-scene">${T(`You stopped in <b>chapter ${sv.ch}</b> on ${d.toLocaleDateString()}. Carry on where you left off, or open a fresh case (a different version).`, `Bạn dừng ở <b>chương ${sv.ch}</b> ngày ${d.toLocaleDateString()}. Chơi tiếp chỗ đã dừng, hoặc mở vụ mới (phiên bản khác).`)}</p>
+            <div class="flex gap-3 flex-wrap mt-3"><button class="btn-game btn-amber py-2 px-5 text-sm" data-continue>▶ ${T('Continue the case', 'Chơi tiếp')}</button><button class="btn-game btn-graphite py-2 px-4 text-sm" data-fresh>${T('Start a new one', 'Mở vụ mới')}</button></div>
+            ${G.solo ? '' : `<p class="cf-tip mt-3">${T('Your partner joins in the same place: the whole board, every clue and every chapter come back for both of you.', 'Cộng sự sẽ vào cùng chỗ: cả bảng, mọi manh mối và các chương đều trở lại cho cả hai.')}</p>`}</div></div>`; return; }
         if (!G.C) { $('#cf-view').innerHTML = `<div class="cf-panel"><div class="cf-pb"><p class="cf-scene">${T('Opening the case file... (picking a version none of you has played)', 'Đang mở hồ sơ vụ án... (chọn phiên bản chưa ai chơi)')}</p></div></div>`; return; }
         const C = G.C;
         const who = G.role === 'both'
           ? `<div class="cf-who"><button class="a ${G.view === 'A' ? 'on' : ''}" data-view="A">${T('Scene', 'Hiện trường')}</button><button class="b ${G.view === 'B' ? 'on' : ''}" data-view="B">${C.desk === 'control' ? T('Control room', 'Phòng điều khiển') : T('Records', 'Hồ sơ')}</button></div>`
           : `<span class="cf-me ${G.role.toLowerCase()}">${G.role === 'A' ? T('YOU: THE SCENE', 'BẠN: HIỆN TRƯỜNG') : C.desk === 'control' ? T('YOU: THE CONTROL ROOM', 'BẠN: PHÒNG ĐIỀU KHIỂN') : T('YOU: THE RECORDS', 'BẠN: HỒ SƠ')}</span>`;
-        $('#cf-top').innerHTML = `<span class="cf-case pix">${esc(C.title).toUpperCase()}</span>${who}<span class="cf-note">${G.solo ? T('Playing alone: you hold both halves. Switch between the scene and the records.', 'Chơi một mình: bạn giữ cả hai nửa. Chuyển qua lại giữa hiện trường và hồ sơ.')
+        $('#cf-top').innerHTML = `<span class="cf-case pix">${esc(C.title).toUpperCase()}</span>${C.CHAPTERS ? `<span class="cf-chap pix">${T('CHAPTER', 'CHƯƠNG')} ${G.ch}/${CHN()} · ${esc(C.CHAPTERS[G.ch - 1].title).toUpperCase()}</span>` : ''}${who}<span class="cf-note">${G.solo ? T('Playing alone: you hold both halves. Switch between the scene and the records.', 'Chơi một mình: bạn giữ cả hai nửa. Chuyển qua lại giữa hiện trường và hồ sơ.')
           : G.partnerLeft ? T('Your partner left: you now hold both halves.', 'Cộng sự đã rời: giờ bạn giữ cả hai nửa.')
           : `${T('Partner', 'Cộng sự')}: <b>${esc(partner())}</b> · ${G.role === 'A' ? (C.desk === 'control' ? T('the control room', 'phòng điều khiển') : T('the records', 'hồ sơ')) : T('the scene', 'hiện trường')}. ${T('Pin clues so they can see them, and talk!', 'Ghim manh mối để họ thấy, và trao đổi nhé!')}`}</span>`;
         const v = G.view;
@@ -418,13 +483,23 @@
       function briefHTML() {
         const C = G.C;
         return `<div class="cf-brief"><div class="cf-paper"><span class="cf-stamp">${{ quick: T('QUICK CASE', 'VỤ NHANH'), standard: T('CASE FILE', 'HỒ SƠ'), big: T('BIG CASE', 'VỤ LỚN') }[C.cat || 'standard']}</span><h3>${esc(C.title)}</h3>${C.brief}
-            <ul class="cf-qs">${C.questions.map((q) => `<li>${q}</li>`).join('')}</ul></div>
+            <ul class="cf-qs">${C.questions.map((q) => `<li>${q}</li>`).join('')}</ul></div>${chapterHTML()}
           <div class="cf-roles"><div class="cf-role a"><b>${T('Detective A · the scene', 'Thám tử A · hiện trường')}</b><p>${C.TOOLS ? T('Searches the rooms with a tool belt (flashlight, UV light, magnifier, evidence bags) and talks to the suspects.', 'Lục soát các phòng với thắt lưng dụng cụ (đèn pin, đèn UV, kính lúp, túi chứng cứ) và thẩm vấn nghi phạm.') : T('Walks the hotel, searches rooms and talks to the suspects. Sees what is physically there.', 'Đi khắp khách sạn, lục soát các phòng và thẩm vấn nghi phạm. Thấy những gì có thật ở hiện trường.')}</p></div>
             <div class="cf-role b"><b>${C.desk === 'control' ? T('Detective B · the control room', 'Thám tử B · phòng điều khiển') : T('Detective B · the records', 'Thám tử B · hồ sơ')}</b><p>${C.desk === 'control' ? T('Watches the security cameras, digs through the party photos, runs lab tests on what A sends, and reads the files.', 'Xem camera an ninh, lục ảnh buổi tiệc, làm xét nghiệm những gì A gửi, và đọc hồ sơ.') : T('Has the paperwork: door logs, receipts, the power company, phone records, written statements.', 'Giữ giấy tờ: nhật ký cửa, hóa đơn, công ty điện, dữ liệu điện thoại, lời khai.')}</p></div>
             <div class="cf-panel"><div class="cf-ph">${T('HOW TO PLAY', 'CÁCH CHƠI')}</div><div class="cf-pb cf-how">
               1. ${T('Each detective digs through their own half.', 'Mỗi thám tử điều tra nửa của mình.')}<br>2. ${T('<b>Pin</b> anything useful to the shared evidence board, so your partner sees it.', '<b>Ghim</b> manh mối hữu ích lên bảng chứng cứ chung để cộng sự thấy.')}<br>3. ${T('Talk it through: a record can prove someone is lying.', 'Bàn bạc: một hồ sơ có thể chứng minh ai đó nói dối.')}<br>4. ${T('Use the board\'s clues to <b>confront</b> suspects.', 'Dùng manh mối trên bảng để <b>chất vấn</b> nghi phạm.')}<br>5. ${T('Accuse: who, how and why, with your 3 best pieces of evidence. Your partner has to agree.', 'Buộc tội: ai, bằng cách nào, vì sao, kèm 3 bằng chứng tốt nhất. Cộng sự phải đồng ý.')}<br><br>
               ${T('Stuck?', 'Bí?')} <button class="btn-game btn-amber py-1 px-3 text-xs" data-hint ${G.hints >= G.C.HINTS.length ? 'disabled' : ''}>${T('Get a hint', 'Xem gợi ý')}</button> <span class="text-muted">${T('(each hint costs a star)', '(mỗi gợi ý trừ một sao)')}</span>
               ${G.C.HINTS.slice(0, G.hints).map((h, i) => `<div class="cf-hint"><b>${T('Hint', 'Gợi ý')} ${i + 1}:</b> ${h}</div>`).join('')}</div></div></div></div>`;
+      }
+      function chapterHTML() {
+        const C = G.C; if (!C.CHAPTERS) return '';
+        const done = G.chLog.map((l) => { const c = C.CHAPTERS[l.ch - 1]; return `<div class="cf-chdone"><b>${T('Chapter', 'Chương')} ${l.ch} · ${esc(c.title)}</b> <span>${l.right}/${l.n} ${T('right', 'đúng')}</span>${l.right === l.n && c.lead ? `<p class="cf-lead">💡 ${c.lead}</p>` : ''}</div>`; }).join('');
+        const cur = C.CHAPTERS[G.ch - 1], last = G.ch >= CHN();
+        const check = last ? `<p class="cf-tip">${T('This is the last chapter. When you are sure, go to <b>Accuse</b>.', 'Đây là chương cuối. Khi đã chắc chắn, hãy vào <b>Buộc tội</b>.')}</p>`
+          : `<div class="cf-check"><b class="pix">${T('BEFORE THE NEXT CHAPTER', 'TRƯỚC KHI SANG CHƯƠNG MỚI')}</b><p class="cf-tip">${T('Agree on your answers together. A wrong answer doesn\'t stop you, but it costs half a star.', 'Cùng thống nhất câu trả lời. Trả lời sai vẫn đi tiếp được, nhưng bị trừ nửa sao.')}</p>
+              ${cur.check.map((q, i) => `<div class="cf-accq"><b>${i + 1} · ${q.q}</b><div class="cf-opts">${q.choices.map(([k, t]) => `<button class="cf-opt ${G.chSel[i] === k ? 'on' : ''}" data-chsel="${i}" data-v="${k}">${t}</button>`).join('')}</div></div>`).join('')}
+              <button class="btn-game btn-amber py-2 px-5 text-sm" data-chap ${cur.check.every((_, i) => G.chSel[i]) ? '' : 'disabled'}>📖 ${T('Answer and go to chapter', 'Trả lời và sang chương')} ${G.ch + 1}</button></div>`;
+        return `<div class="cf-panel cf-chapters"><div class="cf-ph">${T('CHAPTER', 'CHƯƠNG')} ${G.ch} ${T('OF', '/')} ${CHN()} · ${esc(cur.title).toUpperCase()}</div><div class="cf-pb">${done}<div class="cf-chtext">${cur.text}</div>${check}</div></div>`;
       }
       // the note box + pin button under anything you can pin (an object or a document)
       function pinBar(id, extra) {
@@ -447,7 +522,7 @@
       function sceneHTML() {
         const C = G.C, room = C.ROOMS[G.room], tools = C.TOOLS;
         const looked = {}; room.items.forEach((_, i) => { if (G.looked[G.room + ':' + i]) looked[i] = 1; });
-        const nav = `<div class="cf-rooms">${Object.entries(C.ROOMS).map(([k, o]) => `<button class="cf-rbtn ${G.room === k ? 'on' : ''}" data-room="${k}" style="--rc:${o.col || '#9DB4CC'}">${esc(o.name)}${o.dark ? ' <small>(' + T('dark', 'tối') + ')</small>' : ''}</button>`).join('')}</div>`;
+        const nav = `<div class="cf-rooms">${Object.entries(C.ROOMS).filter(([, o]) => inCh(o)).map(([k, o]) => `<button class="cf-rbtn ${G.room === k ? 'on' : ''}" data-room="${k}" style="--rc:${o.col || '#9DB4CC'}">${esc(o.name)}${o.dark ? ' <small>(' + T('dark', 'tối') + ')</small>' : ''}</button>`).join('')}</div>`;
         const it = G.item != null ? room.items[G.item] : null, md = G.itemMode || '';
         const TL = { hand: ['✋', T('Look', 'Nhìn')], light: ['🔦', T('Flashlight', 'Đèn pin')], uv: ['◉', T('UV light', 'Đèn UV')], mag: ['🔍', T('Magnifier', 'Kính lúp')], bag: ['👜', T('Evidence bag', 'Túi chứng cứ')] };
         const belt = tools ? `<div class="cf-belt"><span class="pix">${T('TOOL BELT', 'DỤNG CỤ')}</span>${tools.map((t) => `<button class="cf-tool ${G.tool === t ? 'on' : ''} t-${t}" data-tool="${t}"><i>${TL[t][0]}</i>${TL[t][1]}${t === 'bag' ? ` <b>${G.bag.length}/${C.BAG || 6}</b>` : ''}</button>`).join('')}
@@ -458,8 +533,10 @@
         let side = `<p class="cf-scene">${room.scene}</p><p class="cf-tip">${tools ? tipT + ' ' : ''}${T('You can pin anything to the board, but not everything matters, and nobody tells you when you have found it all.', 'Bạn có thể ghim mọi thứ lên bảng, nhưng không phải thứ gì cũng quan trọng, và không ai báo khi bạn đã tìm hết.')}</p>`;
         if (G.before) side = `<p class="cf-scene">${T('The photographer took this picture of the gallery at 7:30 pm, before anything happened. Compare it with the room now.', 'Nhiếp ảnh gia chụp phòng tranh lúc 7:30 tối, trước khi có chuyện gì. Hãy so sánh với căn phòng bây giờ.')}</p>`;
         else if (it && room.dark && G.tool !== 'light' && !G.lit) side += `<div class="cf-look"><b>${esc(it.n)}</b><p>${T('It\'s too dark to see. Use the flashlight.', 'Tối quá, không thấy gì. Hãy dùng đèn pin.')}</p></div>`;
+        else if (it && md && it.lock && isLocked('it:' + G.room + ':' + G.item)) side += `<div class="cf-look"><b>${esc(it.n)}</b><p>${T('Open it first.', 'Hãy mở nó trước.')}</p></div>`;
         else if (it && md === 'uv') side += it.uv ? clueCard(objId(G.room, G.item, 'uv')) : `<div class="cf-look"><b>${esc(it.n)} · ${T('UV light', 'đèn UV')}</b><p>${T('Nothing glows here.', 'Không có gì phát sáng.')}</p></div>`;
         else if (it && md === 'mag') side += it.mag ? clueCard(objId(G.room, G.item, 'mag')) : `<div class="cf-look"><b>${esc(it.n)} · ${T('close up', 'nhìn gần')}</b><p>${T('Nothing more to see up close.', 'Nhìn gần cũng không thấy gì thêm.')}</p></div>`;
+        else if (it && it.lock && isLocked('it:' + G.room + ':' + G.item)) side += `<div class="cf-look"><b>${esc(it.n)}</b>${keypadHTML('it:' + G.room + ':' + G.item, it.lt || T('It is locked with a number code.', 'Nó bị khóa bằng mã số.'), String(it.lock).length)}</div>`;
         else if (it) side += clueCard(objId(G.room, G.item));
         if (tools && G.bag.length) side += `<div class="cf-bagged"><b>${T('IN THE EVIDENCE BAG', 'TRONG TÚI CHỨNG CỨ')}</b>${G.bag.map((b) => `<span>👜 ${esc(C.ROOMS[b.room].items[b.i].n)}</span>`).join('')}</div>`;
         const dark = room.dark && !G.before ? `<div class="cf-dark ${G.tool === 'light' ? 'lit' : ''}" id="cf-dark"></div>` : '';
@@ -468,14 +545,14 @@
       }
       // ---------- Detective B in Case #002+: the security control room ----------
       function controlHTML() {
-        const tabs = [['cams', T('Cameras', 'Camera')], ['photos', T('Photos', 'Ảnh')], ['lab', T('Lab', 'Phòng lab') + (G.bag.length ? ` (${G.bag.length})` : '')], ['files', T('Files', 'Hồ sơ')]];
+        const tabs = [['cams', T('Cameras', 'Camera')], ...(G.C.PHOTOS === false ? [] : [['photos', T('Photos', 'Ảnh')]]), ['lab', T('Lab', 'Phòng lab') + (G.bag.length ? ` (${G.bag.length})` : '')], ['files', T('Files', 'Hồ sơ')]];
         const bar = `<div class="cf-ctabs">${tabs.map(([k, l]) => `<button class="cf-ctab ${G.ctab === k ? 'on' : ''}" data-ctab="${k}">${l}</button>`).join('')}</div>`;
         const body = G.ctab === 'cams' ? camsHTML() : G.ctab === 'photos' ? photosHTML() : G.ctab === 'lab' ? labHTML() : filesHTML();
         return bar + body;
       }
       function legendHTML() {
         const C = G.C;
-        return `<div class="cf-legend2"><b>${T('WHO\'S WHO (by their clothes)', 'AI LÀ AI (theo quần áo)')}</b>${Object.keys(C.PEOPLE).concat(['price']).map((k) => { const q = fig(k, -1 / 30, ''); return `<span><svg viewBox="-10 ${q.by - 36} 20 38" class="mini">${q.o}</svg>${k === 'price' ? T('Auctioneer', 'Người đấu giá') : esc(C.PEOPLE[k].name.split(' ')[0])}</span>`; }).join('')}</div>`;
+        return `<div class="cf-legend2"><b>${T('WHO\'S WHO (by their clothes)', 'AI LÀ AI (theo quần áo)')}</b>${Object.keys(C.PEOPLE).filter((k) => C.S[k]).concat(C.LEGEND || (C.EXTRA && C.EXTRA.price ? ['price'] : [])).map((k) => { const q = fig(k, -1 / 30, ''); return `<span><svg viewBox="-10 ${q.by - 36} 20 38" class="mini">${q.o}</svg>${k === 'price' ? T('Auctioneer', 'Người đấu giá') : esc(((C.PEOPLE[k] || C.EXTRA[k]).short) || (C.PEOPLE[k] || C.EXTRA[k]).name.split(' ')[0])}</span>`; }).join('')}</div>`;
       }
       function camsInner() {
         const C = G.C, m = G.cam.m, big = G.cam.big;
@@ -486,9 +563,9 @@
       }
       function camsHTML() {
         const m = G.cam.m, big = G.cam.big;
-        return `<div class="cf-panel"><div class="cf-ph">${T('SECURITY CAMERAS', 'CAMERA AN NINH')} <small>${T('7:00 pm to 11:00 pm · tap a screen to make it big', '7:00 đến 11:00 tối · chạm màn hình để phóng to')}</small></div><div class="cf-pb">
+        return `<div class="cf-panel"><div class="cf-ph">${T('SECURITY CAMERAS', 'CAMERA AN NINH')} <small>${G.C.camText ? G.C.camText : T('7:00 pm to 11:00 pm · tap a screen to make it big', '7:00 đến 11:00 tối · chạm màn hình để phóng to')}</small></div><div class="cf-pb">
           <div class="cf-scrub"><button class="cf-sbtn" data-step="-10">−10</button><button class="cf-sbtn" data-step="-1">◀</button><button class="cf-sbtn play" data-play>${G.cam.play ? '❚❚' : '▶'}</button><button class="cf-sbtn" data-step="1">▶</button><button class="cf-sbtn" data-step="10">+10</button>
-            <input type="range" id="cf-slider" min="0" max="240" step="1" value="${m}"><span class="cf-clock" id="cf-clock">${fmtM(m)}</span></div>
+            <input type="range" id="cf-slider" min="0" max="${SPAN()}" step="1" value="${m}"><span class="cf-clock" id="cf-clock">${fmtM(m)}</span></div>
           <div id="cf-cams">${camsInner()}</div>
           <div class="cf-camacts">${big ? (G.pins.some((p) => p.id === `cam:${big}:${m}`) ? `<span class="cf-pinned">📌 ${T('This frame is on the board', 'Khung hình này đã ở trên bảng')}</span>` : `<button class="btn-game btn-teal py-1.5 px-3 text-xs" data-pinframe>📌 ${T('Pin this frame to the board', 'Ghim khung hình này lên bảng')}</button>`) : `<span class="text-muted text-sm">${T('Make a camera big to pin a frame.', 'Phóng to một camera để ghim khung hình.')}</span>`}</div>
           ${legendHTML()}</div></div>`;
@@ -508,6 +585,7 @@
         const sel = G.bag.find((b) => b.k === G.labSel) || G.bag[0];
         const it = C.ROOMS[sel.room].items[sel.i];
         const res = TESTS_().filter(([t]) => G.labRes[`lab:${sel.k}:${t}`]).map(([t, l]) => { const id = `lab:${sel.k}:${t}`;
+          if (labWait(id)) return `<div class="cf-labres wait"><b>${l}</b><p>⏳ ${T('Sent to the lab in town. The result comes back next chapter.', 'Đã gửi về phòng lab dưới phố. Kết quả có ở chương sau.')}</p></div>`;
           return `<div class="cf-labres"><b>${l}</b><p>${esc(labText(it, t))}</p>${G.pins.some((p) => p.id === id) ? `<span class="cf-pinned">📌 ${T('On the board', 'Đã ở trên bảng')}</span>` : `<button class="btn-game btn-teal py-1 px-3 text-xs" data-pin="${id}">📌 ${T('Pin', 'Ghim')}</button>`}</div>`; }).join('');
         return `<div class="cf-inv cf-lab"><div class="cf-panel"><div class="cf-ph">${T('EVIDENCE BAGS', 'TÚI CHỨNG CỨ')} <small>${G.bag.length}/${C.BAG || 6}</small></div><div class="cf-pb"><div class="cf-bags">${G.bag.map((b) => `<button class="cf-bagbtn ${b.k === sel.k ? 'on' : ''}" data-labsel="${b.k}"><i>👜</i>${esc(C.ROOMS[b.room].items[b.i].n)}<small>${esc(C.ROOMS[b.room].name)}</small></button>`).join('')}</div></div></div>
           <div class="cf-panel"><div class="cf-ph">${T('TEST', 'XÉT NGHIỆM')}: ${esc(it.n).toUpperCase()}</div><div class="cf-pb"><p class="cf-tip">${T('Pick a test. The wrong test just shows nothing, so think about what this thing could tell you.', 'Chọn phép thử. Chọn sai thì không ra gì, nên hãy nghĩ xem món đồ này có thể cho biết điều gì.')}</p>
@@ -515,12 +593,12 @@
       }
       function timelineHTML() {
         const C = G.C, PL = { hall: T('Main hall', 'Sảnh chính'), gallery: T('East Gallery', 'Phòng tranh Đông'), corridor: T('Back corridor', 'Hành lang sau'), security: T('Security room', 'Phòng bảo vệ'), kitchen: T('Kitchen', 'Bếp'), dock: T('Loading dock', 'Khu bốc hàng'), studio: T('Studio', 'Xưởng'), office: T('Office', 'Văn phòng'), cloak: T('Cloakroom', 'Phòng gửi đồ'), staff: T('Staff room', 'Phòng nhân viên'), out: T('Gone home', 'Đã về') };
-        const times = []; for (let m = 0; m <= 240; m += 1) times.push(m);
-        const rows = C.SUSPECTS.map((k) => `<div class="cf-tlrow"><span class="who">${C.PEOPLE[k].art}${esc(C.PEOPLE[k].name.split(' ')[0])}</span><div class="bar">${[0, 60, 120, 180, 240].map((m) => `<i class="tick" style="left:${m / 2.4}%"></i>`).join('')}
-          ${G.tl.map((e, i) => e.who === k ? `<span class="dot" style="left:${e.m / 2.4}%" title="${esc(PL[e.place] || e.place)}"><em>${fmtM(e.m).replace(' pm', '')}</em>${esc(PL[e.place] || e.place)}<b data-untl="${i}">✕</b></span>` : '').join('')}</div></div>`).join('');
+        const times = []; const SP = SPAN(), PCT = SP / 100; if (C.PLACES) Object.keys(PL).forEach((k) => delete PL[k]), Object.assign(PL, C.PLACES); const marks5 = [0, 1, 2, 3, 4].map((i) => Math.round(SP * i / 4)); for (let m = 0; m <= SP; m += 1) times.push(m);
+        const rows = C.SUSPECTS.map((k) => `<div class="cf-tlrow"><span class="who">${C.PEOPLE[k].art}${esc(C.PEOPLE[k].name.split(' ')[0])}</span><div class="bar">${marks5.map((m) => `<i class="tick" style="left:${m / PCT}%"></i>`).join('')}
+          ${G.tl.map((e, i) => e.who === k ? `<span class="dot" style="left:${e.m / PCT}%" title="${esc(PL[e.place] || e.place)}"><em>${fmtM(e.m).replace(/ (pm|am)$/, '')}</em>${esc(PL[e.place] || e.place)}<b data-untl="${i}">✕</b></span>` : '').join('')}</div></div>`).join('');
         return `<div class="cf-panel"><div class="cf-ph">${T('TIMELINE WALL', 'BẢNG DÒNG THỜI GIAN')} <small>${T('shared with your partner', 'dùng chung với cộng sự')}</small></div><div class="cf-pb">
           <p class="cf-tip">${T('Put down where each suspect was and when, from what you have seen. Gaps are interesting.', 'Ghi lại mỗi nghi phạm ở đâu, lúc nào, từ những gì bạn đã thấy. Những khoảng trống rất đáng chú ý.')}</p>
-          <div class="cf-tlaxis">${[0, 60, 120, 180, 240].map((m) => `<span style="left:${m / 2.4}%">${fmtM(m)}</span>`).join('')}</div>${rows}
+          <div class="cf-tlaxis">${marks5.map((m) => `<span style="left:${m / PCT}%">${fmtM(m)}</span>`).join('')}</div>${rows}
           <div class="cf-tlform"><select id="cf-tlwho">${C.SUSPECTS.map((k) => `<option value="${k}">${esc(C.PEOPLE[k].name)}</option>`).join('')}</select>
             <select id="cf-tlm">${times.filter((m) => m % 1 === 0).map((m) => `<option value="${m}" ${m === G.cam.m ? 'selected' : ''}>${fmtM(m)}</option>`).join('')}</select>
             <select id="cf-tlp">${Object.entries(PL).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
@@ -551,11 +629,13 @@
       function filesHTML() {
         const C = G.C;
         const cab = `<div class="cf-cab"><div class="top"><span>${T('RECORDS', 'HỒ SƠ')}</span></div>${C.DRAWERS.map((d, i) => {
+          if (!inCh(d)) return '';
           const open = G.drawer === i;
           return `<button class="cf-drw ${open ? 'open' : ''}" data-drawer="${i}"><span class="lbl">${esc(d.name)}</span><span class="hd"></span></button>${open ? `<div class="cf-drin">${d.docs.map((id, j) =>
             `<button class="cf-fold ${G.doc === id ? 'on' : ''} ${G.found[id] ? 'read' : ''}" data-doc="${id}" style="--off:${(j % 3) * 26}%"><span class="tab">${esc(C.CLUES[id].title)}</span></button>`).join('')}</div>` : ''}`; }).join('')}<div class="feet"><i></i><i></i></div></div>`;
         let desk = `<div class="cf-empty-desk">${T('Open a drawer and pull out a folder. Read it like the real thing: tap the lines that matter to highlight them, write yourself a note, and pin it. Only the lines you highlight go on the board.', 'Mở một ngăn kéo và rút một tập hồ sơ ra. Đọc như thật: chạm vào những dòng quan trọng để tô sáng, viết ghi chú cho mình rồi ghim lên bảng. Chỉ những dòng bạn tô sáng mới lên bảng.')}</div>`;
-        if (G.doc && C.CLUES[G.doc]) {
+        if (G.doc && C.CLUES[G.doc] && isLocked(G.doc)) desk = `<div class="cf-sheet ${C.CLUES[G.doc].look || 'log'}"><h4>${esc(C.CLUES[G.doc].title)}</h4>${keypadHTML(G.doc, C.CLUES[G.doc].lt || T('Locked.', 'Đã khóa.'), String(C.CLUES[G.doc].lock).length)}</div>`;
+        else if (G.doc && C.CLUES[G.doc]) {
           const c = C.CLUES[G.doc], pin = G.pins.find((p) => p.id === G.doc), marks = G.marks[G.doc] || (pin && pin.rows) || [];
           desk = `${paperHTML(G.doc, c, marks)}<div class="cf-deskbar"><p class="cf-tip">${T('Tap a line to highlight it (tap again to clear).', 'Chạm vào một dòng để tô sáng (chạm lần nữa để bỏ).')}</p>${pinBar(G.doc, docChanged(G.doc))}</div>`;
         }
@@ -563,10 +643,10 @@
           <div class="cf-panel"><div class="cf-ph">${T('ON THE DESK', 'TRÊN BÀN')}</div><div class="cf-pb cf-desk">${desk}</div></div></div>`;
       }
       function susHTML() {
-        const C = G.C, list = Object.keys(C.PEOPLE), p = C.PEOPLE[G.sus], tk = C.TALK[G.sus] || { q: [], show: {} };
+        const C = G.C, list = Object.keys(C.PEOPLE).filter((k) => inCh(C.PEOPLE[k])); if (!list.includes(G.sus)) G.sus = list[0]; const p = C.PEOPLE[G.sus], tk = C.TALK[G.sus] || { q: [], show: {} };
         const canAsk = G.role !== 'B', log = G.log[G.sus] || [], board = G.pins.filter((x) => card(x.id));
         const talk = `<div class="cf-talk"><div class="big">${p.art}<b>${p.name}</b><small>${p.role}</small></div><div>
-          ${canAsk ? `<div class="cf-qs2">${tk.q.map((q, i) => `<button class="cf-q ${G.asked[G.sus + i] ? 'asked' : ''}" data-ask="${i}">💬 ${q[0]}</button>`).join('')}
+          ${canAsk ? `<div class="cf-qs2">${tk.q.map((q, i) => (q[2] || 1) > G.ch ? '' : `<button class="cf-q ${G.asked[G.sus + i] ? 'asked' : ''}" data-ask="${i}">💬 ${q[0]}</button>`).join('')}
               <button class="cf-q conf" data-showmenu>🔎 ${T('Show them something from the board...', 'Đưa cho họ xem thứ gì đó trên bảng...')}</button>
               ${G.showing ? `<div class="cf-showlist">${board.length ? board.map((x) => `<button class="cf-opt" data-show="${x.id}"><span class="ic">${icon(card(x.id).icon)}</span>${esc(card(x.id).title)}</button>`).join('') : `<span class="text-muted text-sm">${T('Nothing on the board yet.', 'Trên bảng chưa có gì.')}</span>`}</div>` : ''}</div>`
             : `<div class="cf-ans"><span class="q">${T('DETECTIVE B', 'THÁM TỬ B')}</span>${T(`${esc(partner() || '')} (the scene) does the talking. You see everything that is said here. Find records that prove someone is lying and pin them, so they can show them.`, `${esc(partner() || '')} (hiện trường) là người hỏi. Bạn thấy mọi điều được nói ở đây. Hãy tìm hồ sơ chứng minh ai đó nói dối và ghim lên bảng để họ đưa ra.`)}</div>`}
@@ -599,6 +679,7 @@
       function accHTML() {
         const C = G.C, a = G.acc, pinned = G.pins.filter((p) => card(p.id));
         if (G.solved) return revealHTML();
+        if (C.CHAPTERS && G.ch < CHN()) return `<div class="cf-panel"><div class="cf-ph">${T('ACCUSATION', 'BUỘC TỘI')}</div><div class="cf-pb"><p class="cf-scene">🔒 ${T(`You can accuse in the last chapter (chapter ${CHN()}). Keep digging, then answer the questions in the Briefing to move on.`, `Bạn chỉ buộc tội được ở chương cuối (chương ${CHN()}). Hãy điều tra tiếp rồi trả lời câu hỏi ở mục Tóm tắt để đi tiếp.`)}</p></div></div>`;
         if (G.prop) {
           const p = G.prop, mine = p.s === G.me;
           return `<div class="cf-panel"><div class="cf-ph">${T('ACCUSATION', 'BUỘC TỘI')}</div><div class="cf-pb cf-prop">
@@ -637,7 +718,7 @@
       // ---------- input ----------
       function bind(body) {
         gOn(body, 'click', (e) => {
-          const t = e.target.closest('[data-tool],[data-before],[data-ctab],[data-btab],[data-cam],[data-step],[data-play],[data-pinframe],[data-ph],[data-zoom],[data-labsel],[data-test],[data-tladd],[data-untl],[data-item],[data-drawer],[data-doc],[data-row],[data-remark],[data-showmenu],[data-show],[data-tab],[data-view],[data-room],[data-search],[data-pin],[data-sus],[data-ask],[data-unpin],[data-addnote],[data-acc],[data-ev],[data-propose],[data-answer],[data-cancel],[data-hint],[data-again]');
+          const t = e.target.closest('[data-tool],[data-before],[data-ctab],[data-btab],[data-cam],[data-step],[data-play],[data-pinframe],[data-ph],[data-zoom],[data-labsel],[data-test],[data-tladd],[data-untl],[data-item],[data-drawer],[data-doc],[data-row],[data-remark],[data-showmenu],[data-show],[data-tab],[data-view],[data-room],[data-search],[data-pin],[data-sus],[data-ask],[data-unpin],[data-addnote],[data-acc],[data-ev],[data-propose],[data-answer],[data-cancel],[data-hint],[data-again],[data-chsel],[data-chap],[data-unlock],[data-continue],[data-fresh]');
           if (!t || !G) return;
           const C = G.C;
           if (t.dataset.tool) { G.tool = t.dataset.tool; G.itemMode = ''; G.before = false; SFX.play('click'); }
@@ -645,8 +726,8 @@
           else if (t.dataset.ctab) { G.ctab = t.dataset.ctab; stopPlay(); }
           else if (t.dataset.btab) G.btab = t.dataset.btab;
           else if (t.dataset.cam) { G.cam.big = G.cam.big === t.dataset.cam ? null : t.dataset.cam; }
-          else if (t.dataset.step) { G.cam.m = Math.max(0, Math.min(240, G.cam.m + +t.dataset.step)); paintCams(); return; }
-          else if (t.dataset.play !== undefined) { if (G.cam.play) stopPlay(); else { G.cam.play = true; if (G.cam.m >= 240) G.cam.m = 0; G.camT = gInterval(() => { if (!G || !G.cam.play) return; G.cam.m++; if (G.cam.m >= 240) stopPlay(); paintCams(); }, 260); } }
+          else if (t.dataset.step) { G.cam.m = Math.max(0, Math.min(SPAN(), G.cam.m + +t.dataset.step)); paintCams(); return; }
+          else if (t.dataset.play !== undefined) { if (G.cam.play) stopPlay(); else { G.cam.play = true; if (G.cam.m >= SPAN()) G.cam.m = 0; G.camT = gInterval(() => { if (!G || !G.cam.play) return; G.cam.m++; if (G.cam.m >= SPAN()) stopPlay(); paintCams(); }, 260); } }
           else if (t.dataset.pinframe !== undefined) { const id = `cam:${G.cam.big}:${G.cam.m}`, n = G.pins.length; act({ t: 'pin', id, x: 16 + (n % 4) * 182 + rnd(12), y: 18 + Math.floor(n / 4) * 130 + rnd(12) }); SFX.play('click'); return; }
           else if (t.dataset.ph !== undefined) { G.ph = +t.dataset.ph; G.zoom = false; SFX.play('card'); }
           else if (t.dataset.zoom !== undefined) { G.zoom = !G.zoom; }
@@ -665,7 +746,7 @@
             if (room.dark && tool !== 'light' && !md) { render(); return; }
             if (!G.looked[lk]) { act({ t: 'look', room: G.room, i, tool: md || undefined }); return; } }
           else if (t.dataset.drawer !== undefined) { const d = +t.dataset.drawer; G.drawer = d; G.doc = null; SFX.play('click'); }
-          else if (t.dataset.doc) { G.doc = t.dataset.doc; SFX.play('card'); if (!G.found[G.doc]) { act({ t: 'find', id: G.doc }); return; } }
+          else if (t.dataset.doc) { G.doc = t.dataset.doc; SFX.play('card'); if (!G.found[G.doc] && !isLocked(G.doc)) { act({ t: 'find', id: G.doc }); return; } }
           else if (t.dataset.row !== undefined) { const i = +t.dataset.row, pin = G.pins.find((p) => p.id === G.doc), cur = (G.marks[G.doc] || (pin && pin.rows) || []).slice(); const k = cur.indexOf(i); if (k >= 0) cur.splice(k, 1); else cur.push(i); G.marks[G.doc] = cur; }
           else if (t.dataset.remark) { const id = t.dataset.remark, pin = G.pins.find((p) => p.id === id); act({ t: 'mark', id, rows: G.marks[id] ? G.marks[id].slice() : undefined, note: G.notes[id] != null ? G.notes[id] : (pin && pin.note) }); return; }
           else if (t.dataset.showmenu !== undefined) G.showing = !G.showing;
@@ -685,11 +766,17 @@
           else if (t.dataset.answer !== undefined) { act({ t: 'answer', ok: t.dataset.answer === '1' ? 1 : 0 }); return; }
           else if (t.dataset.cancel !== undefined) { act({ t: 'cancel' }); return; }
           else if (t.dataset.hint !== undefined) { act({ t: 'hint' }); return; }
+          else if (t.dataset.chsel !== undefined) G.chSel[+t.dataset.chsel] = t.dataset.v;
+          else if (t.dataset.chap !== undefined) { const cur = C.CHAPTERS[G.ch - 1]; act({ t: 'chap', ch: G.ch, ans: cur.check.map((_, i) => G.chSel[i]) }); return; }
+          else if (t.dataset.unlock) { const id = t.dataset.unlock, inp = body.querySelector('#cf-code-' + id.replace(/\W/g, '_')), v = ((inp && inp.value) || '').trim(); if (!v) return; G.code[id] = ''; act({ t: 'unlock', id, code: v }); return; }
+          else if (t.dataset.continue !== undefined) { const sv = G.choose; G.choose = null; act({ t: 'load', cfg: sv.cfg, acts: sv.acts }); return; }
+          else if (t.dataset.fresh !== undefined) { const st = gstat('casefiles'); if (st.saves) delete st.saves[G.base.id]; try { saveProfileToStorage(); } catch (e) {} beginShuffle(); return; }
           else if (t.dataset.again !== undefined) { G = null; open($('#game-root') || document.getElementById('game-root')); return; }
           render();
         });
         gOn(body, 'input', (e) => {
           if (e.target.id === 'cf-slider') { G.cam.m = +e.target.value; stopPlay(true); paintCams(); return; }
+          if (G && e.target.id && e.target.id.indexOf('cf-code-') === 0) { const b = e.target.parentElement.querySelector('[data-unlock]'); if (b) G.code[b.dataset.unlock] = e.target.value; return; }
           const t = e.target; if (!G || !t.dataset || t.dataset.note === undefined) return;
           const id = t.dataset.note; G.notes[id] = t.value;
           const box = body.querySelector(`[data-acts="${id}"]`), pin = G.pins.find((p) => p.id === id);

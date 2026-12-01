@@ -1514,3 +1514,20 @@ folder that was handed over, so they do not exist here.)
   turn tag breathe. All one-shot classes (never replayed by redraws). Off for "reduce motion"; the JS parts are off
   under `navigator.webdriver` (tests). Known older failures (not from this): t_setup "Daily Word hard mode rule",
   t_lang "switching back gives English at once".
+
+## 5av. Case Files big case "Gold on New Year's Eve" / "Vàng Đêm Giao Thừa" (Dec 2 2026, Inna: Vietnamese style)
+
+* `src/games/case_003.js` (`id: 'tet'`, `cat: 'big'`). **Never write its solutions in chat, commits or notes.** Tết at an old
+  villa in Đà Lạt; 5 versions (each suspect can be the culprit) x 3 time nudges. All text is `L(en, vi)`.
+* **Bilingual cases**: case defs are now `(face, L, kit)`; `L(en, vi)` picks the current language; on `ps-lang` (dispatched on
+  `document`) the running case is rebuilt from the same `G.cfg`, keeping all progress (everything is keyed by ids).
+* New engine parts in casefiles.js (used when a case sets them): `CHAPTERS` ({title, text, check: [{q, right, choices}], lead});
+  rooms / drawers / people (`ch`) and interview questions (3rd element) open by chapter; the Briefing has a check-in (action
+  `chap`; each wrong answer = half a star, `G.chMiss`); Accuse is locked until the last chapter. `save: true` = progress saved in
+  `gstat('casefiles').saves[id]` ({cfg, acts, ch}) after every action; opening the case again offers Continue (action `load`
+  replays the saved actions) or a fresh one; solving clears it. Locks: item `lock` + `lt`, document `lock` + `lt` (keypad, action
+  `unlock`). `slowLab`: lab results asked before the last chapter come back next chapter (`labWait`). Case-supplied `BG`
+  (camera backgrounds), `ART` (room objects, get `kit.R`), `PLACES`, `SPAN` (camera minutes), `camText`, `PHOTOS: false`,
+  `strongFrame`, `check()` (fairness). Figures can carry `L` (torch) and `G` (red bundle).
+* Tests: `test/t_case3_fair.py` (all versions, EN + VI), `test/t_case3.py` (chapters, slow lab, locks, save + continue,
+  Vietnamese mid-game, solve, phone width).

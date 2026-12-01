@@ -110,15 +110,28 @@ def good(x):
             and x.get('captured_at') and c and sun(c[1], c[0], x['captured_at']) >= 8)
 
 
+def area(x0, y0, x1, y1, depth=0):
+    """panoramas in a box; busy cities refuse big boxes ("reduce the amount of data"), so a refused box is searched as
+    four smaller ones (twice at most)"""
+    bb = f'{x0:.5f},{y0:.5f},{x1:.5f},{y1:.5f}'
+    for lim in (500, 100):   # only panoramas (busy cities have thousands of flat photos that hid the 360s)
+        j = get(f'/images?fields={F}&is_pano=true&limit={lim}&bbox={bb}', tries=2)
+        if 'error' not in j:
+            return j.get('data', [])
+    if depth >= 2:
+        return None
+    mx, my, out, any_ok = (x0 + x1) / 2, (y0 + y1) / 2, [], False
+    for a in ((x0, y0, mx, my), (mx, y0, x1, my), (x0, my, mx, y1), (mx, my, x1, y1)):
+        r = area(*a, depth=depth + 1)
+        if r is not None:
+            out += r; any_ok = True
+    return out if any_ok else None
+
+
 def best(lat, lon):
     seen = {}
     for d in (0.0004, 0.0008, 0.0015, 0.003, 0.006, 0.012, 0.02):
-        bb = f'{lon - d:.5f},{lat - d:.5f},{lon + d:.5f},{lat + d:.5f}'
-        data = None
-        for lim in (500, 100, 25):   # only panoramas (busy cities have thousands of flat photos that hid the 360s)
-            j = get(f'/images?fields={F}&is_pano=true&limit={lim}&bbox={bb}')
-            if 'error' not in j:
-                data = j.get('data', []); break
+        data = area(lon - d, lat - d, lon + d, lat + d)
         if data is None:
             break                      # too busy to search wider; use what we have
         for x in data:

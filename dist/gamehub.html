@@ -3816,6 +3816,13 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
       .sm-rip-box, .sm-delta { display: none !important; }
       .m-drawer .m-item { opacity: 1; transform: none; transition: none; }
     }
+    /* Phones (Dec 2026, Inna: "when clicking twice on the phone screen, especially to choose cards, it zooms in"):
+       no double-tap zoom anywhere. "manipulation" still allows scrolling and two-finger pinch zoom. :where() has no weight,
+       so a game's own touch-action (boards you drag on, the Where Am I? map) still wins. */
+    :where(html, body, body *) { touch-action: manipulation; }
+    /* in a game, quick taps don't select words or pop up the phone's copy menu (typing boxes still work normally) */
+    body.in-game #gs-body :where(*:not(input):not(textarea):not([contenteditable])) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    body.in-game #gs-body { -webkit-tap-highlight-color: transparent; }
   </style>
   <script>
     /* bigger word lists: SCOWL (c) Kevin Atkinson, used under its permissive licence (src/WORDS-LICENSE.txt) */

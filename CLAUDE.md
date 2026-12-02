@@ -1598,3 +1598,10 @@ folder that was handed over, so they do not exist here.)
   Trivia Rush with Vietnamese questions marks its table `lang="vi"` and uses Jakarta for all its text (39-trivia.css).
   If Google renames the font files, re-make the list: fetch fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800
   with a browser user agent and rename the family to 'Outfit'.
+
+## 5az. No double-tap zoom on phones (Dec 2 2026, Inna: "clicking twice on the phone, especially to choose cards, zooms in")
+
+* `src/css/97-touch.css`: `:where(html, body, body *) { touch-action: manipulation }` (no double-tap zoom; scrolling and
+  pinch zoom still work; zero weight, so games' own `touch-action: none` on drag areas still wins). In games, taps don't
+  select words or open the copy menu (`user-select: none`, `-webkit-touch-callout: none`, except typing boxes).
+  Checked on an iPhone 13 emulation in Uno, Kaboom Cats, Poker, Bullshit, Thirteen and Where Am I?.

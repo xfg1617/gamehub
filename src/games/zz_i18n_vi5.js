@@ -3,6 +3,9 @@
        VI_MORE5 = exact lines, VI_PAT5 = lines with numbers or names in them.
        ========================================================================= */
     window.VI_MORE5 = {
+      // kicking a player, typed bets (Dec 2026)
+      'Remove from this game': 'Mời ra khỏi ván', 'Remove': 'Mời ra', 'REMOVE PLAYER?': 'MỜI NGƯỜI CHƠI RA?', 'Cancel': 'Hủy', 'REMOVED FROM THE GAME': 'BẠN ĐÃ BỊ MỜI RA', 'Close': 'Đóng',
+      'The host removed you from this game.': 'Chủ phòng đã mời bạn ra khỏi ván này.', 'The host removed you from that game.': 'Chủ phòng đã mời bạn ra khỏi ván đó.',
       // Case Files (Nov 2026)
       'THE CASE': 'VỤ ÁN', 'More cases are coming. Each one takes about 20-30 minutes.': 'Sắp có thêm vụ án. Mỗi vụ mất khoảng 20-30 phút.',
       'A co-op detective case for two. One of you has the crime scene, the other has the records. Work it out together!': 'Vụ án hợp tác cho hai người. Một người giữ hiện trường, người kia giữ hồ sơ. Cùng nhau phá án!',
@@ -91,6 +94,8 @@
       'WOLF WINS': 'THẮNG KHI LÀM SÓI', 'SURVIVED': 'SỐNG SÓT', 'CAUGHT': 'BẮT ĐƯỢC',
     };
     window.VI_PAT5 = [
+      [/^Remove (.+) from this game\? A computer player takes their seat( \(with 2 players, you win the game\))?, and they can't come back to this table\.$/, (m, n, two) => `Mời ${n} ra khỏi ván? Máy sẽ ngồi thay${two ? ' (2 người chơi: bạn thắng ván)' : ''}, và họ không thể quay lại bàn này.`],
+      [/^(.+) was removed from the game\.$/, '$1 đã bị mời ra khỏi ván.'],
       [/^PLAYING (.+)$/, 'ĐANG CHƠI $1'], [/^IN A (.+) ROOM$/, 'TRONG PHÒNG $1'], [/^● Playing (.+)$/, '● Đang chơi $1'], [/^● In a (.+) room$/, '● Trong phòng $1'],
       [/^(\d+) \/ (\d+) right!$/, 'Đúng $1 / $2 câu!'], [/^([\d,]+) points$/, '$1 điểm'], [/^(\d+)\/(\d+) right$/, 'đúng $1/$2'],
       [/^PAIR OF (.+)S$/, 'ĐÔI $1'], [/^THREE (.+)S$/, 'SÁM $1'], [/^FOUR (.+)S$/, 'TỨ QUÝ $1'], [/^STRAIGHT (\S+) → (\S+)$/, 'SẢNH $1 → $2'], [/^(\d) PAIRS IN A ROW$/, '$1 ĐÔI THÔNG'],

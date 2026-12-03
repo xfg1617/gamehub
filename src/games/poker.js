@@ -267,7 +267,7 @@
           <button id="pk-fold" class="btn-game btn-coral py-2 px-5">Fold</button>
           <button id="pk-call" class="btn-game btn-teal py-2 px-5">${toCall === 0 ? 'Check' : (toCall >= me.chips ? 'Call all in ' + toCall : 'Call ' + toCall)}</button>
           ${canRaise ? `<button id="pk-raise" class="btn-game btn-amber py-2 px-5">${G.curBet === 0 ? 'Bet' : 'Raise to'} <span id="pk-rv">${rv}</span></button>` : ''}</div>
-          ${canRaise ? `<div class="flex items-center gap-2 flex-wrap"><input id="pk-sl" type="range" class="range-arcade flex-1" style="min-width:140px" min="${minTo}" max="${maxTo}" step="5" value="${minTo}">
+          ${canRaise ? `<div class="flex items-center gap-2 flex-wrap"><button data-st="-" class="btn-game btn-graphite py-1 px-3 text-sm" aria-label="Less">−</button><input id="pk-amt" class="bet-input" type="text" inputmode="numeric" autocomplete="off" aria-label="Bet amount" value="${minTo}"><button data-st="+" class="btn-game btn-graphite py-1 px-3 text-sm" aria-label="More">+</button>
           <button data-q="min" class="btn-game btn-graphite py-1 px-2 text-xs">Min</button><button data-q="half" class="btn-game btn-graphite py-1 px-2 text-xs">½ pot</button><button data-q="pot" class="btn-game btn-graphite py-1 px-2 text-xs">Pot</button><button data-q="all" class="btn-game btn-graphite py-1 px-2 text-xs">All in</button></div>` : ''}</div>`;
         const tok = G.tok, hand = G.hand, street = G.street;
         let sent = false;
@@ -275,8 +275,15 @@
         document.getElementById('pk-fold').onclick = () => go('fold');
         document.getElementById('pk-call').onclick = () => go('call');
         if (canRaise) {
-          const sl = document.getElementById('pk-sl'), set = (v) => { rv = Math.max(minTo, Math.min(maxTo, Math.round(v / 5) * 5)); if (v >= maxTo) rv = maxTo; sl.value = rv; document.getElementById('pk-rv').textContent = rv; };
-          sl.oninput = () => set(+sl.value);
+          // the amount is typed (Dec 2026, Inna: "make bet amount typable, remove the slide bar"); − / + and the quick buttons still help
+          const box = document.getElementById('pk-amt'), step = Math.max(5, G.minRaise || 5);
+          const clamp = (v) => { v = Math.round((+v || 0) / 5) * 5; return v >= maxTo ? maxTo : Math.max(minTo, Math.min(maxTo, v)); };
+          const set = (v, typing) => { rv = clamp(v); if (!typing) box.value = rv; document.getElementById('pk-rv').textContent = rv; };
+          box.oninput = () => { box.value = box.value.replace(/\D/g, '').slice(0, 7); set(box.value, true); };
+          box.onblur = () => set(box.value);
+          box.onfocus = () => box.select();
+          box.onkeydown = (e) => { if (e.key === 'Enter') { set(box.value); go('raise', rv); } };
+          document.querySelectorAll('[data-st]').forEach((b) => { b.onclick = () => set(rv + (b.dataset.st === '+' ? step : -step)); });
           document.querySelectorAll('[data-q]').forEach((b) => { b.onclick = () => { const q = b.dataset.q; set(q === 'min' ? minTo : q === 'half' ? G.curBet + (pt + toCall) / 2 : q === 'pot' ? G.curBet + pt + toCall : maxTo); }; });
           document.getElementById('pk-raise').onclick = () => go('raise', rv);
         }

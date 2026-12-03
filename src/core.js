@@ -968,10 +968,13 @@
       Object.entries(FUN.badges).forEach(([sid, list]) => {
         const el = document.getElementById(sid); if (!el) return;
         const tag = el.querySelector('.tg-tag, .pl-tag') || el;
-        const html = list.map((b) => `<span class="fx-mini">${b.icon} ${esc(b.label)}</span>`).join('');
+        // only a badge that was just earned pops in; one put back after a redraw appears as it was (Dec 2026, Inna:
+        // "these flash constantly when a move is made"), and the bobbing keeps its rhythm instead of restarting
+        const html = list.map((b) => `<span class="fx-mini${b.shown ? '' : ' fx-new'}">${b.icon} ${esc(b.label)}</span>`).join('');
+        list.forEach((b) => { b.shown = true; });
         let box = tag.querySelector(':scope > .fx-minis');
-        if (!box) { box = document.createElement('span'); box.className = 'fx-minis'; tag.appendChild(box); if (getComputedStyle(tag).position === 'static') tag.style.position = 'relative'; }
-        if (box.innerHTML !== html) box.innerHTML = html;
+        if (!box) { box = document.createElement('span'); box.className = 'fx-minis'; box.style.animationDelay = -(performance.now() % 1600) + 'ms'; tag.appendChild(box); if (getComputedStyle(tag).position === 'static') tag.style.position = 'relative'; }
+        if (box.innerHTML.replace(/ fx-new/g, '') !== html.replace(/ fx-new/g, '')) box.innerHTML = html;
         tag.classList.toggle('fx-fire', list.some((b) => b.fire));
         if (list.some((b) => b.fire) && !tag.querySelector(':scope > .fx-flames')) tag.insertAdjacentHTML('beforeend', `<span class="fx-flames">${FX_FLAME}${FX_FLAME}${FX_FLAME}</span>`);
       });

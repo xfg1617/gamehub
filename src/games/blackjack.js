@@ -46,16 +46,18 @@
           <div class="pix text-sm text-bone/80">PLACE YOUR BET</div>
           <div class="flex items-center justify-center gap-3 flex-wrap">${[5, 25, 100, 500].map((v) => `<button class="chip-btn" data-ch="${v}" aria-label="Bet ${v}">${chipSVG(v, 58)}</button>`).join('')}</div>
           <div class="flex justify-center"><div id="bj-betspot" class="chip-spot ring"></div></div>
-          <div class="pix text-2xl text-amber">BET: <span id="bj-bet">0</span></div>
+          <div class="pix text-2xl text-amber flex items-center justify-center gap-2">BET: <input id="bj-bet" class="bet-input" type="text" inputmode="numeric" autocomplete="off" aria-label="Bet amount" value="0"></div>
           <div class="flex justify-center gap-3 flex-wrap"><button id="bj-clear" class="btn-game btn-graphite py-2 px-4 text-sm">Clear</button><button id="bj-max" class="btn-game btn-graphite py-2 px-4 text-sm">All in</button>${G.lastBet ? '<button id="bj-again" class="btn-game btn-graphite py-2 px-4 text-sm">Same bet</button>' : ''}<button id="bj-deal" class="btn-game btn-amber py-2 px-8 text-base">Deal</button></div></div>`);
         // the chips sitting in the betting circle (they only show once the flying chip lands)
         let shown = 0;
         const paintSpot = () => { const s = document.getElementById('bj-betspot'); if (s) s.innerHTML = stackSVG(shown, { scale: 1.5 }); };
-        const upd = () => { document.getElementById('bj-bet').textContent = G.bet; shown = G.bet; paintSpot(); };
+        const upd = () => { document.getElementById('bj-bet').value = G.bet; shown = G.bet; paintSpot(); };
+        // the bet can also be typed (Dec 2026, Inna)
+        { const box = document.getElementById('bj-bet'); box.onfocus = () => box.select(); box.oninput = () => { box.value = box.value.replace(/\D/g, '').slice(0, 7); G.bet = Math.min(chips(), +box.value || 0); shown = G.bet; paintSpot(); }; box.onblur = () => { box.value = G.bet; }; box.onkeydown = (e) => { if (e.key === 'Enter') { box.blur(); document.getElementById('bj-deal').click(); } }; }
         G.body.querySelectorAll('[data-ch]').forEach((b) => { b.onclick = () => {
           const v = +b.dataset.ch;
           if (G.bet + v > chips()) return showToast('Not enough chips', 'error');
-          G.bet += v; SFX.play('chip'); document.getElementById('bj-bet').textContent = G.bet;
+          G.bet += v; SFX.play('chip'); document.getElementById('bj-bet').value = G.bet;
           const target = G.bet;
           gFly(b, '#bj-betspot', chipSVG(v, 40), { ms: 420 }).then(() => { if (G && G.phase === 'bet' && G.bet >= target) { shown = Math.max(shown, target); paintSpot(); SFX.play('click'); } });
         }; });
@@ -292,10 +294,11 @@
         const ctl = document.getElementById('bjo-ctl'), me = O.seats[O.me];
         if (O.phase === 'bet' && S.mine(O.me) && !me.ready && me.chips >= 5) {
           const amt = O.myBet === undefined ? Math.min(me.chips, me.last || 25) : O.myBet;
-          ctl.innerHTML = `${[5, 25, 100, 500].map((v) => `<button class="chip-btn" data-ch="${v}" aria-label="Add ${v}">${chipSVG(v, 44)}</button>`).join('')}<span class="pix text-xl text-amber">BET ${amt}</span><button id="bjo-clr" class="btn-game btn-graphite py-1.5 px-3 text-sm">Clear</button><button id="bjo-bet" class="btn-game btn-amber py-2 px-6">Bet ${amt}</button>`;
+          ctl.innerHTML = `${[5, 25, 100, 500].map((v) => `<button class="chip-btn" data-ch="${v}" aria-label="Add ${v}">${chipSVG(v, 44)}</button>`).join('')}<span class="pix text-xl text-amber flex items-center gap-2">BET <input id="bjo-amt" class="bet-input" type="text" inputmode="numeric" autocomplete="off" aria-label="Bet amount" value="${amt}"></span><button id="bjo-clr" class="btn-game btn-graphite py-1.5 px-3 text-sm">Clear</button><button id="bjo-bet" class="btn-game btn-amber py-2 px-6">Bet ${amt}</button>`;
           O.myBet = amt;
           ctl.querySelectorAll('[data-ch]').forEach((b) => { b.onclick = () => { O.myBet = Math.min(me.chips, (O.myBet || 0) + +b.dataset.ch); SFX.play('chip'); oPaint(); }; });
           document.getElementById('bjo-clr').onclick = () => { O.myBet = 0; oPaint(); };
+          { const box = document.getElementById('bjo-amt'), btn = document.getElementById('bjo-bet'); box.onfocus = () => box.select(); box.oninput = () => { box.value = box.value.replace(/\D/g, '').slice(0, 7); O.myBet = Math.min(me.chips, +box.value || 0); btn.textContent = 'Bet ' + O.myBet; }; box.onblur = () => { box.value = O.myBet; }; box.onkeydown = (e) => { if (e.key === 'Enter') btn.click(); }; }
           document.getElementById('bjo-bet').onclick = () => { if (O.myBet < 5) return showToast('Bet at least 5 chips', 'error'); S.act({ t: 'bet', key: 'bet' + O.hand, amt: O.myBet }); me.ready = true; O.myBet = undefined; oPaint(); };
         } else if (O.phase === 'play' && O.cur === O.me && S.mine(O.me)) {
           const canDbl = me.cards.length === 2 && me.chips >= me.bet;

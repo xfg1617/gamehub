@@ -5,6 +5,15 @@
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-03',
+        en: ['Type your bet, and hosts can remove players',
+          'Poker and Blackjack: type how much you want to bet (the slider is gone). The − / + buttons and Min, ½ pot, Pot and All in still work, and Enter places the bet.',
+          'The host of an online game can remove a player during the game: tap their name tag, or open CHAT → Friends → At this table, and press Remove. A computer player takes their seat.',
+          'Badges like BLUFF KING no longer blink every time someone makes a move.'],
+        vi: ['Gõ số tiền cược, chủ phòng có thể mời người chơi ra',
+          'Poker và Blackjack: gõ số tiền bạn muốn cược (thanh kéo đã bỏ). Nút − / + cùng Min, ½ pot, Pot và All in vẫn dùng được, Enter để đặt cược.',
+          'Chủ phòng của ván online có thể mời một người chơi ra giữa ván: chạm vào bảng tên của họ, hoặc mở CHAT → Bạn bè → Tại bàn này, rồi bấm Mời ra. Máy sẽ ngồi thay.',
+          'Các huy hiệu như BLUFF KING không còn nhấp nháy mỗi khi có người đi.'] },
       { date: '2026-12-02', id: '2026-12-02c',
         en: ['Case Files: feels like the real job',
           'New look for every room: wallpaper, wood panelling, lamp light and shadows. Things lift a little when you point at them.',

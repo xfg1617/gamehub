@@ -34,12 +34,14 @@
         const mateRow = (x) => { const st = has(all.friends, x.uid) ? 'f' : has(all.incoming, x.uid) ? 'in' : has(all.outgoing, x.uid) ? 'out' : '';
           return `<div class="cf-row cf-mate"><span class="text-lg">${esc(x.avatar || '🙂')}</span><button class="flex-1 text-left truncate font-bold text-bone" data-card="${esc(x.uid)}">${esc(x.name)}</button>${
             st === 'f' ? '<span class="pix text-xs text-emerald">FRIENDS ✓</span>' : st === 'out' ? '<span class="pix text-xs text-muted">REQUEST SENT</span>'
-            : `<button class="btn-game ${st === 'in' ? 'btn-emerald' : 'btn-amber'} py-1 px-3 text-xs" data-add="${esc(x.uid)}">${st === 'in' ? 'Accept' : '+ Add friend'}</button>`}</div>`; };
+            : `<button class="btn-game ${st === 'in' ? 'btn-emerald' : 'btn-amber'} py-1 px-3 text-xs" data-add="${esc(x.uid)}">${st === 'in' ? 'Accept' : '+ Add friend'}</button>`}${
+            window.npCanKick && npCanKick(x.uid) ? `<button class="btn-game btn-coral py-1 px-2 text-xs" data-kick="${esc(x.uid)}" title="Remove from this game">Remove</button>` : ''}</div>`; };
         const tableHTML = mates.length ? `<div class="pix text-xs text-muted px-3 pt-3 pb-1">AT THIS TABLE</div>${mates.map(mateRow).join('')}<div class="pix text-xs text-muted px-3 pt-3 pb-1">YOUR FRIENDS</div>` : '';
         host.innerHTML = tableHTML + `<div class="cf-list">${list.length ? list.map((f) => `<button class="cf-row" data-id="${esc(f.id)}"><span class="fr-dot ${NET.isOnline && NET.isOnline(f.id) ? 'on' : ''}"></span><span class="text-lg">${esc(f.avatar || '🙂')}</span><b>${esc(f.name || 'Player')}${typeof friendStatus === 'function' && friendStatus(f.id) && friendStatus(f.id) !== 'ONLINE' ? `<small class="cf-st">${esc(friendStatus(f.id))}</small>` : ''}</b><span class="cf-go">Chat ▶</span></button>`).join('')
           : '<div class="p-5 text-sm text-muted text-center">No friends yet. Add people from the Friends page or by tapping their name in a chat.</div>'}</div>`;
         host.querySelectorAll('[data-id]').forEach((r) => { r.onclick = () => openDm(list.find((f) => f.id === r.dataset.id)); });
         host.querySelectorAll('[data-card]').forEach((r) => { r.onclick = () => window.openPlayerCard && openPlayerCard(r.dataset.card); });
+        host.querySelectorAll('[data-kick]').forEach((b) => { b.onclick = () => window.npKick(b.dataset.kick).then((ok) => { if (ok) b.remove(); }); });
         host.querySelectorAll('[data-add]').forEach((b) => { b.onclick = async () => {
           b.disabled = true; const x = mates.find((m) => m.uid === b.dataset.add), was = has(all.incoming, b.dataset.add);
           try { await NET.addFriend(b.dataset.add); SFX.play('pop'); showToast(was ? `You and ${x.name} are now friends!` : `Friend request sent to ${x.name}.`, 'success'); } catch (e) { showToast(e.message || 'Could not send', 'error'); }

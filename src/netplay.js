@@ -383,8 +383,9 @@
       // show as connected while doing nothing, which froze the whole table (Nov 2026, Inna: "game just freezes and the
       // timer still runs"). Silence from the host now counts as being away (see the watch below).
       let hbAt = Date.now();
-      const hb = gInterval(() => { if (S.isHost && !S.over && !S._left) ch.send('hb', { n: log.length, gone: S.seats.map((x, i) => (x.left ? i : -1)).filter((i) => i >= 0) }); }, 2000);
+      const hb = gInterval(() => { if (S.isHost && !S.over && !S._left) ch.send('hb', { n: log.length, gone: S.seats.map((x, i) => (x.left ? i : -1)).filter((i) => i >= 0), kicked: Object.keys(S._kicked) }); }, 2000);
       ch.on('hb', (d, from) => { const i = S.seats.findIndex((x) => x && x.uid === from); if (i < 0 || i === S.me) return;
+        if (d && d.kicked && d.kicked.includes(me) && !S._left) return kickedOut();
         if (d && d.gone && d.gone.includes(S.me) && !S._left && !S.over && !NP.catchup) return backIn();   // the table gave my seat away while my screen was asleep
         if (i === host) hbAt = Date.now(); else if (S.isHost && i >= 0 && i !== S.me && i === pickHost()) demote(i); });   // only to the rightful host (the first player still seated)
       // a screen that was asleep while hosting wakes up to find someone else running the table: it hands over
@@ -396,6 +397,21 @@
         try { ch.close(); } catch (e) {} gClearInt(hb); gClearInt(watch); gClearInt(resend);
         setTimeout(() => npRejoin(sv), 400);
       }
+      // the host can remove a player during the game (Dec 2026, Inna: "make it so host can kick other players while playing"):
+      // the seat goes to a computer player like when someone leaves, and that player can't rejoin this table
+      S._kicked = {};
+      S.canKick = (i) => !!(S.isHost && !S.over && !S._left && i !== S.me && S.seats[i] && !S.seats[i].bot && S.seats[i].uid);
+      S.kick = (i) => { if (!S.canKick(i)) return false; const uid = S.seats[i].uid; S._kicked[uid] = 1; seq({ t: '_left', s: i, kick: 1, uid }); ch.send('kicked', { to: uid }); return true; };
+      function kickedOut() {
+        if (S._left) return; S._left = true; S.over = true;
+        try { localStorage.removeItem('ps_np_cur:' + me); } catch (e) {}
+        gClearInt(hb); gClearInt(watch); gClearInt(resend); setTimeout(() => { try { ch.close(); } catch (e) {} }, 300);
+        if (NP.S === S) NP.S = null;
+        GT.over = true; GT.started = false;
+        if (typeof navigateTo === 'function') navigateTo('play');
+        if (typeof askConfirm === 'function') askConfirm({ title: 'REMOVED FROM THE GAME', sub: 'The host removed you from this game.', yes: 'OK', no: 'Close' }); else showToast('The host removed you from this game.', 'error');
+      }
+      ch.on('kicked', (d) => { if (d && d.to === me) kickedOut(); });
       function demote(i) { if (!S.isHost) return; S.isHost = false; host = i; hbAt = Date.now(); next = log.length; showToast('Another player took over hosting while you were away.', 'info'); }
       ch.on('act', (a, from) => { if (S.isHost && from && from !== me && a && a._n >= log.length) { const i = S.seats.findIndex((x) => x && x.uid === from); if (i >= 0) demote(i); } if (!S.isHost) { hbAt = Date.now(); take(a); } });
       S._load = (list) => { (list || []).forEach((a) => { if (a && a._n !== undefined) take(a); }); };
@@ -435,7 +451,9 @@
       const origPush = S._push;
       S._push = (a) => {
         // my own seat was handed to a computer while my screen was asleep or offline, but I'm here now: ask for it back
-        if ((a.t === '_gone' || a.t === '_left') && a.s === S.me && !S._left && !S.over && !NP.catchup) {
+        if (a.kick && a.uid) S._kicked[a.uid] = 1;
+        if (a.kick && a.s === S.me && !NP.catchup) { origPush(a); return kickedOut(); }
+        if ((a.t === '_gone' || a.t === '_left') && !a.kick && a.s === S.me && !S._left && !S.over && !NP.catchup) {
           gTimeout(backIn, 300);
         }
         origPush(a); const h = pickHost(); if (h !== host) { host = h; const was = S.isHost; S.isHost = h === S.me; if (S.isHost && !was) { next = log.length; showToast('You are now hosting this table.', 'info'); S._kick(); } } if (S.script) S._maybeBot(); };
@@ -466,6 +484,7 @@
       // at the table sends the moves so far (in parts); the host gives the seat back if a computer had taken it.
       ch.on('rejoin', (d, from) => {
         const i = S.seats.findIndex((x) => x && x.uid === from); if (i < 0 || i === S.me) return;
+        if (S._kicked[from]) return ch.send('rejoin-ok', { to: from, over: true, kicked: true });
         if (S.over) return ch.send('rejoin-ok', { to: from, over: true });
         if (S.isHost && S.seats[i].bot && S.seats[i].left) seq({ t: '_back', s: i });
         delete missing[i];
@@ -694,7 +713,7 @@
         const fin = (v) => { if (done) return; done = true; clearInterval(iv); clearTimeout(to); res(v); };
         ch.on('rejoin-ok', (d, who) => {
           if (!d || d.to !== NET.me.id) return;
-          if (d.over) return fin({ over: true });
+          if (d.over) return fin({ over: true, kicked: !!d.kicked });
           if (from && who !== from) return; from = who;
           parts[d.part] = d.list || [];
           if (parts.filter(Boolean).length === d.total) fin({ log: [].concat(...parts) });
@@ -704,7 +723,7 @@
       });
       if (!got || got.over || activeGame !== sv.game) {
         try { localStorage.removeItem('ps_np_cur:' + (NET.me && NET.me.id)); } catch (e) {}
-        ch.close(); showToast(got && got.over ? 'That game has already finished.' : 'Could not find that table any more. The game may have ended.', 'error');
+        ch.close(); showToast(got && got.kicked ? 'The host removed you from that game.' : got && got.over ? 'That game has already finished.' : 'Could not find that table any more. The game may have ended.', 'error');
         if (activeGame === sv.game) navigateTo('play', true);
         return;
       }
@@ -737,3 +756,11 @@
       el.querySelector('[data-rj="yes"]').onclick = () => { el.remove(); npRejoin(sv); };
       el.querySelector('[data-rj="no"]').onclick = () => { el.remove(); try { localStorage.removeItem('ps_np_cur:' + (NET.me && NET.me.id)); } catch (e) {} };
     }, 600));
+
+    /* kicking from outside the session (player cards, the chat's "at this table" list) */
+    window.npSeatOf = (uid) => { const S = NP.S; return S && S.online ? S.seats.findIndex((x) => x && x.uid === uid) : -1; };
+    window.npCanKick = (uid) => { const S = NP.S, i = window.npSeatOf(uid); return !!(S && S.kick && i >= 0 && S.canKick(i)); };
+    window.npKick = (uid) => { const S = NP.S, i = window.npSeatOf(uid); if (!S || !S.kick || i < 0) return Promise.resolve(false);
+      return askConfirm({ title: 'REMOVE PLAYER?', sub: `Remove ${S.name(i)} from this game? A computer player takes their seat${S.n === 2 ? ' (with 2 players, you win the game)' : ''}, and they can't come back to this table.`, yes: 'Remove', no: 'Cancel' })
+        .then((ok) => { if (!ok || NP.S !== S) return false; const done = S.kick(i); if (done) showToast(`${S.name(i)} was removed from the game.`, 'info'); return done; }); };
+

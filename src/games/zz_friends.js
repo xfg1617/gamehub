@@ -228,6 +228,9 @@
       const on = NET.isOnline(id);
       const btn = { me: '', friends: `<button class="btn-game btn-teal w-full py-2.5 text-sm" data-act="chat">Chat</button>`, sent: '<button class="btn-game btn-graphite w-full py-2.5 text-sm" disabled>Friend request sent</button>',
         asked: `<button class="btn-game btn-emerald w-full py-2.5 text-sm" data-act="add">Accept friend request</button>`, none: `<button class="btn-game btn-amber w-full py-2.5 text-sm" data-act="add">＋ Add friend</button>` }[c.friend] || '';
+      // the table's host can remove this player from the game in progress (Dec 2026, Inna)
+      const kickBtn = window.npCanKick && npCanKick(id) ? `<button class="btn-game btn-coral w-full py-2.5 text-sm" data-act="kick">Remove from this game</button>` : '';
+      const onKick = (b) => { b.onclick = () => { el.classList.add('hidden'); window.npKick(id); }; };
       const guestBtn = `<button class="btn-game btn-amber w-full py-2.5 text-sm" onclick="openAuthModal('signup')">🔒 Sign up to add friends</button>`;
       // a guest (no account yet): a simple card that says so, instead of an empty profile (Inna, Nov 2026)
       const isGuest = !!(st && st.guest) && c.friend !== 'me' && c.friend !== 'friends';
@@ -237,8 +240,9 @@
             <div><div class="text-2xl font-extrabold text-bone">${esc(c.name)} <span class="pc-guest">GUEST</span></div><div class="text-sm text-muted mt-1">${on ? '<span class="text-emerald">● Online</span> · ' : ''}Playing without an account</div></div>
             ${psTiles(st)}${psHere(st)}
             <div class="pc-note"><span>🔒</span><span>Guests don't have a profile yet, so they can't be added as friends. Once ${esc(c.name)} signs up, you'll be able to add them.</span></div>
-            <button class="btn-game btn-graphite w-full py-2.5 text-sm" data-act="x">Close</button></div></div>`;
+            ${kickBtn}<button class="btn-game btn-graphite w-full py-2.5 text-sm" data-act="x">Close</button></div></div>`;
         el.querySelectorAll('[data-act="x"]').forEach((b) => { b.onclick = () => el.classList.add('hidden'); });
+        el.querySelectorAll('[data-act="kick"]').forEach(onKick);
         return;
       }
       const btnShown = NET.isGuest && NET.isGuest() && c.friend !== 'me' ? guestBtn : btn;
@@ -249,11 +253,13 @@
           ${psTiles(st)}${psHere(st)}
           ${btnShown}
           <button class="btn-game btn-graphite w-full py-2.5 text-sm" data-act="full">View full profile ▶</button>
+          ${kickBtn}
           ${c.friend === 'friends' ? '<button class="pix text-xs text-muted hover:text-coral" data-act="rm">Remove friend</button>' : ''}
         </div></div>`;
       el.querySelectorAll('[data-act]').forEach((b) => { b.onclick = async () => {
         const a = b.dataset.act;
         if (a === 'x') return el.classList.add('hidden');
+        if (a === 'kick') { el.classList.add('hidden'); return window.npKick(id); }
         if (a === 'chat') { el.classList.add('hidden'); if (document.body.classList.contains('in-game') && window.chatFriends) return chatFriends.openWith(id, c); return openFriendChat(id); }
         if (a === 'full') { el.classList.add('hidden'); return openPlayerProfile(c, st); }
         if (a === 'add') { b.disabled = true; try { await NET.addFriend(id); SFX.play('pop'); showToast(c.friend === 'asked' ? 'You are now friends!' : `Friend request sent to ${c.name}.`, 'success'); } catch (e) { showToast(e.message || 'Could not send the request.', 'error'); } frLoad(); return openPlayerCard(id); }

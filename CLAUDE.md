@@ -1605,3 +1605,22 @@ folder that was handed over, so they do not exist here.)
   pinch zoom still work; zero weight, so games' own `touch-action: none` on drag areas still wins). In games, taps don't
   select words or open the copy menu (`user-select: none`, `-webkit-touch-callout: none`, except typing boxes).
   Checked on an iPhone 13 emulation in Uno, Kaboom Cats, Poker, Bullshit, Thirteen and Where Am I?.
+
+## 5ba. Dec 3 2026 (Inna): badges stop blinking, typed bets, host can remove players
+
+* **Fun-moment badges blinked on every move** (Inna's screenshot: ALL-IN HERO / BLUFF KING): the table is redrawn after each
+  move and `funPaint()` puts the badges back, which replayed their pop-in. Now only a badge just earned has `.fx-new` (the
+  pop-in); badges put back are drawn still, and the bobbing box starts at the current point of its rhythm
+  (`animationDelay = -(now % 1600)`). Site-wide check (every game played by computers ~16 s while listening for
+  `animationstart` on finite animations): no other part replays; Caro / Tic-Tac-Toe animate only the new piece.
+* **Typed bets** (Inna: "make bet amount typable, remove the slide bar"): Poker's raise slider is gone; `#pk-amt`
+  (`.bet-input`, 40-shared-cards.css) takes digits, − / + step by the minimum raise, Min / ½ pot / Pot / All in fill it,
+  Enter raises; the amount snaps to 5s between the minimum and all in. Blackjack: `#bj-bet` (solo) and `#bjo-amt` (online
+  table) are typing boxes next to the chips; Enter deals / bets. 20 px text so iPhones don't zoom on focus.
+* **Host removes a player during the game** (Inna: "host can kick other players while playing"): netplay `S.kick(i)` /
+  `S.canKick(i)` (host only, online, a human seat that isn't you) sends `{t: '_left', s, kick: 1, uid}`: the seat becomes a
+  computer player exactly like leaving (2-player games: the host wins). Every screen keeps `S._kicked` (also sent in the
+  host's `hb`); the removed screen runs `kickedOut()` (back home, a pop-up "The host removed you from this game.", the saved
+  table forgotten), never `backIn`; a rejoin from a removed player is answered `kicked` ("The host removed you from that
+  game."). Buttons: "Remove from this game" on the player card (tap a name tag) and "Remove" in CHAT → 👥 Friends → AT THIS
+  TABLE (`npCanKick(uid)`, `npKick(uid)` asks first). Vietnamese in zz_i18n_vi5.js. `test/t_np_kick.py` (3 players, Uno).

@@ -1835,7 +1835,8 @@
     @media (max-width: 640px) { .fx-minis, .pl-tag > .fx-minis { left: 50%; right: auto; top: calc(100% + 3px); flex-direction: row; transform: translateX(-50%) rotate(-4deg); animation: fxBob3 1.6s ease-in-out infinite; } }
     @keyframes fxBob3 { 0%, 100% { transform: translateX(-50%) rotate(-4deg); } 50% { transform: translateX(-50%) translateY(3px) rotate(-2deg); } }
     @keyframes fxBob2 { 0%, 100% { transform: rotate(-5deg); } 50% { transform: translateY(-4px) rotate(-3deg); } }
-    .fx-mini { font-family: 'Arcade Pixel', monospace; font-size: 17px; background: #F5B041; color: #231505; padding: 2px 9px 3px; border: 3px solid #050E18; box-shadow: 0 4px 0 #050E18; line-height: 18px; animation: fxIn .5s cubic-bezier(.2, 1.6, .4, 1); }
+    .fx-mini { font-family: 'Arcade Pixel', monospace; font-size: 17px; background: #F5B041; color: #231505; padding: 2px 9px 3px; border: 3px solid #050E18; box-shadow: 0 4px 0 #050E18; line-height: 18px; }
+    .fx-mini.fx-new { animation: fxIn .5s cubic-bezier(.2, 1.6, .4, 1); }
     .fx-mini:nth-child(2) { background: #FB7185; color: #2A0710; }
     @keyframes fxIn { from { transform: scale(2.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
     @media (max-width: 640px) { .fx-mini { font-size: 13px; padding: 1px 6px 2px; line-height: 15px; } }
@@ -3474,6 +3475,11 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
     .pcard.pc-real.sm .pc-mid svg { width: 50% !important; }
     body.in-game[data-game] #gs-body .pcard.pc-real .pc-mid svg, #gs-body .pcard.pc-real .pc-mid svg { width: 46% !important; height: auto !important; }
     body.in-game[data-game] #gs-body .pcard.pc-real.sm .pc-mid svg { width: 50% !important; }
+
+    /* typed bet amounts (Poker, Blackjack; Dec 2026, Inna: "make bet amount typable, remove the slide bar") */
+    .bet-input { width: 110px; height: 40px; padding: 0 8px; text-align: center; font: 800 20px 'Outfit', system-ui, sans-serif; color: #F5B041; background: #0A1624;
+      border: 3px solid #050E18; box-shadow: inset 0 3px 0 rgba(0,0,0,.35), 0 3px 0 #050E18; border-radius: 0; outline: none; -webkit-user-select: text; user-select: text; }
+    .bet-input:focus { border-color: #F5B041; }
     /* ===== Fluid card sizes (Inna, Nov 2026: "different sizes on different screens, fit perfectly") =====
        Each card game works out ONE card width (--cw) from the screen's height and width; every card on the table, its
        corner number, suit, pips and court picture scale from it. This file comes after the older fixed sizes and wins. */
@@ -8112,10 +8118,13 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
       Object.entries(FUN.badges).forEach(([sid, list]) => {
         const el = document.getElementById(sid); if (!el) return;
         const tag = el.querySelector('.tg-tag, .pl-tag') || el;
-        const html = list.map((b) => `<span class="fx-mini">${b.icon} ${esc(b.label)}</span>`).join('');
+        // only a badge that was just earned pops in; one put back after a redraw appears as it was (Dec 2026, Inna:
+        // "these flash constantly when a move is made"), and the bobbing keeps its rhythm instead of restarting
+        const html = list.map((b) => `<span class="fx-mini${b.shown ? '' : ' fx-new'}">${b.icon} ${esc(b.label)}</span>`).join('');
+        list.forEach((b) => { b.shown = true; });
         let box = tag.querySelector(':scope > .fx-minis');
-        if (!box) { box = document.createElement('span'); box.className = 'fx-minis'; tag.appendChild(box); if (getComputedStyle(tag).position === 'static') tag.style.position = 'relative'; }
-        if (box.innerHTML !== html) box.innerHTML = html;
+        if (!box) { box = document.createElement('span'); box.className = 'fx-minis'; box.style.animationDelay = -(performance.now() % 1600) + 'ms'; tag.appendChild(box); if (getComputedStyle(tag).position === 'static') tag.style.position = 'relative'; }
+        if (box.innerHTML.replace(/ fx-new/g, '') !== html.replace(/ fx-new/g, '')) box.innerHTML = html;
         tag.classList.toggle('fx-fire', list.some((b) => b.fire));
         if (list.some((b) => b.fire) && !tag.querySelector(':scope > .fx-flames')) tag.insertAdjacentHTML('beforeend', `<span class="fx-flames">${FX_FLAME}${FX_FLAME}${FX_FLAME}</span>`);
       });
@@ -9456,8 +9465,9 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
       // show as connected while doing nothing, which froze the whole table (Nov 2026, Inna: "game just freezes and the
       // timer still runs"). Silence from the host now counts as being away (see the watch below).
       let hbAt = Date.now();
-      const hb = gInterval(() => { if (S.isHost && !S.over && !S._left) ch.send('hb', { n: log.length, gone: S.seats.map((x, i) => (x.left ? i : -1)).filter((i) => i >= 0) }); }, 2000);
+      const hb = gInterval(() => { if (S.isHost && !S.over && !S._left) ch.send('hb', { n: log.length, gone: S.seats.map((x, i) => (x.left ? i : -1)).filter((i) => i >= 0), kicked: Object.keys(S._kicked) }); }, 2000);
       ch.on('hb', (d, from) => { const i = S.seats.findIndex((x) => x && x.uid === from); if (i < 0 || i === S.me) return;
+        if (d && d.kicked && d.kicked.includes(me) && !S._left) return kickedOut();
         if (d && d.gone && d.gone.includes(S.me) && !S._left && !S.over && !NP.catchup) return backIn();   // the table gave my seat away while my screen was asleep
         if (i === host) hbAt = Date.now(); else if (S.isHost && i >= 0 && i !== S.me && i === pickHost()) demote(i); });   // only to the rightful host (the first player still seated)
       // a screen that was asleep while hosting wakes up to find someone else running the table: it hands over
@@ -9469,6 +9479,21 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
         try { ch.close(); } catch (e) {} gClearInt(hb); gClearInt(watch); gClearInt(resend);
         setTimeout(() => npRejoin(sv), 400);
       }
+      // the host can remove a player during the game (Dec 2026, Inna: "make it so host can kick other players while playing"):
+      // the seat goes to a computer player like when someone leaves, and that player can't rejoin this table
+      S._kicked = {};
+      S.canKick = (i) => !!(S.isHost && !S.over && !S._left && i !== S.me && S.seats[i] && !S.seats[i].bot && S.seats[i].uid);
+      S.kick = (i) => { if (!S.canKick(i)) return false; const uid = S.seats[i].uid; S._kicked[uid] = 1; seq({ t: '_left', s: i, kick: 1, uid }); ch.send('kicked', { to: uid }); return true; };
+      function kickedOut() {
+        if (S._left) return; S._left = true; S.over = true;
+        try { localStorage.removeItem('ps_np_cur:' + me); } catch (e) {}
+        gClearInt(hb); gClearInt(watch); gClearInt(resend); setTimeout(() => { try { ch.close(); } catch (e) {} }, 300);
+        if (NP.S === S) NP.S = null;
+        GT.over = true; GT.started = false;
+        if (typeof navigateTo === 'function') navigateTo('play');
+        if (typeof askConfirm === 'function') askConfirm({ title: 'REMOVED FROM THE GAME', sub: 'The host removed you from this game.', yes: 'OK', no: 'Close' }); else showToast('The host removed you from this game.', 'error');
+      }
+      ch.on('kicked', (d) => { if (d && d.to === me) kickedOut(); });
       function demote(i) { if (!S.isHost) return; S.isHost = false; host = i; hbAt = Date.now(); next = log.length; showToast('Another player took over hosting while you were away.', 'info'); }
       ch.on('act', (a, from) => { if (S.isHost && from && from !== me && a && a._n >= log.length) { const i = S.seats.findIndex((x) => x && x.uid === from); if (i >= 0) demote(i); } if (!S.isHost) { hbAt = Date.now(); take(a); } });
       S._load = (list) => { (list || []).forEach((a) => { if (a && a._n !== undefined) take(a); }); };
@@ -9508,7 +9533,9 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
       const origPush = S._push;
       S._push = (a) => {
         // my own seat was handed to a computer while my screen was asleep or offline, but I'm here now: ask for it back
-        if ((a.t === '_gone' || a.t === '_left') && a.s === S.me && !S._left && !S.over && !NP.catchup) {
+        if (a.kick && a.uid) S._kicked[a.uid] = 1;
+        if (a.kick && a.s === S.me && !NP.catchup) { origPush(a); return kickedOut(); }
+        if ((a.t === '_gone' || a.t === '_left') && !a.kick && a.s === S.me && !S._left && !S.over && !NP.catchup) {
           gTimeout(backIn, 300);
         }
         origPush(a); const h = pickHost(); if (h !== host) { host = h; const was = S.isHost; S.isHost = h === S.me; if (S.isHost && !was) { next = log.length; showToast('You are now hosting this table.', 'info'); S._kick(); } } if (S.script) S._maybeBot(); };
@@ -9539,6 +9566,7 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
       // at the table sends the moves so far (in parts); the host gives the seat back if a computer had taken it.
       ch.on('rejoin', (d, from) => {
         const i = S.seats.findIndex((x) => x && x.uid === from); if (i < 0 || i === S.me) return;
+        if (S._kicked[from]) return ch.send('rejoin-ok', { to: from, over: true, kicked: true });
         if (S.over) return ch.send('rejoin-ok', { to: from, over: true });
         if (S.isHost && S.seats[i].bot && S.seats[i].left) seq({ t: '_back', s: i });
         delete missing[i];
@@ -9767,7 +9795,7 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
         const fin = (v) => { if (done) return; done = true; clearInterval(iv); clearTimeout(to); res(v); };
         ch.on('rejoin-ok', (d, who) => {
           if (!d || d.to !== NET.me.id) return;
-          if (d.over) return fin({ over: true });
+          if (d.over) return fin({ over: true, kicked: !!d.kicked });
           if (from && who !== from) return; from = who;
           parts[d.part] = d.list || [];
           if (parts.filter(Boolean).length === d.total) fin({ log: [].concat(...parts) });
@@ -9777,7 +9805,7 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
       });
       if (!got || got.over || activeGame !== sv.game) {
         try { localStorage.removeItem('ps_np_cur:' + (NET.me && NET.me.id)); } catch (e) {}
-        ch.close(); showToast(got && got.over ? 'That game has already finished.' : 'Could not find that table any more. The game may have ended.', 'error');
+        ch.close(); showToast(got && got.kicked ? 'The host removed you from that game.' : got && got.over ? 'That game has already finished.' : 'Could not find that table any more. The game may have ended.', 'error');
         if (activeGame === sv.game) navigateTo('play', true);
         return;
       }
@@ -9810,6 +9838,14 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
       el.querySelector('[data-rj="yes"]').onclick = () => { el.remove(); npRejoin(sv); };
       el.querySelector('[data-rj="no"]').onclick = () => { el.remove(); try { localStorage.removeItem('ps_np_cur:' + (NET.me && NET.me.id)); } catch (e) {} };
     }, 600));
+
+    /* kicking from outside the session (player cards, the chat's "at this table" list) */
+    window.npSeatOf = (uid) => { const S = NP.S; return S && S.online ? S.seats.findIndex((x) => x && x.uid === uid) : -1; };
+    window.npCanKick = (uid) => { const S = NP.S, i = window.npSeatOf(uid); return !!(S && S.kick && i >= 0 && S.canKick(i)); };
+    window.npKick = (uid) => { const S = NP.S, i = window.npSeatOf(uid); if (!S || !S.kick || i < 0) return Promise.resolve(false);
+      return askConfirm({ title: 'REMOVE PLAYER?', sub: `Remove ${S.name(i)} from this game? A computer player takes their seat${S.n === 2 ? ' (with 2 players, you win the game)' : ''}, and they can't come back to this table.`, yes: 'Remove', no: 'Cancel' })
+        .then((ok) => { if (!ok || NP.S !== S) return false; const done = S.kick(i); if (done) showToast(`${S.name(i)} was removed from the game.`, 'info'); return done; }); };
+
     /* ---------- pixel icons for the new games ---------- */
     (function addIcons() {
       const K = '#050E18';
@@ -9947,16 +9983,18 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
           <div class="pix text-sm text-bone/80">PLACE YOUR BET</div>
           <div class="flex items-center justify-center gap-3 flex-wrap">${[5, 25, 100, 500].map((v) => `<button class="chip-btn" data-ch="${v}" aria-label="Bet ${v}">${chipSVG(v, 58)}</button>`).join('')}</div>
           <div class="flex justify-center"><div id="bj-betspot" class="chip-spot ring"></div></div>
-          <div class="pix text-2xl text-amber">BET: <span id="bj-bet">0</span></div>
+          <div class="pix text-2xl text-amber flex items-center justify-center gap-2">BET: <input id="bj-bet" class="bet-input" type="text" inputmode="numeric" autocomplete="off" aria-label="Bet amount" value="0"></div>
           <div class="flex justify-center gap-3 flex-wrap"><button id="bj-clear" class="btn-game btn-graphite py-2 px-4 text-sm">Clear</button><button id="bj-max" class="btn-game btn-graphite py-2 px-4 text-sm">All in</button>${G.lastBet ? '<button id="bj-again" class="btn-game btn-graphite py-2 px-4 text-sm">Same bet</button>' : ''}<button id="bj-deal" class="btn-game btn-amber py-2 px-8 text-base">Deal</button></div></div>`);
         // the chips sitting in the betting circle (they only show once the flying chip lands)
         let shown = 0;
         const paintSpot = () => { const s = document.getElementById('bj-betspot'); if (s) s.innerHTML = stackSVG(shown, { scale: 1.5 }); };
-        const upd = () => { document.getElementById('bj-bet').textContent = G.bet; shown = G.bet; paintSpot(); };
+        const upd = () => { document.getElementById('bj-bet').value = G.bet; shown = G.bet; paintSpot(); };
+        // the bet can also be typed (Dec 2026, Inna)
+        { const box = document.getElementById('bj-bet'); box.onfocus = () => box.select(); box.oninput = () => { box.value = box.value.replace(/\D/g, '').slice(0, 7); G.bet = Math.min(chips(), +box.value || 0); shown = G.bet; paintSpot(); }; box.onblur = () => { box.value = G.bet; }; box.onkeydown = (e) => { if (e.key === 'Enter') { box.blur(); document.getElementById('bj-deal').click(); } }; }
         G.body.querySelectorAll('[data-ch]').forEach((b) => { b.onclick = () => {
           const v = +b.dataset.ch;
           if (G.bet + v > chips()) return showToast('Not enough chips', 'error');
-          G.bet += v; SFX.play('chip'); document.getElementById('bj-bet').textContent = G.bet;
+          G.bet += v; SFX.play('chip'); document.getElementById('bj-bet').value = G.bet;
           const target = G.bet;
           gFly(b, '#bj-betspot', chipSVG(v, 40), { ms: 420 }).then(() => { if (G && G.phase === 'bet' && G.bet >= target) { shown = Math.max(shown, target); paintSpot(); SFX.play('click'); } });
         }; });
@@ -10193,10 +10231,11 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
         const ctl = document.getElementById('bjo-ctl'), me = O.seats[O.me];
         if (O.phase === 'bet' && S.mine(O.me) && !me.ready && me.chips >= 5) {
           const amt = O.myBet === undefined ? Math.min(me.chips, me.last || 25) : O.myBet;
-          ctl.innerHTML = `${[5, 25, 100, 500].map((v) => `<button class="chip-btn" data-ch="${v}" aria-label="Add ${v}">${chipSVG(v, 44)}</button>`).join('')}<span class="pix text-xl text-amber">BET ${amt}</span><button id="bjo-clr" class="btn-game btn-graphite py-1.5 px-3 text-sm">Clear</button><button id="bjo-bet" class="btn-game btn-amber py-2 px-6">Bet ${amt}</button>`;
+          ctl.innerHTML = `${[5, 25, 100, 500].map((v) => `<button class="chip-btn" data-ch="${v}" aria-label="Add ${v}">${chipSVG(v, 44)}</button>`).join('')}<span class="pix text-xl text-amber flex items-center gap-2">BET <input id="bjo-amt" class="bet-input" type="text" inputmode="numeric" autocomplete="off" aria-label="Bet amount" value="${amt}"></span><button id="bjo-clr" class="btn-game btn-graphite py-1.5 px-3 text-sm">Clear</button><button id="bjo-bet" class="btn-game btn-amber py-2 px-6">Bet ${amt}</button>`;
           O.myBet = amt;
           ctl.querySelectorAll('[data-ch]').forEach((b) => { b.onclick = () => { O.myBet = Math.min(me.chips, (O.myBet || 0) + +b.dataset.ch); SFX.play('chip'); oPaint(); }; });
           document.getElementById('bjo-clr').onclick = () => { O.myBet = 0; oPaint(); };
+          { const box = document.getElementById('bjo-amt'), btn = document.getElementById('bjo-bet'); box.onfocus = () => box.select(); box.oninput = () => { box.value = box.value.replace(/\D/g, '').slice(0, 7); O.myBet = Math.min(me.chips, +box.value || 0); btn.textContent = 'Bet ' + O.myBet; }; box.onblur = () => { box.value = O.myBet; }; box.onkeydown = (e) => { if (e.key === 'Enter') btn.click(); }; }
           document.getElementById('bjo-bet').onclick = () => { if (O.myBet < 5) return showToast('Bet at least 5 chips', 'error'); S.act({ t: 'bet', key: 'bet' + O.hand, amt: O.myBet }); me.ready = true; O.myBet = undefined; oPaint(); };
         } else if (O.phase === 'play' && O.cur === O.me && S.mine(O.me)) {
           const canDbl = me.cards.length === 2 && me.chips >= me.bet;
@@ -19760,7 +19799,7 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
           <button id="pk-fold" class="btn-game btn-coral py-2 px-5">Fold</button>
           <button id="pk-call" class="btn-game btn-teal py-2 px-5">${toCall === 0 ? 'Check' : (toCall >= me.chips ? 'Call all in ' + toCall : 'Call ' + toCall)}</button>
           ${canRaise ? `<button id="pk-raise" class="btn-game btn-amber py-2 px-5">${G.curBet === 0 ? 'Bet' : 'Raise to'} <span id="pk-rv">${rv}</span></button>` : ''}</div>
-          ${canRaise ? `<div class="flex items-center gap-2 flex-wrap"><input id="pk-sl" type="range" class="range-arcade flex-1" style="min-width:140px" min="${minTo}" max="${maxTo}" step="5" value="${minTo}">
+          ${canRaise ? `<div class="flex items-center gap-2 flex-wrap"><button data-st="-" class="btn-game btn-graphite py-1 px-3 text-sm" aria-label="Less">−</button><input id="pk-amt" class="bet-input" type="text" inputmode="numeric" autocomplete="off" aria-label="Bet amount" value="${minTo}"><button data-st="+" class="btn-game btn-graphite py-1 px-3 text-sm" aria-label="More">+</button>
           <button data-q="min" class="btn-game btn-graphite py-1 px-2 text-xs">Min</button><button data-q="half" class="btn-game btn-graphite py-1 px-2 text-xs">½ pot</button><button data-q="pot" class="btn-game btn-graphite py-1 px-2 text-xs">Pot</button><button data-q="all" class="btn-game btn-graphite py-1 px-2 text-xs">All in</button></div>` : ''}</div>`;
         const tok = G.tok, hand = G.hand, street = G.street;
         let sent = false;
@@ -19768,8 +19807,15 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
         document.getElementById('pk-fold').onclick = () => go('fold');
         document.getElementById('pk-call').onclick = () => go('call');
         if (canRaise) {
-          const sl = document.getElementById('pk-sl'), set = (v) => { rv = Math.max(minTo, Math.min(maxTo, Math.round(v / 5) * 5)); if (v >= maxTo) rv = maxTo; sl.value = rv; document.getElementById('pk-rv').textContent = rv; };
-          sl.oninput = () => set(+sl.value);
+          // the amount is typed (Dec 2026, Inna: "make bet amount typable, remove the slide bar"); − / + and the quick buttons still help
+          const box = document.getElementById('pk-amt'), step = Math.max(5, G.minRaise || 5);
+          const clamp = (v) => { v = Math.round((+v || 0) / 5) * 5; return v >= maxTo ? maxTo : Math.max(minTo, Math.min(maxTo, v)); };
+          const set = (v, typing) => { rv = clamp(v); if (!typing) box.value = rv; document.getElementById('pk-rv').textContent = rv; };
+          box.oninput = () => { box.value = box.value.replace(/\D/g, '').slice(0, 7); set(box.value, true); };
+          box.onblur = () => set(box.value);
+          box.onfocus = () => box.select();
+          box.onkeydown = (e) => { if (e.key === 'Enter') { set(box.value); go('raise', rv); } };
+          document.querySelectorAll('[data-st]').forEach((b) => { b.onclick = () => set(rv + (b.dataset.st === '+' ? step : -step)); });
           document.querySelectorAll('[data-q]').forEach((b) => { b.onclick = () => { const q = b.dataset.q; set(q === 'min' ? minTo : q === 'half' ? G.curBet + (pt + toCall) / 2 : q === 'pot' ? G.curBet + pt + toCall : maxTo); }; });
           document.getElementById('pk-raise').onclick = () => go('raise', rv);
         }
@@ -24906,12 +24952,14 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
         const mateRow = (x) => { const st = has(all.friends, x.uid) ? 'f' : has(all.incoming, x.uid) ? 'in' : has(all.outgoing, x.uid) ? 'out' : '';
           return `<div class="cf-row cf-mate"><span class="text-lg">${esc(x.avatar || '🙂')}</span><button class="flex-1 text-left truncate font-bold text-bone" data-card="${esc(x.uid)}">${esc(x.name)}</button>${
             st === 'f' ? '<span class="pix text-xs text-emerald">FRIENDS ✓</span>' : st === 'out' ? '<span class="pix text-xs text-muted">REQUEST SENT</span>'
-            : `<button class="btn-game ${st === 'in' ? 'btn-emerald' : 'btn-amber'} py-1 px-3 text-xs" data-add="${esc(x.uid)}">${st === 'in' ? 'Accept' : '+ Add friend'}</button>`}</div>`; };
+            : `<button class="btn-game ${st === 'in' ? 'btn-emerald' : 'btn-amber'} py-1 px-3 text-xs" data-add="${esc(x.uid)}">${st === 'in' ? 'Accept' : '+ Add friend'}</button>`}${
+            window.npCanKick && npCanKick(x.uid) ? `<button class="btn-game btn-coral py-1 px-2 text-xs" data-kick="${esc(x.uid)}" title="Remove from this game">Remove</button>` : ''}</div>`; };
         const tableHTML = mates.length ? `<div class="pix text-xs text-muted px-3 pt-3 pb-1">AT THIS TABLE</div>${mates.map(mateRow).join('')}<div class="pix text-xs text-muted px-3 pt-3 pb-1">YOUR FRIENDS</div>` : '';
         host.innerHTML = tableHTML + `<div class="cf-list">${list.length ? list.map((f) => `<button class="cf-row" data-id="${esc(f.id)}"><span class="fr-dot ${NET.isOnline && NET.isOnline(f.id) ? 'on' : ''}"></span><span class="text-lg">${esc(f.avatar || '🙂')}</span><b>${esc(f.name || 'Player')}${typeof friendStatus === 'function' && friendStatus(f.id) && friendStatus(f.id) !== 'ONLINE' ? `<small class="cf-st">${esc(friendStatus(f.id))}</small>` : ''}</b><span class="cf-go">Chat ▶</span></button>`).join('')
           : '<div class="p-5 text-sm text-muted text-center">No friends yet. Add people from the Friends page or by tapping their name in a chat.</div>'}</div>`;
         host.querySelectorAll('[data-id]').forEach((r) => { r.onclick = () => openDm(list.find((f) => f.id === r.dataset.id)); });
         host.querySelectorAll('[data-card]').forEach((r) => { r.onclick = () => window.openPlayerCard && openPlayerCard(r.dataset.card); });
+        host.querySelectorAll('[data-kick]').forEach((b) => { b.onclick = () => window.npKick(b.dataset.kick).then((ok) => { if (ok) b.remove(); }); });
         host.querySelectorAll('[data-add]').forEach((b) => { b.onclick = async () => {
           b.disabled = true; const x = mates.find((m) => m.uid === b.dataset.add), was = has(all.incoming, b.dataset.add);
           try { await NET.addFriend(b.dataset.add); SFX.play('pop'); showToast(was ? `You and ${x.name} are now friends!` : `Friend request sent to ${x.name}.`, 'success'); } catch (e) { showToast(e.message || 'Could not send', 'error'); }
@@ -25432,6 +25480,9 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
       const on = NET.isOnline(id);
       const btn = { me: '', friends: `<button class="btn-game btn-teal w-full py-2.5 text-sm" data-act="chat">Chat</button>`, sent: '<button class="btn-game btn-graphite w-full py-2.5 text-sm" disabled>Friend request sent</button>',
         asked: `<button class="btn-game btn-emerald w-full py-2.5 text-sm" data-act="add">Accept friend request</button>`, none: `<button class="btn-game btn-amber w-full py-2.5 text-sm" data-act="add">＋ Add friend</button>` }[c.friend] || '';
+      // the table's host can remove this player from the game in progress (Dec 2026, Inna)
+      const kickBtn = window.npCanKick && npCanKick(id) ? `<button class="btn-game btn-coral w-full py-2.5 text-sm" data-act="kick">Remove from this game</button>` : '';
+      const onKick = (b) => { b.onclick = () => { el.classList.add('hidden'); window.npKick(id); }; };
       const guestBtn = `<button class="btn-game btn-amber w-full py-2.5 text-sm" onclick="openAuthModal('signup')">🔒 Sign up to add friends</button>`;
       // a guest (no account yet): a simple card that says so, instead of an empty profile (Inna, Nov 2026)
       const isGuest = !!(st && st.guest) && c.friend !== 'me' && c.friend !== 'friends';
@@ -25441,8 +25492,9 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
             <div><div class="text-2xl font-extrabold text-bone">${esc(c.name)} <span class="pc-guest">GUEST</span></div><div class="text-sm text-muted mt-1">${on ? '<span class="text-emerald">● Online</span> · ' : ''}Playing without an account</div></div>
             ${psTiles(st)}${psHere(st)}
             <div class="pc-note"><span>🔒</span><span>Guests don't have a profile yet, so they can't be added as friends. Once ${esc(c.name)} signs up, you'll be able to add them.</span></div>
-            <button class="btn-game btn-graphite w-full py-2.5 text-sm" data-act="x">Close</button></div></div>`;
+            ${kickBtn}<button class="btn-game btn-graphite w-full py-2.5 text-sm" data-act="x">Close</button></div></div>`;
         el.querySelectorAll('[data-act="x"]').forEach((b) => { b.onclick = () => el.classList.add('hidden'); });
+        el.querySelectorAll('[data-act="kick"]').forEach(onKick);
         return;
       }
       const btnShown = NET.isGuest && NET.isGuest() && c.friend !== 'me' ? guestBtn : btn;
@@ -25453,11 +25505,13 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
           ${psTiles(st)}${psHere(st)}
           ${btnShown}
           <button class="btn-game btn-graphite w-full py-2.5 text-sm" data-act="full">View full profile ▶</button>
+          ${kickBtn}
           ${c.friend === 'friends' ? '<button class="pix text-xs text-muted hover:text-coral" data-act="rm">Remove friend</button>' : ''}
         </div></div>`;
       el.querySelectorAll('[data-act]').forEach((b) => { b.onclick = async () => {
         const a = b.dataset.act;
         if (a === 'x') return el.classList.add('hidden');
+        if (a === 'kick') { el.classList.add('hidden'); return window.npKick(id); }
         if (a === 'chat') { el.classList.add('hidden'); if (document.body.classList.contains('in-game') && window.chatFriends) return chatFriends.openWith(id, c); return openFriendChat(id); }
         if (a === 'full') { el.classList.add('hidden'); return openPlayerProfile(c, st); }
         if (a === 'add') { b.disabled = true; try { await NET.addFriend(id); SFX.play('pop'); showToast(c.friend === 'asked' ? 'You are now friends!' : `Friend request sent to ${c.name}.`, 'success'); } catch (e) { showToast(e.message || 'Could not send the request.', 'error'); } frLoad(); return openPlayerCard(id); }
@@ -26994,6 +27048,9 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
        VI_MORE5 = exact lines, VI_PAT5 = lines with numbers or names in them.
        ========================================================================= */
     window.VI_MORE5 = {
+      // kicking a player, typed bets (Dec 2026)
+      'Remove from this game': 'Mời ra khỏi ván', 'Remove': 'Mời ra', 'REMOVE PLAYER?': 'MỜI NGƯỜI CHƠI RA?', 'Cancel': 'Hủy', 'REMOVED FROM THE GAME': 'BẠN ĐÃ BỊ MỜI RA', 'Close': 'Đóng',
+      'The host removed you from this game.': 'Chủ phòng đã mời bạn ra khỏi ván này.', 'The host removed you from that game.': 'Chủ phòng đã mời bạn ra khỏi ván đó.',
       // Case Files (Nov 2026)
       'THE CASE': 'VỤ ÁN', 'More cases are coming. Each one takes about 20-30 minutes.': 'Sắp có thêm vụ án. Mỗi vụ mất khoảng 20-30 phút.',
       'A co-op detective case for two. One of you has the crime scene, the other has the records. Work it out together!': 'Vụ án hợp tác cho hai người. Một người giữ hiện trường, người kia giữ hồ sơ. Cùng nhau phá án!',
@@ -27082,6 +27139,8 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
       'WOLF WINS': 'THẮNG KHI LÀM SÓI', 'SURVIVED': 'SỐNG SÓT', 'CAUGHT': 'BẮT ĐƯỢC',
     };
     window.VI_PAT5 = [
+      [/^Remove (.+) from this game\? A computer player takes their seat( \(with 2 players, you win the game\))?, and they can't come back to this table\.$/, (m, n, two) => `Mời ${n} ra khỏi ván? Máy sẽ ngồi thay${two ? ' (2 người chơi: bạn thắng ván)' : ''}, và họ không thể quay lại bàn này.`],
+      [/^(.+) was removed from the game\.$/, '$1 đã bị mời ra khỏi ván.'],
       [/^PLAYING (.+)$/, 'ĐANG CHƠI $1'], [/^IN A (.+) ROOM$/, 'TRONG PHÒNG $1'], [/^● Playing (.+)$/, '● Đang chơi $1'], [/^● In a (.+) room$/, '● Trong phòng $1'],
       [/^(\d+) \/ (\d+) right!$/, 'Đúng $1 / $2 câu!'], [/^([\d,]+) points$/, '$1 điểm'], [/^(\d+)\/(\d+) right$/, 'đúng $1/$2'],
       [/^PAIR OF (.+)S$/, 'ĐÔI $1'], [/^THREE (.+)S$/, 'SÁM $1'], [/^FOUR (.+)S$/, 'TỨ QUÝ $1'], [/^STRAIGHT (\S+) → (\S+)$/, 'SẢNH $1 → $2'], [/^(\d) PAIRS IN A ROW$/, '$1 ĐÔI THÔNG'],
@@ -28243,6 +28302,15 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-03',
+        en: ['Type your bet, and hosts can remove players',
+          'Poker and Blackjack: type how much you want to bet (the slider is gone). The − / + buttons and Min, ½ pot, Pot and All in still work, and Enter places the bet.',
+          'The host of an online game can remove a player during the game: tap their name tag, or open CHAT → Friends → At this table, and press Remove. A computer player takes their seat.',
+          'Badges like BLUFF KING no longer blink every time someone makes a move.'],
+        vi: ['Gõ số tiền cược, chủ phòng có thể mời người chơi ra',
+          'Poker và Blackjack: gõ số tiền bạn muốn cược (thanh kéo đã bỏ). Nút − / + cùng Min, ½ pot, Pot và All in vẫn dùng được, Enter để đặt cược.',
+          'Chủ phòng của ván online có thể mời một người chơi ra giữa ván: chạm vào bảng tên của họ, hoặc mở CHAT → Bạn bè → Tại bàn này, rồi bấm Mời ra. Máy sẽ ngồi thay.',
+          'Các huy hiệu như BLUFF KING không còn nhấp nháy mỗi khi có người đi.'] },
       { date: '2026-12-02', id: '2026-12-02c',
         en: ['Case Files: feels like the real job',
           'New look for every room: wallpaper, wood panelling, lamp light and shadows. Things lift a little when you point at them.',

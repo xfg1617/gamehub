@@ -333,7 +333,7 @@
         ], tip: 'Always stand on hard 17 or more, and double down on 11 when the dealer shows a small card.' },
         profileTiles: (s) => [['CHIPS', s.chips ?? START, 'text-amber'], ['BEST BANK', s.bestChips ?? START, 'text-emerald'], ['HANDS', s.hands || 0, 'text-bone'], ['WIN RATE', pct(s.wins, s.played) + '%', 'text-teal']],
         extraRows: (s) => srow('Blackjacks', s.blackjacks || 0) + srow('Biggest win', s.biggestWin || 0) + srow('Rebuys', s.rebuys || 0),
-        engine: { total, isBJ }, open, close() { G = null; O = null; },
+        engine: { total, isBJ, get G() { return G; }, get O() { return O; } }, open, close() { G = null; O = null; },
         online: { seats: () => 4, min: 2, ranked: false, start: (body, sel, S) => startOnline(body, sel, S).catch((e) => console.error(e)) },
       };
       registerGame(mod);

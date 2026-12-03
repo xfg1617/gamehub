@@ -44,3 +44,14 @@
       .os-g { grid-template-columns: 1fr auto; } .os-gbar { grid-column: 1 / -1; grid-row: 2; }
       .os-tbl { overflow-x: auto; }
     }
+
+    /* owner X-ray panel (zz_owner.js): only the owner's screen ever has it */
+    .ow-pop { position: fixed; right: 14px; top: 70px; z-index: 9989; width: min(380px, calc(100vw - 28px)); max-height: 60vh; overflow: auto; background: #0B1B2E; color: #F7F4EC;
+      border: 3px solid #050E18; box-shadow: 6px 6px 0 #050E18; font: 600 13px/1.35 'Plus Jakarta Sans', system-ui, sans-serif; }
+    .ow-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; background: #FB7185; color: #2A0710; cursor: move; touch-action: none; }
+    .ow-h b { font-size: 15px; } .ow-x { font-weight: 900; color: #2A0710; }
+    .ow-b { padding: 8px 10px; }
+    .ow-row { display: flex; gap: 8px; padding: 4px 0; border-bottom: 1px dashed #24405F; } .ow-row:last-child { border-bottom: 0; }
+    .ow-row > span { flex: 0 0 34%; color: #9DB4CC; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ow-row > b { flex: 1; font-weight: 700; word-break: break-word; } .ow-row b .red, .ow-row .red { color: #FB7185; }
+    .ow-none { color: #9DB4CC; font-style: italic; }

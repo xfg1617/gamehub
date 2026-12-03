@@ -1624,3 +1624,16 @@ folder that was handed over, so they do not exist here.)
   table forgotten), never `backIn`; a rejoin from a removed player is answered `kicked` ("The host removed you from that
   game."). Buttons: "Remove from this game" on the player card (tap a name tag) and "Remove" in CHAT → 👥 Friends → AT THIS
   TABLE (`npCanKick(uid)`, `npKick(uid)` asks first). Vietnamese in zz_i18n_vi5.js. `test/t_np_kick.py` (3 players, Uno).
+
+## 5bb. Owner X-ray (Dec 3 2026, Inna: "an admin tool for my account to win any game", also against online players)
+
+* `src/games/zz_owner.js` + CSS in `31-ownerstats.css`. Only when `NET.isOwner()` (server: `is_site_owner`, same as the
+  stats page; stand-in: `sessionStorage.ps_owner_test`; tests: `window.__ownerTools`) a 👁 chip appears after the game's
+  name chip; it opens a draggable panel "X-RAY · ONLY YOU SEE THIS", refreshed every 0.6 s, read from what the screen
+  already holds (`GAME_MODS[id].engine.G`; Kaboom Cats / Blackjack got `get G()` / `get O()`): Poker hole cards + next
+  board cards, Uno / Kaboom Cats / Bullshit / Thirteen / Dominoes hands (+ next draws, Hot Potato positions, last cards put
+  down, boneyard), Blackjack dealer hole card + next cards, Trivia answer, Doodle word, Impostor, Werewolf roles + lovers,
+  Mine Saboteurs roles + gold stone, Castles & Kings hands, Whodunit solution, Case Files solution. Works the same at
+  online tables (cards come from the shared seed). Sea Battle fleets stay on their own screen, so they can't be shown.
+  Nothing is sent to other players. A game where the panel showed something adds no points (`window.__ownerUsed`, checked
+  in core.js's points wrapper; reset when a game opens). No What's new entry (owner-only). `test/t_owner_xray.py`.

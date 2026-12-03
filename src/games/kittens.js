@@ -462,7 +462,7 @@
         ], tip: 'Use Peek before you draw. If the Hot Potato is next, play Skip or Attack!' },
         profileTiles: (s) => [['WINS', s.wins, 'text-amber'], ['GAMES', s.played, 'text-bone'], ['MITTS USED', s.defused || 0, 'text-emerald'], ['NO WAYS', s.nopes || 0, 'text-teal']],
         extraRows: (s) => srow('Cards stolen', s.steals || 0),
-        engine: { buildDeck, setupDeal }, open, close() { G = null; },
+        engine: { buildDeck, setupDeal, get G() { return G; } }, open, close() { G = null; },
         art: { card: (t) => cardHTML(t, { cls: 'sm' }) },
         online: { seats: (sel) => +sel.n || 3, ranked: true, start: (body, sel, S) => start(body, sel, S) },
       };

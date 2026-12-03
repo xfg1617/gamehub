@@ -267,6 +267,8 @@
         d = d || {};
         const r = orig.apply(this, arguments);
         try {
+          // the owner's X-ray tools were used in this game: it is not counted on the points board
+          if (window.__ownerUsed) { window.__ownerUsed = false; POINTS.bonus = 0; return r; }
           const pf = pointsFor(game, result, d);
           profile.points = (profile.points || 0) + pf.p;
           const wk = weekKey(); if (!profile.ptsWeek || profile.ptsWeek.w !== wk) profile.ptsWeek = { w: wk, p: 0 }; profile.ptsWeek.p += pf.p;

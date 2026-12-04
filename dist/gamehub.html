@@ -27795,9 +27795,21 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
       OW.turnOn = turnOn;
       // a new game starts clean (the points rule only covers the game where X-ray was opened); the panel follows you
       if (typeof window.openGame === 'function') { const og = window.openGame; window.openGame = function () { window.__ownerUsed = false; return og.apply(this, arguments); }; }
-      async function check() { try { if (window.__ownerTools || (typeof NET !== 'undefined' && NET.on && NET.isOwner && (await NET.isOwner()))) turnOn(); } catch (e) {} }
-      window.addEventListener('ps-online', check);
+      // the site says "online" on document (not window); also re-check every 5 s (logging in later, a slow start)
+      let asked = '';
+      async function check() {
+        if (OW.on) return;
+        try {
+          if (window.__ownerTools) return turnOn();
+          if (typeof NET === 'undefined' || !NET.on || !NET.isOwner || !NET.me) return;
+          const id = String(NET.me.id || NET.me) + (NET.account ? ':acc' : '');
+          if (asked === id) return; asked = id;
+          if (await NET.isOwner()) turnOn();
+        } catch (e) { asked = ''; }
+      }
+      document.addEventListener('ps-online', () => { asked = ''; setTimeout(check, 300); });
       setTimeout(check, 1500);
+      setInterval(check, 5000);
     })();
     /* =========================================================================
        OWNER STATS (Nov 2026, Inna: "a private stats page on the site for me")

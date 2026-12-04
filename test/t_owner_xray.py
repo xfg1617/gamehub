@@ -42,7 +42,7 @@ with sync_playwright() as p:
     # online: the owner (A) sees B's Uno hand; B, a normal player, has no button
     from nplib import players, open_table, join, start as npstart
     A, B = players(p, 2)
-    A.evaluate("sessionStorage.setItem('ps_owner_test', '1'); window.dispatchEvent(new Event('ps-online'))"); A.wait_for_timeout(800)
+    A.evaluate("sessionStorage.setItem('ps_owner_test', '1'); document.dispatchEvent(new Event('ps-online'))"); A.wait_for_timeout(800)
     code = open_table(A, 'colorclash', 'room', {'n': 2, 'hand': 5, 'clock': 0}); join(B, code); A.wait_for_timeout(2000)
     if not A.evaluate('!!NP.S'): npstart(A)
     A.wait_for_timeout(3000)

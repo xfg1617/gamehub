@@ -1627,7 +1627,7 @@ folder that was handed over, so they do not exist here.)
 
 ## 5bb. Owner X-ray (Dec 3 2026, Inna: "an admin tool for my account to win any game", also against online players)
 
-* `src/games/zz_owner.js` + CSS in `31-ownerstats.css`. Only when `NET.isOwner()` (server: `is_site_owner`, same as the
+* `src/games/zz_owner.js` + CSS in `31-ownerstats.css` (listens for `ps-online` on document, re-checks every 5 s). Only when `NET.isOwner()` (server: `is_site_owner`, same as the
   stats page; stand-in: `sessionStorage.ps_owner_test`; tests: `window.__ownerTools`) a 👁 chip appears after the game's
   name chip; it opens a draggable panel "X-RAY · ONLY YOU SEE THIS", refreshed every 0.6 s, read from what the screen
   already holds (`GAME_MODS[id].engine.G`; Kaboom Cats / Blackjack got `get G()` / `get O()`): Poker hole cards + next

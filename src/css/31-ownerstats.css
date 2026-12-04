@@ -55,3 +55,16 @@
     .ow-row > span { flex: 0 0 34%; color: #9DB4CC; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ow-row > b { flex: 1; font-weight: 700; word-break: break-word; } .ow-row b .red, .ow-row .red { color: #FB7185; }
     .ow-none { color: #9DB4CC; font-style: italic; }
+    .ow-sec { margin: 10px 0 4px; font: 700 11px/1 'Outfit', sans-serif; letter-spacing: .08em; color: #F5B041; }
+    .ow-win { background: #10283F; border-left: 3px solid #34D399; padding: 6px 8px; margin-bottom: 4px; line-height: 1.35; }
+    .ow-win b { color: #34D399; }
+    .ow-pl { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px dashed #24405F; }
+    .ow-pl > span:first-child { flex: 0 0 30%; color: #9DB4CC; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ow-pl.f { opacity: .45; }
+    .ow-cs { display: flex; gap: 4px; flex-wrap: wrap; }
+    .ow-c { display: inline-block; min-width: 30px; padding: 3px 4px; background: #F7F4EC; color: #050E18; border: 2px solid #050E18; font: 800 15px/1 'Outfit', sans-serif; text-align: center; }
+    .ow-c.red { color: #D92D3F; }
+    .ow-hn { margin-left: auto; font-size: 12px; color: #9DB4CC; white-space: nowrap; } .ow-hn.w { color: #34D399; font-weight: 800; }
+    .ow-dim { margin-left: auto; color: #9DB4CC; font-size: 12px; }
+    .ow-big { font-size: 16px; color: #F5B041; }
+    .ow-acts { display: flex; gap: 8px; margin-top: 8px; } .ow-acts .ow-go { flex: 1; padding: 8px 6px; font-size: 14px; }

@@ -26,7 +26,7 @@ with sync_playwright() as p:
         if g == 'blackjack': pg.evaluate("(() => { const b = document.querySelector('[data-ch=\"25\"]'); b && b.click(); const d = document.getElementById('bj-deal'); d && d.click(); })()"); pg.wait_for_timeout(2500)
         chip = pg.query_selector('.ow-chip')
         if chip: chip.click(); pg.wait_for_timeout(800)
-        rows = pg.evaluate("document.querySelectorAll('#ow-pop .ow-row').length")
+        rows = pg.evaluate("document.querySelectorAll('#ow-pop .ow-row, #ow-pop .ow-pl').length")
         check(chip is not None and rows > (0 if g == 'trivia' else 1), f'{g}: the owner sees hidden information ({rows} lines)')
         if g != 'casefiles': pg.locator('#ow-pop').screenshot(path=f'test/shots/ow_{g}.png')
         pg.evaluate("OWNER.open && OWNER.toggle()")

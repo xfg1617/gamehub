@@ -1635,5 +1635,9 @@ folder that was handed over, so they do not exist here.)
   down, boneyard), Blackjack dealer hole card + next cards, Trivia answer, Doodle word, Impostor, Werewolf roles + lovers,
   Mine Saboteurs roles + gold stone, Castles & Kings hands, Whodunit solution, Case Files solution. Works the same at
   online tables (cards come from the shared seed). Sea Battle fleets stay on their own screen, so they can't be shown.
+  Poker's panel (Dec 4): who would win if nobody folds + each hand's name, players' cards as card chips, STILL TO COME by
+  street (Flop / Turn / River, burned cards skipped; `test/t_owner_poker.py` checks they are the cards really dealt).
+  Where Am I? (read from `geo`'s `engine.G`, no change to geo files): the place + country, 📍 Pin it / 🎯 Pin + guess
+  (pin a few hundred metres off the spot; `test/t_owner_wai.py`).
   Nothing is sent to other players. A game where the panel showed something adds no points (`window.__ownerUsed`, checked
   in core.js's points wrapper; reset when a game opens). No What's new entry (owner-only). `test/t_owner_xray.py`.

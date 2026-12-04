@@ -2028,6 +2028,19 @@
     .ow-row > span { flex: 0 0 34%; color: #9DB4CC; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ow-row > b { flex: 1; font-weight: 700; word-break: break-word; } .ow-row b .red, .ow-row .red { color: #FB7185; }
     .ow-none { color: #9DB4CC; font-style: italic; }
+    .ow-sec { margin: 10px 0 4px; font: 700 11px/1 'Outfit', sans-serif; letter-spacing: .08em; color: #F5B041; }
+    .ow-win { background: #10283F; border-left: 3px solid #34D399; padding: 6px 8px; margin-bottom: 4px; line-height: 1.35; }
+    .ow-win b { color: #34D399; }
+    .ow-pl { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px dashed #24405F; }
+    .ow-pl > span:first-child { flex: 0 0 30%; color: #9DB4CC; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ow-pl.f { opacity: .45; }
+    .ow-cs { display: flex; gap: 4px; flex-wrap: wrap; }
+    .ow-c { display: inline-block; min-width: 30px; padding: 3px 4px; background: #F7F4EC; color: #050E18; border: 2px solid #050E18; font: 800 15px/1 'Outfit', sans-serif; text-align: center; }
+    .ow-c.red { color: #D92D3F; }
+    .ow-hn { margin-left: auto; font-size: 12px; color: #9DB4CC; white-space: nowrap; } .ow-hn.w { color: #34D399; font-weight: 800; }
+    .ow-dim { margin-left: auto; color: #9DB4CC; font-size: 12px; }
+    .ow-big { font-size: 16px; color: #F5B041; }
+    .ow-acts { display: flex; gap: 8px; margin-top: 8px; } .ow-acts .ow-go { flex: 1; padding: 8px 6px; font-size: 14px; }
     /* ===== frontier isles ===== */
     .fi-sea { position: relative; background: #1F5F93; background-image: repeating-linear-gradient(0deg, transparent 0 22px, rgba(255, 255, 255, .06) 22px 24px); border: 4px solid var(--ink); box-shadow: 0 5px 0 var(--ink); padding: 6px; }
     .fi-board { width: 100%; height: auto; display: block; max-height: 78vh; }
@@ -27726,7 +27739,8 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
         if (c.a !== undefined && c.b !== undefined) return `${c.a}|${c.b}`;
         return esc(c.name || c.nm || c.n || c.k || JSON.stringify(c));
       }
-      const cards = (l) => (l && l.length ? l.map(card).join(' · ') : '<i>none</i>');
+      const cc = (l) => (l || []).map((c) => c && c.s ? `<b class="ow-c${c.s === 'h' || c.s === 'd' ? ' red' : ''}">${RK[c.r] || c.r}${ST[c.s] || c.s}</b>` : '').join('');
+      const cards = (l) => (l && l.length ? (l.every((c) => c && c.s && c.r) ? `<span class="ow-cs">${cc(l)}</span>` : l.map(card).join(' · ')) : '<i>none</i>');
       const eng = (id) => (typeof GAME_MODS !== 'undefined' && GAME_MODS[id] && GAME_MODS[id].engine) || null;
       const gOf = (id) => { const e = eng(id); try { return e && (e.G || (e.state && e.state())); } catch (x) { return null; } };
       const row = (k, v) => `<div class="ow-row"><span>${k}</span><b>${v}</b></div>`;
@@ -27736,7 +27750,28 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
 
       // what each game hides, and where to read it
       const X = {
-        poker: (G) => hands(G, 'hole') + row('Next cards', cards(next(G.deck, 5))),
+        poker: (G) => {
+          if (!G.players || !G.deck) return '';
+          const e = eng('poker'), board = G.board || [], st = G.street || 0, d = G.deck.slice();
+          // the dealer burns one card before the flop, the turn and the river, so skip those
+          const come = [];
+          for (let s = st + 1; s <= 3; s++) { d.pop(); const n = s === 1 ? 3 : 1, cs = []; for (let i = 0; i < n; i++) cs.push(d.pop()); come.push([['', 'Flop', 'Turn', 'River'][s], cs]); }
+          const full = board.concat(...come.map((c) => c[1]));
+          const live = G.players.map((p, i) => ({ p, i })).filter((x) => !x.p.folded && x.p.hole && x.p.hole.length === 2);
+          let top = -1; const sc = {};
+          if (e && full.length === 5) live.forEach((x) => { sc[x.i] = e.eval7(x.p.hole.concat(full)); if (sc[x.i] > top) top = sc[x.i]; });
+          const winners = live.filter((x) => sc[x.i] === top);
+          let h = '';
+          if (winners.length && !G.showdown) h += `<div class="ow-win">If nobody else folds: <b>${winners.map((x) => who(x.p, x.i, G)).join(' & ')}</b> ${winners.length > 1 ? 'split the pot' : 'wins'} with <b>${esc(e.handName(top).toLowerCase())}</b></div>`;
+          h += '<div class="ow-sec">PLAYERS\' CARDS</div>';
+          h += G.players.map((p, i) => {
+            const tag = p.folded ? '<i class="ow-dim">folded</i>' : (sc[i] !== undefined ? `<span class="ow-hn${sc[i] === top ? ' w' : ''}">${esc(e.handName(sc[i]))}${sc[i] === top ? ' ★' : ''}</span>` : '');
+            return `<div class="ow-pl${p.folded ? ' f' : ''}"><span>${who(p, i, G)}</span><span class="ow-cs">${cc(p.hole)}</span>${tag}</div>`;
+          }).join('');
+          h += '<div class="ow-sec">STILL TO COME</div>';
+          h += come.length && !G.showdown ? come.map((c) => `<div class="ow-pl"><span>${c[0]}</span><span class="ow-cs">${cc(c[1])}</span></div>`).join('') : '<div class="ow-none">All five shared cards are on the table.</div>';
+          return h;
+        },
         colorclash: (G) => hands(G) + row('Next draws', cards(next(G.deck, 4))),
         kittens: (G) => { const top = (G.deck || []).length; const b = []; (G.deck || []).forEach((c, i) => { if (c === 'bomb') b.push(top - i); });
           return hands(G) + row('Next draws', cards(next(G.deck, 4))) + row('Hot Potato', b.length ? b.sort((x, y) => x - y).map((n) => n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th') + ' from the top').join(', ') : 'none left'); },
@@ -27755,6 +27790,9 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
           return (G.players || []).map((p, i) => row(who(p, i, G), `${p.role === 'rascal' || /ras/i.test(p.role) ? '<b class="red">RASCAL</b>' : 'Digger'} · ${cards(p.hand)}`)).join('') + row('Gold', `the ${gold} stone`); },
         guild: (G) => (G.players || []).map((p, i) => row(who(p, i, G), `${p.role ? 'character #' + p.role + ' · ' : ''}${cards(p.hand)}`)).join(''),
         manor: (G) => { const C = eng('manor').CARDS || []; return row('Solution', (G.sol || []).map((i) => esc((C[i] && C[i].n) || i)).join(' · ')) + hands(G); },
+        geo: (G) => { const p = G.places && G.places[G.ri]; if (!p) return '';
+          return row('The place', `<b class="ow-big">${esc(p.name)}</b>`) + row('Country', esc(p.country || '')) +
+            (G.open ? '<div class="ow-acts"><button class="btn-game ow-go" data-ow="geo-pin">📍 Pin it</button><button class="btn-game btn-teal ow-go" data-ow="geo-send">🎯 Pin + guess</button></div>' : '<div class="ow-none">Waiting for the next street...</div>'); },
         casefiles: (G) => { const C = G && G.C; if (!C || !C.KEY) return ''; const lab = (l, k) => esc(((l || []).find((h) => h[0] === k) || ['', k])[1]);
           return row('Who', esc((C.PEOPLE[C.KEY.who] || {}).name || C.KEY.who)) + row('How', lab(C.HOW, C.KEY.how)) + row('Why', lab(C.WHY, C.KEY.why)); },
       };
@@ -27774,6 +27812,12 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
         el.innerHTML = '<div class="ow-h"><b class="pix">👁 X-RAY · ONLY YOU SEE THIS</b><button class="ow-x" aria-label="Close">✕</button></div><div class="ow-b"></div>';
         document.body.appendChild(el); OW.open = true;
         el.querySelector('.ow-x').onclick = toggle;
+        // quick actions (Where Am I?: put the pin exactly on the spot, or pin and send the guess in one tap)
+        el.addEventListener('click', (e) => { const b = e.target.closest('[data-ow]'); if (!b) return;
+          const en = eng('geo'), G = en && en.G, p = G && G.places && G.places[G.ri]; if (!p || !G.open) return;
+          // a tiny random nudge (a few hundred metres) so a perfect 0 km every round doesn't look odd to others
+          const j = () => (Math.random() - 0.5) * 0.004;
+          en.place(p.lat + j(), p.lon + j()); if (b.dataset.ow === 'geo-send') en.send(); });
         // drag it anywhere by its title
         const h = el.querySelector('.ow-h'); let d = null;
         h.onpointerdown = (e) => { if (e.target.closest('.ow-x')) return; const r = el.getBoundingClientRect(); d = { x: e.clientX - r.left, y: e.clientY - r.top }; h.setPointerCapture(e.pointerId); };

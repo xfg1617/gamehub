@@ -21,7 +21,8 @@
         if (c.a !== undefined && c.b !== undefined) return `${c.a}|${c.b}`;
         return esc(c.name || c.nm || c.n || c.k || JSON.stringify(c));
       }
-      const cards = (l) => (l && l.length ? l.map(card).join(' · ') : '<i>none</i>');
+      const cc = (l) => (l || []).map((c) => c && c.s ? `<b class="ow-c${c.s === 'h' || c.s === 'd' ? ' red' : ''}">${RK[c.r] || c.r}${ST[c.s] || c.s}</b>` : '').join('');
+      const cards = (l) => (l && l.length ? (l.every((c) => c && c.s && c.r) ? `<span class="ow-cs">${cc(l)}</span>` : l.map(card).join(' · ')) : '<i>none</i>');
       const eng = (id) => (typeof GAME_MODS !== 'undefined' && GAME_MODS[id] && GAME_MODS[id].engine) || null;
       const gOf = (id) => { const e = eng(id); try { return e && (e.G || (e.state && e.state())); } catch (x) { return null; } };
       const row = (k, v) => `<div class="ow-row"><span>${k}</span><b>${v}</b></div>`;
@@ -31,7 +32,28 @@
 
       // what each game hides, and where to read it
       const X = {
-        poker: (G) => hands(G, 'hole') + row('Next cards', cards(next(G.deck, 5))),
+        poker: (G) => {
+          if (!G.players || !G.deck) return '';
+          const e = eng('poker'), board = G.board || [], st = G.street || 0, d = G.deck.slice();
+          // the dealer burns one card before the flop, the turn and the river, so skip those
+          const come = [];
+          for (let s = st + 1; s <= 3; s++) { d.pop(); const n = s === 1 ? 3 : 1, cs = []; for (let i = 0; i < n; i++) cs.push(d.pop()); come.push([['', 'Flop', 'Turn', 'River'][s], cs]); }
+          const full = board.concat(...come.map((c) => c[1]));
+          const live = G.players.map((p, i) => ({ p, i })).filter((x) => !x.p.folded && x.p.hole && x.p.hole.length === 2);
+          let top = -1; const sc = {};
+          if (e && full.length === 5) live.forEach((x) => { sc[x.i] = e.eval7(x.p.hole.concat(full)); if (sc[x.i] > top) top = sc[x.i]; });
+          const winners = live.filter((x) => sc[x.i] === top);
+          let h = '';
+          if (winners.length && !G.showdown) h += `<div class="ow-win">If nobody else folds: <b>${winners.map((x) => who(x.p, x.i, G)).join(' & ')}</b> ${winners.length > 1 ? 'split the pot' : 'wins'} with <b>${esc(e.handName(top).toLowerCase())}</b></div>`;
+          h += '<div class="ow-sec">PLAYERS\' CARDS</div>';
+          h += G.players.map((p, i) => {
+            const tag = p.folded ? '<i class="ow-dim">folded</i>' : (sc[i] !== undefined ? `<span class="ow-hn${sc[i] === top ? ' w' : ''}">${esc(e.handName(sc[i]))}${sc[i] === top ? ' ★' : ''}</span>` : '');
+            return `<div class="ow-pl${p.folded ? ' f' : ''}"><span>${who(p, i, G)}</span><span class="ow-cs">${cc(p.hole)}</span>${tag}</div>`;
+          }).join('');
+          h += '<div class="ow-sec">STILL TO COME</div>';
+          h += come.length && !G.showdown ? come.map((c) => `<div class="ow-pl"><span>${c[0]}</span><span class="ow-cs">${cc(c[1])}</span></div>`).join('') : '<div class="ow-none">All five shared cards are on the table.</div>';
+          return h;
+        },
         colorclash: (G) => hands(G) + row('Next draws', cards(next(G.deck, 4))),
         kittens: (G) => { const top = (G.deck || []).length; const b = []; (G.deck || []).forEach((c, i) => { if (c === 'bomb') b.push(top - i); });
           return hands(G) + row('Next draws', cards(next(G.deck, 4))) + row('Hot Potato', b.length ? b.sort((x, y) => x - y).map((n) => n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th') + ' from the top').join(', ') : 'none left'); },
@@ -50,6 +72,9 @@
           return (G.players || []).map((p, i) => row(who(p, i, G), `${p.role === 'rascal' || /ras/i.test(p.role) ? '<b class="red">RASCAL</b>' : 'Digger'} · ${cards(p.hand)}`)).join('') + row('Gold', `the ${gold} stone`); },
         guild: (G) => (G.players || []).map((p, i) => row(who(p, i, G), `${p.role ? 'character #' + p.role + ' · ' : ''}${cards(p.hand)}`)).join(''),
         manor: (G) => { const C = eng('manor').CARDS || []; return row('Solution', (G.sol || []).map((i) => esc((C[i] && C[i].n) || i)).join(' · ')) + hands(G); },
+        geo: (G) => { const p = G.places && G.places[G.ri]; if (!p) return '';
+          return row('The place', `<b class="ow-big">${esc(p.name)}</b>`) + row('Country', esc(p.country || '')) +
+            (G.open ? '<div class="ow-acts"><button class="btn-game ow-go" data-ow="geo-pin">📍 Pin it</button><button class="btn-game btn-teal ow-go" data-ow="geo-send">🎯 Pin + guess</button></div>' : '<div class="ow-none">Waiting for the next street...</div>'); },
         casefiles: (G) => { const C = G && G.C; if (!C || !C.KEY) return ''; const lab = (l, k) => esc(((l || []).find((h) => h[0] === k) || ['', k])[1]);
           return row('Who', esc((C.PEOPLE[C.KEY.who] || {}).name || C.KEY.who)) + row('How', lab(C.HOW, C.KEY.how)) + row('Why', lab(C.WHY, C.KEY.why)); },
       };
@@ -69,6 +94,12 @@
         el.innerHTML = '<div class="ow-h"><b class="pix">👁 X-RAY · ONLY YOU SEE THIS</b><button class="ow-x" aria-label="Close">✕</button></div><div class="ow-b"></div>';
         document.body.appendChild(el); OW.open = true;
         el.querySelector('.ow-x').onclick = toggle;
+        // quick actions (Where Am I?: put the pin exactly on the spot, or pin and send the guess in one tap)
+        el.addEventListener('click', (e) => { const b = e.target.closest('[data-ow]'); if (!b) return;
+          const en = eng('geo'), G = en && en.G, p = G && G.places && G.places[G.ri]; if (!p || !G.open) return;
+          // a tiny random nudge (a few hundred metres) so a perfect 0 km every round doesn't look odd to others
+          const j = () => (Math.random() - 0.5) * 0.004;
+          en.place(p.lat + j(), p.lon + j()); if (b.dataset.ow === 'geo-send') en.send(); });
         // drag it anywhere by its title
         const h = el.querySelector('.ow-h'); let d = null;
         h.onpointerdown = (e) => { if (e.target.closest('.ow-x')) return; const r = el.getBoundingClientRect(); d = { x: e.clientX - r.left, y: e.clientY - r.top }; h.setPointerCapture(e.pointerId); };

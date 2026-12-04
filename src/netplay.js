@@ -611,7 +611,7 @@
       const seen = {}; L.uids.forEach((u) => { seen[u] = leftU.has(u) ? 0 : Date.now(); });
       const byes = new Set(leftU);
       const here = (u) => u === me || (!byes.has(u) && Date.now() - (seen[u] || 0) < 10000);
-      let present = L.uids.filter(here), gone = false, picking = false, autoT = null, autoLeft = 3;
+      let present = L.uids.filter(here), gone = false, picking = false, autoT = null, autoLeft = 3, asked = false;
       // leaving the result screen (Back to lobby, closing it, closing the tab) tells the others at once
       const bye = () => { if (gone) return; gone = true; try { ch.send('bye', {}); } catch (e) {} setTimeout(() => { try { ch.close(); } catch (e) {} }, 400); if (NP.rm === ch) NP.rm = null; window.removeEventListener('pagehide', bye); };
       window.addEventListener('pagehide', bye);
@@ -638,7 +638,15 @@
           const b = document.getElementById('np-next'); if (b) b.onclick = () => next(last ? 'newses' : 'random');
           return;
         }
-        if (!lead) { slot.innerHTML = `<div class="pt-3 text-sm text-muted">Everyone stays together: <b class="text-bone">${nm(leader())}</b> is choosing the next game...</div>`; return; }
+        // everyone gets a Rematch button at once (Inna, Dec 2026); the first player at the table opens the new room
+        if (!lead) {
+          slot.innerHTML = `<div class="pt-3 space-y-2"><button id="np-rm" class="btn-game btn-teal w-full py-2.5 text-sm" ${asked ? 'disabled' : ''}>${asked ? '🔁 Starting the rematch...' : `🔁 Rematch: ${esc(npGameName(L.game))} again`}</button>
+            <div class="text-xs text-muted">or wait for <b class="text-bone">${nm(leader())}</b> to pick another game</div></div>`;
+          document.getElementById('np-rm').onclick = () => { if (asked) return; asked = true; SFX.play('click'); try { ch.send('ask', { what: 'same' }); } catch (e) {} paint();
+            // the first player's screen may be asleep: after 4 s this screen opens the rematch itself
+            setTimeout(() => { if (!gone && asked) next('same', true); }, 4000); };
+          return;
+        }
         const fits = npFitGames(n).filter((g) => g !== L.game);
         slot.innerHTML = `<div class="pt-3 space-y-2 text-left"><div class="pix text-xs text-muted">NEXT GAME · EVERYONE STAYS TOGETHER</div>
           <div class="grid grid-cols-2 gap-2"><button id="np-rm" class="btn-game btn-teal py-2.5 text-sm">🔁 ${esc(npGameName(L.game))} again</button><button id="np-rnd" class="btn-game btn-amber py-2.5 text-sm">🎲 Random game</button></div>
@@ -650,8 +658,8 @@
         slot.querySelectorAll('[data-ng]').forEach((b) => { b.onclick = () => next(b.dataset.ng); });
       };
       // the leader decides; the choice goes to everyone still here
-      const next = (what) => {
-        if (gone || picking || leader() !== me) return; picking = true; SFX.play('click');
+      const next = (what, force) => {
+        if (gone || picking || (leader() !== me && !force)) return; picking = true; SFX.play('click');
         const g = group(), n = g.length, bots = L.bots || 0, code = generateRoomCode();
         let game, sel, session = null;
         if (what === 'newses' && ses) { session = Object.assign({}, ses, { k: 1, played: [], sc: {} }); game = npRandomNext(n, bots, session); sel = npNextSel(game, n, bots, { rnd: 1, quick: session.spd === 'quick' ? 1 : 0 }); session.played = [game]; }
@@ -669,6 +677,7 @@
         npGoNext(d, lead);
       };
       ch.on('go', (d) => { if (d && d.code && d.game) go(d, false); });
+      ch.on('ask', (d, from) => { if (!from || from === me || leader() !== me || ses) return; next('same'); });
       ch.on('pts', (d, from) => { if (d && isFinite(d.p)) { pts[from] = Math.max(0, Math.min(40, +d.p)); paint(); } });
       ch.presence((list) => { const now = Date.now(); list.forEach((x) => { seen[x.uid] = now; }); const was = present.join(); present = L.uids.filter(here); if (present.join() !== was) paint(); });
       ch.on('bye', (d, from) => { if (!from || from === me) return; byes.add(from); present = L.uids.filter(here); paint(); });

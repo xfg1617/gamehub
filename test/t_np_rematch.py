@@ -9,19 +9,14 @@ with sync_playwright() as p:
     A.wait_for_timeout(3000)
     B.click('#ttt-quit'); B.click('#ttt-quit', force=True)   # force: the second press must land inside the 3 s "Really resign?" window
     modal_text(A); modal_text(B)
-    # after the game the same group stays together: whoever is choosing presses "Tic-Tac-Toe again" (the box shows at once,
-    # with no false "players have left" message), and both land at the new table
+    # after the game EVERY player gets a Rematch button at once (Dec 2026); the one who isn't choosing presses it
     import time as _t; t0 = _t.time()
-    L = None
-    while _t.time() - t0 < 8 and not L:
-        for pg in (A, B):
-            if pg.query_selector('#np-rm'): L = pg
-        A.wait_for_timeout(200)
-    other = B if L is A else A
-    check(L is not None, f'the next-game choice shows within {(_t.time() - t0):.1f} s of the result')
+    while _t.time() - t0 < 8 and not (A.query_selector('#np-rm') and B.query_selector('#np-rm')): A.wait_for_timeout(200)
+    check(A.query_selector('#np-rm') and B.query_selector('#np-rm'), f'both players see a Rematch button within {(_t.time() - t0):.1f} s')
+    other = A if 'wait for' in A.evaluate("document.getElementById('g-modal').innerText") else B
     txt = other.evaluate("document.getElementById('g-modal').innerText")
-    check('left the table' not in txt and 'choosing the next game' in txt, 'the other player sees who is choosing (no "left" message)')
-    L.click('#np-rm'); A.wait_for_timeout(6000)
+    check('left the table' not in txt and 'Rematch' in txt, 'the other player has Rematch (no "left" message)')
+    other.click('#np-rm'); A.wait_for_timeout(6000)
     ok = A.query_selector('#ttt-board') and B.query_selector('#ttt-board') and A.evaluate("!!NP.S && NP.S.online && !NP.S.over")
-    check(ok, 'a new Tic-Tac-Toe table started for both')
+    check(ok, 'pressing Rematch (not the choosing player) started a new Tic-Tac-Toe table for both')
     done(A, B, C)

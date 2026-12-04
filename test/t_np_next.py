@@ -19,7 +19,7 @@ with sync_playwright() as p:
     ta, tb = A.evaluate("document.getElementById('g-modal').innerText"), B.evaluate("document.getElementById('g-modal').innerText")
     print('   host box :', ta.replace('\n', ' ')[-160:]); print('   other box:', tb.replace('\n', ' ')[-120:])
     check(A.query_selector('#np-rnd') is not None and A.query_selector('#np-other') is not None, 'the host sees: again / random / pick another game')
-    check('choosing the next game' in tb, 'the other player sees who is choosing')
+    check('to pick another game' in tb and 'Rematch' in tb, 'the other player sees who is choosing + their own Rematch button')
     A.click('#np-other'); A.wait_for_timeout(300)
     opts = A.evaluate("[...document.querySelectorAll('[data-ng]')].map(b => b.dataset.ng)"); print('   games for 2:', opts)
     check('c4' in opts and 'random' not in opts and 'wordconnect' not in opts, 'the list holds the games 2 people can play (computer players fill bigger tables)')

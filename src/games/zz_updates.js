@@ -5,6 +5,13 @@
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-04',
+        en: ['Rematch for everyone, and best of 3 / 5',
+          'After an online game every player now gets a Rematch button straight away, not just the first player. One tap and the whole table starts again.',
+          'Four-in-a-Row: choose MATCH: One game, Best of 3 or Best of 5. Players take turns going first and the score is kept between games.'],
+        vi: ['Ai cũng có nút Đấu lại, thêm trận thắng 2/3, 3/5',
+          'Sau một ván online, mọi người chơi đều thấy nút Đấu lại ngay, không chỉ người đầu tiên. Bấm một cái là cả bàn chơi lại.',
+          'Bốn Quân Liền: chọn TRẬN ĐẤU: Một ván, Thắng 2/3 hoặc Thắng 3/5. Hai người lần lượt đi trước và tỉ số được giữ giữa các ván.'] },
       { date: '2026-12-03',
         en: ['Type your bet, and hosts can remove players',
           'Poker and Blackjack: type how much you want to bet (the slider is gone). The − / + buttons and Min, ½ pot, Pot and All in still work, and Enter places the bet.',

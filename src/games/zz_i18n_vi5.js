@@ -3,6 +3,8 @@
        VI_MORE5 = exact lines, VI_PAT5 = lines with numbers or names in them.
        ========================================================================= */
     window.VI_MORE5 = {
+      '🔁 Starting the rematch...': '🔁 Đang mở trận đấu lại...', 'In a match, players take turns going first.': 'Trong một trận, hai người lần lượt đi trước.',
+      'NEXT GAME...': 'VÁN TIẾP THEO...', 'You win the match!': 'Bạn thắng cả trận!',
       // kicking a player, typed bets (Dec 2026)
       'Remove from this game': 'Mời ra khỏi ván', 'Remove': 'Mời ra', 'REMOVE PLAYER?': 'MỜI NGƯỜI CHƠI RA?', 'Cancel': 'Hủy', 'REMOVED FROM THE GAME': 'BẠN ĐÃ BỊ MỜI RA', 'Close': 'Đóng',
       'The host removed you from this game.': 'Chủ phòng đã mời bạn ra khỏi ván này.', 'The host removed you from that game.': 'Chủ phòng đã mời bạn ra khỏi ván đó.',
@@ -94,6 +96,9 @@
       'WOLF WINS': 'THẮNG KHI LÀM SÓI', 'SURVIVED': 'SỐNG SÓT', 'CAUGHT': 'BẮT ĐƯỢC',
     };
     window.VI_PAT5 = [
+      [/^🔁 Rematch: (.+) again$/, '🔁 Đấu lại: $1 thêm ván nữa'], [/^or wait for (.+) to pick another game$/, 'hoặc chờ $1 chọn trò khác'],
+      [/^(.+) wins game (\d+)! Next game coming\.\.\.$/, '$1 thắng ván $2! Sắp sang ván tiếp...'], [/^You win game (\d+)! Next game coming\.\.\.$/, 'Bạn thắng ván $1! Sắp sang ván tiếp...'],
+      [/^Game (\d+) is a draw\. Next game coming\.\.\.$/, 'Ván $1 hòa. Sắp sang ván tiếp...'], [/^(.+) wins the match$/, '$1 thắng cả trận'],
       [/^Remove (.+) from this game\? A computer player takes their seat( \(with 2 players, you win the game\))?, and they can't come back to this table\.$/, (m, n, two) => `Mời ${n} ra khỏi ván? Máy sẽ ngồi thay${two ? ' (2 người chơi: bạn thắng ván)' : ''}, và họ không thể quay lại bàn này.`],
       [/^(.+) was removed from the game\.$/, '$1 đã bị mời ra khỏi ván.'],
       [/^PLAYING (.+)$/, 'ĐANG CHƠI $1'], [/^IN A (.+) ROOM$/, 'TRONG PHÒNG $1'], [/^● Playing (.+)$/, '● Đang chơi $1'], [/^● In a (.+) room$/, '● Trong phòng $1'],

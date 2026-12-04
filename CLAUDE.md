@@ -1641,3 +1641,13 @@ folder that was handed over, so they do not exist here.)
   (pin a few hundred metres off the spot; `test/t_owner_wai.py`).
   Nothing is sent to other players. A game where the panel showed something adds no points (`window.__ownerUsed`, checked
   in core.js's points wrapper; reset when a game opens). No What's new entry (owner-only). `test/t_owner_xray.py`.
+
+## 5bc. Rematch for everyone + Four-in-a-Row matches (Dec 4 2026, Inna)
+
+* After an online game every player sees **🔁 Rematch: <game> again** at once (`npRematchSlot`, netplay.js); the player
+  who isn't choosing sends `ask` on `rm:<code>` and the choosing player's screen opens the rematch; if nothing happens in
+  4 s the asker opens it itself (`next('same', true)`). The choosing player still has again / random / pick another game.
+  `t_np_rematch.py`, `t_np_next.py`.
+* **Four-in-a-Row MATCH** One game / Best of 3 / Best of 5 (`len`, default one game): `gameEnd` counts wins (`G.wins`,
+  `G.draws`), between games the host sends `{t:'next', g}` after 2.6 s, the other player goes first next game, the result
+  screen shows the match score. Tic-Tac-Toe and Caro already had best-of. `test/t_c4_match.py` (vs computer + online).

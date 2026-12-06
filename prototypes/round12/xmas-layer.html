@@ -32,9 +32,9 @@
   html.xm-banner-on .nh .nh-l h1 { text-shadow: 3px 3px 0 var(--xm-red-d); }
   html.xm-banner-on .nh .nh-l > button { background: var(--xm-green) !important; color: var(--xm-snow) !important; box-shadow: 0 5px 0 var(--xm-green-d), 0 5px 0 2px #050E18 !important; position: relative; z-index: 1; }
   .xm-holly, .xm-ribbon, .xm-knit, .xm-gifts { display: none; position: absolute; pointer-events: none; }
-  html.xm-banner-on .xm-holly { display: block; }
+  html.xm-holly-on .xm-holly { display: block; } html.xm-holly-on .nh .nh-l { position: relative; }
   .xm-knit { left: 0; right: 0; bottom: 0; height: 24px; background: var(--xm-knit) repeat-x left top / 48px 24px; image-rendering: pixelated; border-top: 3px solid #050E18; }
-  .xm-holly { right: 16px; top: 22px; width: 96px; height: 54px; }
+  .xm-holly { right: 16px; top: 14px; width: 64px; height: 36px; opacity: .9; }
   .xm-holly svg, .xm-gifts svg { width: 100%; height: 100%; display: block; }
   .xm-gifts { right: 18px; bottom: 24px; width: 81px; height: 54px; }
   .xm-ribbon { right: 112px; bottom: 36px; font: 400 22px/1 'Jersey 15', 'Arcade Pixel', monospace; letter-spacing: .08em; color: #050E18;
@@ -79,8 +79,9 @@
 <script>
 (() => {
   const H = document.documentElement;
-  const ON = ['snow', 'caps', 'lights', 'hat', 'banner', 'tree', 'sleigh', 'table'];
-  ON.forEach((k) => H.classList.add('xm-' + k + '-on'));
+  const ON = ['snow', 'caps', 'hat', 'holly', 'tree', 'table', 'lights', 'banner', 'sleigh'];
+  const DEF = ['snow', 'caps', 'hat', 'holly', 'tree', 'table'];
+  DEF.forEach((k) => H.classList.add('xm-' + k + '-on'));
   // pixel picture from rows of letters; cls = letters that get a CSS class (blinking)
   const CLS = { S: 'xm-star', X: 'xm-o1', Y: 'xm-o2', Z: 'xm-o3' };
   const px = (rows, pal, extra = '') => { let r = ''; const w = Math.max(...rows.map((x) => x.length));
@@ -245,7 +246,7 @@
   const mk = (y) => { const r = Math.random(), z = r < 0.6 ? 0 : 1;
     return { x: Math.random() * W, y: y ?? Math.random() * Hh, z, v: [0.1, 0.22, 0.42][z] * (0.8 + Math.random() * 0.4), p: Math.random() * 6, a: 1.5 + z * 1.5 }; };
   function size() { W = Math.ceil(innerWidth / K); Hh = Math.ceil(innerHeight / K); cv.width = W; cv.height = Hh; cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
-    fl = Array.from({ length: Math.round(W * Hh / 1700) }, () => mk()); }
+    fl = Array.from({ length: Math.round(W * Hh / 3200) }, () => mk()); }
   size(); addEventListener('resize', size);
   const COL = ['rgba(201,214,227,.25)', 'rgba(247,244,236,.5)'];
   let last = 0;
@@ -292,9 +293,9 @@
   }
   setInterval(() => { decorate(); table(); }, 700); decorate();
   // prototype switches
-  const names = { snow: 'Falling snow', caps: 'Snow on boxes', lights: 'Garland on the banner', hat: 'Santa hat on logo', banner: 'Red banner + holly', tree: 'Tree + countdown', sleigh: "Santa's sleigh", table: 'Christmas card table' };
+  const names = { snow: 'Falling snow', caps: 'Snow on boxes', lights: 'Garland on the banner', hat: 'Santa hat on logo', holly: 'Small holly on banner', banner: 'Red banner + holly', tree: 'Tree + countdown', sleigh: "Santa's sleigh", table: 'Christmas card table' };
   const p = document.createElement('div'); p.id = 'xm-proto';
-  p.innerHTML = `<div class="h"><span>🎄 CHRISTMAS PROTOTYPE</span><span>–</span></div><div class="b">${ON.map((k) => `<label><input type="checkbox" data-k="${k}" checked>${names[k]}</label>`).join('')}
+  p.innerHTML = `<div class="h"><span>🎄 CHRISTMAS PROTOTYPE</span><span>–</span></div><div class="b">${ON.map((k) => `<label><input type="checkbox" data-k="${k}"${DEF.includes(k) ? ' checked' : ''}>${names[k]}</label>`).join('')}
     <div class="go"><button data-g="home">Home page</button><button data-g="sleigh">Fly the sleigh</button><button data-g="poker">Poker table</button><button data-g="colorclash">Uno table</button><button data-g="blackjack">Blackjack</button></div></div>`;
   document.body.appendChild(p);
   p.querySelector('.h').onclick = () => p.classList.toggle('min');

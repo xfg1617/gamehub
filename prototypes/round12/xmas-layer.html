@@ -1,0 +1,184 @@
+<!-- ===== CHRISTMAS LAYER (prototype, Dec 2026) ===== every piece can be switched on/off with a class on <html> -->
+<style>
+  :root { --xm-red: #D7263D; --xm-red-d: #8E1424; --xm-green: #1F9D55; --xm-green-d: #11633A; --xm-snow: #F7F4EC; }
+  /* 1. snow falling (square pixel flakes) */
+  #xm-snow { position: fixed; inset: 0; z-index: 45; pointer-events: none; display: none; image-rendering: pixelated; }
+  html.xm-snow-on #xm-snow { display: block; }
+  /* 2. snow resting on top of boxes */
+  html.xm-caps-on .gart, html.xm-caps-on .nh, html.xm-caps-on .nh-code { position: relative; }
+  html.xm-caps-on .gart::after {
+    content: ''; position: absolute; left: -3px; right: -3px; top: -10px; height: 18px; pointer-events: none; z-index: 2;
+    background: var(--xm-cap) repeat-x left bottom / 120px 18px; image-rendering: pixelated; }
+  /* 3. string of lights */
+  .xm-lights { position: absolute; left: 0; right: 0; height: 26px; pointer-events: none; z-index: 3; display: none; }
+  html.xm-lights-on .xm-lights { display: block; }
+  .xm-lights svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .xm-bulb { animation: xmBlink 2.4s steps(1) infinite; }
+  .xm-bulb.b2 { animation-delay: -0.8s; } .xm-bulb.b3 { animation-delay: -1.6s; }
+  @keyframes xmBlink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: .35; } }
+  .nh > .xm-lights { top: -8px; }
+  .side > .xm-lights { top: 76px; left: 0; right: 0; }
+  /* 4. santa hat on the logo */
+  .xm-hat { position: absolute; left: 16px; top: 4px; width: 36px; height: 30px; transform: rotate(-14deg); pointer-events: none; display: none; z-index: 3; }
+  html.xm-hat-on .xm-hat { display: block; } .xm-hat svg { width: 100%; height: 100%; display: block; }
+  /* 5. the big banner goes red + holly + ribbon */
+  html.xm-banner-on .nh .nh-l { background: var(--xm-red) !important; color: var(--xm-snow); position: relative; overflow: visible; }
+  html.xm-banner-on .nh .nh-l h1, html.xm-banner-on .nh .nh-l p { color: var(--xm-snow) !important; }
+  html.xm-banner-on .nh .nh-l > button { background: var(--xm-green) !important; color: var(--xm-snow) !important; box-shadow: 0 5px 0 var(--xm-green-d), 0 5px 0 2px #050E18 !important; }
+  .xm-holly, .xm-ribbon { display: none; position: absolute; pointer-events: none; }
+  html.xm-banner-on .xm-holly, html.xm-banner-on .xm-ribbon { display: block; }
+  .xm-holly { right: 14px; top: 12px; width: 84px; height: 60px; }
+  .xm-ribbon { right: 18px; bottom: 14px; font: 400 22px/1 'Jersey 15', 'Arcade Pixel', monospace; letter-spacing: .08em; color: #050E18;
+    background: var(--xm-snow); border: 3px solid #050E18; padding: 5px 10px 3px; box-shadow: 4px 4px 0 #050E18; }
+  .xm-ribbon b { color: var(--xm-red); font-weight: 400; }
+  /* candy-cane edge on the code box */
+  html.xm-banner-on .nh-code { border-top: 8px solid transparent; border-image: repeating-linear-gradient(135deg, var(--xm-red) 0 10px, var(--xm-snow) 10px 20px) 8; }
+  /* 6. a little tree with presents + countdown in the side menu */
+  .xm-tree { display: none; margin: 10px 18px 6px; padding: 10px; background: #0B1B2E; border: 3px solid #050E18; box-shadow: 4px 4px 0 #050E18; align-items: center; gap: 10px; }
+  html.xm-tree-on .xm-tree { display: flex; }
+  .xm-tree svg { width: 54px; height: 64px; flex: none; image-rendering: pixelated; }
+  .xm-tree .t1 { font: 400 20px/1 'Jersey 15', 'Arcade Pixel', monospace; color: #F5B041; letter-spacing: .05em; }
+  .xm-tree .t2 { font: 700 12px/1.3 'Outfit', sans-serif; color: #9DB4CC; margin-top: 2px; }
+  .xm-star { animation: xmBlink 1.6s steps(1) infinite; }
+  /* phones: the tree card sits under the banner */
+  @media (max-width: 1023px) { .xm-holly { width: 60px; height: 44px; right: 8px; top: 8px; } .xm-ribbon { display: none !important; } .xm-tree.m { margin: 12px 0 0; } }
+  /* 7. table design for card games */
+  html.xm-table-on body[data-game] .pc-back { background-color: var(--xm-red) !important; }
+  /* prototype switches (not part of the real design) */
+  #xm-proto { position: fixed; right: 14px; bottom: 14px; z-index: 9999; background: #0B1B2E; color: #F7F4EC; border: 3px solid #050E18; box-shadow: 5px 5px 0 #050E18;
+    font: 600 13px/1.2 'Outfit', sans-serif; width: 250px; }
+  #xm-proto .h { background: var(--xm-red); padding: 6px 10px; font: 400 18px/1 'Jersey 15', monospace; letter-spacing: .06em; display: flex; justify-content: space-between; cursor: pointer; }
+  #xm-proto .b { padding: 6px 10px 8px; } #xm-proto.min .b { display: none; }
+  #xm-proto label { display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer; }
+  #xm-proto input { accent-color: #34D399; width: 16px; height: 16px; }
+  #xm-proto .go { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+  #xm-proto .go button { background: #12304C; border: 2px solid #050E18; padding: 5px 4px; color: #F7F4EC; font: inherit; font-size: 12px; }
+</style>
+<script>
+(() => {
+  const H = document.documentElement;
+  const ON = ['snow', 'caps', 'lights', 'hat', 'banner', 'tree', 'table'];
+  ON.forEach((k) => H.classList.add('xm-' + k + '-on'));
+  // pixel picture from rows of letters
+  const px = (rows, pal, extra = '') => { let r = ''; rows.forEach((row, y) => [...row].forEach((c, x) => { if (pal[c]) r += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${pal[c]}"${c === 'S' ? ' class="xm-star"' : ''}/>`; }));
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" ${extra}>${r}</svg>`; };
+  const url = (svg) => `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
+  // snow cap tile (16 x 4 pixels, bumpy top, ink outline under it)
+  const cap = px([
+    '......wwwwww..................wwww......',
+    '...wwwwwwwwwwww.........wwwwwwwwwwwww...',
+    'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww',
+    'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww',
+    'ssswwwwwwwwwwsswwwwwwwwwwwwwwwwwsswwwwss',
+    '...ssww......ss........ww.......ss..s...'], { w: '#F7F4EC', s: '#C9D6E3' });
+  H.style.setProperty('--xm-cap', url(cap));
+  const HAT = px([
+    '.........ww.',
+    '........wwww',
+    '.......rrww.',
+    '.....rrrr...',
+    '...rrrrrr...',
+    '..rrrrrrrr..',
+    '.rrrrrrrrr..',
+    'wwwwwwwwwwww',
+    'wwwwwwwwwwww'], { r: '#D7263D', w: '#F7F4EC' }, 'width="36" height="30"');
+  const HOLLY = px([
+    '..gg........gg..',
+    '.gGgg......ggGg.',
+    'gGGGgg....ggGGGg',
+    '.gGGGgg..ggGGGg.',
+    '..gGGGgrrgGGGg..',
+    '...gggrRRrggg...',
+    '......rrrr......',
+    '.......rr.......'], { g: '#1F9D55', G: '#11633A', r: '#D7263D', R: '#FF6B7A' });
+  const TREE = px([
+    '......S......',
+    '.....SSS.....',
+    '......g......',
+    '.....ggg.....',
+    '....gggrg....',
+    '.....ggg.....',
+    '....ggggg....',
+    '...gaggggg...',
+    '....ggggg....',
+    '...gggggtg...',
+    '..ggggggggg..',
+    '.ggrgggggagg.',
+    '......b......',
+    '.pp.yyyy.rr..',
+    '.pp.yyyy.rr..',
+    '.pp.yyyy.rr..'], { S: '#F5B041', g: '#1F9D55', r: '#D7263D', a: '#F5B041', t: '#2DD4BF', b: '#6B4226', p: '#FB7185', y: '#F5B041' });
+  // lights: a sagging wire with square bulbs
+  function lights(n) {
+    let s = '<svg viewBox="0 0 1000 26" preserveAspectRatio="none"><path d="M0 4 ' ;
+    for (let i = 0; i < n; i++) { const x = (i + 0.5) * 1000 / n; s += `Q ${x} 18 ${(i + 1) * 1000 / n} 4 `; }
+    s += '" stroke="#050E18" stroke-width="3" fill="none" vector-effect="non-scaling-stroke"/></svg>';
+    const C = ['#D7263D', '#34D399', '#F5B041', '#2DD4BF', '#F7F4EC'];
+    let b = '<div style="position:absolute;inset:0">';
+    for (let i = 0; i < n; i++) { const left = (i + 0.5) * 100 / n; b += `<span class="xm-bulb b${(i % 3) + 1}" style="position:absolute;left:calc(${left}% - 5px);top:9px;width:10px;height:13px;background:${C[i % 5]};border:2px solid #050E18;box-shadow:inset -2px -2px 0 rgba(0,0,0,.25)"></span><span style="position:absolute;left:calc(${left}% - 3px);top:5px;width:6px;height:5px;background:#050E18"></span>`; }
+    return s + b + '</div>';
+  }
+  const daysLeft = () => { const n = new Date(), x = new Date(n.getFullYear(), 11, 25); return Math.max(0, Math.ceil((x - n) / 864e5)); };
+  function decorate() {
+    const nh = document.getElementById('friends-banner');
+    if (nh && !nh.querySelector('.xm-lights')) {
+      const l = document.createElement('div'); l.className = 'xm-lights'; l.innerHTML = lights(innerWidth < 700 ? 11 : 22); nh.appendChild(l);
+      const nl = nh.querySelector('.nh-l');
+      if (nl) { nl.insertAdjacentHTML('beforeend', `<div class="xm-holly">${HOLLY}</div><div class="xm-ribbon">MERRY <b>CHRISTMAS</b></div>`); }
+    }
+    const side = document.querySelector('aside.side');
+    if (side && !side.querySelector(':scope > .xm-lights')) {
+      const l = document.createElement('div'); l.className = 'xm-lights'; l.innerHTML = lights(9); side.appendChild(l);
+      const logo = side.querySelector('.side-logo'); if (logo) { logo.style.position = 'relative'; logo.insertAdjacentHTML('beforeend', `<span class="xm-hat">${HAT}</span>`); }
+      const nav = side.querySelector('nav') || side.children[1];
+      const t = document.createElement('div'); t.className = 'xm-tree'; t.innerHTML = `${TREE}<div><div class="t1">${daysLeft()} DAYS</div><div class="t2">until Christmas. Play with your family online!</div></div>`;
+      const foot = [...side.children].find((c) => /Sound/.test(c.textContent) && c !== nav) || null;
+      foot ? side.insertBefore(t, foot) : side.appendChild(t);
+    }
+    // phones: hat on the top bar logo, tree card under the banner
+    const mh = document.querySelector('header.mhdr');
+    if (mh && !mh.querySelector('.xm-hat')) { const lg = mh.querySelector('svg'); if (lg && lg.parentElement) { lg.parentElement.style.position = 'relative'; lg.parentElement.insertAdjacentHTML('beforeend', `<span class="xm-hat" style="left:2px;top:-6px;width:20px;height:17px">${HAT}</span>`); } }
+    if (nh && innerWidth < 1024 && !document.querySelector('.xm-tree.m')) {
+      const t = document.createElement('div'); t.className = 'xm-tree m'; t.innerHTML = `${TREE}<div><div class="t1">${daysLeft()} DAYS</div><div class="t2">until Christmas. Play with your family online!</div></div>`; nh.after(t);
+    }
+  }
+  // falling snow on a low-res canvas (chunky pixels)
+  const cv = document.createElement('canvas'); cv.id = 'xm-snow'; document.body.appendChild(cv);
+  const ctx = cv.getContext('2d'); const K = 3; let W = 0, Hh = 0, fl = [];
+  function size() { W = Math.ceil(innerWidth / K); Hh = Math.ceil(innerHeight / K); cv.width = W; cv.height = Hh; cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
+    const n = Math.round(W * Hh / 900); fl = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * Hh, s: Math.random() < 0.25 ? 2 : 1, v: 0.12 + Math.random() * 0.25, p: Math.random() * 6 })); }
+  size(); addEventListener('resize', size);
+  let last = 0;
+  function frame(t) { requestAnimationFrame(frame); if (!H.classList.contains('xm-snow-on')) return; const dt = Math.min(50, t - last) / 16.7; last = t;
+    ctx.clearRect(0, 0, W, Hh);
+    for (const f of fl) { f.y += f.v * dt * f.s; f.p += 0.02 * dt; const x = Math.round(f.x + Math.sin(f.p) * 3); if (f.y > Hh) { f.y = -2; f.x = Math.random() * W; }
+      ctx.fillStyle = f.s === 2 ? 'rgba(247,244,236,.9)' : 'rgba(247,244,236,.55)'; ctx.fillRect(x, Math.round(f.y), f.s, f.s); } }
+  requestAnimationFrame(frame);
+  // Christmas table for card games (red & white rim, green felt with a tree, red card backs with holly)
+  const tile = (rows, pal, sc) => ({ img: url(px(rows, pal)), size: `${rows[0].length * sc}px ${rows.length * sc}px` });
+  function table() {
+    if (!H.classList.contains('xm-table-on') || !document.body.dataset.game) return;
+    const s = H.style, set = (k, v) => s.setProperty(k, v);
+    const bg = tile(['a.......', '........', '....b...', '........', '.b......', '........', '......a.', '........'], { a: '#3A5A80', b: '#24425F' }, 5);
+    const rim = tile(['aabb', 'abba', 'bbaa', 'baab'], { a: '#D7263D', b: '#F7F4EC' }, 4);
+    const felt = tile(['abaa', 'aaab', 'abaa', 'baaa'], { a: '#1A7A48', b: '#177042' }, 4);
+    const back = tile(['aaaaaa', 'abaaba', 'aacaaa', 'aaaaaa', 'aaacaa', 'abaaba'], { a: '#B81F33', b: '#1F9D55', c: '#F7F4EC' }, 3);
+    const emb = px(['.....k.....', '....kkk....', '.....k.....', '....kkk....', '...kkkkk...', '....kkk....', '...kkkkk...', '..kkkkkkk..', '.kkkkkkkkk.', '.....k.....', '....kkk....'], { k: '#F7F4EC' }, 'fill-opacity="0.16"');
+    set('--tb-bgc', '#152B45'); set('--tb-bg', bg.img); set('--tb-bg-s', bg.size);
+    set('--tb-rimc', '#D7263D'); set('--tb-rim', rim.img); set('--tb-rim-s', rim.size);
+    set('--tb-feltc', '#1A7A48'); set('--tb-felt', felt.img); set('--tb-felt-s', felt.size);
+    set('--tb-emb', url(emb)); set('--tb-backc', '#B81F33'); set('--tb-back', back.img); set('--tb-back-s', back.size);
+  }
+  setInterval(() => { decorate(); table(); }, 700); decorate();
+  // prototype switches
+  const names = { snow: 'Falling snow', caps: 'Snow on boxes', lights: 'Christmas lights', hat: 'Santa hat on logo', banner: 'Red banner + holly', tree: 'Tree + countdown', table: 'Christmas card table' };
+  const p = document.createElement('div'); p.id = 'xm-proto';
+  p.innerHTML = `<div class="h"><span>🎄 CHRISTMAS PROTOTYPE</span><span>–</span></div><div class="b">${ON.map((k) => `<label><input type="checkbox" data-k="${k}" checked>${names[k]}</label>`).join('')}
+    <div class="go"><button data-g="home">Home page</button><button data-g="poker">Poker table</button><button data-g="colorclash">Uno table</button><button data-g="blackjack">Blackjack</button></div></div>`;
+  document.body.appendChild(p);
+  p.querySelector('.h').onclick = () => p.classList.toggle('min');
+  p.querySelectorAll('input').forEach((i) => { i.onchange = () => { H.classList.toggle('xm-' + i.dataset.k + '-on', i.checked); if (i.dataset.k === 'table' && !i.checked && window.TABLES) TABLES.apply && TABLES.apply(); }; });
+  p.querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => { if (b.dataset.g === 'home') { window.GT && (GT.started = false); navigateTo('play'); return; }
+    openGame(b.dataset.g); setTimeout(() => { const s = document.querySelector('[data-mode="solo"],[data-mode="local"]'); s && s.click(); const go = document.getElementById('su-go'); go && go.click(); }, 400); }; });
+})();
+</script>

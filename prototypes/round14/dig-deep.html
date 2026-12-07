@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dig Deep · prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #050E18; --bone: #F7F4EC; --amber: #F5B041; --teal: #2DD4BF; --coral: #FB7185; --emerald: #34D399; --muted: #9DB4CC; --navy: #0B1B2E; --well: #12304C; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0A1626; color: var(--bone); font-family: 'Outfit', sans-serif; overflow: hidden; }
+  #earth { position: fixed; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+  .pix { font-family: 'Jersey 15', monospace; letter-spacing: .04em; font-weight: 400; }
+  .top { position: fixed; left: 0; right: 0; top: 0; display: flex; gap: 8px; padding: 10px 12px; align-items: stretch; z-index: 3; pointer-events: none; }
+  .chip { background: var(--navy); border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); padding: 5px 10px 4px; line-height: 1; }
+  .chip small { display: block; font: 800 10px/1 'Outfit'; color: var(--muted); letter-spacing: .07em; margin-bottom: 3px; }
+  .chip b { font: 400 26px/1 'Jersey 15', monospace; }
+  .chip.logo { background: var(--amber); color: var(--ink); } .chip.logo small { color: rgba(5,14,24,.65); }
+  .chip.depth b { color: var(--amber); }
+  .dots { display: flex; gap: 4px; margin-top: 4px; } .dots i { width: 12px; height: 12px; background: #24425F; border: 2px solid var(--ink); }
+  .dots i.done { background: var(--emerald); } .dots i.miss { background: var(--coral); } .dots i.now { background: var(--amber); }
+  .panel { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(560px, calc(100% - 24px)); z-index: 4;
+    background: var(--navy); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 16px; }
+  .panel h1 { margin: 0 0 4px; font: 400 44px/1 'Jersey 15', monospace; letter-spacing: .04em; color: var(--amber); }
+  .panel p { margin: 6px 0; color: var(--muted); font-weight: 600; font-size: 15px; line-height: 1.4; }
+  .qn { font: 800 12px/1 'Outfit'; color: var(--muted); letter-spacing: .08em; }
+  .q { font: 900 26px/1.15 'Outfit'; margin: 6px 0 12px; }
+  .timer { height: 12px; background: var(--ink); position: relative; margin-bottom: 12px; }
+  .timer i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--amber); }
+  .timer.low i { background: var(--coral); }
+  .row { display: flex; gap: 8px; }
+  input { flex: 1; min-width: 0; font: 700 20px 'Outfit'; padding: 12px; background: var(--ink); color: var(--bone); border: 3px solid var(--teal); outline: none; border-radius: 0; }
+  input.bad { border-color: var(--coral); animation: shake .3s; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .btn { background: var(--amber); color: var(--ink); border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); padding: 10px 18px; font: 400 26px/1 'Jersey 15', monospace;
+    letter-spacing: .06em; cursor: pointer; border-radius: 0; }
+  .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+  .btn.wide { width: 100%; margin-top: 12px; }
+  .btn.alt { background: var(--well); color: var(--bone); }
+  .msg { min-height: 20px; margin-top: 8px; font-weight: 700; font-size: 14px; color: var(--coral); }
+  .res-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+  .gain { font: 400 48px/1 'Jersey 15', monospace; color: var(--amber); white-space: nowrap; }
+  .rare { display: inline-block; font: 400 18px/1 'Jersey 15', monospace; letter-spacing: .06em; padding: 4px 8px 3px; border: 2px solid var(--ink); margin-top: 4px; }
+  .bars { display: grid; gap: 4px; margin-top: 12px; }
+  .bar { position: relative; background: var(--ink); height: 26px; display: flex; align-items: center; padding: 0 8px; font-weight: 700; font-size: 14px; }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: #24425F; }
+  .bar span { position: relative; flex: 1; } .bar em { position: relative; font-style: normal; color: var(--muted); }
+  .bar.me i { background: #11633A; } .bar.me { outline: 2px solid var(--emerald); }
+  .sum { display: grid; gap: 4px; margin: 10px 0; }
+  .sum div { display: grid; grid-template-columns: 1fr auto; gap: 8px; background: var(--ink); padding: 6px 8px; font-size: 14px; }
+  .sum div b { font-weight: 800; } .sum div span { color: var(--muted); font-size: 12px; display: block; }
+  .sum div em { font: 400 22px/1 'Jersey 15'; color: var(--amber); font-style: normal; align-self: center; }
+  .how { display: grid; gap: 6px; margin: 12px 0 0; }
+  .how div { display: flex; gap: 10px; align-items: center; font-weight: 700; font-size: 14px; }
+  .how em { flex: none; width: 32px; height: 32px; display: grid; place-items: center; background: var(--well); border: 2px solid var(--ink); font: 400 20px/1 'Jersey 15'; font-style: normal; color: var(--amber); }
+  .tag { position: fixed; right: 8px; top: 64px; font: 700 11px 'Outfit'; color: var(--muted); background: rgba(5,14,24,.6); padding: 3px 6px; z-index: 3; }
+  .layer { position: fixed; left: 12px; top: 74px; z-index: 3; font: 400 20px/1 'Jersey 15', monospace; letter-spacing: .06em; background: rgba(5,14,24,.7); border: 2px solid var(--ink); padding: 4px 8px 2px; }
+  @media (max-width: 520px) { .q { font-size: 22px; } .panel h1 { font-size: 38px; } .chip b { font-size: 22px; } }
+</style>
+</head>
+<body>
+<canvas id="earth"></canvas>
+<div class="top">
+  <div class="chip logo"><small>DAILY</small><b class="pix">DIG #1</b></div>
+  <div class="chip depth"><small>DEPTH</small><b id="dep">0 m</b></div>
+  <div class="chip"><small>PROMPTS</small><div class="dots" id="dots"></div></div>
+</div>
+<div class="layer" id="layer">GRASS</div>
+<div class="tag">PROTOTYPE · not on the site</div>
+<div class="panel" id="panel"></div>
+<script>
+(() => {
+'use strict';
+// ---------- today's prompts: answer, share of players (%), other spellings ----------
+const P = [
+  { q: 'Name a fruit that is red', a: [['apple',30],['strawberry',28,'strawberries'],['cherry',14,'cherries'],['raspberry',6,'raspberries'],['watermelon',5],['tomato',3],['pomegranate',3],['cranberry',3,'cranberries'],['plum',1.5],['red grape',1.2,'grape|grapes'],['dragon fruit',1,'dragonfruit|pitaya'],['lychee',.8,'litchi'],['blood orange',.5],['guava',.5],['peach',.5],['red currant',.4,'redcurrant|currant'],['mulberry',.3],['rambutan',.3],['nectarine',.3],['goji berry',.2,'goji'],['red pear',.2],['lingonberry',.2],['prickly pear',.2,'cactus pear'],['red banana',.1],['acerola',.1],['barberry',.05],['red gooseberry',.05]] },
+  { q: 'Name a U.S. state with two words in its name', a: [['new york',35],['north carolina',14],['south carolina',10],['new jersey',10],['new mexico',6],['west virginia',6],['north dakota',6],['south dakota',5],['new hampshire',5],['rhode island',3]] },
+  { q: 'Name an animal that lives in the ocean', a: [['shark',22],['whale',20],['dolphin',15],['octopus',8],['fish',6],['jellyfish',5],['sea turtle',4,'turtle'],['seal',3],['starfish',3,'sea star'],['crab',3],['orca',2,'killer whale'],['squid',2],['stingray',1.5,'ray'],['seahorse',1.5,'sea horse'],['lobster',1],['clownfish',.8,'clown fish'],['eel',.7],['sea lion',.6],['manatee',.5],['narwhal',.5],['tuna',.5],['walrus',.4],['sea otter',.4,'otter'],['penguin',.4],['salmon',.4],['swordfish',.3],['sea urchin',.3,'urchin'],['manta ray',.3,'manta'],['hammerhead',.3,'hammerhead shark'],['pufferfish',.3,'puffer fish|blowfish'],['anglerfish',.2,'angler fish'],['barracuda',.2],['krill',.2],['sea cucumber',.2],['sardine',.2],['cod',.2],['blobfish',.1],['cuttlefish',.1],['marlin',.1],['mackerel',.1],['nudibranch',.05],['sea slug',.05],['beluga',.1],['coral',.1],['shrimp',.3],['oyster',.1],['clam',.1],['mussel',.05],['halibut',.05],['flounder',.05]] },
+  { q: 'Name something you find in a kitchen', a: [['fridge',25,'refrigerator'],['stove',12],['oven',10],['microwave',9],['sink',8],['knife',5,'knives'],['spoon',3],['fork',3],['plate',3],['pan',3,'frying pan'],['pot',3],['toaster',2],['dishwasher',1.5],['cup',1.5],['kettle',1.2],['blender',1],['spatula',1],['bowl',.8],['cutting board',.8,'chopping board'],['freezer',.5],['cabinet',.5,'cupboard'],['table',.5],['whisk',.5],['mug',.4],['sponge',.4],['coffee maker',.4,'coffee machine'],['ladle',.3],['apron',.3],['mixer',.3],['trash can',.3,'bin|garbage can'],['counter',.3,'countertop'],['colander',.2],['grater',.2],['tongs',.2],['peeler',.2],['rolling pin',.2],['oven mitt',.2,'oven glove'],['pantry',.2],['salt',.2],['pepper',.2],['napkin',.2],['chair',.2],['sieve',.1,'strainer'],['timer',.1],['chef',.1],['rice cooker',.3],['air fryer',.3],['chopsticks',.2],['wok',.2],['can opener',.1]] },
+  { q: 'Name a color', a: [['blue',25],['red',22],['green',12],['yellow',8],['purple',8],['pink',6],['orange',5],['black',4],['white',2],['brown',1.5],['gray',1,'grey'],['teal',.6],['gold',.5],['turquoise',.5],['magenta',.4],['cyan',.4],['silver',.4],['violet',.4],['maroon',.3],['navy',.3,'navy blue'],['beige',.3],['indigo',.3],['lavender',.3],['coral',.2],['crimson',.2],['scarlet',.2],['olive',.2],['lime',.2],['ivory',.1],['mauve',.1],['fuchsia',.1],['tan',.1],['peach',.1],['mint',.1],['amber',.1],['burgundy',.1],['khaki',.1],['salmon',.1],['chartreuse',.05],['ochre',.05],['periwinkle',.05],['vermilion',.05],['cerulean',.05],['taupe',.05],['aquamarine',.05],['sepia',.03],['puce',.02],['mahogany',.05],['emerald',.1],['ruby',.05]] },
+  { q: 'Name a sport played with a ball', a: [['soccer',28,'football'],['basketball',25],['baseball',10],['tennis',8],['volleyball',6],['american football',5],['golf',3],['rugby',2],['table tennis',2,'ping pong|pingpong'],['bowling',1.5],['cricket',1.2],['softball',.8],['handball',.5],['dodgeball',.5],['pickleball',.5],['kickball',.3],['water polo',.3],['lacrosse',.3],['billiards',.3,'pool|snooker'],['squash',.2],['field hockey',.2],['racquetball',.1],['polo',.1],['netball',.1],['croquet',.05],['sepak takraw',.05,'takraw'],['bocce',.05],['jai alai',.02],['futsal',.1],['beach volleyball',.2],['wallyball',.01]] },
+  { q: 'Name a pizza topping', a: [['pepperoni',35],['cheese',10,'mozzarella'],['mushroom',10,'mushrooms'],['sausage',7],['pineapple',6],['onion',4,'onions'],['olives',4,'olive|black olives'],['ham',3],['bacon',3],['peppers',3,'pepper|bell pepper|green pepper|bell peppers'],['chicken',1.5],['jalapeno',1,'jalapenos|jalapeño'],['spinach',1],['tomato',.8,'tomatoes'],['anchovies',.7,'anchovy'],['basil',.6],['garlic',.4],['salami',.4],['beef',.3,'ground beef'],['artichoke',.2,'artichokes'],['broccoli',.1],['corn',.1],['egg',.1],['shrimp',.1],['feta',.1],['arugula',.1,'rocket'],['prosciutto',.1],['pesto',.1],['eggplant',.05],['ricotta',.05],['potato',.03],['tuna',.03],['capers',.02],['figs',.02],['meatball',.2,'meatballs']] },
+];
+const TIME = 25;
+
+// ---------- answer matching (spelling slips are fine) ----------
+const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim();
+function lev(a, b) { const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 9; let p = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[n]; }
+function find(pr, txt) {
+  const t = norm(txt).replace(/^(a|an|the) /, ''); if (!t) return null; let best = null, bd = 9;
+  for (const e of pr.a) { const names = [e[0], ...(e[2] ? e[2].split('|') : [])].map(norm);
+    for (const nm of names) { if (nm === t || nm + 's' === t || nm === t + 's') return e;
+      const d = lev(nm, t), ok = nm.length >= 8 ? 2 : nm.length >= 4 ? 1 : 0; if (d <= ok && d < bd) { bd = d; best = e; } } }
+  return best;
+}
+const meters = (p) => Math.round(120 * Math.log(100 / p));
+const rareName = (p) => p >= 10 ? ['COMMON', '#9DB4CC'] : p >= 3 ? ['UNCOMMON', '#2DD4BF'] : p >= 0.5 ? ['RARE', '#34D399'] : p >= 0.1 ? ['VERY RARE', '#F5B041'] : ['LEGENDARY', '#FB7185'];
+
+// ---------- the earth (pixel cross-section) ----------
+const LAYERS = [ // from depth (m), name, base, dark, light, speck
+  [0, 'TOPSOIL', '#7A4B26', '#5E3A1E', '#93603A', '#4A2E18'],
+  [400, 'CLAY', '#A0562F', '#7E4224', '#B86C42', '#C98A4B'],
+  [1100, 'STONE', '#5E6E82', '#46536A', '#7A8BA0', '#3A4658'],
+  [2200, 'CRYSTAL CAVES', '#2A3550', '#1C2540', '#3A4868', '#2DD4BF'],
+  [3500, 'MAGMA ROCK', '#3A1E1E', '#2A1414', '#5A2A22', '#F5B041'],
+  [5000, 'GEM CORE', '#1A1030', '#120A24', '#2A1C44', '#FB7185'],
+];
+const layerAt = (m) => { let L = LAYERS[0]; for (const l of LAYERS) if (m >= l[0]) L = l; return L; };
+const cv = document.getElementById('earth'), ctx = cv.getContext('2d'); const K = 4; let W = 0, H = 0;
+function size() { W = Math.ceil(innerWidth / K); H = Math.ceil(innerHeight / K); cv.width = W; cv.height = H; }
+addEventListener('resize', size); size();
+const PPM = 0.06;           // screen pixels (low-res) per metre
+const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+let shown = 0, goal = 0, drillT = 0, dust = [];
+function drawEarth(t) {
+  const dy = H * 0.34;                         // the digger sits a third of the way down
+  const top = shown * PPM - dy;                // world pixel row at the top of the screen
+  for (let y = 0; y < H; y++) {
+    const wy = Math.floor(top + y), m = wy / PPM;
+    if (m < 0) { // sky
+      const sky = wy < -40 ? '#3B6EA8' : '#6FA3D8'; ctx.fillStyle = sky; ctx.fillRect(0, y, W, 1);
+      if (wy === -1 || wy === -2) { ctx.fillStyle = '#1F9D55'; ctx.fillRect(0, y, W, 1); }
+      continue;
+    }
+    const L = layerAt(m); ctx.fillStyle = L[2]; ctx.fillRect(0, y, W, 1);
+    if (m < 6 / PPM) { if (wy < 3) { ctx.fillStyle = wy < 2 ? '#34D399' : '#1F9D55'; ctx.fillRect(0, y, W, 1); } }
+    for (let x = 0; x < W; x++) { const r = hash(x >> 1, wy >> 1);
+      if (r < 0.10) { ctx.fillStyle = L[3]; ctx.fillRect(x, y, 1, 1); } else if (r > 0.94) { ctx.fillStyle = L[4]; ctx.fillRect(x, y, 1, 1); }
+      else if (r > 0.935 && hash(x, wy) < 0.25) { ctx.fillStyle = L[5]; ctx.fillRect(x, y, 1, 1); } }
+  }
+  // layer border lines
+  for (const l of LAYERS) { const y = Math.round(l[0] * PPM - top); if (l[0] > 0 && y >= 0 && y < H) { ctx.fillStyle = '#050E18'; for (let x = 0; x < W; x += 2) ctx.fillRect(x, y + (hash(x, l[0]) < .5 ? 0 : 1), 2, 1); } }
+  // the tunnel dug so far
+  const cx = Math.round(W / 2); ctx.fillStyle = '#0A0F18';
+  const ty = Math.max(0, Math.round(-top)); if (dy > ty) ctx.fillRect(cx - 5, ty, 10, Math.round(dy - ty));
+  ctx.fillStyle = '#1A2230'; if (dy > ty) { ctx.fillRect(cx - 5, ty, 1, Math.round(dy - ty)); ctx.fillRect(cx + 4, ty, 1, Math.round(dy - ty)); }
+  // depth marks every 500 m on the right
+  ctx.fillStyle = 'rgba(247,244,236,.5)'; for (let m = 500; m < 8000; m += 500) { const y = Math.round(m * PPM - top); if (y > 0 && y < H) ctx.fillRect(W - 6, y, 6, 1); }
+  // the digger
+  const moving = Math.abs(goal - shown) > 1, j = moving ? (((t / 50) | 0) % 2) : 0, y0 = Math.round(dy) - 14;
+  const D = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(cx + x, y0 + y + j, w, h); };
+  D(-7, 0, 14, 9, '#050E18'); D(-6, 1, 12, 7, '#F5B041'); D(-6, 1, 12, 2, '#FFD27A'); D(-3, 2, 6, 3, '#2DD4BF'); D(-2, 2, 2, 1, '#F7F4EC');
+  D(-5, 9, 10, 2, '#050E18'); D(-4, 9, 8, 1, '#7A8BA0');
+  const sp = moving ? ((t / 40) | 0) % 3 : 0; // spinning drill
+  for (let i = 0; i < 5; i++) { const w = 9 - i * 2; D(-Math.ceil(w / 2), 11 + i, w, 1, (i + sp) % 2 ? '#C9D6E3' : '#7A8BA0'); }
+  D(0, 16, 1, 1, '#C9D6E3');
+  if (moving && Math.random() < 0.6) dust.push({ x: cx + (Math.random() - .5) * 14, y: y0 + 17, vx: (Math.random() - .5) * 0.8, vy: -Math.random() * 0.8, t: 30, c: layerAt(shown)[4] });
+  for (const d of dust) { d.x += d.vx; d.y += d.vy; d.vy += 0.03; d.t--; ctx.fillStyle = d.c; ctx.fillRect(Math.round(d.x), Math.round(d.y), 1, 1); }
+  dust = dust.filter((d) => d.t > 0);
+}
+let lastT = 0;
+function loop(t) { requestAnimationFrame(loop); const dt = Math.min(50, t - lastT); lastT = t;
+  if (shown < goal) { shown = Math.min(goal, shown + Math.max(1.2, (goal - shown) * 0.05) * dt / 16.7); }
+  drawEarth(t); $('dep').textContent = Math.round(shown).toLocaleString() + ' m'; $('layer').textContent = shown < 2 ? 'GRASS' : layerAt(shown)[1]; }
+const $ = (id) => document.getElementById(id);
+requestAnimationFrame(loop);
+
+// ---------- sound ----------
+let AC = null; const snd = (f1, f2, d, type = 'square', v = .05, at = 0) => { if (!AC) return; const t = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d); };
+
+// ---------- game ----------
+let S = { i: -1, res: [], total: 0, tick: null, left: TIME };
+function dots() { $('dots').innerHTML = P.map((_, i) => `<i class="${i < S.res.length ? (S.res[i].e ? 'done' : 'miss') : i === S.i ? 'now' : ''}"></i>`).join(''); }
+function intro() {
+  $('panel').innerHTML = `<h1>DIG DEEP</h1><p>7 prompts. 25 seconds each. Everyone gets the same ones today.</p>
+    <div class="how"><div><em>?</em>Type ONE answer to each prompt. Spelling slips are fine.</div>
+    <div><em>★</em>The fewer people who think of your answer, the deeper you dig.</div>
+    <div><em>m</em>"Apple" digs 144 m. "Rambutan" digs 700 m.</div></div>
+    <button class="btn wide" id="go">START DIGGING</button>`;
+  $('go').onclick = () => { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {} next(); };
+  dots();
+}
+function next() {
+  S.i++; if (S.i >= P.length) return end();
+  const pr = P[S.i]; S.left = TIME; dots();
+  $('panel').innerHTML = `<div class="qn">PROMPT ${S.i + 1} OF ${P.length}</div><div class="q">${pr.q}</div>
+    <div class="timer" id="tm"><i id="tmi" style="width:100%"></i></div>
+    <form class="row" id="f"><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer..."><button class="btn" type="submit">DIG</button></form>
+    <div class="msg" id="msg"></div>`;
+  const inp = $('in'); setTimeout(() => inp.focus(), 50);
+  $('f').onsubmit = (e) => { e.preventDefault(); const v = inp.value; if (!v.trim()) return; const hit = find(pr, v);
+    if (!hit) { inp.classList.remove('bad'); void inp.offsetWidth; inp.classList.add('bad'); $('msg').textContent = `"${v.trim()}" isn't on our list. Try another!`; snd(200, 120, .15, 'square', .05); inp.select(); return; }
+    answer(hit, v.trim()); };
+  const t0 = performance.now(); clearInterval(S.tick);
+  S.tick = setInterval(() => { S.left = TIME - (performance.now() - t0) / 1000; const f = Math.max(0, S.left / TIME);
+    const i = $('tmi'); if (i) { i.style.width = (f * 100) + '%'; $('tm').classList.toggle('low', S.left < 6); }
+    if (S.left <= 5 && Math.ceil(S.left) !== S.lastBeep) { S.lastBeep = Math.ceil(S.left); snd(880, 880, .05, 'square', .03); }
+    if (S.left <= 0) answer(null, ''); }, 100);
+}
+function answer(e, typed) {
+  clearInterval(S.tick); const pr = P[S.i]; const m = e ? meters(e[1]) : 0; S.res.push({ e, typed, m }); S.total += m; goal = S.total; dots();
+  if (e) { const n = Math.min(8, Math.round(m / 100) + 2); for (let k = 0; k < n; k++) snd(120 + k * 15, 80, .06, 'sawtooth', .04, k * 0.09); snd(660, 1320, .2, 'square', .04, n * .09); }
+  else snd(300, 100, .4, 'square', .05);
+  const top = pr.a.slice().sort((a, b) => b[1] - a[1]).slice(0, 5); if (e && !top.includes(e)) top.push(e);
+  const r = e ? rareName(e[1]) : null;
+  $('panel').innerHTML = `<div class="qn">PROMPT ${S.i + 1} OF ${P.length} · ${pr.q.toUpperCase()}</div>
+    <div class="res-top"><div>${e ? `<div class="q" style="margin:6px 0 0">${cap(e[0])}</div><span class="rare" style="background:${r[1]};color:#050E18">${r[0]}</span>`
+      : `<div class="q" style="margin:6px 0 0;color:var(--coral)">Time's up!</div><p>No answer, no digging.</p>`}</div>
+      <div class="gain">+${m} m</div></div>
+    ${e ? `<p>${pct(e[1])} of players said this.</p>` : ''}
+    <div class="bars">${top.map((a) => `<div class="bar${a === e ? ' me' : ''}"><i style="width:${Math.min(100, a[1] * 2.6)}%"></i><span>${cap(a[0])}</span><em>${pct(a[1])}</em></div>`).join('')}</div>
+    <button class="btn wide" id="nx">${S.i + 1 < P.length ? 'NEXT PROMPT' : 'SEE MY DIG'}</button>`;
+  $('nx').onclick = next;
+}
+const cap = (s) => s.replace(/\b\w/g, (c) => c.toUpperCase());
+const pct = (p) => (p >= 1 ? Math.round(p) : p >= 0.1 ? p.toFixed(1) : '<0.1') + '%';
+function end() {
+  dots(); const best = S.res.filter((r) => r.e).sort((a, b) => b.m - a.m)[0];
+  const L = layerAt(S.total)[1];
+  $('panel').innerHTML = `<h1>${S.total.toLocaleString()} M DEEP</h1><p>You reached the <b style="color:var(--amber)">${L}</b>.${best ? ` Your rarest find: <b style="color:var(--bone)">${cap(best.e[0])}</b> (${pct(best.e[1])}).` : ''}</p>
+    <div class="sum">${S.res.map((r, i) => `<div><div><b>${r.e ? cap(r.e[0]) : '—'}</b><span>${P[i].q}</span></div><em>+${r.m} m</em></div>`).join('')}</div>
+    <div class="row"><button class="btn alt" id="sh" style="flex:1">COPY RESULT</button><button class="btn" id="ag" style="flex:1">PLAY AGAIN</button></div>
+    <p style="font-size:13px">On the real site: a new dig every day, a streak, and the percentages come from what GameHub players actually answer.</p>`;
+  $('sh').onclick = () => { const txt = `Dig Deep #1: ${S.total.toLocaleString()} m (${L})\n` + S.res.map((r) => r.e ? rareName(r.e[1])[0].replace('VERY RARE', 'V.RARE') : 'MISS').join(' · ') + '\ngamehub.us.com';
+    navigator.clipboard && navigator.clipboard.writeText(txt).then(() => { $('sh').textContent = 'COPIED!'; }, () => {}); };
+  $('ag').onclick = () => { S = { i: -1, res: [], total: 0, tick: null, left: TIME }; goal = 0; shown = 0; intro(); };
+  snd(523, 523, .15, 'square', .05); snd(659, 659, .15, 'square', .05, .15); snd(784, 1568, .4, 'square', .05, .3);
+}
+intro();
+window.__dd = { P, find, get S() { return S; } };
+})();
+</script>
+</body>
+</html>

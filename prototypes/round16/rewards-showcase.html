@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Rewards · prototype</title>
+<title>Rewards showcase · prototype</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Outfit:wght@500;700;800;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -89,6 +89,17 @@
   .demo { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; border-top: 2px dashed var(--line); padding-top: 12px; }
   .demo span { font: 800 11px/1 'Outfit'; color: var(--muted); letter-spacing: .07em; }
 
+  .fxh { font: 800 11px/1 'Outfit'; color: var(--muted); letter-spacing: .1em; margin: 16px 0 8px; }
+  .fxg { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+  .fxb { background: var(--well); border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); padding: 10px 12px 9px; text-align: left; display: grid; gap: 4px; transition: transform .06s, box-shadow .06s; touch-action: manipulation; }
+  .fxb b { font: 400 24px/1 'Jersey 15'; letter-spacing: .05em; color: var(--amber); }
+  .fxb span { font: 700 12px/1.3 'Outfit'; color: var(--muted); }
+  .fxb:active, .fxb.tap { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+  .fxb.tap { animation: tapUp .18s .06s forwards; }
+  @keyframes tapUp { to { transform: none; box-shadow: 0 5px 0 var(--ink); } }
+  .fxb.hot { background: var(--amber); } .fxb.hot b { color: var(--ink); } .fxb.hot span { color: rgba(5, 14, 24, .75); }
+  .stage { padding-top: 8px; }
+  @media (max-width: 520px) { .fxg { grid-template-columns: 1fr 1fr; gap: 8px; } .fxb b { font-size: 20px; } .fxb span { font-size: 11px; } }
   /* floating bits */
   .pop { position: fixed; z-index: 60; pointer-events: none; font: 400 30px/1 'Jersey 15'; color: var(--amber); text-shadow: 3px 3px 0 var(--ink); white-space: nowrap; }
   .px { position: fixed; z-index: 59; width: 6px; height: 6px; pointer-events: none; }
@@ -216,23 +227,35 @@
 
 <div class="wrap">
   <div class="panel game" id="game">
-    <div class="gh"><h2>GEM GRAB</h2><p>A tiny stand-in game. In the real site this feel goes into every game: good moves, combos, the reward screen.</p></div>
-    <div class="scores"><div class="sc mine" id="sc-me"><span>YOU</span><b id="s-me">0</b></div><div class="sc opp" id="sc-op"><span>LUNA (CPU)</span><b id="s-op">0</b></div></div>
-    <div class="timer"><i id="tm"></i></div>
+    <div class="gh"><h2>TAP TO SEE EACH ONE</h2><p>Every button shows one of the new reward effects. In the real site they happen by themselves while you play any game.</p></div>
+    <div class="scores"><div class="sc mine" id="sc-me"><span>YOUR SCORE</span><b id="s-me">0</b></div><div class="sc opp" id="sc-op"><span>COMBO</span><b id="s-op">0</b></div></div>
     <div class="stage" id="stage">
       <div class="combo" id="combo"></div>
-      <div class="grid" id="grid"></div>
+      <div class="fxh">DURING A GAME</div>
+      <div class="fxg">
+        <button class="fxb" data-fx="good"><b>GOOD MOVE</b><span>Sparks + points fly into your score. Tap it fast: each tap grows the combo.</span></button>
+        <button class="fxb" data-fx="fire"><b>ON FIRE!</b><span>5 good moves in a row: screen shake + big banner.</span></button>
+        <button class="fxb" data-fx="lost"><b>COMBO LOST</b><span>A mistake after a good run.</span></button>
+        <button class="fxb" data-fx="mission"><b>MISSION DONE</b><span>A daily mission finished mid-game.</span></button>
+      </div>
+      <div class="fxh">AFTER A GAME</div>
+      <div class="fxg">
+        <button class="fxb hot" data-fx="win"><b>VICTORY SCREEN</b><span>Bonuses stack up, level bar fills, rank, chest.</span></button>
+        <button class="fxb" data-fx="close"><b>SO CLOSE!</b><span>Lost by 1 point: small bonus, Play again.</span></button>
+        <button class="fxb" data-fx="level"><b>LEVEL UP</b><span>Big number, confetti, something unlocked.</span></button>
+        <button class="fxb" data-fx="chest"><b>FREE CHEST</b><span>Tap it to open: Common, Rare or Epic item.</span></button>
+        <button class="fxb" data-fx="promo"><b>RANK UP</b><span>Promoted to the next weekly tier.</span></button>
+        <button class="fxb" data-fx="streak"><b>STREAK REWARD</b><span>Day 7 in a row: a gift.</span></button>
+      </div>
+      <div class="fxh">OTHER</div>
+      <div class="fxg">
+        <button class="fxb" data-fx="confetti"><b>CONFETTI</b><span>For big wins.</span></button>
+        <button class="fxb" data-fx="reset"><b>START OVER</b><span>Back to level 4, nothing unlocked.</span></button>
+      </div>
       <div class="fire" id="fire"></div>
       <div class="overlay-msg" id="omsg"></div>
-      <div class="startcard" id="startcard"><div><h3>TAP THE SHINING GEM</h3><p>Hit gems in a row to build a combo. Every 5 in a row = ON FIRE. Beat Luna in 20 seconds.</p><button class="btn" id="go">PLAY</button></div></div>
-    </div>
-    <div class="demo"><span>DEMO SHORTCUTS</span>
-      <button class="btn small alt" id="d-win">Win now</button>
-      <button class="btn small alt" id="d-close">Lose by 1</button>
-      <button class="btn small alt" id="d-reset">Start over</button>
     </div>
   </div>
-
   <div class="side">
     <div class="panel box"><h4>DAILY STREAK <small id="streak-txt">6 DAYS</small></h4><div class="days" id="days"></div>
       <div class="freeze"><svg viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><rect x="1" y="0" width="6" height="7" fill="#2DD4BF"/><rect x="2" y="1" width="4" height="4" fill="#0B1B2E"/><rect x="3" y="2" width="2" height="2" fill="#2DD4BF"/></svg><span>Streak shield: <b id="freeze">1</b>. Miss a day and it saves your streak.</span></div></div>
@@ -390,74 +413,37 @@ function cfLoop() {
   if (parts.length) requestAnimationFrame(cfLoop); else { cfOn = false; CX.clearRect(0, 0, cf.width, cf.height); }
 }
 
-// ---------------- the stand-in game ----------------
-const grid = $('grid');
-grid.innerHTML = Array.from({ length: 12 }, (_, i) => `<button class="tile" data-i="${i}">${GEM(GEMS[i % 4])}</button>`).join('');
-const tiles = [...grid.children];
-let G = null;
-function start() {
-  ac(); $('startcard').style.display = 'none'; $('modal').classList.add('off');
-  G = { me: 0, op: 0, combo: 0, best: 0, t0: 0, dur: 20000, lit: -1, until: 0, on: false, opNext: 0, fires: 0, hits: 0 };
-  $('s-me').textContent = 0; $('s-op').textContent = 0; $('combo').className = 'combo';
-  (async () => {
-    for (const n of ['3', '2', '1', 'GO!']) { $('omsg').innerHTML = `<b>${n}</b>`; tone(n === 'GO!' ? 880 : 440, n === 'GO!' ? 880 : 440, 0.12, 'square', 0.04); await sleep(520); }
-    $('omsg').innerHTML = ''; G.on = true; G.t0 = performance.now(); G.opNext = G.t0 + 700; next(); requestAnimationFrame(loop);
-  })();
-}
-function windowMs() { return Math.max(480, 950 - G.combo * 30); }
-function next() {
-  if (G.lit >= 0) tiles[G.lit].classList.remove('lit');
-  let i; do i = rnd(12); while (i === G.lit); G.lit = i;
-  const w = windowMs(); tiles[i].style.setProperty('--win', w + 'ms'); tiles[i].classList.remove('lit'); void tiles[i].offsetWidth; tiles[i].classList.add('lit');
-  G.until = performance.now() + w;
-}
-function loop(now) {
-  if (!G || !G.on) return;
-  const k = Math.min(1, (now - G.t0) / G.dur); $('tm').style.width = (100 - k * 100) + '%';
-  if (now >= G.opNext) { G.op += 10 + rnd(10); $('s-op').textContent = G.op; G.opNext = now + 600 + rnd(300); }
-  if (now > G.until) { miss(null); next(); }
-  if (k >= 1) { finish(); return; }
-  requestAnimationFrame(loop);
-}
+// ---------------- the showcase ----------------
+let G = { me: 0, op: 0, combo: 0, best: 0 };
 function comboBadge() {
-  const c = $('combo');
+  const c = $('combo'); $('s-op').textContent = 'x' + G.combo;
   if (G.combo < 2) { c.className = 'combo'; return; }
   c.textContent = G.combo >= 5 ? `x${G.combo} ON FIRE!` : `x${G.combo} COMBO`; c.style.color = G.combo >= 5 ? '#FB7185' : '';
   c.className = 'combo'; void c.offsetWidth; c.className = 'combo on';
 }
-function hit(tile, ev) {
-  G.combo++; G.hits++; G.best = Math.max(G.best, G.combo);
+function good(btn, ev) {
+  G.combo++; G.best = Math.max(G.best, G.combo);
   const mult = 1 + Math.floor(G.combo / 3) * 0.5, gain = Math.round(10 * mult);
-  const r = tile.getBoundingClientRect(), x = ev && ev.clientX ? ev.clientX : r.left + r.width / 2, y = ev && ev.clientY ? ev.clientY : r.top + r.height / 2;
-  SND.hit(G.combo); burst(x, y, GEMS[+tile.dataset.i % 4], 10 + Math.min(G.combo, 12), 70 + G.combo * 4);
-  flyNum('+' + gain, x, y, $('sc-me'), mult > 1 ? '#FB7185' : '', () => { G && (G.me += 0); bumpEl($('sc-me')); });
-  G.me += gain; setTimeout(() => ($('s-me').textContent = G.me), window.__fast ? 0 : 700);
-  comboBadge();
-  if (G.combo % 5 === 0) {   // ON FIRE moment
-    G.fires++; SND.fire(); shakeEl($('game')); const f = $('fire'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
-    $('omsg').innerHTML = `<b style="font-size:46px">${G.combo === 5 ? 'ON FIRE!' : G.combo >= 15 ? 'UNSTOPPABLE!' : 'x' + G.combo + '!'}</b>`; setTimeout(() => G && G.on && ($('omsg').innerHTML = ''), 700);
-    if (G.combo === 5) missionStep('combo', 1, true);
-  }
-  next();
+  const r = btn.getBoundingClientRect(), x = ev && ev.clientX ? ev.clientX : r.left + r.width / 2, y = ev && ev.clientY ? ev.clientY : r.top + r.height / 2;
+  SND.hit(G.combo); burst(x, y, GEMS[G.combo % 4], 10 + Math.min(G.combo, 12), 70 + G.combo * 4);
+  flyNum('+' + gain, x, y, $('sc-me'), mult > 1 ? '#FB7185' : '', () => { $('s-me').textContent = G.me; bumpEl($('sc-me')); });
+  G.me += gain; comboBadge();
+  if (G.combo % 5 === 0) onFire();
 }
-function miss(tile) {
-  if (tile) { tile.classList.add('bad'); setTimeout(() => tile.classList.remove('bad'), 200); }
-  if (G.combo >= 3) { SND.miss(); shakeEl($('stage')); const c = $('combo'); c.textContent = 'COMBO LOST'; c.style.color = '#9DB4CC'; c.className = 'combo'; void c.offsetWidth; c.className = 'combo on'; setTimeout(() => G && G.combo === 0 && (c.className = 'combo'), 650); }
-  else if (tile) SND.miss();
-  G.combo = 0;
+function onFire() {
+  SND.fire(); shakeEl($('game')); const f = $('fire'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+  $('omsg').innerHTML = `<b style="font-size:54px">${G.combo === 5 ? 'ON FIRE!' : G.combo >= 15 ? 'UNSTOPPABLE!' : 'x' + G.combo + '!'}</b>`; setTimeout(() => ($('omsg').innerHTML = ''), 900);
 }
-grid.addEventListener('pointerdown', (e) => {
-  const t = e.target.closest('.tile'); if (!t || !G || !G.on) return;
-  if (+t.dataset.i === G.lit) hit(t, e); else miss(t);
-});
-async function finish(force) {
-  G.on = false; tiles.forEach((t) => t.classList.remove('lit')); $('tm').style.width = '0';
-  if (force === 'win') { G.me = Math.max(G.me, 340); G.op = G.me - 60; G.best = Math.max(G.best, 7); }
-  if (force === 'close') { G.me = 287; G.op = 288; G.best = Math.max(G.best, 4); }
-  $('s-me').textContent = G.me; $('s-op').textContent = G.op;
-  $('omsg').innerHTML = `<b>TIME!</b>`; await sleep(900); $('omsg').innerHTML = '';
-  rewards();
+function lost() {
+  SND.miss(); shakeEl($('stage')); const c = $('combo'); c.textContent = 'COMBO LOST'; c.style.color = '#9DB4CC'; c.className = 'combo'; void c.offsetWidth; c.className = 'combo on';
+  G.combo = 0; $('s-op').textContent = 'x0'; setTimeout(() => G.combo === 0 && (c.className = 'combo'), 900);
 }
+function card(html) {
+  const M = $('modal'); M.classList.remove('off');
+  $('card').innerHTML = html + `<div class="btns" style="grid-template-columns:1fr"><button class="btn alt" id="c-ok">CLOSE</button></div>`;
+  $('c-ok').onclick = () => M.classList.add('off');
+}
+function start() { $('modal').classList.add('off'); }
 
 // ---------------- missions ----------------
 const missionsDone = [];   // filled during a game, shown on the reward screen
@@ -495,7 +481,7 @@ async function rewards() {
     <div class="bigbar"><i id="r-wbar" style="background:#F5B041;width:${Math.min(100, t0 / 800 * 100)}%"></i></div>
     <div id="r-promo"></div><div class="extra" id="r-extra"></div>
     <div class="btns"><button class="btn" id="r-again">PLAY AGAIN</button><button class="btn alt" id="r-done">DONE</button></div>`;
-  $('r-again').onclick = () => start(); $('r-done').onclick = () => { M.classList.add('off'); $('startcard').style.display = ''; };
+  $('r-again').onclick = () => start(); $('r-done').onclick = () => M.classList.add('off');
   (win ? SND.win : SND.lose)(); if (win) confetti(90);
   await sleep(500);
   let total = 0;
@@ -572,12 +558,25 @@ function chest(msg) {
 }
 
 // ---------------- buttons ----------------
-$('go').onclick = start;
-$('d-win').onclick = () => { if (!G || !G.on) { start(); setTimeout(() => G && finish('win'), window.__fast ? 50 : 2300); } else finish('win'); };
-$('d-close').onclick = () => { if (!G || !G.on) { start(); setTimeout(() => G && finish('close'), window.__fast ? 50 : 2300); } else finish('close'); };
-$('d-reset').onclick = () => { if (G) G.on = false; fresh(); paintTop(); paintSide(); $('modal').classList.add('off'); $('startcard').style.display = ''; toast('↺', 'Back to the start: level 4, 6 days in a row'); };
-fresh(); paintTop(); paintSide();
-window.__rw = { get P() { return P; }, get G() { return G; }, start, finish, hit: () => G && G.on && hit(tiles[G.lit]) };
+const FX = {
+  good: (b, e) => good(b, e),
+  fire: () => { G.combo = Math.max(5, Math.ceil((G.combo + 1) / 5) * 5); G.best = Math.max(G.best, G.combo); comboBadge(); onFire(); },
+  lost: () => { if (G.combo < 3) { G.combo = 4; comboBadge(); } setTimeout(lost, 250); },
+  mission: () => { const m = P.mis.find((x) => x.n < x.goal); if (!m) { toast('✓', 'All missions done today. Press START OVER to see it again.'); return; } missionStep(m.id, m.goal, true); },
+  win: () => { G.me = 340; G.op = 280; G.best = Math.max(G.best, 7); rewards(); },
+  close: () => { G.me = 287; G.op = 288; G.best = Math.max(G.best, 4); rewards(); },
+  level: async () => { P.lvl++; P.xp = 0; await levelUp(); paintTop(); },
+  chest: () => { card(`<h1>A CHEST DROPPED!</h1><div class="sub">You get one after some wins and when all daily missions are done. Always free.</div><div class="extra" id="r-extra"></div>`); chest('Tap the chest.'); },
+  promo: () => { const t = tierOf(P.week), nx = nextTier(P.week) || ['Diamond', 800]; P.week = nx[1]; paintSide(); SND.promo(); confetti(80);
+    card(`<h1>RANK UP!</h1><div class="sub">You reached <b>${nx[0]}</b> this week.</div><div class="promo">${SHIELD(nx[0])}<div><b>PROMOTED TO ${nx[0].toUpperCase()}!</b><span>Stay ${nx[0]} till Monday to keep the badge on your profile.</span></div></div>`); },
+  streak: () => { if (!P.today) { P.today = true; P.streak++; } const it = byId('b-gold'); give(it); paintTop(); paintSide(); SND.promo(); confetti(60);
+    card(`<h1>${P.streak} DAYS!</h1><div class="sub">You played ${P.streak} days in a row.</div><div class="chest" style="border-color:#FB7185"><div class="reveal"><div class="pic" style="border-color:#F5B041">${it.art}</div><div><span class="rar epic">STREAK GIFT</span><b>${it.name}</b><span>Added to your collection. Tap it there to wear it.</span></div></div></div>`); },
+  confetti: () => { SND.win(); confetti(220); },
+  reset: () => { fresh(); G = { me: 0, op: 0, combo: 0, best: 0 }; $('s-me').textContent = 0; $('s-op').textContent = 'x0'; $('combo').className = 'combo'; paintTop(); paintSide(); toast('↺', 'Back to the start: level 4, 6 days in a row'); },
+};
+document.querySelectorAll('.fxb').forEach((b) => b.addEventListener('pointerdown', (e) => { ac(); const f = FX[b.dataset.fx]; b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap'); f && f(b, e); }));
+fresh(); paintTop(); paintSide(); $('s-op').textContent = 'x0';
+window.__rw = { get P() { return P; }, get G() { return G; } };
 })();
 </script>
 </body>

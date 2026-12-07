@@ -5,6 +5,17 @@
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-07', id: '2026-12-07b',
+        en: ['Rewards for every game',
+          'After each game you now see what you earned: points, XP, your level bar filling up, and a big LEVEL UP moment with something new to unlock.',
+          "Daily missions (3 new ones every day), a streak for playing days in a row (shields save a missed day), and a weekly rank: Bronze, Silver, Gold or Diamond.",
+          'Free chests with frames, name colours and titles to wear. Other players see them on your player card. Everything is earned by playing, never bought.',
+          'Combos in Trivia Rush, Word Connect, Pool, Bowling, Chess and Checkers: keep the good moves coming to go ON FIRE. Open Rewards in the side menu.'],
+        vi: ['Phần thưởng cho mọi trò chơi',
+          'Sau mỗi ván bạn sẽ thấy mình nhận được gì: điểm, XP, thanh cấp độ đầy dần và khoảnh khắc LÊN CẤP với món mới được mở khóa.',
+          'Nhiệm vụ hằng ngày (3 nhiệm vụ mới mỗi ngày), chuỗi ngày chơi liên tiếp (khiên giữ chuỗi khi lỡ 1 ngày) và hạng tuần: Đồng, Bạc, Vàng hoặc Kim cương.',
+          'Rương miễn phí với khung ảnh, màu tên và danh hiệu. Người khác sẽ thấy trên thẻ người chơi của bạn. Tất cả đều nhận được khi chơi, không bao giờ phải mua.',
+          'Combo trong Đố Vui Nhanh, Nối Chữ, Bi-a, Bowling, Cờ Vua và Cờ Đam: liên tục đi nước hay để ON FIRE. Mở Phần thưởng ở menu bên.'] },
       { date: '2026-12-07',
         en: ['New game: Dig Deep',
           'Type the answer nobody else thinks of! Each prompt, like "Name a fruit that is red", gets one answer: the fewer players who say it, the deeper your drill digs.',

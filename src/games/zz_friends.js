@@ -248,8 +248,8 @@
       const btnShown = NET.isGuest && NET.isGuest() && c.friend !== 'me' ? guestBtn : btn;
       el.innerHTML = `<div class="win max-w-sm mx-auto my-6 sm:my-12 overflow-hidden"><div class="winbar amber"><span>PLAYER CARD</span><button class="pix text-sm" data-act="x" aria-label="Close">✕</button></div>
         <div class="p-6 space-y-4 text-center">
-          <div class="avatar-tile w-24 h-24 text-5xl mx-auto">${esc(c.avatar)}</div>
-          <div><div class="text-2xl font-extrabold text-bone">${esc(c.name)}</div><div class="pix text-xs mt-1 ${on ? 'text-emerald' : 'text-muted'}">${on ? '● ONLINE' : 'OFFLINE'} · PLAYING SINCE ${esc(String(c.since || '').toUpperCase())}${c.friend === 'friends' ? ' · FRIEND' : ''}</div></div>
+          <div class="avatar-tile w-24 h-24 text-5xl mx-auto" style="${cosD(st).av}">${esc(c.avatar)}</div>
+          <div><div class="text-2xl font-extrabold text-bone" style="${cosD(st).name}">${esc(c.name)}</div>${cosD(st).title ? `<div class="jr-cardttl">${cosD(st).title}</div>` : ''}<div class="pix text-xs mt-1 ${on ? 'text-emerald' : 'text-muted'}">${on ? '● ONLINE' : 'OFFLINE'} · PLAYING SINCE ${esc(String(c.since || '').toUpperCase())}${c.friend === 'friends' ? ' · FRIEND' : ''}</div></div>
           ${psTiles(st)}${psHere(st)}
           ${btnShown}
           <button class="btn-game btn-graphite w-full py-2.5 text-sm" data-act="full">View full profile ▶</button>
@@ -288,8 +288,8 @@
       const ago = (t) => { const m = Math.max(1, Math.round((Date.now() - t) / 60000)); return m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; };
       const resC = { win: 'text-emerald', loss: 'text-coral', draw: 'text-muted' };
       el.innerHTML = `<div class="win max-w-3xl mx-auto overflow-hidden"><div class="winbar amber"><span>PLAYER PROFILE</span><button class="pix text-sm" data-x aria-label="Close">✕</button></div>
-        <div class="pp-top"><div class="avatar-tile w-20 h-20 text-4xl">${esc(c.avatar)}</div>
-          <div class="min-w-0"><div class="text-2xl font-extrabold text-bone truncate">${esc(c.name)}</div>
+        <div class="pp-top"><div class="avatar-tile w-20 h-20 text-4xl" style="${cosD(st).av}">${esc(c.avatar)}</div>
+          <div class="min-w-0"><div class="text-2xl font-extrabold text-bone truncate" style="${cosD(st).name}">${esc(c.name)}</div>${cosD(st).title ? `<div class="jr-cardttl">${cosD(st).title}</div>` : ''}
           <div class="pix text-xs text-muted mt-1">${NET.isOnline(c.id) ? '<span class="text-emerald">● ONLINE</span> · ' : ''}PLAYING SINCE ${esc(String(c.since || '').toUpperCase())}${c.friend === 'friends' ? ' · FRIEND' : ''}</div></div></div>
         <div class="p-4 sm:p-5 space-y-5">
           <div><div class="pp-h">OVERVIEW</div><div class="ps-tiles four">
@@ -302,6 +302,8 @@
         </div></div>`;
       el.querySelector('[data-x]').onclick = () => el.remove();
     }
+    // what a player wears (frame, name colour, title: zz_juice.js), shared with the public stats
+    const cosD = (st) => (window.JUICE && st && st.cos ? JUICE.deco(st.cos) : { av: '', name: '', title: '' });
     function myPublicStats() {
       const s = profile.stats || {}, games = {}; let pl = 0, w = 0;
       Object.entries(s).forEach(([g, o]) => {
@@ -310,7 +312,7 @@
         games[g] = [o.played | 0, won | 0, (o.losses || 0) | 0, (o.draws || 0) | 0]; pl += o.played | 0; w += won | 0;
       });
       return { lv: Math.floor((profile.xp || 0) / 100) + 1, played: pl, wins: w, games, pts: profile.points || 0, guest: !!(NET.isGuest && NET.isGuest()), badges: window.REWARDS ? REWARDS.earned().slice(0, 40) : [],
-        hist: (profile.history || []).slice(0, 12).map((h) => [h.game, h.result, h.at || 0]) };
+        hist: (profile.history || []).slice(0, 12).map((h) => [h.game, h.result, h.at || 0]), cos: window.JUICE ? JUICE.look() : null };
     }
     let psLast = '';
     const psSend = () => {

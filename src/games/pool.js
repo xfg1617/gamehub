@@ -569,6 +569,7 @@
         G.run = G.run || [0, 0]; G.run[opp] = 0;
         const before = G.run[me]; G.run[me] = foul ? 0 : before + objPocketed.filter((n) => n !== 8).length;
         if (before < 3 && G.run[me] >= 3) funMoment('pl-seat-' + me, { key: 'fire', icon: '🔥', label: 'ON FIRE', fire: true, burst: 'ON FIRE!', sub: `${G.S.name(me)}: ${G.run[me]} balls in a row`, mine: me === G.me });
+        if (window.JUICE && me === G.me && !G.isBreak) { const sunk = objPocketed.filter((n) => n !== 8).length; if (foul) JUICE.miss(); else if (sunk) JUICE.good(document.getElementById('pl-seat-' + me), sunk > 1 ? `+${sunk} BALLS` : 'NICE SHOT'); }
         if (cueIn) { const c = G.balls[0]; c.on = true; c.x = HEAD[0]; c.y = HEAD[1]; c.vx = c.vy = c.wx = c.wy = c.wz = 0; if (!validCue(c.x, c.y)) { c.x = HEAD[0] - 50; } }
         G.pocketedTotal += objPocketed.length;
         panels();

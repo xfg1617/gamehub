@@ -163,6 +163,7 @@
           if (i === q.right) b.insertAdjacentHTML('beforeend', '<span class="tick">✓</span>');
         });
         const mine = G.reveal[me.seat];
+        if (window.JUICE) { if (mine.got) JUICE.good($('tv-ans').querySelector('.tv-a.ok') || $('tv-ans'), '+' + mine.got); else JUICE.miss(); }
         if (mine.got) { SFX.play('coin'); $('tv-note').innerHTML = `<b class="text-emerald">${T('Right!', 'Chính xác!')} +${mine.got}</b>${me.streak >= 3 ? ` <span class="text-amber">🔥 ${me.streak} ${T('in a row', 'câu liên tiếp')}</span>` : ''}`; }
         else { SFX.play('wrong'); $('tv-note').innerHTML = `<b class="text-coral">${mine.i < 0 ? T("Time's up!", 'Hết giờ!') : T('Not quite!', 'Sai rồi!')}</b> <span class="text-muted">${T('The answer was', 'Đáp án là')} <b class="text-bone">${esc(q.answers[q.right])}</b>.</span>`; }
         scores();

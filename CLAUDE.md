@@ -1670,3 +1670,28 @@ folder that was handed over, so they do not exist here.)
   daily counted once per player per day). Only solo games use the live counts (blended with the built-in share, K = 40), so
   a table's screens always agree. Without the SQL the game uses the built-in shares.
 * Tests: `test/t_digdeep.py`, `test/t_np_digdeep.py`. What's new `2026-12-07`.
+
+## 5be. Rewards everywhere (Dec 7 2026, Inna approved `prototypes/round16/rewards-showcase.html`)
+
+* `src/games/zz_juice.js` + `src/css/33-juice.css` (`window.JUICE`, `openRewards()`). Wraps `recordMatch`, `awardXP`, `gameResult`
+  and `funMoment`, so every game gets it with no change. Saved in `profile.rw` (follows an account; no SQL change):
+  `own` (items), `eq` {frame, color, title}, `st` play streak {day, n, best, sh = shields, got}, `mis` today's missions, `ws`
+  win streak, `fresh` (NEW marks).
+* **After a game** the result screen (`#g-modal`) gets a reward block above its buttons: points, first game today +10 XP,
+  wins in a row, XP from the game, missions done, level bar (LEVEL UP pop-up `.jr-lvup` per level), this week's rank
+  (Bronze 0 / Silver 60 / Gold 150 / Diamond 300 points, `TIERS`), promotion, streak, chest (first win of the day, then 25 %
+  per win, or all 3 missions done; tap to open, WEAR IT). The old single "Points" box is removed there. Games without that
+  screen (Sea Battle, Daily Word...) get a small card bottom-right (`jr-mini`).
+* Every level gives something: `LEVEL_ITEM`, the zz_rewards avatars at 5/10/15/20 (`LEVEL_AV`), else a free chest. Streak
+  gifts `STREAK_ITEM` 3/7/14/30 days (only from streaks, `x: 1`); a shield every 7 days (max 2) covers a missed day.
+  Missions: 3 a day from `SLOTS` (picked from the date), XP only (not leaderboard points); all 3 = +50 XP + a chest.
+  Everything is free and cosmetic (13+ site, no real money, no guilt messages).
+* **Combos in games**: `JUICE.good(el, label)` (sparks, pop label, rising tone, x2 COMBO chip, ON FIRE at 5 with a small
+  shake) and `JUICE.miss()` (COMBO LOST after 3+). Called in trivia.js, wordconnect.js, pool.js, bowling.js, checkers.js,
+  chess.js for your own moves only; skipped during rejoin replays (`NP.catchup`).
+* What you wear shows in the side menu (avatar outline, name colour, title chip) and to others: `myPublicStats().cos`
+  (`JUICE.look()`), drawn on player cards / full profiles with `JUICE.deco()` (zz_friends.js).
+* Side menu "Rewards" (`#nav-rewards`, badge = missions left / ! for new items), home strip `#jr-home` under the friends
+  banner (streak, missions, rank). All text EN/VI through `L()` (`data-no-tr`).
+* Under `navigator.webdriver` the block is drawn at once with no pop-ups, sounds or sparks (`window.__juiceFx = true` turns
+  the full show on). `test/t_juice.py`.

@@ -407,6 +407,7 @@
         if (victim) gGhost(pcEl(capSq), { delay: MOTION.slide * 0.55, ms: 260 });
         make(st, m);
         if (victim) (isW(victim) ? G.capW : G.capB).push(victim);
+        if (window.JUICE && victim && mover === G.me && !G.S.bot(seatOf(mover))) JUICE.good(document.getElementById('ch-board'), 'TAKE');
         const k = posKey(st);
         G.seen[k] = (G.seen[k] || 0) + 1;
         const s = status(st, G.seen);

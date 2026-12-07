@@ -504,6 +504,7 @@
         p.strk = isStrike ? (p.strk || 0) + 1 : 0;
         if (isStrike && p.strk === 3) funMoment('bw-seat-' + p.seat, { key: 'turkey', icon: '🦃', label: 'TURKEY', burst: 'TURKEY!', sub: `${p.name}: three strikes in a row`, mine: p.seat === G.me });
         else if (isSpare) { SFX.play('coin'); flash('SPARE!', '#34D399'); if (p.seat === G.me) G.spares++; msg(`${p.name}: Spare!`); }
+        if (window.JUICE && p.seat === G.me) { if (isStrike) JUICE.good(document.getElementById('bw-seat-' + p.seat), 'STRIKE'); else if (isSpare) JUICE.good(document.getElementById('bw-seat-' + p.seat), 'SPARE'); else if (st.f !== st0.f || st.done) JUICE.miss(); }
         else if (G.ev.gutter && !knocked) { flash('GUTTER', '#FB7185'); SFX.play('nope'); msg(`${p.name} rolled a gutter ball.`); }
         else { flash(String(knocked), '#F7F4EC'); msg(`${p.name} knocked down ${knocked} pin${knocked === 1 ? '' : 's'}.`); }
         card();

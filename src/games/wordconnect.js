@@ -122,7 +122,7 @@
         if (G.over) return;
         const w = curWord(); G.path = []; markWheel();
         if (!w) return;
-        const reject = (m) => { say(m, 'text-coral'); SFX.play('wrong'); const c = $('wc-cur'); c.classList.remove('wc-shake'); void c.offsetWidth; c.classList.add('wc-shake'); gTimeout(() => { drawCur(); }, 450); gTimeout(() => { if ($('wc-cur')) { G.path = []; $('wc-cur').innerHTML = ''; } }, 450); };
+        const reject = (m) => { if (window.JUICE) JUICE.miss(); say(m, 'text-coral'); SFX.play('wrong'); const c = $('wc-cur'); c.classList.remove('wc-shake'); void c.offsetWidth; c.classList.add('wc-shake'); gTimeout(() => { drawCur(); }, 450); gTimeout(() => { if ($('wc-cur')) { G.path = []; $('wc-cur').innerHTML = ''; } }, 450); };
         if (w.length < 3) return reject('Words need at least 3 letters.');
         if (G.found.includes(w)) return reject(`You already found ${w.toUpperCase()}.`);
         if ((G.bonus || []).includes(w)) return reject(`You already found ${w.toUpperCase()}.`);
@@ -131,6 +131,7 @@
           say(`BONUS WORD! ${w.toUpperCase()}  +${bp}`, 'text-teal font-bold');
           $('wc-cur').innerHTML = w.split('').map((ch) => `<span style="background:#2DD4BF">${ch.toUpperCase()}</span>`).join('');
           gTimeout(() => { if ($('wc-cur') && !G.path.length) $('wc-cur').innerHTML = ''; }, 600);
+          if (window.JUICE) JUICE.good($('wc-cur'), '+' + bp);
           update(); if (G.S) G.S.act({ t: 'score', score: G.score, n: G.found.length });
           return;
         }
@@ -140,6 +141,7 @@
         say(big ? `AMAZING! ${w.toUpperCase()} uses every letter! +${p}` : `${w.toUpperCase()}  +${p}`, big ? 'text-amber font-bold' : 'text-emerald font-bold');
         $('wc-cur').innerHTML = w.split('').map((ch) => `<span style="background:#34D399">${ch.toUpperCase()}</span>`).join('');
         gTimeout(() => { if ($('wc-cur') && !G.path.length) $('wc-cur').innerHTML = ''; }, 600);
+        if (window.JUICE) JUICE.good($('wc-cur'), '+' + p);
         update();
         if (G.S) G.S.act({ t: 'score', score: G.score, n: G.found.length });
         if (G.found.length === G.words.length) finish(false, true);

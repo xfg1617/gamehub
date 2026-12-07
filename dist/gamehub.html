@@ -8652,6 +8652,55 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
       });
     }
 
+    /* ---------- "For you" order of the games grid (Dec 7 2026, Inna: "each player has different games positioned") ----------
+       Every player gets their own order, worked out on their own device from what they play (nothing is sent anywhere):
+         + favourites: games played most in the last 2 weeks (and a little for all-time plays)
+         + just played: a game played in the last 3 days sits near the top, to jump back in
+         + new on the site: games released in the last 3 weeks, for players who haven't tried them yet (fades over time)
+         + your taste: games from the categories you play most (board / card / word / party / sports)
+         + a pinch of luck: a shuffle that is different for every player and changes once a week (not on every visit,
+           so tiles don't jump around), which also gives a new player a mix nobody else has.
+       Random Game stays first. Test hook: window.__gameOrder() returns the scores. */
+    const RELEASED = { erasiege: '2026-12-07', digdeep: '2026-12-07', casefiles: '2026-11-28', geo: '2026-11-28', bumpoff: '2026-11-28',
+      werewolf: '2026-11-27', caro: '2026-11-27', thirteen: '2026-11-27', trivia: '2026-11-27', funny: '2026-11-27' };
+    // well-liked everywhere: a small head start for players with no history yet
+    const POPULAR = ['poker', 'colorclash', 'kittens', 'pool', 'chess', 'tycoon', 'werewolf', 'fibber', 'bowling', 'trivia', 'naval', 'doodle'];
+    function orderSeed() {
+      let v = null;
+      try { v = localStorage.getItem('ps_order_seed'); if (!v) { v = String(Math.floor(Math.random() * 1e9)); localStorage.setItem('ps_order_seed', v); } } catch (e) {}
+      return v || String((profile && profile.username) || 'guest');
+    }
+    function hash01(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 100000) / 100000; }
+    function gameScores(ids) {
+      const now = Date.now(), DAY = 864e5, week = Math.floor(now / (7 * DAY));
+      const hist = (profile && profile.history) || [], stats = (profile && profile.stats) || {};
+      const gid = (g) => (g === 'navalnet' ? 'naval' : g);
+      const recent = {}, last = {};
+      hist.forEach((h) => { const g = gid(h.game); if (now - h.at < 14 * DAY) recent[g] = (recent[g] || 0) + 1; last[g] = Math.max(last[g] || 0, h.at); });
+      // which categories this player likes (share of their recent plays)
+      const catOf = {}; SHELVES.slice(1).forEach((sh) => sh.ids.forEach((id) => { (catOf[id] = catOf[id] || []).push(sh.title); }));
+      const catPlays = {}; let tot = 0;
+      Object.entries(recent).forEach(([g, n]) => { (catOf[g] || []).forEach((c) => { catPlays[c] = (catPlays[c] || 0) + n; }); tot += n; });
+      const seed = orderSeed(), out = {};
+      ids.forEach((id) => {
+        const all = (stats[id] && stats[id].played) || 0, r = recent[id] || 0;
+        let sc = 3 * Math.log1p(r) + 0.8 * Math.log1p(all);                                     // favourites
+        if (last[id] && now - last[id] < 3 * DAY) sc += 1.5 * (1 - (now - last[id]) / (3 * DAY)); // just played
+        const rel = RELEASED[id] && Date.parse(RELEASED[id] + 'T12:00:00Z');
+        if (rel && !all) { const age = (now - rel) / DAY; if (age >= 0 && age < 21) sc += 3.2 * (1 - age / 21); }   // new on the site
+        if (tot) sc += 2.5 * Math.max(0, ...(catOf[id] || []).map((c) => (catPlays[c] || 0) / tot));            // your taste
+        const pi = POPULAR.indexOf(id); if (pi >= 0) sc += 0.9 * (1 - pi / POPULAR.length);                      // well-liked
+        sc += 2.2 * hash01(seed + ':' + id + ':' + week);                                                         // a pinch of luck
+        out[id] = Math.round(sc * 100) / 100;
+      });
+      return out;
+    }
+    function personalOrder(ids) {
+      const sc = gameScores(ids), keep = ids.slice();
+      return ids.slice().sort((a, b) => (a === 'random' ? -1 : b === 'random' ? 1 : (sc[b] - sc[a]) || (keep.indexOf(a) - keep.indexOf(b))));
+    }
+    window.__gameOrder = () => { const ids = CATALOG.map((c) => c.id).filter((id) => id !== 'daily'); const sc = gameScores(ids); return personalOrder(ids).map((id) => [id, sc[id]]); };
+
     // the home page shows every game once, in one grid, with category buttons above it (Inna, Nov 2026)
     let shelfCat = 'ALL';
     function renderShelves() {
@@ -8667,7 +8716,7 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
       const sel = cats.find((c) => c[0] === shelfCat) || cats[0];
       // Daily Word lives in the side menu, not in the games grid (Inna, Nov 2026)
       const noTile = (id) => id !== 'daily';
-      const ids = (sel[1] ? sel[1].ids.filter((id) => byId[id]) : order).filter(noTile);
+      const ids = personalOrder((sel[1] ? sel[1].ids.filter((id) => byId[id]) : order).filter(noTile));
       let seenBadge = false;
       host.innerHTML = `<div class="hp-tabs"><span class="hp-all pix">ALL GAMES <span class="text-muted">${order.filter(noTile).length}</span></span>${cats.map(([k]) => `<button data-cat="${k}" class="${k === sel[0] ? 'on' : ''}">${k}</button>`).join('')}</div>
         <div class="hp-grid">${ids.map((id) => {
@@ -30526,6 +30575,13 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-07', id: '2026-12-07d',
+        en: ['Games picked for you',
+          'The games on the home page are now in your own order: the games you play most, and ones like them, come first.',
+          "Brand-new games you haven't tried yet show near the top, and the order freshens up every week."],
+        vi: ['Trò chơi dành riêng cho bạn',
+          'Các trò trên trang chủ giờ được xếp theo riêng bạn: trò bạn chơi nhiều nhất và những trò tương tự sẽ hiện trước.',
+          'Trò mới mà bạn chưa thử sẽ ở gần đầu, và thứ tự được làm mới mỗi tuần.'] },
       { date: '2026-12-07', id: '2026-12-07c',
         en: ['New game: Era Siege',
           'Send soldiers across the battlefield and knock down the enemy fort. Fighters beat ranged soldiers, ranged beat heavies, heavies beat fighters.',

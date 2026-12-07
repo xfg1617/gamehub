@@ -5,6 +5,13 @@
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-07', id: '2026-12-07d',
+        en: ['Games picked for you',
+          'The games on the home page are now in your own order: the games you play most, and ones like them, come first.',
+          "Brand-new games you haven't tried yet show near the top, and the order freshens up every week."],
+        vi: ['Trò chơi dành riêng cho bạn',
+          'Các trò trên trang chủ giờ được xếp theo riêng bạn: trò bạn chơi nhiều nhất và những trò tương tự sẽ hiện trước.',
+          'Trò mới mà bạn chưa thử sẽ ở gần đầu, và thứ tự được làm mới mỗi tuần.'] },
       { date: '2026-12-07', id: '2026-12-07c',
         en: ['New game: Era Siege',
           'Send soldiers across the battlefield and knock down the enemy fort. Fighters beat ranged soldiers, ranged beat heavies, heavies beat fighters.',

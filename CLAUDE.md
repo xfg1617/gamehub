@@ -1716,3 +1716,13 @@ folder that was handed over, so they do not exist here.)
 * Tests: `test/t_erasiege.py` (engine, buttons, keys, a whole computer-vs-computer game with `window.__esBoth` /
   `__esFast`, phone), `test/t_np_erasiege.py` (friend's soldier reaches the host, same soldiers / positions / gold on both
   screens, one winner). Banner `og/erasiege.png`. No how-to video recorded yet (the guide's video button builds slides).
+
+## 5bg. Games grid in each player's own order (Dec 7 2026, Inna: "each player has different games positioned")
+
+* `personalOrder(ids)` / `gameScores(ids)` in core.js, used by `renderShelves` (ALL and every category tab). Worked out on the
+  player's own device from `profile.history` / `profile.stats` (nothing sent online, no SQL): favourites (plays in the last
+  14 days, a little for all-time), just played (last 3 days), new on the site (`RELEASED` dates, only for players who haven't
+  played it, fades over 21 days: **add a new game's release date to `RELEASED`**), taste (share of plays per category from
+  `SHELVES`), a small head start for `POPULAR` games, and a per-player shuffle (`ps_order_seed` in localStorage, changes
+  weekly). Random Game stays first. The grid is ordered when the home page is drawn, not while you look at it.
+  `window.__gameOrder()` lists the scores. `test/t_game_order.py`.

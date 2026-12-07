@@ -92,6 +92,15 @@
           ['Lượt hôm nay', 'Chơi một mình, Lượt hôm nay cho mọi người cùng 7 câu, mỗi ngày một lần. Giữ chuỗi ngày và sao chép kết quả để khoe bạn bè. Luyện tập thì chơi bao nhiêu cũng được.'],
           ['Chơi cùng bạn bè', 'Trong bàn, mọi người trả lời cùng một câu cùng lúc. Nếu hai người trùng câu trả lời, cả hai chỉ đào được một nửa, nên hãy nghĩ khác đi! Ai đào sâu nhất thắng.']], online: ONT,
           tip: 'Bỏ qua ý đầu tiên bật ra trong đầu: ai cũng nghĩ tới nó. Ý thứ hai, thứ ba sẽ đào sâu hơn nhiều.' },
+        erasiege: { goal: 'Phá sập pháo đài địch trước khi họ phá pháo đài của bạn.', steps: [
+          ['Mua quân', 'Chạm vào nút lính (hoặc phím 1, 2, 3). Lính được huấn luyện lần lượt, rồi ra khỏi pháo đài và đánh bất cứ ai gặp phải. Tối đa 5 lính chờ trong hàng.'],
+          ['Phối hợp quân', 'Có ba loại: CẬN CHIẾN thắng TẦM XA, TẦM XA thắng HẠNG NẶNG, HẠNG NẶNG thắng CẬN CHIẾN. Hãy gửi loại khắc chế quân đang kéo tới.'],
+          ['Vàng và kinh nghiệm', 'Mỗi lính địch bị hạ cho bạn vàng và kinh nghiệm. Vàng cũng tự tăng một chút, nhanh hơn khi bạn đang bị dẫn.'],
+          ['Lên thời đại', 'Khi thanh kinh nghiệm đầy, bấm Lên Thời Đại (hoặc A): từ thời Đồ Đá lên thời Vương Quốc, lính mạnh hơn nhiều và pháo đài chắc hơn.'],
+          ['Tháp canh', 'Xây tối đa 2 tháp trên pháo đài (T). Tháp bắn lính địch đến gần. Ở thời Vương Quốc bạn có thể bán tháp cũ lấy lại một nửa giá.'],
+          ['Chiêu đặc biệt', 'Mưa Đá Tảng (Đồ Đá) hoặc Mưa Tên (Vương Quốc) trút xuống lính địch (S). Dùng xong phải chờ nạp lại.'],
+          ['Chiến thắng', 'Đánh pháo đài địch về 0. Sau 7 phút là GIỜ CÔNG THÀNH: cả hai pháo đài bắt đầu sụp dần và mất máu nhiều hơn, nên trận nào cũng kết thúc. Nếu cùng sụp, pháo đài còn nhiều máu hơn sẽ thắng.']],
+          tip: 'Xây tháp sớm, gửi quân đa dạng và để dành chiêu đặc biệt khi địch kéo tới đông. Kéo chiến trường để nhìn xung quanh.', online: ON2 },
         bumpoff: { goal: 'Là chiếc thuyền cuối cùng còn nổi: húc những thuyền khác rơi khỏi hồ.', steps: [
           ['Vị trí xuất phát', 'Phòng chọn chỗ các thuyền bắt đầu: ngẫu nhiên, chia đều quanh mép hồ, hoặc tất cả sát nhau ở giữa (hỗn loạn!).'],
           ['Tính nước đi bí mật', 'Bạn thấy mọi thuyền, nhưng không biết họ sẽ đi đâu. Di chuột, mũi tên sẽ đi theo (trên điện thoại thì kéo ngón tay); đầu mũi tên là chỗ thuyền dừng lại, nên mũi tên càng dài lực càng mạnh. Bấm chuột, hoặc thả ngón tay, để chốt nước đi (bàn phím: phím mũi tên + Enter). Hết giờ thì mũi tên đang có sẽ được dùng.'],

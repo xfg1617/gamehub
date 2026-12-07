@@ -660,7 +660,7 @@
     const SOLO_MODE = { digdeep: {}, casefiles: {}, geo: {}, trivia: {}, wordconnect: {}, blackjack: {}, bowling: { mode: ['solo'] } };
     const PASS_PLAY = /pass\s*&\s*play/i;
     // which setup option is the computer players' level, and which one is the table size, per game
-    const BOT_LEVEL = { digdeep: 'lvl', geo: 'lvl', bumpoff: 'lvl', trivia: 'lvl', caro: 'lvl', thirteen: 'lvl', hedge: 'lvl', checkers: 'lvl', c4: 'lvl', pool: 'lvl', tictactoe: 'lvl', wordduel: 'lvl', dominoes: 'lvl', isles: 'lvl', manor: 'lvl', poker: 'style', bowling: 'mode', chess: 'lvl', navalnet: 'ai' };
+    const BOT_LEVEL = { erasiege: 'lvl', digdeep: 'lvl', geo: 'lvl', bumpoff: 'lvl', trivia: 'lvl', caro: 'lvl', thirteen: 'lvl', hedge: 'lvl', checkers: 'lvl', c4: 'lvl', pool: 'lvl', tictactoe: 'lvl', wordduel: 'lvl', dominoes: 'lvl', isles: 'lvl', manor: 'lvl', poker: 'style', bowling: 'mode', chess: 'lvl', navalnet: 'ai' };
     const botLevelKey = (id) => BOT_LEVEL[id] || null;
     const tableSizeKey = (id) => (id === 'bowling' ? 'seats' : ['dominoes', 'colorclash', 'kittens', 'tycoon', 'isles', 'manor', 'impostor', 'hedge', 'fibber', 'thirteen', 'trivia', 'digdeep', 'geo', 'funny', 'werewolf', 'tunnel', 'guild', 'doodle', 'bumpoff'].includes(id) ? 'n' : null);
     // the screen before a game starts: its settings, plus a room code and invite link to share

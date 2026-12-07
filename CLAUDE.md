@@ -1695,3 +1695,24 @@ folder that was handed over, so they do not exist here.)
   banner (streak, missions, rank). All text EN/VI through `L()` (`data-no-tr`).
 * Under `navigator.webdriver` the block is drawn at once with no pop-ups, sounds or sparks (`window.__juiceFx = true` turns
   the full show on). `test/t_juice.py`.
+
+## 5bf. Era Siege (Dec 7 2026, Inna: "add age of war"; our own game in that genre, prototype `prototypes/round15/era-siege.html`)
+
+* `src/games/erasiege.js` + `src/css/39-erasiege.css`; Vietnamese name "Công Thành". Never call it by the other game's name.
+  Two forts on one side-scrolling field (pixel canvas 560 x 170, drawn at low resolution and scaled up). Buy soldiers
+  (fighter / ranged / heavy: fighters beat ranged, ranged beat heavies, heavies beat fighters, x1.5 / x0.75), up to 5 in
+  line; kills give gold + experience; a full bar = Advance Era (Cave → Kingdom, `ERAS`); 2 turrets per fort (sell for half
+  in the last era); one special per era (Boulder Fall / Arrow Storm). Keys 1 2 3 T S A, arrows / drag / wheel / minimap to
+  look around (the camera follows your front line again after 4 s). Offline: speed 1× / 2× and pause.
+* **Siege time** (7 min): fort hits do 2.5x and more every second, AND both forts crumble a little faster every second
+  (two hard computers otherwise held the middle for 20+ minutes); if a fort reaches 0 that way, the fort with more left
+  wins (then kills). Games end by ~8 minutes at the latest.
+* vs the computer: setup COMPUTER LEVEL Easy / Normal / Hard (`ai()`), or a room with 1 computer (`npCanLocal`, `BOT_LEVEL`).
+* **Online 1 vs 1** (not apply/drive replays): the host's screen runs the battle (`G.sim`, fixed 30 steps a second) and
+  sends a picture of it ~10x a second with `S.peek(snap())`; the other screen draws it (`fromSnap`, soldiers glide between
+  the last two pictures) and sends its buttons as table actions `{t:'cmd', c, k}` that only the host carries out. The host
+  sends `{t:'end', w}` once. Each screen sees itself on the left in teal (`vT`, `vX` mirror the field when you are seat 1).
+  No rejoin: `mod.noRejoin` (netplay skips `npRemember`), since the battle only lives on the host's screen.
+* Tests: `test/t_erasiege.py` (engine, buttons, keys, a whole computer-vs-computer game with `window.__esBoth` /
+  `__esFast`, phone), `test/t_np_erasiege.py` (friend's soldier reaches the host, same soldiers / positions / gold on both
+  screens, one winner). Banner `og/erasiege.png`. No how-to video recorded yet (the guide's video button builds slides).

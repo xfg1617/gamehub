@@ -108,6 +108,15 @@
           ["Today's dig", 'Playing alone, Today\'s dig gives everyone the same 7 prompts, once a day. Keep a daily streak and copy your result to show friends. Practice lets you play as often as you like.'],
           ['With friends', 'At a table everyone answers the same prompt at once. If two of you give the same answer, you both dig only half, so think differently! The deepest digger wins.']],
           tip: 'Skip the first thing that pops into your head: everybody thinks of that. The second or third idea digs much deeper.', online: NET_TABLE },
+        erasiege: { tag: '1v1 · BATTLE ACROSS THE AGES', goal: 'Knock down the enemy fort before they knock down yours.', steps: [
+          ['Buy soldiers', 'Tap a soldier button (or press 1, 2, 3). Soldiers train one at a time, then march out of your fort and fight whatever they meet. Up to 5 can wait in line.'],
+          ['Mix your army', 'There are three kinds: FIGHTERS beat RANGED soldiers, RANGED beat HEAVIES, HEAVIES beat FIGHTERS. Send the one that beats what is coming.'],
+          ['Gold and experience', 'Every enemy you defeat gives you gold and experience. A little gold also comes in by itself, and a bit faster when you are losing.'],
+          ['Advance an era', 'When the experience bar is full, press Advance Era (or A): you go from the Cave era to the Kingdom era, with much stronger soldiers and a stronger fort.'],
+          ['Turrets', 'Build up to 2 turrets on your fort (T). They shoot enemies that come close. In the Kingdom era you can sell an old turret for half its price.'],
+          ['Special power', 'Boulder Fall (Cave) or Arrow Storm (Kingdom) rains down on the enemy soldiers (S). It needs time to charge again.'],
+          ['Winning', 'Knock the enemy fort down to zero. After 7 minutes it is SIEGE TIME: both forts start to crumble and take extra damage, so every battle ends. If both fall together, the fort with more left wins.']],
+          tip: 'Build a turret early, keep a mix of soldiers, and save your special for when a big group is coming. Drag the battlefield to look around.', online: NET_2P },
         bumpoff: { tag: '2-6 PLAYERS · BUMPER BOATS', goal: 'Be the last boat floating: knock the others off the pond.', steps: [
           ['Where you start', 'The room picks where the boats start: random spots, evenly around the edge, or all close together in the middle (chaos!).'],
           ['Plan in secret', 'You can see every boat, but not where they will go. Move the mouse and the arrow follows it (on a phone, drag your finger); its tip shows where your boat would stop, so the longer the arrow, the more power. Click, or let go of your finger, to lock your move in (keyboard: arrow keys + Enter). If the time runs out, the arrow you have is used.'],

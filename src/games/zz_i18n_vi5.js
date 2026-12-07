@@ -75,6 +75,10 @@
       'WEREWOLVES': 'SỐ SÓI', 'Auto': 'Tự động', 'Auto: 1 wolf for up to 6 players, 2 for 7-10, 3 for 11-12.': 'Tự động: 1 sói đến 6 người, 2 sói 7-10 người, 3 sói 11-12 người.',
       'NIGHT TIME': 'THỜI GIAN BAN ĐÊM', 'DAY TALK': 'THỜI GIAN BÀN BẠC', '1 min': '1 phút', '3 min': '3 phút',
       'Time to talk in the chat before the vote. Everyone can press "Ready to vote" to start it sooner.': 'Thời gian bàn bạc trong chat trước khi bỏ phiếu. Mọi người có thể bấm "Sẵn sàng bỏ phiếu" để bắt đầu sớm hơn.',
+      // Era Siege
+      'Send soldiers down the field, knock down the enemy fort, and grow from the Cave era to the Kingdom era.': 'Gửi lính ra chiến trường, phá sập pháo đài địch và lớn mạnh từ thời Đồ Đá lên thời Vương Quốc.',
+      '1-2 PLAYERS · ~8 MIN': '1-2 NGƯỜI · ~8 PHÚT', 'STRATEGY · 1-2 PLAYERS': 'CHIẾN THUẬT · 1-2 NGƯỜI', '1v1 · BATTLE ACROSS THE AGES': '1v1 · CHIẾN TRẬN QUA CÁC THỜI ĐẠI',
+      'DEFEATED': 'ĐÃ HẠ',
       // Dig Deep
       'Type the answer nobody else thinks of. The rarer it is, the deeper your drill digs. A new dig every day.': 'Gõ câu trả lời mà không ai nghĩ ra. Càng hiếm, mũi khoan càng đào sâu. Mỗi ngày một lượt đào mới.',
       'PROMPTS IN': 'NGÔN NGỮ CÂU HỎI', 'Everyone at the table gets the prompts in this language.': 'Mọi người trong bàn nhận câu hỏi bằng ngôn ngữ này.',

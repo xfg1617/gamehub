@@ -5,6 +5,15 @@
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-07', id: '2026-12-07c',
+        en: ['New game: Era Siege',
+          'Send soldiers across the battlefield and knock down the enemy fort. Fighters beat ranged soldiers, ranged beat heavies, heavies beat fighters.',
+          'Defeat enemies for gold and experience, then advance from the Cave era to the Kingdom era for stronger soldiers. Build turrets and call down Boulder Fall or Arrow Storm.',
+          'Play the computer (Easy, Normal or Hard), or a friend online in a private room.'],
+        vi: ['Trò chơi mới: Công Thành',
+          'Gửi lính băng qua chiến trường và phá sập pháo đài địch. Cận chiến thắng tầm xa, tầm xa thắng hạng nặng, hạng nặng thắng cận chiến.',
+          'Hạ địch để có vàng và kinh nghiệm, rồi lên từ thời Đồ Đá đến thời Vương Quốc để có lính mạnh hơn. Xây tháp canh và gọi Mưa Đá Tảng hoặc Mưa Tên.',
+          'Đấu với máy (Dễ, Vừa hoặc Khó), hoặc với bạn bè online trong phòng riêng.'] },
       { date: '2026-12-07', id: '2026-12-07b',
         en: ['Rewards for every game',
           'After each game you now see what you earned: points, XP, your level bar filling up, and a big LEVEL UP moment with something new to unlock.',

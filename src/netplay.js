@@ -134,7 +134,7 @@
     const npLevelName = (m, v) => { const o = npLevelOption(m), c = o && o.choices.find((x) => String(x[0]) === String(v)); return c ? c[1] : null; };
     // can "just you + nb computer players" run as the game's own on-this-device version?
     function npCanLocal(m, nb) {
-      if (['navalnet', 'tictactoe', 'caro', 'c4', 'checkers', 'chess', 'pool', 'wordduel', 'bowling'].includes(m.id)) return nb === 1;
+      if (['erasiege', 'navalnet', 'tictactoe', 'caro', 'c4', 'checkers', 'chess', 'pool', 'wordduel', 'bowling'].includes(m.id)) return nb === 1;
       if (m.id === 'poker') return nb === 3;
       const sk = tableSizeKey(m.id), so = sk && (m._opts || []).find((o) => o.key === sk);
       return !!(so && so.choices.some((c) => +c[0] === nb + 1));
@@ -331,7 +331,7 @@
         S = npOnline({ code, ch, seats: d.seats, me: myIdx, seed: d.seed, sel: d.sel, ranked, room });
         NP.table = code; NP.lobby = null; CHAT.mode = 'table'; if (typeof chatOnView === 'function') chatOnView('game');
         if (window.ROUTER) ROUTER.sync();
-        npRemember({ code, game: m.id, start: d, net: sel.net, ranked });
+        if (!m.noRejoin) npRemember({ code, game: m.id, start: d, net: sel.net, ranked });
         NP.last = { code, game: m.id, sel: Object.assign({}, d.sel), ranked, bots: d.seats.filter((x) => x.bot).length, uids: d.seats.filter((x) => x.uid).map((x) => x.uid), names: Object.fromEntries(d.seats.filter((x) => x.uid).map((x) => [x.uid, x.name])) };
         if (ranked && pingT == null) { NET.ping(code); pingT = gInterval(() => NET.ping(code), 10000); }
         SFX.play('reveal');

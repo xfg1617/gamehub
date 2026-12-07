@@ -23,6 +23,10 @@ with sync_playwright() as p:
     check(xa and xb and abs(xa[0] - xb[0]) < 12, f"positions match ({xa} / {xb})")
     gb = B.evaluate(f"{E}.G.view.sides[1].gold"); ga = A.evaluate(f"{E}.G.sim.sides[1].gold")
     check(abs(gb - ga) < 5, f"the friend sees their own gold ({gb:.0f} / {ga:.0f})")
+    A.evaluate(f"{E}.G.sim.sides[1].gold = 1000"); B.wait_for_timeout(600)
+    B.keyboard.press('r'); B.wait_for_timeout(1500)
+    ua = A.evaluate(f"{E}.G.sim.sides[1].ups[3]"); ub = B.evaluate(f"{E}.G.view.sides[1].ups[3]")
+    check(ua == 1 and ub == 1, f"the friend's gold mine upgrade reaches the host ({ua} / {ub})")
     A.screenshot(path='test/shots/np_erasiege_a.png'); B.screenshot(path='test/shots/np_erasiege_b.png')
     # finish: knock the friend's fort down on the host
     A.evaluate(f"(() => {{ const W = {E}.G.sim; W.sides[1].hp = 5; W.sides[0].gold = 999; }})()")

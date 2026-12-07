@@ -5,6 +5,17 @@
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-07', id: '2026-12-07e',
+        en: ['Era Siege: bigger battles',
+          'A third era: Gunpowder, with musketeers, field cannons, cannon towers and a cannon barrage.',
+          'Upgrade your fighters, ranged soldiers and heavies up to 3 stars, and buy a gold mine for more gold.',
+          'Hover any button or soldier to see its stats. A COUNTER! tag shows which soldier beats what is coming.',
+          'New look and sound: team colours, soldiers marching in ranks, explosions, crumbling forts, battle drums, kill streaks, and up to 3 stars per computer level.'],
+        vi: ['Công Thành: trận đánh lớn hơn',
+          'Thêm thời đại thứ ba: Thuốc Súng, với lính hỏa mai, đại pháo, tháp pháo và mưa đạn pháo.',
+          'Nâng cấp lính cận chiến, tầm xa và hạng nặng tới 3 sao, và mua mỏ vàng để có thêm vàng.',
+          'Di chuột lên nút hoặc lính để xem chỉ số. Nhãn KHẮC CHẾ! cho biết lính nào thắng quân đang kéo tới.',
+          'Hình và âm thanh mới: màu đội, lính đi theo hàng, vụ nổ, pháo đài sụp đổ, tiếng trống trận, chuỗi hạ địch, và tối đa 3 sao cho mỗi mức máy.'] },
       { date: '2026-12-07', id: '2026-12-07d',
         en: ['Games picked for you',
           'The games on the home page are now in your own order: the games you play most, and ones like them, come first.',

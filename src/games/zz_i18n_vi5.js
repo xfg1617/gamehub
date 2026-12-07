@@ -76,7 +76,7 @@
       'NIGHT TIME': 'THỜI GIAN BAN ĐÊM', 'DAY TALK': 'THỜI GIAN BÀN BẠC', '1 min': '1 phút', '3 min': '3 phút',
       'Time to talk in the chat before the vote. Everyone can press "Ready to vote" to start it sooner.': 'Thời gian bàn bạc trong chat trước khi bỏ phiếu. Mọi người có thể bấm "Sẵn sàng bỏ phiếu" để bắt đầu sớm hơn.',
       // Era Siege
-      'Send soldiers down the field, knock down the enemy fort, and grow from the Cave era to the Kingdom era.': 'Gửi lính ra chiến trường, phá sập pháo đài địch và lớn mạnh từ thời Đồ Đá lên thời Vương Quốc.',
+      'Send soldiers down the field, knock down the enemy fort, and grow from the Cave era to the age of cannons.': 'Gửi lính ra chiến trường, phá sập pháo đài địch và lớn mạnh từ thời Đồ Đá tới thời đại thần công.',
       '1-2 PLAYERS · ~8 MIN': '1-2 NGƯỜI · ~8 PHÚT', 'STRATEGY · 1-2 PLAYERS': 'CHIẾN THUẬT · 1-2 NGƯỜI', '1v1 · BATTLE ACROSS THE AGES': '1v1 · CHIẾN TRẬN QUA CÁC THỜI ĐẠI',
       'DEFEATED': 'ĐÃ HẠ',
       // Dig Deep

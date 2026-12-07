@@ -1726,3 +1726,21 @@ folder that was handed over, so they do not exist here.)
   `SHELVES`), a small head start for `POPULAR` games, and a per-player shuffle (`ps_order_seed` in localStorage, changes
   weekly). Random Game stays first. The grid is ordered when the home page is drawn, not while you look at it.
   `window.__gameOrder()` lists the scores. `test/t_game_order.py`.
+
+## 5bh. Era Siege v2 (Dec 7 2026, Inna: "better sound, graphics, more addicting", "upgradable soldiers", "stats on hover")
+
+* **Third era GUNPOWDER** (Grenadier / Musketeer / Field Cannon, Cannon Tower, Cannon Barrage). Cannons and cannon balls,
+  shells and boulders hit an area (`SPLASH`). Two hard computers reach it in a normal game.
+* **Upgrades** (`sd.ups[0..3]`, command `up`, keys Q W E R, row `#es-ups` under the buttons): fighters / ranged / heavies
+  ★★★ (+25 % health and damage each, `UPK`, kept through eras; cost = the current era's soldier × 4 / 7 / 11) and a gold
+  mine (+1.6 gold a second per level, 120 / 260 / 450). A soldier keeps the level it was trained at (`u.lv`, gold pixels
+  over its head). Upgrades ride in the snapshot (`s[11]`, `u[8]`), so they work online.
+* **Stat cards** (`#es-tip`, `tipHTML` / `unitTip`): hover any button or upgrade, or a soldier on the field (computers only).
+* **Look**: dithered sky, birds, team-coloured soldiers in three ranks, hit flashes, falling soldiers, +gold coins (3×5 pixel
+  font), muzzle flashes and smoke, explosions, boulder shadows, forts that shake, crack, burn and sink when they fall,
+  a white flash and fanfare on a new era. **Sounds**: all `SFX.tone/noise` + a few `realSnd` knocks (`SND`), rate-limited,
+  plus war drums when many soldiers fight (`drums`, faster in siege time).
+* **Hooks**: kill streak banners (`#es-big`), COUNTER! tag on the soldier that beats what is coming, glowing Advance Era
+  button, gold chip bump, 3 stars per computer level (win / fort above half / within 6:00, `gstat('erasiege').stars`, shown
+  in the setup hint and the result).
+* Online the guest gets the same effects by comparing two snapshots (`diffEv`): shots and falls carry ids now.

@@ -23,7 +23,7 @@ with sync_playwright() as p:
     print('   fighters vs ranged: kills', r)
     check(r[0] >= 3 and r[0] > r[1], 'fighters beat ranged soldiers')
     start(pg)
-    check(pg.query_selector('#es-cv') is not None and len(pg.query_selector_all('.es-btn')) == 6, 'game opens with the battlefield and 6 buttons')
+    check(pg.query_selector('#es-cv') is not None and len(pg.query_selector_all('.es-btn')) == 6 and len(pg.query_selector_all('.es-up')) == 4, 'game opens with the battlefield and 6 buttons')
     g0 = pg.evaluate(f"{E}.G.view.sides[0].gold")
     pg.click('.es-btn.unit[data-k="0"]'); pg.wait_for_timeout(200)
     s = pg.evaluate(f"(() => {{ const sd = {E}.G.view.sides[0]; return [sd.gold, sd.q.length]; }})()")
@@ -36,6 +36,27 @@ with sync_playwright() as p:
     check(s == [1, True, 1], f'keys T / S / A: turret, special, advance era ({s})')
     check('KINGDOM' in pg.inner_text('#es-era') and 'Swordsman' in pg.inner_text('#es-bar'), 'buttons switch to the Kingdom soldiers')
     pg.screenshot(path=SHOTS + '/erasiege_play.png')
+    # upgrades: Q = fighters, R = gold mine; new fighters come out stronger
+    pg.evaluate(f"{E}.G.view.sides[0].gold = 2000")
+    pg.keyboard.press('q'); pg.click('.es-up[data-up="3"]'); pg.wait_for_timeout(200)
+    u = pg.evaluate(f"{E}.G.view.sides[0].ups")
+    check(u[0] == 1 and u[3] == 1, f'upgrades: fighters and gold mine level 1 ({u})')
+    check('★' in pg.inner_text('.es-up[data-up="0"]'), 'upgrade button shows the star')
+    W2 = pg.evaluate(f"""(() => {{ const W = {E}.newSim(null); W.sides[0].gold = 5000; {E}.command(W, 0, 'up', 0); {E}.command(W, 0, 'up', 0); {E}.command(W, 0, 'buy', 0);
+      for (let i = 0; i < 60; i++) {E}.step(W); const x = W.units[0]; return [x.lv, x.hp]; }})()""")
+    check(W2[0] == 2 and W2[1] > 55 * 1.4, f'an upgraded soldier has more health ({W2})')
+    # stat card on hover
+    pg.hover('.es-btn.unit[data-k="2"]'); pg.wait_for_timeout(200)
+    tip = pg.inner_text('#es-tip') if pg.is_visible('#es-tip') else ''
+    check('Health' in tip and 'Strong vs' in tip, 'hovering a soldier button shows its stats')
+    pg.hover('.es-up[data-up="3"]'); pg.wait_for_timeout(200)
+    check('Gold per second' in pg.inner_text('#es-tip'), 'hovering the gold mine shows its stats')
+    pg.mouse.move(5, 5); pg.wait_for_timeout(100)
+    # third era
+    pg.evaluate(f"{E}.G.view.sides[0].xp = 9000"); pg.keyboard.press('a'); pg.wait_for_timeout(300)
+    check('GUNPOWDER' in pg.inner_text('#es-era') and 'Musketeer' in pg.inner_text('#es-bar'), 'third era: Gunpowder soldiers')
+    pg.evaluate(f"{E}.G.view.sides[0].gold = 3000"); pg.click('.es-btn.unit[data-k="2"]'); pg.click('.es-btn.unit[data-k="1"]'); pg.wait_for_timeout(5500)
+    pg.screenshot(path=SHOTS + '/erasiege_era3.png')
     # whole game: the computer plays both sides, fast
     pg.evaluate("window.__esBoth = 'hard'; window.__esFast = 40;")
     start(pg, 'normal')

@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crowd Cannon · prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Outfit:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #050E18; --bone: #F7F4EC; --amber: #F5B041; --teal: #2DD4BF; --coral: #FB7185; --muted: #9DB4CC; --navy: #0B1B2E; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0A1626; color: var(--bone); font-family: 'Outfit', sans-serif; overflow: hidden;
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .wrap { position: relative; height: 100dvh; max-width: calc(100dvh * 0.6); margin: 0 auto; border-left: 4px solid var(--ink); border-right: 4px solid var(--ink); }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #world { image-rendering: pixelated; }
+  .pix { font-family: 'Jersey 15', monospace; letter-spacing: .04em; }
+  .hud { position: absolute; left: 8px; right: 8px; top: 8px; display: flex; gap: 6px; align-items: stretch; pointer-events: none; }
+  .chip { background: var(--navy); border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); padding: 4px 8px 3px; line-height: 1; }
+  .chip small { display: block; font: 800 10px/1 'Outfit'; color: var(--muted); letter-spacing: .06em; margin-bottom: 2px; }
+  .chip b { font: 400 24px/1 'Jersey 15', monospace; }
+  .chip.me b { color: #5AA9FF; } .chip.foe b { color: var(--coral); }
+  .chip.lv { background: var(--amber); color: var(--ink); } .chip.lv small { color: rgba(5,14,24,.7); }
+  .shots { flex: 1; }
+  .bar { height: 10px; background: #050E18; margin-top: 5px; position: relative; }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--amber); }
+  .pop { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(5,14,24,.55); }
+  .pop[hidden] { display: none; }
+  .card { width: min(320px, 86%); background: var(--navy); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); text-align: center; padding: 18px 16px 16px; }
+  .card h1 { margin: 0 0 6px; font: 400 40px/1 'Jersey 15', monospace; letter-spacing: .04em; color: var(--amber); }
+  .card p { margin: 6px 0; color: var(--muted); font-weight: 600; font-size: 15px; line-height: 1.35; }
+  .card .stars { font: 400 40px/1 'Jersey 15', monospace; color: var(--amber); letter-spacing: .2em; margin: 6px 0; }
+  .card .stars s { color: #24425F; text-decoration: none; }
+  .btn { margin-top: 12px; width: 100%; background: var(--amber); color: var(--ink); border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); padding: 12px;
+    font: 400 26px/1 'Jersey 15', monospace; letter-spacing: .06em; cursor: pointer; }
+  .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+  .btn.alt { background: #12304C; color: var(--bone); font-size: 20px; padding: 9px; }
+  .how { display: grid; gap: 6px; text-align: left; margin: 10px 0 4px; }
+  .how div { display: flex; gap: 10px; align-items: center; font-weight: 700; font-size: 14px; }
+  .how em { flex: none; width: 30px; height: 30px; display: grid; place-items: center; background: #12304C; border: 2px solid var(--ink); font: 400 18px/1 'Jersey 15'; font-style: normal; color: var(--amber); }
+  .tip { position: absolute; left: 50%; bottom: 13%; transform: translateX(-50%); pointer-events: none; font: 400 22px/1 'Jersey 15', monospace; letter-spacing: .06em;
+    background: var(--bone); color: var(--ink); border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); padding: 6px 10px 4px; white-space: nowrap; animation: bob 1s steps(2) infinite; }
+  @keyframes bob { 50% { transform: translateX(-50%) translateY(-4px); } }
+  .tag { position: absolute; right: 8px; bottom: 8px; font: 700 11px 'Outfit'; color: var(--muted); background: rgba(5,14,24,.6); padding: 3px 6px; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <canvas id="world"></canvas>
+  <canvas id="ui"></canvas>
+  <div class="hud">
+    <div class="chip lv"><small>LEVEL</small><b class="pix" id="lvl">1</b></div>
+    <div class="chip me"><small>YOUR ARMY</small><b id="nMe">0</b></div>
+    <div class="chip foe"><small>ENEMY</small><b id="nFoe">0</b></div>
+    <div class="chip shots"><small>SOLDIERS IN THE CANNON <span id="nShot"></span></small><div class="bar"><i id="shotBar"></i></div></div>
+  </div>
+  <div class="tip" id="tip" hidden>HOLD + SLIDE TO FIRE</div>
+  <div class="tag">PROTOTYPE · not on the site</div>
+  <div class="pop" id="pop">
+    <div class="card" id="card"></div>
+  </div>
+</div>
+<script>
+(() => {
+'use strict';
+const wrap = document.getElementById('wrap'), cw = document.getElementById('world'), cu = document.getElementById('ui');
+const ctx = cw.getContext('2d'), ux = cu.getContext('2d');
+const W = 240, H = 420;                       // low-res world canvas (pixel art)
+cw.width = W; cw.height = H;
+let SW = 0, SH = 0, DPR = 1;
+function fit() { const r = wrap.getBoundingClientRect(); DPR = Math.min(2, devicePixelRatio || 1); SW = r.width; SH = r.height;
+  cu.width = Math.round(SW * DPR); cu.height = Math.round(SH * DPR); }
+addEventListener('resize', fit); fit();
+
+// ---------- camera: tilted view of a road, z = distance up the road ----------
+const D = 560, YB = 404, HY = -120, K = W / 205;
+const sOf = (z) => D / (D + z);
+const PX = (x, z) => W / 2 + x * sOf(z) * K;
+const PY = (z) => HY + (YB - HY) * sOf(z);
+const ROAD = 100, ARENA_Z = 640, ARENA = 150, END = 1000;
+const halfAt = (z) => z < ARENA_Z - 40 ? ROAD : z < ARENA_Z ? ROAD + (ARENA - ROAD) * (z - ARENA_Z + 40) / 40 : ARENA;
+
+// ---------- sound (made in the browser) ----------
+let AC = null;
+function snd(f1, f2, d, type = 'square', v = 0.05) {
+  if (!AC) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d);
+}
+let lastPop = 0, lastHit = 0;
+
+// ---------- level ----------
+// gate: x1..x2 at z; op '×' '+' '−' ; mv = how far it slides, sp = speed
+const LEVEL = {
+  shots: 60,
+  gates: [
+    { z: 170, x1: -96, x2: -6, op: '×', n: 2 },
+    { z: 170, x1: 6, x2: 96, op: '+', n: 12 },
+    { z: 300, x1: -36, x2: 36, op: '×', n: 3, mv: 58, sp: 0.9 },
+    { z: 420, x1: -98, x2: -46, op: '×', n: 4 },
+    { z: 420, x1: 46, x2: 98, op: '−', n: 40 },
+    { z: 540, x1: -20, x2: 20, op: '×', n: 5, mv: 74, sp: 1.6 },
+  ],
+  walls: [{ z: 420, x1: -42, x2: 42, hp: 120 }],
+  foes: 1100,
+};
+
+let G;
+function start() {
+  const L = LEVEL;
+  G = { t: 0, shots: L.shots, fireT: 0, firing: false, cx: 0, aim: 0, me: [], foe: [], parts: [], over: 0, shake: 0, won: 0,
+    gates: L.gates.map((g, i) => ({ ...g, id: i, off: 0, flash: 0, used: 0 })), walls: L.walls.map((w) => ({ ...w, max: w.hp, flash: 0 })) };
+  // enemy army: rows filling the round arena
+  let n = 0; const sp = 6.2;
+  for (let z = ARENA_Z + 30; n < L.foes && z < END - 20; z += sp) {
+    for (let x = -ARENA + 8; x <= ARENA - 8 && n < L.foes; x += sp) {
+      const ox = x + (Math.random() - 0.5) * 2.5, oz = z + (Math.random() - 0.5) * 2.5;
+      G.foe.push({ x: ox, z: oz, a: 1, ph: Math.random() * 6 }); n++;
+    }
+  }
+  hud();
+}
+
+// ---------- input ----------
+function toX(clientX) { const r = cw.getBoundingClientRect(); const wx = (clientX - r.left) / r.width * W; return Math.max(-ROAD + 10, Math.min(ROAD - 10, (wx - W / 2) / K)); }
+let started = false;
+cu.addEventListener('pointerdown', (e) => { if (!started || G.over) return; cu.setPointerCapture(e.pointerId); G.aim = toX(e.clientX); G.firing = true; tip.hidden = true;
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {} } });
+cu.addEventListener('pointermove', (e) => { if (G.firing || e.pointerType === 'mouse') G.aim = toX(e.clientX); });
+const stop = () => { G.firing = false; };
+cu.addEventListener('pointerup', stop); cu.addEventListener('pointercancel', stop);
+const keys = {};
+addEventListener('keydown', (e) => { keys[e.key] = 1; if (e.key === ' ') { G.firing = true; tip.hidden = true; e.preventDefault(); } });
+addEventListener('keyup', (e) => { keys[e.key] = 0; if (e.key === ' ') G.firing = false; });
+
+// ---------- simulation ----------
+const CAP = 2600, SPEED = 62;
+function spawn(x, z, pass) { if (G.me.length >= CAP) return; G.me.push({ x, z, pass, a: 1, vx: (Math.random() - 0.5) * 6, ph: Math.random() * 6 }); }
+function burst(x, z, c, n) { for (let i = 0; i < n; i++) G.parts.push({ x, z, vx: (Math.random() - 0.5) * 60, vz: (Math.random() - 0.3) * 50, vy: 30 + Math.random() * 40, y: 0, c, t: 0.5 + Math.random() * 0.3 }); }
+
+const CELL = 8; let grid = new Map();
+function buildGrid() { grid = new Map(); for (const f of G.foe) { if (!f.a) continue; const k = ((f.x / CELL) | 0) * 1000 + ((f.z / CELL) | 0); let b = grid.get(k); if (!b) grid.set(k, b = []); b.push(f); } }
+
+function step(dt) {
+  G.t += dt;
+  if (keys.ArrowLeft) G.aim -= 140 * dt; if (keys.ArrowRight) G.aim += 140 * dt;
+  G.aim = Math.max(-ROAD + 10, Math.min(ROAD - 10, G.aim));
+  G.cx += (G.aim - G.cx) * Math.min(1, dt * 14);
+  // fire
+  G.fireT -= dt;
+  if (G.firing && G.shots > 0 && G.fireT <= 0 && !G.over) { G.fireT = 0.11; G.shots--; spawn(G.cx + (Math.random() - 0.5) * 4, 22, 0); G.recoil = 1; snd(180, 60, 0.08, 'square', 0.04); hud(); }
+  G.recoil = Math.max(0, (G.recoil || 0) - dt * 6);
+  // moving gates
+  for (const g of G.gates) { g.off = g.mv ? Math.sin(G.t * g.sp) * g.mv : 0; g.flash = Math.max(0, g.flash - dt * 4); }
+  for (const w of G.walls) w.flash = Math.max(0, w.flash - dt * 5);
+  buildGrid(); G.nFoe = G.foe.reduce((s, f) => s + f.a, 0);
+  const add = [];
+  for (const m of G.me) {
+    if (!m.a) continue;
+    const z0 = m.z;
+    if (m.z > ARENA_Z - 20 && G.nFoe > 0) { // in the arena: run at an enemy
+      if (!m.tg || !m.tg.a) m.tg = nearestFoe(m);
+      if (m.tg) { const dx = m.tg.x - m.x, dz = m.tg.z - m.z, d = Math.hypot(dx, dz) || 1; m.x += dx / d * SPEED * dt; m.z += Math.max(-0.3, dz / d) * SPEED * dt; }
+      else m.z += SPEED * dt;
+    } else { m.z += SPEED * dt; m.x += m.vx * dt; m.vx *= 0.96; }
+    const h = halfAt(m.z) - 4; if (m.x < -h) { m.x = -h; m.vx = Math.abs(m.vx); } if (m.x > h) { m.x = h; m.vx = -Math.abs(m.vx); }
+    // walls
+    for (const w of G.walls) if (w.hp > 0 && z0 < w.z && m.z >= w.z && m.x > w.x1 && m.x < w.x2) { m.a = 0; w.hp--; w.flash = 1; burst(m.x, w.z, '#C98A4B', 2);
+      if (G.t - lastHit > 0.05) { snd(120, 80, 0.05, 'triangle', 0.05); lastHit = G.t; } if (w.hp <= 0) { burst((w.x1 + w.x2) / 2, w.z, '#8B5A2B', 40); G.shake = 0.5; snd(90, 30, 0.4, 'sawtooth', 0.08); } break; }
+    if (!m.a) continue;
+    // gates
+    for (const g of G.gates) {
+      if ((m.pass >> g.id) & 1 || !(z0 < g.z && m.z >= g.z)) continue;
+      const x1 = g.x1 + g.off, x2 = g.x2 + g.off; if (m.x < x1 || m.x > x2) continue;
+      m.pass |= 1 << g.id; g.flash = 1; g.used++;
+      if (g.op === '−') { if (g.n > 0) { g.n--; m.a = 0; burst(m.x, g.z, '#FB7185', 2); } }
+      else { const extra = g.op === '×' ? g.n - 1 : (g.used <= 1 ? g.n : 0);
+        for (let i = 0; i < extra; i++) add.push([Math.max(x1 + 3, Math.min(x2 - 3, m.x + (Math.random() - 0.5) * Math.min(26, x2 - x1))), g.z - Math.random() * 10, m.pass]); }
+      if (G.t - lastPop > 0.04) { snd(g.op === '−' ? 300 : 520 + Math.random() * 200, g.op === '−' ? 120 : 900, 0.07, 'square', 0.035); lastPop = G.t; }
+    }
+    if (!m.a) continue;
+    // fight: touch an enemy = both fall
+    if (m.z > ARENA_Z) {
+      const cx = (m.x / CELL) | 0, cz = (m.z / CELL) | 0; let hit = null;
+      for (let a = -1; a <= 1 && !hit; a++) for (let b = -1; b <= 1 && !hit; b++) { const bk = grid.get((cx + a) * 1000 + cz + b); if (!bk) continue;
+        for (const f of bk) if (f.a && Math.abs(f.x - m.x) < 4.5 && Math.abs(f.z - m.z) < 4.5) { hit = f; break; } }
+      if (hit) { hit.a = 0; m.a = 0; burst(m.x, m.z, Math.random() < .5 ? '#5AA9FF' : '#FB7185', 2); G.shake = Math.min(0.35, G.shake + 0.02);
+        if (G.t - lastHit > 0.03) { snd(200 + Math.random() * 200, 60, 0.05, 'sawtooth', 0.03); lastHit = G.t; } }
+    }
+    if (m.z > END - 10) { m.a = 0; G.castle = (G.castle || 0) + 1; }
+  }
+  for (const a of add) spawn(a[0], a[1], a[2]);
+  if (G.me.length > 400 || G.t % 1 < dt) { G.me = G.me.filter((m) => m.a); G.foe = G.foe.filter((f) => f.a); }
+  // particles
+  for (const p of G.parts) { p.t -= dt; p.x += p.vx * dt; p.z += p.vz * dt; p.vy -= 160 * dt; p.y = Math.max(0, p.y + p.vy * dt); }
+  G.parts = G.parts.filter((p) => p.t > 0);
+  G.shake = Math.max(0, G.shake - dt);
+  hudCount();
+  // end
+  if (!G.over) {
+    const me = G.me.reduce((s, m) => s + m.a, 0), foe = G.foe.reduce((s, f) => s + f.a, 0);
+    if (foe === 0) { G.over = G.t; G.won = 1; G.left = me; setTimeout(() => end(true), 1600); }
+    else if (G.shots === 0 && me === 0) { G.over = G.t; setTimeout(() => end(false), 900); }
+  }
+}
+function nearestFoe(m) { let best = null, bd = 1e9; for (let i = 0; i < 28; i++) { const f = G.foe[(Math.random() * G.foe.length) | 0]; if (!f || !f.a) continue; const d = Math.abs(f.x - m.x) * 1.4 + Math.abs(f.z - m.z); if (d < bd) { bd = d; best = f; } } return best; }
+
+// ---------- drawing ----------
+const C = { snow: '#E8EEF4', snow2: '#C9D6E3', sand: '#D9B07A', sand2: '#CDA16A', edge: '#9C7447', arena: '#B98957', ink: '#050E18',
+  me: '#3B82F6', meHi: '#93C5FD', meD: '#1E40AF', foe: '#E5484D', foeHi: '#FFA3A6', foeD: '#8E1424' };
+function quad(z1, z2, xa1, xa2, xb1, xb2, col) { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(PX(xa1, z1), PY(z1)); ctx.lineTo(PX(xa2, z1), PY(z1)); ctx.lineTo(PX(xb2, z2), PY(z2)); ctx.lineTo(PX(xb1, z2), PY(z2)); ctx.fill(); }
+function drawGround() {
+  // snow
+  ctx.fillStyle = C.snow; ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 90; i++) { const x = (i * 97) % W, y = (i * 53) % H; ctx.fillStyle = C.snow2; ctx.fillRect(x, y, 2, 1); }
+  // road in bands (stripes give the feeling of depth)
+  for (let z = 0; z < END; z += 20) { const z2 = Math.min(END, z + 20), h1 = halfAt(z), h2 = halfAt(z2);
+    quad(z, z2, -h1 - 6, h1 + 6, -h2 - 6, h2 + 6, C.edge);
+    quad(z, z2, -h1, h1, -h2, h2, z >= ARENA_Z ? ((z / 20) % 2 ? '#B48451' : C.arena) : ((z / 20) % 2 ? C.sand2 : C.sand)); }
+  // castle at the end
+  const cy = PY(END), s = sOf(END), cw2 = 70 * s * K, x0 = W / 2 - cw2;
+  ctx.fillStyle = C.ink; ctx.fillRect(x0 - 1, cy - 30, cw2 * 2 + 2, 31);
+  ctx.fillStyle = '#7A8BA0'; ctx.fillRect(x0, cy - 29, cw2 * 2, 29);
+  ctx.fillStyle = '#5E6E82'; for (let i = 0; i < 8; i++) ctx.fillRect(x0 + i * (cw2 / 4), cy - 33, cw2 / 8, 5);
+  ctx.fillStyle = C.ink; ctx.fillRect(W / 2 - 7, cy - 16, 14, 16);
+  const fl = G.won ? C.me : C.foe; ctx.fillStyle = C.ink; ctx.fillRect(W / 2, cy - 48, 1, 18); ctx.fillStyle = fl; ctx.fillRect(W / 2 + 1, cy - 48 + ((G.t * 3) | 0) % 2, 8, 5);
+}
+function drawGate(g) {
+  const z = g.z, x1 = g.x1 + g.off, x2 = g.x2 + g.off, s = sOf(z), y = PY(z), h = Math.max(6, 16 * s);
+  const good = g.op !== '−', base = good ? (g.op === '×' && g.n >= 4 ? '#6D28D9' : '#2563EB') : '#C0263A', hi = good ? '#93C5FD' : '#FFA3A6';
+  const a = PX(x1, z), b = PX(x2, z);
+  ctx.fillStyle = C.ink; ctx.fillRect(a - 2, y - h - 6, b - a + 4, h + 2);
+  ctx.fillStyle = g.flash > 0.4 ? hi : base; ctx.fillRect(a - 1, y - h - 5, b - a + 2, h);
+  ctx.fillStyle = hi; ctx.fillRect(a - 1, y - h - 5, b - a + 2, 1);
+  ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(a, y - 4, b - a, 3); // see-through gate field on the ground
+  ctx.fillStyle = C.ink; ctx.fillRect(a - 3, y - h - 8, 3, h + 9); ctx.fillRect(b, y - h - 8, 3, h + 9);
+  ctx.fillStyle = base; ctx.fillRect(a - 2, y - h - 7, 1, h + 7); ctx.fillRect(b + 1, y - h - 7, 1, h + 7);
+  g._lab = { x: (a + b) / 2, y: y - h / 2 - 5, s, txt: g.op === '−' ? '−' + g.n : g.op + g.n, dead: g.op === '−' && g.n <= 0 };
+}
+function drawWall(w) {
+  if (w.hp <= 0) return;
+  const y = PY(w.z), a = PX(w.x1, w.z), b = PX(w.x2, w.z), s = sOf(w.z);
+  ctx.fillStyle = '#6E7B8C'; ctx.fillRect(a - 3, y - 14 * s - 4, 4, 14 * s + 5); ctx.fillRect(b - 1, y - 14 * s - 4, 4, 14 * s + 5);
+  // a sagging rope of logs
+  for (let i = 0; i <= 40; i++) { const t = i / 40, x = a + (b - a) * t, yy = y - 9 * s - Math.sin(t * Math.PI) * 6 * s;
+    ctx.fillStyle = C.ink; ctx.fillRect(x - 1, yy - 2, 3, 5); ctx.fillStyle = w.flash > 0.5 ? '#F7F4EC' : (i % 3 ? '#8B5A2B' : '#A9743D'); ctx.fillRect(x, yy - 1, 2, 3); }
+  w._lab = { x: (a + b) / 2, y: y - 22 * s - 10, s, txt: String(w.hp) };
+}
+function soldier(x, z, col, hi, dk, ph, walk) {
+  const s = sOf(z), px = Math.round(PX(x, z)), py = Math.round(PY(z)), bob = walk ? ((ph + G.t * 9) | 0) % 2 : 0;
+  if (s > 0.62) { ctx.fillStyle = dk; ctx.fillRect(px - 1, py - 1, 3, 1); ctx.fillStyle = col; ctx.fillRect(px - 1, py - 5 - bob, 3, 4); ctx.fillStyle = hi; ctx.fillRect(px - 1, py - 7 - bob, 3, 2); ctx.fillStyle = C.ink; ctx.fillRect(px, py - 6 - bob, 1, 1); }
+  else if (s > 0.47) { ctx.fillStyle = col; ctx.fillRect(px - 1, py - 4 - bob, 2, 4); ctx.fillStyle = hi; ctx.fillRect(px - 1, py - 5 - bob, 2, 1); }
+  else { ctx.fillStyle = col; ctx.fillRect(px, py - 3, 2, 3); ctx.fillStyle = hi; ctx.fillRect(px, py - 4, 2, 1); }
+}
+function drawCannon() {
+  const x = Math.round(PX(G.cx, 10)), y = PY(10) - 2, r = (G.recoil || 0) * 3;
+  ctx.fillStyle = 'rgba(5,14,24,.25)'; ctx.fillRect(x - 12, y + 3, 24, 3);
+  ctx.fillStyle = C.ink; ctx.fillRect(x - 11, y - 6, 22, 9); ctx.fillStyle = '#8B5A2B'; ctx.fillRect(x - 10, y - 5, 20, 7);
+  ctx.fillStyle = C.ink; ctx.fillRect(x - 13, y - 3, 4, 7); ctx.fillRect(x + 9, y - 3, 4, 7);
+  ctx.fillStyle = '#C9A06A'; ctx.fillRect(x - 12, y - 2, 2, 5); ctx.fillRect(x + 10, y - 2, 2, 5);
+  ctx.fillStyle = C.ink; ctx.fillRect(x - 6, y - 22 + r, 12, 18); ctx.fillStyle = '#3A4A5E'; ctx.fillRect(x - 5, y - 21 + r, 10, 16); ctx.fillStyle = '#6E7B8C'; ctx.fillRect(x - 4, y - 21 + r, 2, 16);
+  ctx.fillStyle = '#1B2533'; ctx.fillRect(x - 3, y - 22 + r, 6, 2);
+  if (r > 1.5) { ctx.fillStyle = '#F5B041'; ctx.fillRect(x - 3, y - 27, 6, 4); ctx.fillStyle = '#F7F4EC'; ctx.fillRect(x - 1, y - 26, 2, 2); }
+  // aim line
+  ctx.fillStyle = 'rgba(5,14,24,.18)'; for (let z = 40; z < 160; z += 10) ctx.fillRect(Math.round(PX(G.cx, z)), Math.round(PY(z)), 1, 2);
+}
+function draw() {
+  ctx.save(); if (G.shake > 0) ctx.translate(Math.round((Math.random() - 0.5) * 3 * G.shake * 3), Math.round((Math.random() - 0.5) * 2 * G.shake * 3));
+  drawGround();
+  // everything that stands on the road, far to near
+  const list = [];
+  for (const g of G.gates) list.push([g.z + 0.5, 0, g]);
+  for (const w of G.walls) list.push([w.z + 0.4, 1, w]);
+  for (const f of G.foe) if (f.a) list.push([f.z, 2, f]);
+  for (const m of G.me) if (m.a) list.push([m.z, 3, m]);
+  list.sort((a, b) => b[0] - a[0]);
+  for (const [, k, o] of list) {
+    if (k === 0) drawGate(o); else if (k === 1) drawWall(o);
+    else if (k === 2) soldier(o.x, o.z, C.foe, C.foeHi, C.foeD, o.ph, false);
+    else soldier(o.x, o.z, C.me, C.meHi, C.meD, o.ph, true);
+  }
+  for (const p of G.parts) { ctx.fillStyle = p.c; ctx.fillRect(Math.round(PX(p.x, p.z)), Math.round(PY(p.z) - p.y * sOf(p.z)), 1, 1); }
+  drawCannon();
+  ctx.restore();
+  // labels on the sharp layer
+  ux.setTransform(DPR, 0, 0, DPR, 0, 0); ux.clearRect(0, 0, SW, SH);
+  const sx = SW / W, sy = SH / H;
+  ux.textAlign = 'center'; ux.textBaseline = 'middle'; ux.lineJoin = 'round';
+  for (const o of [...G.gates, ...G.walls]) { const l = o._lab; if (!l || (o.hp !== undefined && o.hp <= 0) || l.dead) continue;
+    const fs = Math.max(13, 30 * l.s * sx / 1.6); ux.font = `400 ${fs}px 'Jersey 15', monospace`;
+    ux.lineWidth = Math.max(3, fs / 5); ux.strokeStyle = '#050E18'; ux.strokeText(l.txt, l.x * sx, l.y * sy); ux.fillStyle = '#F7F4EC'; ux.fillText(l.txt, l.x * sx, l.y * sy); }
+  // crowd counter bubble over the biggest group near the front
+  const alive = G.me.filter((m) => m.a);
+  if (alive.length > 3) { let zx = 0, zz = 0; alive.forEach((m) => { zx += m.x; zz = Math.max(zz, m.z); }); zx /= alive.length;
+    const x = Math.max(30, Math.min(SW - 30, PX(zx, zz) * sx)), y = Math.max(96, (PY(zz) - 16) * sy); const t = String(alive.length); ux.font = `400 22px 'Jersey 15', monospace`;
+    const w = ux.measureText(t).width + 14; ux.fillStyle = '#050E18'; ux.fillRect(x - w / 2 + 2, y - 11 + 2, w, 22); ux.fillStyle = '#2563EB'; ux.fillRect(x - w / 2, y - 11, w, 22);
+    ux.fillStyle = '#F7F4EC'; ux.fillText(t, x, y + 1); }
+}
+
+// ---------- HUD ----------
+const $ = (id) => document.getElementById(id), tip = $('tip');
+function hud() { $('nShot').textContent = G.shots; $('shotBar').style.width = (G.shots / LEVEL.shots * 100) + '%'; }
+let hc = 0; function hudCount() { if (++hc % 4) return; $('nMe').textContent = G.me.reduce((s, m) => s + m.a, 0); $('nFoe').textContent = G.foe.reduce((s, f) => s + f.a, 0); }
+
+function end(win) {
+  const left = G.me.reduce((s, m) => s + m.a, 0) + (G.castle || 0);
+  const stars = win ? (left > 400 ? 3 : left > 120 ? 2 : 1) : 0;
+  $('card').innerHTML = win
+    ? `<h1>CASTLE TAKEN!</h1><div class="stars">${'★'.repeat(stars)}<s>${'★'.repeat(3 - stars)}</s></div><p>${left} of your soldiers made it through.</p><button class="btn" id="again">PLAY AGAIN</button>`
+    : `<h1 style="color:#FB7185">OUT OF SOLDIERS</h1><p>${G.foe.reduce((s, f) => s + f.a, 0)} enemies are still standing. Aim for the ×4 and ×5 gates and break the log wall!</p><button class="btn" id="again">TRY AGAIN</button>`;
+  $('pop').hidden = false; $('again').onclick = () => { $('pop').hidden = true; start(); tip.hidden = false; };
+  snd(win ? 520 : 300, win ? 1040 : 120, 0.5, 'square', 0.06);
+}
+start();
+$('card').innerHTML = `<h1>CROWD CANNON</h1><p>Fire your soldiers up the road and grow them into an army.</p>
+  <div class="how"><div><em>✋</em>Hold and slide to aim. The cannon fires while you hold.</div>
+  <div><em>×4</em>Blue gates multiply your soldiers. Red gates take them away.</div>
+  <div><em>85</em>Log walls need that many soldiers to break.</div>
+  <div><em>⚔</em>Beat the red army to take the castle.</div></div>
+  <button class="btn" id="go">PLAY</button>`;
+$('go').onclick = () => { $('pop').hidden = true; started = true; tip.hidden = false; };
+
+// ---------- loop ----------
+let last = performance.now();
+function frame(t) { requestAnimationFrame(frame); const dt = Math.min(0.04, (t - last) / 1000); last = t; if (started) step(dt); draw(); }
+requestAnimationFrame(frame);
+window.__cc = { get G() { return G; }, start };
+})();
+</script>
+</body>
+</html>

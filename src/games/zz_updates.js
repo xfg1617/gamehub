@@ -5,6 +5,13 @@
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-07', id: '2026-12-07f',
+        en: ['Era Siege: real battle sounds',
+          'Swords clash, bows twang, muskets crack and cannons really boom now: real recordings instead of computer beeps.',
+          'Horses gallop in, mammoths trumpet, a war horn sounds for each new era, and forts crumble with a roar.'],
+        vi: ['Công Thành: âm thanh trận đánh thật',
+          'Kiếm chạm nhau, cung bật dây, súng hỏa mai nổ và đại pháo gầm thật sự: âm thanh thu thật thay cho tiếng bíp máy tính.',
+          'Ngựa phi, voi ma mút rống, tù và vang lên mỗi khi lên thời đại mới, và pháo đài sụp đổ ầm ầm.'] },
       { date: '2026-12-07', id: '2026-12-07e',
         en: ['Era Siege: bigger battles',
           'A third era: Gunpowder, with musketeers, field cannons, cannon towers and a cannon barrage.',

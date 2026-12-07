@@ -331,36 +331,43 @@
       const gap = (k, ms) => { const n = performance.now(); if (n - (last[k] || 0) < ms) return false; last[k] = n; return true; };
       const tone = (o) => { try { SFX.tone(o); } catch (e) {} };
       const noise = (o) => { try { SFX.noise(o); } catch (e) {} };
-      const real = (n, v, r, lp) => { try { return window.realSnd ? realSnd(n, v, r, lp) : false; } catch (e) { return false; } };
+      const real = (n, v, r, lp) => { try { return window.realSnd ? window.realSnd(n, v, r, lp) : false; } catch (e) { return false; } };
+      // real recordings first (src/sfx/es*.mp3, CC0 from freesound.org, tools/sfx_era/make.py); the made-up sound is the backup
+      // until the recordings are ready (they are decoded on the first tap) or if they can't play
+      const es = (n, v, r = 1, lp = 0) => real('es' + n, v, r, lp);
+      const later = (ms, fn) => gTimeout(() => { if (G) fn(); }, ms);
       const SND = {
-        thud(v) { if (!real('piece', 0.55 * v, 0.6 + rand() * 0.15, 900)) noise({ type: 'lowpass', f1: 500, f2: 120, d: 0.12, v: 0.9 * v }); tone({ type: 'sine', f1: 120, f2: 60, d: 0.1, v: 0.25 * v }); },
-        clang(v) { const f = 1700 + rand() * 500; tone({ type: 'square', f1: f, d: 0.04, v: 0.05 * v }); tone({ type: 'triangle', f1: f * 1.53, d: 0.16, v: 0.07 * v, r: 0.2 }); tone({ type: 'sine', f1: f * 2.31, d: 0.22, v: 0.04 * v }); noise({ type: 'highpass', f1: 3500, d: 0.04, v: 0.5 * v }); },
-        stab(v) { noise({ type: 'bandpass', f1: 1800, f2: 700, q: 2, d: 0.07, v: 0.7 * v }); tone({ type: 'sine', f1: 180, f2: 90, d: 0.08, v: 0.2 * v }); },
-        heavy(v) { if (!real('plank', 0.45 * v, 0.55, 700)) noise({ type: 'lowpass', f1: 300, f2: 60, d: 0.25, v: 1.1 * v }); tone({ type: 'sine', f1: 90, f2: 40, d: 0.2, v: 0.35 * v }); },
-        whoosh(v) { noise({ type: 'bandpass', f1: 2600, f2: 900, q: 1.5, a: 0.02, d: 0.13, v: 0.55 * v }); },
-        sling(v) { noise({ type: 'bandpass', f1: 700, f2: 1500, q: 2, a: 0.03, d: 0.1, v: 0.5 * v }); },
-        musket(v) { noise({ type: 'lowpass', f1: 4000, f2: 300, d: 0.28, v: 1.2 * v, r: 0.3 }); tone({ type: 'square', f1: 140, f2: 50, d: 0.12, v: 0.12 * v }); },
-        cannon(v) { noise({ type: 'lowpass', f1: 900, f2: 50, a: 0.005, d: 0.7, v: 1.6 * v, r: 0.5 }); tone({ type: 'sine', f1: 85, f2: 30, d: 0.55, v: 0.6 * v }); },
-        boom(v) { noise({ type: 'lowpass', f1: 600, f2: 45, d: 0.6, v: 1.5 * v, r: 0.4 }); tone({ type: 'sine', f1: 70, f2: 28, d: 0.5, v: 0.55 * v }); },
-        tick(v) { noise({ type: 'highpass', f1: 2500, d: 0.03, v: 0.35 * v }); },
-        coin() { tone({ type: 'square', f1: 1318, d: 0.05, v: 0.09 }); tone({ type: 'square', f1: 1760, t: 0.06, d: 0.14, v: 0.09 }); },
-        grunt(v) { tone({ type: 'square', f1: 230 + rand() * 60, f2: 80, d: 0.16, v: 0.07 * v }); },
-        trumpet() { tone({ type: 'sawtooth', f1: 280, f2: 520, a: 0.05, d: 0.4, v: 0.08, r: 0.3 }); tone({ type: 'sawtooth', f1: 286, f2: 530, a: 0.05, d: 0.4, v: 0.07 }); },
-        hooves() { for (let i = 0; i < 4; i++) { tone({ type: 'triangle', f1: 380, f2: 200, t: i * 0.11, d: 0.05, v: 0.12 }); noise({ type: 'bandpass', f1: 900, q: 3, t: i * 0.11, d: 0.04, v: 0.3 }); } },
-        wheels() { noise({ type: 'lowpass', f1: 220, d: 0.6, a: 0.1, v: 0.6 }); tone({ type: 'square', f1: 70, d: 0.5, a: 0.1, v: 0.04 }); },
-        hammer() { for (let i = 0; i < 3; i++) if (!real('piece', 0.5, 1.1, 0)) tone({ type: 'square', f1: 300, f2: 200, t: i * 0.14, d: 0.05, v: 0.15 }); else break; [0.14, 0.28].forEach((t) => tone({ type: 'triangle', f1: 600, f2: 380, t, d: 0.05, v: 0.12 })); },
-        upgrade() { [523, 784, 1046].forEach((f, i) => tone({ type: 'square', f1: f, t: i * 0.07, d: 0.12, v: 0.12 })); tone({ type: 'triangle', f1: 2093, t: 0.22, d: 0.3, v: 0.08, r: 0.3 }); },
-        fanfare() { [523, 659, 784, 1046].forEach((f, i) => tone({ type: 'square', f1: f, t: i * 0.12, d: 0.2, v: 0.18, r: 0.3 })); tone({ type: 'sawtooth', f1: 1046, t: 0.5, d: 0.6, v: 0.08, r: 0.4 }); noise({ type: 'bandpass', f1: 400, f2: 3000, a: 0.3, d: 0.5, v: 0.4 }); },
-        rumble() { noise({ type: 'lowpass', f1: 160, f2: 90, a: 0.2, d: 1.2, v: 1.2 }); },
-        storm() { noise({ type: 'bandpass', f1: 3200, f2: 700, q: 1, a: 0.1, d: 1.0, v: 1.0 }); },
-        whistle() { tone({ type: 'sine', f1: 1500, f2: 420, a: 0.05, d: 0.9, v: 0.06 }); },
-        crumble() { noise({ type: 'lowpass', f1: 500, f2: 60, a: 0.1, d: 2.2, v: 1.6, r: 0.5 }); for (let i = 0; i < 6; i++) tone({ type: 'sine', f1: 90 - i * 8, f2: 35, t: i * 0.25, d: 0.4, v: 0.3 }); },
+        thud(v) { if (!es('thud', 0.55 * v, 0.85 + rand() * 0.3)) { noise({ type: 'lowpass', f1: 500, f2: 120, d: 0.12, v: 0.9 * v }); tone({ type: 'sine', f1: 120, f2: 60, d: 0.1, v: 0.25 * v }); } },
+        clang(v) { if (es('clang', 0.42 * v, 0.9 + rand() * 0.25)) return; const f = 1700 + rand() * 500; tone({ type: 'square', f1: f, d: 0.04, v: 0.05 * v }); tone({ type: 'triangle', f1: f * 1.53, d: 0.16, v: 0.07 * v, r: 0.2 }); tone({ type: 'sine', f1: f * 2.31, d: 0.22, v: 0.04 * v }); noise({ type: 'highpass', f1: 3500, d: 0.04, v: 0.5 * v }); },
+        stab(v) { if (es('thud', 0.5 * v, 1.15)) { es('clang', 0.12 * v, 1.3); return; } noise({ type: 'bandpass', f1: 1800, f2: 700, q: 2, d: 0.07, v: 0.7 * v }); tone({ type: 'sine', f1: 180, f2: 90, d: 0.08, v: 0.2 * v }); },
+        heavy(v) { if (es('fall', 0.6 * v, 0.8 + rand() * 0.2) || real('plank', 0.45 * v, 0.55, 700)) return; noise({ type: 'lowpass', f1: 300, f2: 60, d: 0.25, v: 1.1 * v }); tone({ type: 'sine', f1: 90, f2: 40, d: 0.2, v: 0.35 * v }); },
+        whoosh(v) { if (!es('bow', 0.45 * v, 0.95 + rand() * 0.15)) noise({ type: 'bandpass', f1: 2600, f2: 900, q: 1.5, a: 0.02, d: 0.13, v: 0.55 * v }); },
+        sling(v) { if (!es('sling', 0.4 * v, 0.9 + rand() * 0.2)) noise({ type: 'bandpass', f1: 700, f2: 1500, q: 2, a: 0.03, d: 0.1, v: 0.5 * v }); },
+        musket(v) { if (es('musket', 0.55 * v, 0.95 + rand() * 0.1)) return; noise({ type: 'lowpass', f1: 4000, f2: 300, d: 0.28, v: 1.2 * v, r: 0.3 }); tone({ type: 'square', f1: 140, f2: 50, d: 0.12, v: 0.12 * v }); },
+        cannon(v) { if (es('cannon', 0.85 * v, 0.9 + rand() * 0.15)) return; noise({ type: 'lowpass', f1: 900, f2: 50, a: 0.005, d: 0.7, v: 1.6 * v, r: 0.5 }); tone({ type: 'sine', f1: 85, f2: 30, d: 0.55, v: 0.6 * v }); },
+        boom(v) { if (es('boom', 0.75 * v, 0.85 + rand() * 0.25)) return; noise({ type: 'lowpass', f1: 600, f2: 45, d: 0.6, v: 1.5 * v, r: 0.4 }); tone({ type: 'sine', f1: 70, f2: 28, d: 0.5, v: 0.55 * v }); },
+        rock(v) { if (!es('rock', 0.6 * v, 0.7 + rand() * 0.2, 2500)) SND.boom(v); },
+        tick(v) { if (!es('arrowhit', 0.3 * v, 0.9 + rand() * 0.25)) noise({ type: 'highpass', f1: 2500, d: 0.03, v: 0.35 * v }); },
+        bullet(v) { if (!es('thud', 0.3 * v, 1.4 + rand() * 0.2, 3000)) noise({ type: 'highpass', f1: 2500, d: 0.03, v: 0.35 * v }); },
+        coin() { if (es('coin', 0.35, 1 + rand() * 0.1)) return; tone({ type: 'square', f1: 1318, d: 0.05, v: 0.09 }); tone({ type: 'square', f1: 1760, t: 0.06, d: 0.14, v: 0.09 }); },
+        grunt(v) { if (!es('grunt', 0.3 * v, 0.9 + rand() * 0.25)) tone({ type: 'square', f1: 230 + rand() * 60, f2: 80, d: 0.16, v: 0.07 * v }); },
+        trumpet() { if (es('trumpet', 0.5, 0.85)) return; tone({ type: 'sawtooth', f1: 280, f2: 520, a: 0.05, d: 0.4, v: 0.08, r: 0.3 }); tone({ type: 'sawtooth', f1: 286, f2: 530, a: 0.05, d: 0.4, v: 0.07 }); },
+        hooves() { if (es('gallop', 0.5, 1.05)) return; for (let i = 0; i < 4; i++) { tone({ type: 'triangle', f1: 380, f2: 200, t: i * 0.11, d: 0.05, v: 0.12 }); noise({ type: 'bandpass', f1: 900, q: 3, t: i * 0.11, d: 0.04, v: 0.3 }); } },
+        wheels() { if (es('gallop', 0.3, 0.55, 600)) return; noise({ type: 'lowpass', f1: 220, d: 0.6, a: 0.1, v: 0.6 }); tone({ type: 'square', f1: 70, d: 0.5, a: 0.1, v: 0.04 }); },
+        hammer() { if (es('hammer', 0.5, 1)) { later(170, () => es('hammer', 0.45, 1.05)); later(340, () => es('hammer', 0.5, 0.95)); return; } for (let i = 0; i < 3; i++) tone({ type: 'square', f1: 300, f2: 200, t: i * 0.14, d: 0.05, v: 0.15 }); },
+        upgrade() { es('coin', 0.3, 0.9); [523, 784, 1046].forEach((f, i) => tone({ type: 'square', f1: f, t: i * 0.07, d: 0.12, v: 0.1 })); tone({ type: 'triangle', f1: 2093, t: 0.22, d: 0.3, v: 0.07, r: 0.3 }); },
+        fanfare() { if (es('horn', 0.55, 1)) { es('drum', 0.5, 0.8); later(300, () => es('drum', 0.5, 0.8)); return; } [523, 659, 784, 1046].forEach((f, i) => tone({ type: 'square', f1: f, t: i * 0.12, d: 0.2, v: 0.18, r: 0.3 })); tone({ type: 'sawtooth', f1: 1046, t: 0.5, d: 0.6, v: 0.08, r: 0.4 }); },
+        rumble() { if (es('crumble', 0.4, 1.3, 900)) return; noise({ type: 'lowpass', f1: 160, f2: 90, a: 0.2, d: 1.2, v: 1.2 }); },
+        storm() { if (es('bow', 0.5)) { for (let i = 1; i < 7; i++) later(i * 70 + rand() * 50, () => es('bow', 0.35, 0.9 + rand() * 0.3)); return; } noise({ type: 'bandpass', f1: 3200, f2: 700, q: 1, a: 0.1, d: 1.0, v: 1.0 }); },
+        whistle() { tone({ type: 'sine', f1: 1500, f2: 420, a: 0.05, d: 0.9, v: 0.06 }); es('cannon', 0.4, 0.8); },
+        crumble() { if (es('crumble', 0.9, 0.9)) { es('boom', 0.6, 0.6); return; } noise({ type: 'lowpass', f1: 500, f2: 60, a: 0.1, d: 2.2, v: 1.6, r: 0.5 }); for (let i = 0; i < 6; i++) tone({ type: 'sine', f1: 90 - i * 8, f2: 35, t: i * 0.25, d: 0.4, v: 0.3 }); },
+        fort(v) { if (!es('rock', 0.35 * v, 0.6 + rand() * 0.2, 1500) && !real('plank', 0.35, 0.7, 1200)) noise({ type: 'lowpass', f1: 400, f2: 90, d: 0.2, v: 0.7 }); },
         streak(n) { [659, 784, 988, 1318, 1568].slice(0, Math.min(5, n + 1)).forEach((f, i) => tone({ type: 'square', f1: f, t: i * 0.06, d: 0.1, v: 0.12 })); },
         click() { tone({ type: 'square', f1: 520, f2: 780, d: 0.06, v: 0.14 }); },
         nope() { tone({ type: 'square', f1: 180, f2: 120, d: 0.12, v: 0.15 }); },
-        drum(k, v) { if (k === 'K') { tone({ type: 'sine', f1: 110, f2: 42, d: 0.28, v: 0.55 * v }); noise({ type: 'lowpass', f1: 200, d: 0.08, v: 0.4 * v }); } else { tone({ type: 'sine', f1: 190, f2: 120, d: 0.18, v: 0.3 * v }); noise({ type: 'bandpass', f1: 800, q: 1, d: 0.05, v: 0.25 * v }); } },
+        drum(k, v) { if (es('drum', (k === 'K' ? 0.55 : 0.35) * v, k === 'K' ? 0.75 : 1.15)) return; if (k === 'K') { tone({ type: 'sine', f1: 110, f2: 42, d: 0.28, v: 0.55 * v }); noise({ type: 'lowpass', f1: 200, d: 0.08, v: 0.4 * v }); } else { tone({ type: 'sine', f1: 190, f2: 120, d: 0.18, v: 0.3 * v }); noise({ type: 'bandpass', f1: 800, q: 1, d: 0.05, v: 0.25 * v }); } },
       };
-      const HIT_SND = { club: 'thud', mammoth: 'heavy', sword: 'clang', knight: 'heavy', grenadier: 'stab', stone: 'tick', arrow: 'tick', bullet: 'tick', bolt: 'tick', rock: 'thud' };
+      const HIT_SND = { club: 'thud', mammoth: 'heavy', sword: 'clang', knight: 'clang', grenadier: 'stab', stone: 'thud', arrow: 'tick', bullet: 'bullet', bolt: 'tick', rock: 'rock' };
 
       // ---------------- effects: what every screen does with what happened ----------------
       function puff(W, x, y, n, c, o = {}) { for (let i = 0; i < n; i++) W.fx.push({ x: x + (rand() - 0.5) * (o.w || 4), y, vx: (rand() - 0.5) * (o.sp || 50), vy: -rand() * (o.up || 50), t: (o.t || 0.5) * (0.6 + rand() * 0.6), c: Array.isArray(c) ? c[i % c.length] : c, g: o.g, s: o.s }); }
@@ -398,13 +405,13 @@
         } else if (k === 'land') {
           const kind = e[2];
           if (kind === 'arrow') { puff(W, e[3], GROUND - 2, 2, '#C9D6E3', { sp: 20, up: 15, t: 0.3 }); if (gap('atick', 50)) SND.tick(0.7); }
-          else if (kind === 'boulder') { puff(W, e[3], GROUND - 2, 12, ['#8A7A6A', '#6E4A2A', '#C9B48A'], { sp: 90, up: 70, t: 0.7, w: 8 }); G.shake = Math.max(G.shake, 0.22); if (gap('boom', 90)) SND.boom(0.9); }
+          else if (kind === 'boulder') { puff(W, e[3], GROUND - 2, 12, ['#8A7A6A', '#6E4A2A', '#C9B48A'], { sp: 90, up: 70, t: 0.7, w: 8 }); G.shake = Math.max(G.shake, 0.22); if (gap('boom', 90)) SND.rock(1.2); }
           else { explode(W, e[3], kind === 'shell'); G.shake = Math.max(G.shake, kind === 'shell' ? 0.25 : 0.15); if (gap('boom', 90)) SND.boom(kind === 'shell' ? 1 : 0.75); }
         } else if (k === 'fort') {
           G.fs[e[1]] = 0.15;
           const fx = e[1] === 0 ? FORT - 4 : L - FORT + 4;
           if (rand() < 0.6) puff(W, fx, GROUND - 10 - rand() * 30, 3, ['#8A8A8A', '#6A6A6A', '#B5AFA3'], { sp: 40, up: 30, t: 0.6 });
-          if (gap('fort' + e[1], 260)) { if (!real('plank', 0.35, 0.7, 1200)) noise({ type: 'lowpass', f1: 400, f2: 90, d: 0.2, v: 0.7 }); }
+          if (gap('fort' + e[1], 260)) SND.fort(1);
         } else if (k === 'buy') { if (mine) SND.click(); }
         else if (k === 'up') {
           if (mine) { SND.upgrade(); toast(upName(e[2]).toUpperCase() + ' ' + '★'.repeat(e[3])); }

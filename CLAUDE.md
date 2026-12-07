@@ -1744,3 +1744,10 @@ folder that was handed over, so they do not exist here.)
   button, gold chip bump, 3 stars per computer level (win / fort above half / within 6:00, `gstat('erasiege').stars`, shown
   in the setup hint and the result).
 * Online the guest gets the same effects by comparing two snapshots (`diffEv`): shots and falls carry ids now.
+* **Real sounds** (same day, Inna: "i want real sounds"): 50 short CC0 recordings from freesound.org in `src/sfx/es<name>_<n>.mp3`
+  (clang, thud, bow, arrowhit, sling, musket, cannon, boom, rock, gallop, trumpet, drum, coin, hammer, crumble, horn, grunt,
+  fall; ~400 KB, built into the page like the other sounds), credits in `src/sfx/LICENSE-freesound-erasiege.txt`. Made by
+  `python3 tools/sfx_era/make.py [names]` (checks each recording is CC0 on its page, cuts clean hits; the `PICK` table
+  says which recording and where); find more with `tools/sfx_era/search.py "words"`. In the game `SND.*` calls
+  `es(name, vol, rate, lowpass)` = `window.realSnd('es' + name, ...)` and falls back to the made-up sound until the
+  recordings are decoded (first tap). Sample: `prototypes/round15/era-siege-real-sounds.mp3`. `test/t_es_sounds.py`.

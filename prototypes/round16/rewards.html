@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rewards · prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Outfit:wght@500;700;800;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #050E18; --bone: #F7F4EC; --muted: #9DB4CC; --amber: #F5B041; --teal: #2DD4BF; --coral: #FB7185; --emerald: #34D399; --navy: #0B1B2E; --well: #12304C; --line: #24425F; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: #0A1626; color: var(--bone); font-family: 'Plus Jakarta Sans', 'Outfit', sans-serif; touch-action: manipulation; }
+  body { min-height: 100dvh; user-select: none; -webkit-user-select: none; }
+  .pix { font-family: 'Jersey 15', monospace; font-weight: 400; letter-spacing: .04em; }
+  button { font-family: inherit; color: inherit; cursor: pointer; border-radius: 0; }
+  .panel { background: var(--navy); border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); }
+  .btn { background: var(--amber); color: var(--ink); border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); padding: 10px 16px 8px; font: 400 24px/1 'Jersey 15'; letter-spacing: .06em; transition: transform .06s; }
+  .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+  .btn.alt { background: var(--well); color: var(--bone); }
+  .btn.small { font-size: 18px; padding: 7px 10px 5px; box-shadow: 0 4px 0 var(--ink); }
+
+  /* top bar */
+  .top { display: flex; align-items: center; gap: 10px; padding: 10px 14px; flex-wrap: wrap; max-width: 1280px; margin: 0 auto; }
+  .logo { font: 400 30px/1 'Jersey 15'; color: var(--amber); letter-spacing: .05em; }
+  .proto { font: 800 10px/1 'Outfit'; color: var(--muted); letter-spacing: .08em; border: 2px solid var(--line); padding: 4px 6px; }
+  .spacer { flex: 1; }
+  .me { display: flex; align-items: center; gap: 10px; }
+  .av { width: 44px; height: 44px; display: grid; place-items: center; font-size: 24px; background: var(--well); position: relative; }
+  .av.f-none { border: 3px solid var(--ink); }
+  .av.f-gold { border: 3px solid var(--amber); outline: 3px solid var(--ink); box-shadow: inset 0 0 0 2px #8A5A12; }
+  .av.f-teal { border: 3px dashed var(--teal); outline: 3px solid var(--ink); }
+  .av.f-coral { border: 3px double var(--coral); outline: 3px solid var(--ink); }
+  .av.f-steps { border: 3px solid var(--emerald); outline: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--emerald); }
+  .nm { font: 800 15px/1.1 'Outfit'; }
+  .ttl { display: inline-block; margin-top: 3px; font: 800 10px/1 'Outfit'; letter-spacing: .06em; background: var(--amber); color: var(--ink); padding: 3px 5px 2px; border: 2px solid var(--ink); }
+  .lvchip { display: flex; align-items: center; gap: 8px; }
+  .lvbox { background: var(--emerald); color: var(--ink); border: 3px solid var(--ink); font: 400 22px/1 'Jersey 15'; padding: 4px 7px 2px; }
+  .xpwrap { width: 150px; }
+  .xpwrap small { display: block; font: 800 10px/1 'Outfit'; color: var(--muted); letter-spacing: .06em; margin-bottom: 3px; }
+  .bar { height: 12px; background: var(--ink); position: relative; overflow: hidden; }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--emerald); width: 0; }
+  .bar i.amb { background: var(--amber); }
+  .streakchip { display: flex; align-items: center; gap: 6px; background: var(--navy); border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); padding: 5px 9px 3px; font: 400 22px/1 'Jersey 15'; }
+  .streakchip svg { width: 18px; height: 22px; }
+
+  /* layout */
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 4px 14px 30px; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } .xpwrap { width: 110px; } }
+
+  /* demo game */
+  .game { padding: 14px; position: relative; overflow: hidden; }
+  .gh { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .gh h2 { margin: 0; font: 400 30px/1 'Jersey 15'; color: var(--amber); letter-spacing: .05em; }
+  .gh p { margin: 0; color: var(--muted); font-weight: 700; font-size: 13px; flex-basis: 100%; }
+  .scores { display: flex; gap: 10px; margin: 12px 0 8px; }
+  .sc { flex: 1; background: var(--ink); padding: 7px 10px 5px; display: flex; justify-content: space-between; align-items: center; border: 2px solid var(--line); }
+  .sc.mine { border-color: var(--teal); }
+  .sc span { font: 800 12px/1 'Outfit'; color: var(--muted); letter-spacing: .06em; }
+  .sc b { font: 400 30px/1 'Jersey 15'; }
+  .sc.mine b { color: var(--teal); } .sc.opp b { color: var(--coral); }
+  .sc.bump b { animation: bump .25s; }
+  @keyframes bump { 40% { transform: scale(1.35); } }
+  .timer { height: 10px; background: var(--ink); margin-bottom: 12px; position: relative; } .timer i { position: absolute; inset: 0 auto 0 0; background: var(--amber); }
+  .stage { position: relative; }
+  .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .tile { aspect-ratio: 1.25; background: var(--well); border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); display: grid; place-items: center; padding: 0; position: relative; }
+  .tile svg { width: 46%; height: auto; opacity: .18; transition: opacity .1s, transform .1s; }
+  .tile.lit { background: #24425F; }
+  .tile.lit svg { opacity: 1; transform: scale(1.12); }
+  .tile.lit::after { content: ''; position: absolute; left: 0; bottom: 0; height: 5px; width: 100%; background: var(--amber); transform-origin: left; animation: shrink var(--win, 900ms) linear forwards; }
+  @keyframes shrink { to { transform: scaleX(0); } }
+  .tile:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+  .tile.bad { background: #5A1E2A; }
+  .combo { position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%); z-index: 3; pointer-events: none; font: 400 28px/1 'Jersey 15'; color: var(--amber); white-space: nowrap; background: var(--ink); border: 3px solid currentColor; padding: 4px 10px 2px; opacity: 0; }
+  .combo.on { opacity: 1; animation: comboIn .28s; }
+  @keyframes comboIn { from { transform: translate(-50%, -50%) scale(1.8); } }
+  .overlay-msg { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 4; }
+  .overlay-msg b { font: 400 64px/1 'Jersey 15'; color: var(--amber); text-shadow: 5px 5px 0 var(--ink); letter-spacing: .06em; animation: bigIn .4s cubic-bezier(.2, 1.6, .4, 1); }
+  .overlay-msg b.red { color: var(--coral); }
+  @keyframes bigIn { from { transform: scale(.2); opacity: 0; } }
+  .startcard { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: rgba(5, 14, 24, .78); text-align: center; padding: 14px; }
+  .startcard p { color: var(--muted); font-weight: 700; margin: 8px 0 14px; max-width: 380px; }
+  .startcard h3 { margin: 0; font: 400 40px/1 'Jersey 15'; color: var(--amber); }
+  .shake { animation: shake .35s; }
+  @keyframes shake { 20% { transform: translate(-6px, 3px); } 40% { transform: translate(5px, -4px); } 60% { transform: translate(-4px, -2px); } 80% { transform: translate(3px, 3px); } }
+  .fire { position: absolute; inset: 0; pointer-events: none; border: 4px solid var(--amber); opacity: 0; }
+  .fire.on { animation: fireflash .5s; }
+  @keyframes fireflash { 0% { opacity: 1; } 100% { opacity: 0; } }
+  .demo { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; border-top: 2px dashed var(--line); padding-top: 12px; }
+  .demo span { font: 800 11px/1 'Outfit'; color: var(--muted); letter-spacing: .07em; }
+
+  /* floating bits */
+  .pop { position: fixed; z-index: 60; pointer-events: none; font: 400 30px/1 'Jersey 15'; color: var(--amber); text-shadow: 3px 3px 0 var(--ink); white-space: nowrap; }
+  .px { position: fixed; z-index: 59; width: 6px; height: 6px; pointer-events: none; }
+  .toast { position: fixed; left: 50%; top: 14px; transform: translate(-50%, -140%); z-index: 80; background: var(--emerald); color: var(--ink); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 8px 14px 6px; font: 800 15px/1.2 'Outfit'; display: flex; gap: 8px; align-items: center; transition: transform .35s cubic-bezier(.2, 1.4, .4, 1); max-width: calc(100% - 24px); }
+  .toast.on { transform: translate(-50%, 0); }
+  .toast b { font: 400 22px/1 'Jersey 15'; }
+
+  /* side panel */
+  .side { display: grid; gap: 16px; }
+  .box { padding: 12px; }
+  .box h4 { margin: 0 0 10px; font: 400 24px/1 'Jersey 15'; letter-spacing: .05em; color: var(--amber); display: flex; justify-content: space-between; align-items: baseline; }
+  .box h4 small { font: 800 11px/1 'Outfit'; color: var(--muted); letter-spacing: .05em; }
+  .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+  .day { background: var(--ink); border: 2px solid var(--line); padding: 5px 0 4px; text-align: center; position: relative; }
+  .day small { display: block; font: 800 10px/1 'Outfit'; color: var(--muted); }
+  .day svg { width: 16px; height: 20px; margin-top: 4px; }
+  .day.done { background: #3A2410; border-color: var(--amber); }
+  .day.today { border-color: var(--teal); border-style: dashed; }
+  .day.done.today { border-style: solid; animation: bump .5s; }
+  .day .gift { position: absolute; top: -9px; right: -6px; font: 400 14px/1 'Jersey 15'; background: var(--amber); color: var(--ink); border: 2px solid var(--ink); padding: 1px 3px 0; }
+  .freeze { margin-top: 8px; font: 700 12px/1.3 'Outfit'; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+  .freeze b { color: var(--teal); }
+  .mis { display: grid; gap: 8px; }
+  .mi { background: var(--ink); padding: 8px 10px; display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; border: 2px solid transparent; }
+  .mi .t { font: 800 14px/1.2 'Outfit'; }
+  .mi .r { font: 400 18px/1 'Jersey 15'; color: var(--amber); }
+  .mi .bar { grid-column: 1 / -1; height: 8px; background: #0F2235; }
+  .mi .n { font: 800 11px/1 'Outfit'; color: var(--muted); }
+  .mi.done { border-color: var(--emerald); }
+  .mi.done .t::before { content: '✓ '; color: var(--emerald); }
+  .mi.flash { animation: flashG .7s; }
+  @keyframes flashG { 30% { background: #11633A; } }
+  .allbonus { margin-top: 8px; font: 700 12px/1.3 'Outfit'; color: var(--muted); }
+  .allbonus b { color: var(--amber); }
+  .tiers { display: flex; justify-content: space-between; font: 800 10px/1 'Outfit'; color: var(--muted); margin-top: 6px; letter-spacing: .05em; }
+  .tierbig { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .tierbig svg { width: 34px; height: 34px; }
+  .tierbig b { font: 400 28px/1 'Jersey 15'; }
+  .tierbig span { font: 700 12px/1.3 'Outfit'; color: var(--muted); display: block; }
+  .coll { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .it { background: var(--ink); border: 2px solid var(--line); padding: 4px; display: grid; place-items: center; aspect-ratio: 1; position: relative; }
+  .it svg { width: 100%; height: 100%; }
+  .it.locked svg { opacity: .18; filter: grayscale(1); }
+  .it.locked::after { content: '?'; position: absolute; font: 400 22px/1 'Jersey 15'; color: var(--muted); }
+  .it.common { border-color: var(--muted); } .it.rare { border-color: var(--teal); } .it.epic { border-color: var(--amber); }
+  .it.eq { outline: 3px solid var(--emerald); outline-offset: -1px; }
+  .it.new::before { content: 'NEW'; position: absolute; top: -7px; left: -4px; font: 800 9px/1 'Outfit'; background: var(--coral); color: var(--ink); padding: 2px 3px; border: 2px solid var(--ink); z-index: 1; }
+  .hint { font: 700 12px/1.3 'Outfit'; color: var(--muted); margin-top: 8px; }
+
+  /* after-game reward screen */
+  .modal { position: fixed; inset: 0; z-index: 50; background: rgba(5, 14, 24, .8); display: grid; place-items: center; padding: 14px; }
+  .modal.off { display: none; }
+  .card { width: min(520px, 100%); max-height: calc(100dvh - 28px); overflow-y: auto; padding: 18px; animation: cardIn .35s cubic-bezier(.2, 1.3, .4, 1); }
+  @keyframes cardIn { from { transform: translateY(40px) scale(.9); opacity: 0; } }
+  .card h1 { margin: 0; font: 400 58px/1 'Jersey 15'; letter-spacing: .05em; color: var(--amber); text-shadow: 4px 4px 0 var(--ink); }
+  .card h1.lose { color: var(--coral); }
+  .sub { color: var(--muted); font-weight: 700; margin: 4px 0 12px; }
+  .sub b { color: var(--bone); }
+  .lines { display: grid; gap: 4px; }
+  .ln { display: flex; justify-content: space-between; align-items: center; background: var(--ink); padding: 7px 10px; font: 800 14px/1.2 'Outfit'; animation: lnIn .3s cubic-bezier(.2, 1.4, .4, 1); }
+  .ln b { font: 400 22px/1 'Jersey 15'; color: var(--amber); }
+  .ln.mission { border-left: 4px solid var(--emerald); } .ln.streak { border-left: 4px solid var(--amber); }
+  @keyframes lnIn { from { transform: translateX(-30px); opacity: 0; } }
+  .total { display: flex; justify-content: space-between; align-items: center; margin: 10px 0 6px; }
+  .total span { font: 800 13px/1 'Outfit'; color: var(--muted); letter-spacing: .07em; }
+  .total b { font: 400 44px/1 'Jersey 15'; color: var(--amber); }
+  .bigbar { height: 18px; background: var(--ink); position: relative; border: 2px solid var(--line); }
+  .bigbar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--emerald); width: 0; }
+  .bigbar em { position: absolute; inset: 0; display: grid; place-items: center; font: 800 11px/1 'Outfit'; font-style: normal; letter-spacing: .06em; color: var(--bone); text-shadow: 1px 1px 0 var(--ink); }
+  .barlbl { display: flex; justify-content: space-between; font: 800 11px/1 'Outfit'; color: var(--muted); letter-spacing: .06em; margin: 12px 0 5px; }
+  .promo { margin-top: 10px; background: var(--amber); color: var(--ink); border: 3px solid var(--ink); padding: 8px 10px 6px; display: flex; gap: 10px; align-items: center; animation: lnIn .35s; }
+  .promo svg { width: 30px; height: 30px; }
+  .promo b { font: 400 26px/1 'Jersey 15'; display: block; }
+  .promo span { font: 800 12px/1.2 'Outfit'; }
+  .near { margin-top: 8px; font: 800 13px/1.3 'Outfit'; color: var(--teal); }
+  .extra { margin-top: 14px; display: grid; gap: 10px; }
+  .chest { background: var(--ink); border: 3px solid var(--amber); padding: 12px; text-align: center; animation: lnIn .35s; }
+  .chest svg { width: 110px; height: 96px; cursor: pointer; }
+  .chest p { margin: 6px 0 0; font: 800 14px/1.2 'Outfit'; }
+  .chest .wob { animation: wob 1.2s infinite; transform-origin: 50% 90%; }
+  @keyframes wob { 0%, 70%, 100% { transform: none; } 78% { transform: rotate(-6deg); } 86% { transform: rotate(6deg); } 94% { transform: rotate(-3deg); } }
+  .chest .shaking { animation: shakeC .9s; transform-origin: 50% 90%; }
+  @keyframes shakeC { 10%, 30%, 50%, 70% { transform: rotate(-8deg) scale(1.05); } 20%, 40%, 60%, 80% { transform: rotate(8deg) scale(1.1); } 100% { transform: scale(1.15); } }
+  .reveal { display: flex; gap: 12px; align-items: center; text-align: left; animation: bigIn .45s cubic-bezier(.2, 1.6, .4, 1); }
+  .reveal .pic { width: 84px; height: 84px; flex: none; background: #0F2235; border: 3px solid; padding: 6px; }
+  .reveal .pic svg { width: 100%; height: 100%; }
+  .reveal span.rar, .lvup .unl span.rar, .rar { color: var(--ink); } .rar { display: inline-block; font: 800 10px/1 'Outfit'; letter-spacing: .08em; padding: 3px 5px; border: 2px solid var(--ink); color: var(--ink); margin-bottom: 4px; }
+  .rar.common { background: var(--muted); } .rar.rare { background: var(--teal); } .rar.epic { background: var(--amber); }
+  .reveal b { display: block; font: 400 26px/1 'Jersey 15'; }
+  .reveal span { font: 700 12px/1.3 'Outfit'; color: var(--muted); }
+  .btns { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: 16px; }
+  .btns .btn:first-child { font-size: 30px; padding: 12px; }
+
+  /* level up */
+  .lvup { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: rgba(5, 14, 24, .95); padding: 14px; }
+  .lvup.off { display: none; }
+  .lvup .inner { text-align: center; }
+  .lvup small { font: 800 14px/1 'Outfit'; color: var(--emerald); letter-spacing: .2em; display: block; animation: lnIn .4s; }
+  .lvup .num { font: 400 150px/1 'Jersey 15'; color: var(--amber); text-shadow: 8px 8px 0 var(--ink); animation: bigIn .6s cubic-bezier(.2, 1.7, .4, 1); margin: 6px 0; }
+  .lvup .unl { display: inline-flex; gap: 12px; align-items: center; text-align: left; padding: 12px; margin: 8px 0 16px; animation: lnIn .5s .3s both; }
+  .lvup .unl .pic { width: 70px; height: 70px; background: #0F2235; border: 3px solid var(--amber); padding: 5px; }
+  .lvup .unl .pic svg { width: 100%; height: 100%; }
+  .lvup .unl b { font: 400 24px/1 'Jersey 15'; display: block; }
+  .lvup .unl span { font: 700 12px/1.3 'Outfit'; color: var(--muted); }
+  .rays { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .rays i { position: absolute; left: 50%; top: 45%; width: 14px; height: 140vmax; background: rgba(245, 176, 65, .08); transform-origin: 50% 0; }
+  #confetti { position: fixed; inset: 0; z-index: 75; pointer-events: none; width: 100%; height: 100%; }
+  @media (max-width: 520px) {
+    .top { gap: 8px; padding: 8px 10px; } .logo { font-size: 24px; } .proto { display: none; }
+    .me .nm { font-size: 13px; } .xpwrap { width: 84px; }
+    .wrap { padding: 4px 10px 24px; } .grid { gap: 7px; }
+    .card h1 { font-size: 46px; } .lvup .num { font-size: 110px; }
+    .overlay-msg b { font-size: 50px; }
+  }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="logo">GAMEHUB</div><div class="proto">PROTOTYPE · REWARDS</div>
+  <div class="spacer"></div>
+  <div class="streakchip" title="Days in a row"><span id="flame-top"></span><span id="streak-top">6</span></div>
+  <div class="lvchip"><div class="lvbox" id="lv-top">LV 4</div><div class="xpwrap"><small id="xp-lbl">70 / 200 XP</small><div class="bar"><i id="xp-top"></i></div></div></div>
+  <div class="me"><div class="av f-none" id="me-av">🦊</div><div><div class="nm" id="me-nm">Player4821</div><div id="me-ttl"></div></div></div>
+</div>
+
+<div class="wrap">
+  <div class="panel game" id="game">
+    <div class="gh"><h2>GEM GRAB</h2><p>A tiny stand-in game. In the real site this feel goes into every game: good moves, combos, the reward screen.</p></div>
+    <div class="scores"><div class="sc mine" id="sc-me"><span>YOU</span><b id="s-me">0</b></div><div class="sc opp" id="sc-op"><span>LUNA (CPU)</span><b id="s-op">0</b></div></div>
+    <div class="timer"><i id="tm"></i></div>
+    <div class="stage" id="stage">
+      <div class="combo" id="combo"></div>
+      <div class="grid" id="grid"></div>
+      <div class="fire" id="fire"></div>
+      <div class="overlay-msg" id="omsg"></div>
+      <div class="startcard" id="startcard"><div><h3>TAP THE SHINING GEM</h3><p>Hit gems in a row to build a combo. Every 5 in a row = ON FIRE. Beat Luna in 20 seconds.</p><button class="btn" id="go">PLAY</button></div></div>
+    </div>
+    <div class="demo"><span>DEMO SHORTCUTS</span>
+      <button class="btn small alt" id="d-win">Win now</button>
+      <button class="btn small alt" id="d-close">Lose by 1</button>
+      <button class="btn small alt" id="d-reset">Start over</button>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="panel box"><h4>DAILY STREAK <small id="streak-txt">6 DAYS</small></h4><div class="days" id="days"></div>
+      <div class="freeze"><svg viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><rect x="1" y="0" width="6" height="7" fill="#2DD4BF"/><rect x="2" y="1" width="4" height="4" fill="#0B1B2E"/><rect x="3" y="2" width="2" height="2" fill="#2DD4BF"/></svg><span>Streak shield: <b id="freeze">1</b>. Miss a day and it saves your streak.</span></div></div>
+    <div class="panel box"><h4>TODAY'S MISSIONS <small id="mis-left">RESETS IN 7H</small></h4><div class="mis" id="mis"></div><div class="allbonus">Finish all 3: <b>+25 points and a free chest</b></div></div>
+    <div class="panel box"><h4>THIS WEEK <small>RESETS MONDAY</small></h4><div class="tierbig" id="tier"></div><div class="bar"><i class="amb" id="rk-bar"></i></div><div class="tiers"><span>BRONZE</span><span>SILVER 150</span><span>GOLD 400</span><span>DIAMOND 800</span></div></div>
+    <div class="panel box"><h4>MY COLLECTION <small id="coll-n"></small></h4><div class="coll" id="coll"></div><div class="hint">Tap something you own to wear it. Others see it on your name tag.</div></div>
+  </div>
+</div>
+
+<div class="modal off" id="modal"><div class="panel card" id="card"></div></div>
+<div class="lvup off" id="lvup"></div>
+<div class="toast" id="toast"></div>
+<canvas id="confetti"></canvas>
+
+<script>
+(() => {
+'use strict';
+const $ = (id) => document.getElementById(id);
+const sleep = (ms) => new Promise((r) => setTimeout(r, window.__fast ? Math.min(ms, 5) : ms));
+const rnd = (n) => Math.floor(Math.random() * n);
+
+// ---------------- sound: everything made by the browser ----------------
+let AC = null;
+const ac = () => { if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {} return AC; };
+function tone(f1, f2, d, type = 'square', v = 0.05, at = 0) {
+  const A = ac(); if (!A || window.__quiet) return; const t = A.currentTime + at, o = A.createOscillator(), g = A.createGain();
+  o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f2), t + d);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(A.destination); o.start(t); o.stop(t + d + 0.03);
+}
+const SND = {
+  hit: (c) => { const f = 520 * Math.pow(2, Math.min(c, 24) / 12); tone(f, f * 1.5, 0.09, 'square', 0.045); tone(f * 2, f * 2, 0.05, 'triangle', 0.02, 0.03); },
+  miss: () => tone(220, 110, 0.18, 'sawtooth', 0.035),
+  fire: () => [0, 4, 7, 12].forEach((s, i) => tone(523 * Math.pow(2, s / 12), 523 * Math.pow(2, s / 12), 0.1, 'square', 0.04, i * 0.05)),
+  tick: (i) => tone(700 + i * 60, 900 + i * 60, 0.05, 'square', 0.03),
+  coin: () => { tone(988, 988, 0.06, 'square', 0.035); tone(1319, 1319, 0.12, 'square', 0.035, 0.06); },
+  fill: (k) => tone(300 + k * 500, 320 + k * 500, 0.03, 'triangle', 0.02),
+  level: () => [523, 659, 784, 1046, 784, 1046, 1319].forEach((f, i) => tone(f, f, 0.16, 'square', 0.045, i * 0.09)),
+  win: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, f, 0.18, 'square', 0.045, i * 0.11)),
+  lose: () => [392, 330, 294].forEach((f, i) => tone(f, f * 0.95, 0.22, 'triangle', 0.045, i * 0.16)),
+  chest: () => { for (let i = 0; i < 8; i++) tone(200 + i * 40, 160 + i * 40, 0.05, 'square', 0.03, i * 0.1); },
+  open: (r) => { const n = r === 'epic' ? [784, 988, 1175, 1568, 1976] : r === 'rare' ? [659, 880, 1175] : [659, 880]; n.forEach((f, i) => tone(f, f, 0.2, 'square', 0.045, i * 0.08)); },
+  mission: () => { tone(880, 880, 0.07, 'square', 0.04); tone(1175, 1175, 0.14, 'square', 0.04, 0.08); },
+  promo: () => [392, 523, 659, 784, 1046].forEach((f, i) => tone(f, f, 0.14, 'sawtooth', 0.03, i * 0.07)),
+};
+
+// ---------------- pixel art ----------------
+const px = (w, h, rects) => `<svg viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">${rects.map(([x, y, a, b, c]) => `<rect x="${x}" y="${y}" width="${a}" height="${b}" fill="${c}"/>`).join('')}</svg>`;
+const FLAME = (on) => px(8, 10, on ? [[3, 0, 2, 1, '#F5B041'], [2, 1, 4, 2, '#F5B041'], [1, 3, 6, 4, '#F5B041'], [2, 7, 4, 2, '#F5B041'], [3, 4, 2, 4, '#FB7185'], [3, 3, 1, 1, '#FB7185'], [4, 6, 1, 2, '#F7F4EC']]
+  : [[3, 0, 2, 1, '#24425F'], [2, 1, 4, 2, '#24425F'], [1, 3, 6, 4, '#24425F'], [2, 7, 4, 2, '#24425F']]);
+const GEMS = [['#2DD4BF', '#7FF0DF', '#16907F'], ['#FB7185', '#FFC2CC', '#B8475A'], ['#F5B041', '#FFE3A6', '#B87A1A'], ['#34D399', '#A8F5D2', '#1C8A5E']];
+const GEM = (c) => px(10, 9, [[2, 0, 6, 1, c[1]], [1, 1, 8, 2, c[0]], [2, 1, 2, 2, c[1]], [0, 3, 10, 1, c[0]], [1, 4, 8, 2, c[0]], [2, 6, 6, 1, c[2]], [3, 7, 4, 1, c[2]], [4, 8, 2, 1, c[2]], [7, 4, 1, 2, c[2]]]);
+const TIER = { Bronze: ['#C9824A', '#8A5530'], Silver: ['#C9D6E3', '#7E8B98'], Gold: ['#F5B041', '#B87A1A'], Diamond: ['#2DD4BF', '#16907F'] };
+const SHIELD = (t) => { const [a, b] = TIER[t]; return px(12, 12, [[1, 0, 10, 1, '#050E18'], [0, 1, 12, 6, '#050E18'], [1, 7, 10, 2, '#050E18'], [3, 9, 6, 2, '#050E18'], [5, 11, 2, 1, '#050E18'], [1, 1, 10, 6, a], [2, 7, 8, 2, a], [4, 9, 4, 1, a], [5, 10, 2, 1, b], [6, 1, 5, 6, b], [6, 7, 4, 2, b], [4, 3, 4, 3, '#F7F4EC'], [5, 4, 2, 1, a]]); };
+const CHEST = (open) => px(32, 28, open ? [
+  [6, 0, 20, 2, '#F5B041'], [4, 2, 24, 4, '#8B5A2B'], [4, 2, 24, 1, '#A8743A'], [15, 2, 2, 4, '#F5B041'],
+  [2, 6, 2, 2, '#F5B041'], [28, 6, 2, 2, '#F5B041'], [9, 8, 2, 2, '#F7F4EC'], [21, 7, 2, 2, '#F7F4EC'], [15, 6, 2, 3, '#FFE3A6'],
+  [3, 12, 26, 3, '#FFE3A6'], [3, 15, 26, 12, '#8B5A2B'], [3, 15, 26, 2, '#A8743A'], [3, 20, 26, 2, '#5E3A1E'], [14, 17, 4, 5, '#F5B041'], [15, 19, 2, 2, '#050E18'], [3, 26, 26, 1, '#5E3A1E']]
+  : [[4, 4, 24, 9, '#8B5A2B'], [4, 4, 24, 2, '#A8743A'], [3, 6, 1, 7, '#5E3A1E'], [28, 6, 1, 7, '#5E3A1E'], [4, 12, 24, 2, '#5E3A1E'],
+  [3, 14, 26, 13, '#8B5A2B'], [3, 14, 26, 2, '#A8743A'], [3, 20, 26, 2, '#5E3A1E'], [8, 4, 2, 23, '#F5B041'], [22, 4, 2, 23, '#F5B041'], [13, 11, 6, 7, '#F5B041'], [15, 14, 2, 2, '#050E18'], [3, 26, 26, 1, '#5E3A1E']]);
+
+// cosmetics: table designs, card backs, avatar frames, name colours, titles
+const ART = {
+  table: (a, b) => px(20, 14, [[1, 1, 18, 12, '#050E18'], [2, 2, 16, 10, a], [4, 4, 12, 6, b], [9, 6, 2, 2, a]]),
+  back: (a, b) => px(14, 20, [[1, 1, 12, 18, '#050E18'], [2, 2, 10, 16, '#F7F4EC'], [3, 3, 8, 14, a], [4, 4, 6, 12, b], [6, 7, 2, 6, a], [5, 9, 4, 2, a]]),
+  frame: (c) => px(16, 16, [[1, 1, 14, 14, '#050E18'], [2, 2, 12, 12, c], [4, 4, 8, 8, '#12304C'], [6, 6, 4, 3, '#F5B041'], [5, 9, 6, 2, '#F5B041']]),
+  color: (c) => px(16, 16, [[2, 5, 12, 6, '#050E18'], [3, 6, 2, 4, c], [6, 6, 2, 4, c], [9, 6, 2, 4, c], [12, 6, 1, 4, c], [5, 8, 1, 1, c], [8, 8, 1, 1, c]]),
+  title: () => px(16, 16, [[1, 5, 14, 7, '#050E18'], [2, 6, 12, 5, '#F5B041'], [4, 8, 8, 1, '#050E18']]),
+};
+const ITEMS = [
+  { id: 't-harbor', kind: 'table', name: 'Harbor Night table', rar: 'common', art: ART.table('#1B4A6B', '#235A80') },
+  { id: 't-royal', kind: 'table', name: 'Royal Red table', rar: 'rare', art: ART.table('#7A1E2E', '#962838') },
+  { id: 't-lagoon', kind: 'table', name: 'Lagoon table', rar: 'epic', art: ART.table('#0F6B66', '#2DD4BF') },
+  { id: 'b-teal', kind: 'back', name: 'Wave card back', rar: 'common', art: ART.back('#2DD4BF', '#12304C') },
+  { id: 'b-coral', kind: 'back', name: 'Coral card back', rar: 'rare', art: ART.back('#FB7185', '#5A1E2A') },
+  { id: 'b-gold', kind: 'back', name: 'Golden card back', rar: 'epic', art: ART.back('#F5B041', '#8A5A12') },
+  { id: 'f-teal', kind: 'frame', name: 'Pixel frame', rar: 'common', art: ART.frame('#2DD4BF'), cls: 'f-teal' },
+  { id: 'f-coral', kind: 'frame', name: 'Double frame', rar: 'rare', art: ART.frame('#FB7185'), cls: 'f-coral' },
+  { id: 'f-gold', kind: 'frame', name: 'Gold frame', rar: 'epic', art: ART.frame('#F5B041'), cls: 'f-gold' },
+  { id: 'f-steps', kind: 'frame', name: 'Step frame', rar: 'rare', art: ART.frame('#34D399'), cls: 'f-steps' },
+  { id: 'c-teal', kind: 'color', name: 'Teal name', rar: 'common', art: ART.color('#2DD4BF'), col: '#2DD4BF' },
+  { id: 'c-amber', kind: 'color', name: 'Amber name', rar: 'rare', art: ART.color('#F5B041'), col: '#F5B041' },
+  { id: 'c-coral', kind: 'color', name: 'Coral name', rar: 'rare', art: ART.color('#FB7185'), col: '#FB7185' },
+  { id: 'x-combo', kind: 'title', name: 'Title: COMBO KING', rar: 'rare', art: ART.title(), txt: 'COMBO KING' },
+  { id: 'x-night', kind: 'title', name: 'Title: NIGHT OWL', rar: 'common', art: ART.title(), txt: 'NIGHT OWL' },
+  { id: 'x-legend', kind: 'title', name: 'Title: LEGEND', rar: 'epic', art: ART.title(), txt: 'LEGEND' },
+];
+const byId = (id) => ITEMS.find((x) => x.id === id);
+const KIND = { table: 'Table design for card games', back: 'Back of your playing cards', frame: 'Frame round your picture', color: 'Colour of your name', title: 'Shown under your name' };
+const LEVEL_UNLOCK = { 5: 'f-teal', 6: 'x-combo', 7: 't-royal', 8: 'c-amber', 9: 'f-steps', 10: 'b-gold' };
+
+// ---------------- the player ----------------
+let P;
+function fresh() {
+  P = { lvl: 4, xp: 180, week: 362, streak: 6, freeze: 1, today: false, wins: 0, played: 0, winStreak: 1, everWon: false,
+    mis: [{ id: 'win', t: 'Win 2 games', n: 0, goal: 2, pts: 10 }, { id: 'combo', t: 'Get a x5 combo', n: 0, goal: 1, pts: 10 }, { id: 'play', t: 'Play 3 games', n: 0, goal: 3, pts: 10 }], allDone: false,
+    owned: new Set(['t-harbor', 'b-teal', 'x-night']), fresh: new Set(), eq: { frame: null, color: null, title: 'x-night', table: 't-harbor', back: 'b-teal' } };
+}
+const need = (l) => 100 + 25 * l;
+const tierOf = (w) => (w >= 800 ? 'Diamond' : w >= 400 ? 'Gold' : w >= 150 ? 'Silver' : 'Bronze');
+const nextTier = (w) => (w < 150 ? ['Silver', 150] : w < 400 ? ['Gold', 400] : w < 800 ? ['Diamond', 800] : null);
+
+function paintTop() {
+  $('lv-top').textContent = 'LV ' + P.lvl; $('xp-lbl').textContent = `${Math.floor(P.xp)} / ${need(P.lvl)} XP`; $('xp-top').style.width = Math.min(100, P.xp / need(P.lvl) * 100) + '%';
+  $('streak-top').textContent = P.streak; $('flame-top').innerHTML = FLAME(P.today);
+  const f = P.eq.frame ? byId(P.eq.frame).cls : 'f-none'; $('me-av').className = 'av ' + f;
+  $('me-nm').style.color = P.eq.color ? byId(P.eq.color).col : '';
+  $('me-ttl').innerHTML = P.eq.title ? `<span class="ttl">${byId(P.eq.title).txt}</span>` : '';
+}
+function paintSide() {
+  const names = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];   // today = the 7th day
+  $('days').innerHTML = names.map((n, i) => { const done = i < 6 || P.today, today = i === 6;
+    return `<div class="day ${done ? 'done' : ''} ${today ? 'today' : ''}"><small>${today ? 'TODAY' : n}</small>${FLAME(done)}${today && !P.today ? '<span class="gift">7</span>' : ''}</div>`; }).join('');
+  $('streak-txt').textContent = P.streak + ' DAYS' + (P.today ? '' : ' · PLAY TODAY'); $('freeze').textContent = P.freeze;
+  $('mis').innerHTML = P.mis.map((m) => `<div class="mi ${m.n >= m.goal ? 'done' : ''}" data-m="${m.id}"><span class="t">${m.t}</span><span class="r">+${m.pts}</span><div class="bar"><i style="width:${Math.min(100, m.n / m.goal * 100)}%"></i></div><span class="n">${Math.min(m.n, m.goal)} / ${m.goal}</span></div>`).join('');
+  const t = tierOf(P.week), nx = nextTier(P.week);
+  $('tier').innerHTML = `${SHIELD(t)}<div><b>${t.toUpperCase()}</b><span>${P.week} points this week${nx ? ` · <b style="font:800 12px Outfit;color:#F5B041">${nx[1] - P.week} to ${nx[0]}</b>` : ' · top tier!'}</span></div>`;
+  $('rk-bar').style.width = Math.min(100, P.week / 800 * 100) + '%';
+  $('coll').innerHTML = ITEMS.map((it) => { const own = P.owned.has(it.id), eq = P.eq[it.kind] === it.id;
+    return `<button class="it ${it.rar} ${own ? '' : 'locked'} ${eq ? 'eq' : ''} ${P.fresh.has(it.id) ? 'new' : ''}" data-it="${it.id}" title="${own ? it.name : 'Locked'}">${it.art}</button>`; }).join('');
+  $('coll-n').textContent = `${P.owned.size} / ${ITEMS.length}`;
+  $('coll').querySelectorAll('.it').forEach((b) => (b.onclick = () => { const it = byId(b.dataset.it); if (!P.owned.has(it.id)) { toast('?', 'Keep playing to unlock this'); return; }
+    P.fresh.delete(it.id); P.eq[it.kind] = P.eq[it.kind] === it.id && (it.kind === 'frame' || it.kind === 'color' || it.kind === 'title') ? null : it.id; SND.tick(3); paintTop(); paintSide(); }));
+}
+let toastT = 0;
+function toast(icon, text) { const el = $('toast'); el.innerHTML = `<b>${icon}</b><span>${text}</span>`; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2200); }
+
+// ---------------- juice helpers ----------------
+function burst(x, y, colors, n = 14, spread = 120) {
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('div'); d.className = 'px'; d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.background = colors[i % colors.length]; document.body.appendChild(d);
+    const a = Math.random() * Math.PI * 2, r = spread * (0.4 + Math.random() * 0.6);
+    d.animate([{ transform: 'translate(-50%,-50%)', opacity: 1 }, { transform: `translate(${Math.cos(a) * r - 3}px, ${Math.sin(a) * r + 40}px) rotate(${rnd(180)}deg)`, opacity: 0 }], { duration: 520 + rnd(260), easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => d.remove();
+  }
+}
+// a number that pops up where you tapped, then flies into a target
+function flyNum(text, x, y, target, color, cb) {
+  const el = document.createElement('div'); el.className = 'pop'; el.textContent = text; el.style.color = color || ''; el.style.left = x + 'px'; el.style.top = y + 'px'; document.body.appendChild(el);
+  const r = target.getBoundingClientRect(), tx = r.left + r.width / 2 - x, ty = r.top + r.height / 2 - y;
+  el.animate([{ transform: 'translate(-50%,-50%) scale(.4)', opacity: 0 }, { transform: 'translate(-50%,-120%) scale(1.25)', opacity: 1, offset: 0.25 }, { transform: 'translate(-50%,-130%) scale(1)', opacity: 1, offset: 0.5 }, { transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(.5)`, opacity: 0.7 }],
+    { duration: window.__fast ? 10 : 720, easing: 'cubic-bezier(.5,0,.6,1)' }).onfinish = () => { el.remove(); cb && cb(); };
+}
+function bumpEl(el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+function shakeEl(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+// pixel confetti
+const cf = $('confetti'), CX = cf.getContext('2d'); let parts = [], cfOn = false;
+function confetti(n = 140) {
+  cf.width = innerWidth; cf.height = innerHeight; const cols = ['#F5B041', '#2DD4BF', '#FB7185', '#34D399', '#F7F4EC'];
+  for (let i = 0; i < n; i++) parts.push({ x: innerWidth / 2 + (Math.random() - 0.5) * 120, y: innerHeight * 0.4, vx: (Math.random() - 0.5) * 14, vy: -6 - Math.random() * 12, s: 5 + rnd(5), c: cols[i % 5], r: Math.random() * 6, life: 1 });
+  if (!cfOn) { cfOn = true; requestAnimationFrame(cfLoop); }
+}
+function cfLoop() {
+  CX.clearRect(0, 0, cf.width, cf.height);
+  for (const p of parts) { p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.vx *= 0.99; p.r += 0.2; p.life -= 0.006; CX.fillStyle = p.c; CX.globalAlpha = Math.max(0, p.life); CX.fillRect(p.x, p.y, p.s, p.s * (0.5 + Math.abs(Math.sin(p.r)) * 0.5)); }
+  CX.globalAlpha = 1; parts = parts.filter((p) => p.life > 0 && p.y < cf.height + 20);
+  if (parts.length) requestAnimationFrame(cfLoop); else { cfOn = false; CX.clearRect(0, 0, cf.width, cf.height); }
+}
+
+// ---------------- the stand-in game ----------------
+const grid = $('grid');
+grid.innerHTML = Array.from({ length: 12 }, (_, i) => `<button class="tile" data-i="${i}">${GEM(GEMS[i % 4])}</button>`).join('');
+const tiles = [...grid.children];
+let G = null;
+function start() {
+  ac(); $('startcard').style.display = 'none'; $('modal').classList.add('off');
+  G = { me: 0, op: 0, combo: 0, best: 0, t0: 0, dur: 20000, lit: -1, until: 0, on: false, opNext: 0, fires: 0, hits: 0 };
+  $('s-me').textContent = 0; $('s-op').textContent = 0; $('combo').className = 'combo';
+  (async () => {
+    for (const n of ['3', '2', '1', 'GO!']) { $('omsg').innerHTML = `<b>${n}</b>`; tone(n === 'GO!' ? 880 : 440, n === 'GO!' ? 880 : 440, 0.12, 'square', 0.04); await sleep(520); }
+    $('omsg').innerHTML = ''; G.on = true; G.t0 = performance.now(); G.opNext = G.t0 + 700; next(); requestAnimationFrame(loop);
+  })();
+}
+function windowMs() { return Math.max(480, 950 - G.combo * 30); }
+function next() {
+  if (G.lit >= 0) tiles[G.lit].classList.remove('lit');
+  let i; do i = rnd(12); while (i === G.lit); G.lit = i;
+  const w = windowMs(); tiles[i].style.setProperty('--win', w + 'ms'); tiles[i].classList.remove('lit'); void tiles[i].offsetWidth; tiles[i].classList.add('lit');
+  G.until = performance.now() + w;
+}
+function loop(now) {
+  if (!G || !G.on) return;
+  const k = Math.min(1, (now - G.t0) / G.dur); $('tm').style.width = (100 - k * 100) + '%';
+  if (now >= G.opNext) { G.op += 10 + rnd(10); $('s-op').textContent = G.op; G.opNext = now + 600 + rnd(300); }
+  if (now > G.until) { miss(null); next(); }
+  if (k >= 1) { finish(); return; }
+  requestAnimationFrame(loop);
+}
+function comboBadge() {
+  const c = $('combo');
+  if (G.combo < 2) { c.className = 'combo'; return; }
+  c.textContent = G.combo >= 5 ? `x${G.combo} ON FIRE!` : `x${G.combo} COMBO`; c.style.color = G.combo >= 5 ? '#FB7185' : '';
+  c.className = 'combo'; void c.offsetWidth; c.className = 'combo on';
+}
+function hit(tile, ev) {
+  G.combo++; G.hits++; G.best = Math.max(G.best, G.combo);
+  const mult = 1 + Math.floor(G.combo / 3) * 0.5, gain = Math.round(10 * mult);
+  const r = tile.getBoundingClientRect(), x = ev && ev.clientX ? ev.clientX : r.left + r.width / 2, y = ev && ev.clientY ? ev.clientY : r.top + r.height / 2;
+  SND.hit(G.combo); burst(x, y, GEMS[+tile.dataset.i % 4], 10 + Math.min(G.combo, 12), 70 + G.combo * 4);
+  flyNum('+' + gain, x, y, $('sc-me'), mult > 1 ? '#FB7185' : '', () => { G && (G.me += 0); bumpEl($('sc-me')); });
+  G.me += gain; setTimeout(() => ($('s-me').textContent = G.me), window.__fast ? 0 : 700);
+  comboBadge();
+  if (G.combo % 5 === 0) {   // ON FIRE moment
+    G.fires++; SND.fire(); shakeEl($('game')); const f = $('fire'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+    $('omsg').innerHTML = `<b style="font-size:46px">${G.combo === 5 ? 'ON FIRE!' : G.combo >= 15 ? 'UNSTOPPABLE!' : 'x' + G.combo + '!'}</b>`; setTimeout(() => G && G.on && ($('omsg').innerHTML = ''), 700);
+    if (G.combo === 5) missionStep('combo', 1, true);
+  }
+  next();
+}
+function miss(tile) {
+  if (tile) { tile.classList.add('bad'); setTimeout(() => tile.classList.remove('bad'), 200); }
+  if (G.combo >= 3) { SND.miss(); shakeEl($('stage')); const c = $('combo'); c.textContent = 'COMBO LOST'; c.style.color = '#9DB4CC'; c.className = 'combo'; void c.offsetWidth; c.className = 'combo on'; setTimeout(() => G && G.combo === 0 && (c.className = 'combo'), 650); }
+  else if (tile) SND.miss();
+  G.combo = 0;
+}
+grid.addEventListener('pointerdown', (e) => {
+  const t = e.target.closest('.tile'); if (!t || !G || !G.on) return;
+  if (+t.dataset.i === G.lit) hit(t, e); else miss(t);
+});
+async function finish(force) {
+  G.on = false; tiles.forEach((t) => t.classList.remove('lit')); $('tm').style.width = '0';
+  if (force === 'win') { G.me = Math.max(G.me, 340); G.op = G.me - 60; G.best = Math.max(G.best, 7); }
+  if (force === 'close') { G.me = 287; G.op = 288; G.best = Math.max(G.best, 4); }
+  $('s-me').textContent = G.me; $('s-op').textContent = G.op;
+  $('omsg').innerHTML = `<b>TIME!</b>`; await sleep(900); $('omsg').innerHTML = '';
+  rewards();
+}
+
+// ---------------- missions ----------------
+const missionsDone = [];   // filled during a game, shown on the reward screen
+function missionStep(id, by = 1, live) {
+  const m = P.mis.find((x) => x.id === id); if (!m || m.n >= m.goal) return;
+  m.n = Math.min(m.goal, m.n + by);
+  if (m.n >= m.goal) { missionsDone.push(m); if (live) { SND.mission(); toast('✓', `Mission done: ${m.t} (+${m.pts})`); } }
+  paintSide(); const el = document.querySelector(`.mi[data-m="${id}"]`); if (el) { el.classList.add('flash'); }
+}
+
+// ---------------- after-game reward screen ----------------
+async function rewards() {
+  const win = G.me > G.op, diff = G.op - G.me, first = !P.today;
+  P.played++; if (win) { P.wins++; P.winStreak++; } else P.winStreak = 0;
+  missionStep('play'); if (win) missionStep('win');
+  const lines = [];
+  lines.push(win ? ['Win', 10] : ['Played a game', 3]);
+  if (!win && diff <= 40) lines.push(['So close! Lost by ' + diff, 2]);
+  if (G.best >= 5) lines.push([`Best combo x${G.best}`, Math.min(6, Math.floor(G.best / 5) * 2)]);
+  if (win && P.winStreak >= 2) lines.push([`${P.winStreak} wins in a row`, Math.min(5, P.winStreak), 'streak']);
+  if (first) lines.push(['First game today', 5, 'streak']);
+  missionsDone.forEach((m) => lines.push([`Mission: ${m.t}`, m.pts, 'mission']));
+  const all = !P.allDone && P.mis.every((m) => m.n >= m.goal); if (all) { P.allDone = true; lines.push(['All 3 missions done!', 25, 'mission']); }
+  missionsDone.length = 0;
+
+  const card = $('card'), M = $('modal'); M.classList.remove('off');
+  const t0 = P.week;
+  card.innerHTML = `<h1 class="${win ? '' : 'lose'}">${win ? 'VICTORY!' : diff <= 40 ? 'SO CLOSE!' : 'GOOD TRY'}</h1>
+    <div class="sub">${win ? `You beat Luna <b>${G.me}</b> to ${G.op}.` : diff <= 40 ? `Luna won by just <b>${diff}</b> point${diff === 1 ? '' : 's'}. One more?` : `Luna won by ${diff}. Your combo is getting better: one more?`}</div>
+    <div class="lines" id="r-lines"></div>
+    <div class="total"><span>POINTS EARNED</span><b id="r-total">0</b></div>
+    <div class="barlbl"><span id="r-lv">LEVEL ${P.lvl}</span><span id="r-xp">${Math.floor(P.xp)} / ${need(P.lvl)}</span></div>
+    <div class="bigbar"><i id="r-bar" style="width:${P.xp / need(P.lvl) * 100}%"></i></div>
+    <div class="barlbl"><span>THIS WEEK: ${tierOf(t0).toUpperCase()}</span><span id="r-wk">${t0} pts</span></div>
+    <div class="bigbar"><i id="r-wbar" style="background:#F5B041;width:${Math.min(100, t0 / 800 * 100)}%"></i></div>
+    <div id="r-promo"></div><div class="extra" id="r-extra"></div>
+    <div class="btns"><button class="btn" id="r-again">PLAY AGAIN</button><button class="btn alt" id="r-done">DONE</button></div>`;
+  $('r-again').onclick = () => start(); $('r-done').onclick = () => { M.classList.add('off'); $('startcard').style.display = ''; };
+  (win ? SND.win : SND.lose)(); if (win) confetti(90);
+  await sleep(500);
+  let total = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const [txt, pts, kind] = lines[i], el = document.createElement('div'); el.className = 'ln ' + (kind || ''); el.innerHTML = `<span>${txt}</span><b>+${pts}</b>`;
+    $('r-lines').appendChild(el); kind === 'mission' ? SND.mission() : SND.tick(i);
+    const from = total; total += pts; await countUp($('r-total'), from, total, 260); bumpEl($('r-total').parentElement);
+    await sleep(160);
+  }
+  await sleep(250);
+  // points fill the level bar (and level up when it is full)
+  await fillXP(total);
+  // weekly rank
+  const before = tierOf(P.week); await countUp($('r-wk'), P.week, P.week + total, 500, ' pts', (v) => ($('r-wbar').style.width = Math.min(100, v / 800 * 100) + '%')); P.week += total;
+  const after = tierOf(P.week);
+  if (after !== before) { SND.promo(); confetti(60); $('r-promo').innerHTML = `<div class="promo">${SHIELD(after)}<div><b>PROMOTED TO ${after.toUpperCase()}!</b><span>Stay ${after} till Monday to keep the badge.</span></div></div>`; }
+  else { const nx = nextTier(P.week); if (nx) $('r-promo').innerHTML = `<div class="near">Only ${nx[1] - P.week} points to ${nx[0]}. About ${Math.ceil((nx[1] - P.week) / 15)} more wins.</div>`; }
+  // daily streak
+  if (first) { P.today = true; P.streak++; paintTop(); paintSide(); await sleep(300);
+    const it = byId('b-gold'); give(it);
+    addExtra(`<div class="chest" style="border-color:#FB7185"><div class="reveal"><div class="pic" style="border-color:#F5B041">${FLAME(true)}</div><div><span class="rar epic">7-DAY STREAK</span><b>${P.streak} DAYS IN A ROW!</b><span>Day 7 reward: <b style="font:800 12px Outfit;display:inline;color:#F5B041">${it.name}</b> added to your collection.</span></div></div></div>`);
+    SND.promo(); await sleep(500); }
+  // a free chest: first win, some wins, or all missions done
+  if ((win && (!P.everWon || Math.random() < 0.4)) || all) { P.everWon = P.everWon || win; await sleep(200); chest(all ? 'All missions done: here is your chest!' : 'A chest dropped!'); }
+  else if (win) P.everWon = true;
+  paintTop(); paintSide();
+}
+function addExtra(html) { const d = document.createElement('div'); d.innerHTML = html; $('r-extra').appendChild(d.firstElementChild); }
+function countUp(el, a, b, ms, suf = '', each) {
+  return new Promise((res) => { const t0 = performance.now(); const f = (now) => { const k = Math.min(1, (now - t0) / (window.__fast ? 1 : ms)), v = Math.round(a + (b - a) * (1 - Math.pow(1 - k, 3))); el.textContent = v + suf; each && each(v); if (k < 1) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });
+}
+async function fillXP(pts) {
+  while (pts > 0) {
+    const room = need(P.lvl) - P.xp, add = Math.min(room, pts), a = P.xp, b = P.xp + add, n = need(P.lvl);
+    await countUp($('r-xp'), a, b, 600, ' / ' + n, (v) => { $('r-bar').style.width = (v / n * 100) + '%'; if (v % 4 === 0) SND.fill(v / n); });
+    P.xp = b; pts -= add; paintTop();
+    if (P.xp >= n) { P.lvl++; P.xp = 0; await levelUp(); $('r-lv').textContent = 'LEVEL ' + P.lvl; $('r-bar').style.width = '0'; $('r-xp').textContent = '0 / ' + need(P.lvl); paintTop(); }
+  }
+}
+function levelUp() {
+  return new Promise((res) => {
+    const L = $('lvup'), it = byId(LEVEL_UNLOCK[P.lvl] || 'c-teal'); give(it);
+    L.innerHTML = `<div class="rays">${Array.from({ length: 12 }, (_, i) => `<i style="transform:rotate(${i * 30}deg)"></i>`).join('')}</div><div class="inner"><small>LEVEL UP</small><div class="num">${P.lvl}</div>
+      <div><div class="panel unl"><div class="pic">${it.art}</div><div><span class="rar epic">UNLOCKED</span><b>${it.name}</b><span>${KIND[it.kind]}</span></div></div></div>
+      <button class="btn" id="lv-ok">WEAR IT NOW</button> <button class="btn alt" id="lv-later">LATER</button></div>`;
+    L.classList.remove('off'); SND.level(); confetti(200);
+    const rays = L.querySelector('.rays'); rays.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(30deg)' }], { duration: 4000, iterations: Infinity });
+    const close = (wear) => { if (wear) { P.eq[it.kind] = it.id; P.fresh.delete(it.id); } L.classList.add('off'); paintTop(); paintSide(); res(); };
+    $('lv-ok').onclick = () => close(true); $('lv-later').onclick = () => close(false);
+    if (window.__fast) close(false);
+  });
+}
+function give(it) { if (!P.owned.has(it.id)) { P.owned.add(it.id); P.fresh.add(it.id); } }
+function chest(msg) {
+  const id = 'ch' + Date.now();
+  addExtra(`<div class="chest" id="${id}"><svg class="wob" viewBox="0 0 32 28">${CHEST(false).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg><p>${msg} Tap to open.</p></div>`);
+  SND.chest();
+  const box = $(id), svg = box.querySelector('svg');
+  svg.onclick = async () => {
+    svg.onclick = null; svg.classList.remove('wob'); svg.classList.add('shaking'); SND.chest(); await sleep(900);
+    // pick something not owned yet: 60% common, 30% rare, 10% epic
+    const roll = Math.random(), want = roll < 0.1 ? 'epic' : roll < 0.4 ? 'rare' : 'common';
+    let pool = ITEMS.filter((x) => !P.owned.has(x.id) && x.rar === want); if (!pool.length) pool = ITEMS.filter((x) => !P.owned.has(x.id));
+    const it = pool.length ? pool[rnd(pool.length)] : null;
+    const r = svg.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, it && it.rar === 'epic' ? ['#F5B041', '#FFE3A6', '#F7F4EC'] : ['#2DD4BF', '#F5B041', '#F7F4EC'], 40, 160);
+    if (!it) { box.innerHTML = `<div class="reveal"><div><b>+20 POINTS</b><span>You own everything already!</span></div></div>`; return; }
+    give(it); SND.open(it.rar); if (it.rar === 'epic') confetti(120);
+    const bc = it.rar === 'epic' ? '#F5B041' : it.rar === 'rare' ? '#2DD4BF' : '#9DB4CC';
+    box.style.borderColor = bc;
+    box.innerHTML = `<div class="reveal"><div class="pic" style="border-color:${bc}">${it.art}</div><div><span class="rar ${it.rar}">${it.rar.toUpperCase()}</span><b>${it.name}</b><span>${KIND[it.kind]} · in your collection</span><br><button class="btn small" style="margin-top:6px">WEAR IT</button></div></div>`;
+    box.querySelector('button').onclick = (e) => { P.eq[it.kind] = it.id; P.fresh.delete(it.id); paintTop(); paintSide(); e.target.textContent = 'WEARING ✓'; SND.tick(4); };
+    paintSide();
+  };
+}
+
+// ---------------- buttons ----------------
+$('go').onclick = start;
+$('d-win').onclick = () => { if (!G || !G.on) { start(); setTimeout(() => G && finish('win'), window.__fast ? 50 : 2300); } else finish('win'); };
+$('d-close').onclick = () => { if (!G || !G.on) { start(); setTimeout(() => G && finish('close'), window.__fast ? 50 : 2300); } else finish('close'); };
+$('d-reset').onclick = () => { if (G) G.on = false; fresh(); paintTop(); paintSide(); $('modal').classList.add('off'); $('startcard').style.display = ''; toast('↺', 'Back to the start: level 4, 6 days in a row'); };
+fresh(); paintTop(); paintSide();
+window.__rw = { get P() { return P; }, get G() { return G; }, start, finish, hit: () => G && G.on && hit(tiles[G.lit]) };
+})();
+</script>
+</body>
+</html>

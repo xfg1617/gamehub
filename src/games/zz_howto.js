@@ -101,6 +101,13 @@
           ['The answer', 'Everyone\'s pins appear on the map with a line to the real spot (the green flag), and how far off each player was.'],
           ['Winning', 'After the last street, the player with the most points wins. Playing alone? Try to beat your best score.']],
           tip: 'Cars driving on the left? Think UK, Japan, Thailand or Australia. Snow, palm trees, rice fields and the writing on signs narrow it down fast. Walk a few steps: the next corner may have a sign.', online: 'Everyone sees the same street at the same time and guesses at once. Play alone, in a private room with friends, or add computer players (Tourist, Traveller or Explorer).' },
+        digdeep: { tag: '1-8 PLAYERS · RARE ANSWERS', goal: 'Give answers few other people think of, so your drill digs the deepest.', steps: [
+          ['Read the prompt', 'Each prompt asks for one thing, like "Name a fruit that is red". You have about 25 seconds.'],
+          ['Type one answer', 'Type ONE answer and press DIG. Spelling slips and missing accents are fine. If your answer is not on our list, try another one before the time runs out.'],
+          ['Go rare', 'The fewer players who gave your answer, the deeper you dig: "Apple" (30% of players) digs 144 m, "Rambutan" (0.3%) digs about 700 m. You see how many people gave each answer.'],
+          ["Today's dig", 'Playing alone, Today\'s dig gives everyone the same 7 prompts, once a day. Keep a daily streak and copy your result to show friends. Practice lets you play as often as you like.'],
+          ['With friends', 'At a table everyone answers the same prompt at once. If two of you give the same answer, you both dig only half, so think differently! The deepest digger wins.']],
+          tip: 'Skip the first thing that pops into your head: everybody thinks of that. The second or third idea digs much deeper.', online: NET_TABLE },
         bumpoff: { tag: '2-6 PLAYERS · BUMPER BOATS', goal: 'Be the last boat floating: knock the others off the pond.', steps: [
           ['Where you start', 'The room picks where the boats start: random spots, evenly around the edge, or all close together in the middle (chaos!).'],
           ['Plan in secret', 'You can see every boat, but not where they will go. Move the mouse and the arrow follows it (on a phone, drag your finger); its tip shows where your boat would stop, so the longer the arrow, the more power. Click, or let go of your finger, to lock your move in (keyboard: arrow keys + Enter). If the time runs out, the arrow you have is used.'],

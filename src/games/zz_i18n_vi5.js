@@ -75,6 +75,13 @@
       'WEREWOLVES': 'SỐ SÓI', 'Auto': 'Tự động', 'Auto: 1 wolf for up to 6 players, 2 for 7-10, 3 for 11-12.': 'Tự động: 1 sói đến 6 người, 2 sói 7-10 người, 3 sói 11-12 người.',
       'NIGHT TIME': 'THỜI GIAN BAN ĐÊM', 'DAY TALK': 'THỜI GIAN BÀN BẠC', '1 min': '1 phút', '3 min': '3 phút',
       'Time to talk in the chat before the vote. Everyone can press "Ready to vote" to start it sooner.': 'Thời gian bàn bạc trong chat trước khi bỏ phiếu. Mọi người có thể bấm "Sẵn sàng bỏ phiếu" để bắt đầu sớm hơn.',
+      // Dig Deep
+      'Type the answer nobody else thinks of. The rarer it is, the deeper your drill digs. A new dig every day.': 'Gõ câu trả lời mà không ai nghĩ ra. Càng hiếm, mũi khoan càng đào sâu. Mỗi ngày một lượt đào mới.',
+      'PROMPTS IN': 'NGÔN NGỮ CÂU HỎI', 'Everyone at the table gets the prompts in this language.': 'Mọi người trong bàn nhận câu hỏi bằng ngôn ngữ này.',
+      "Today's dig": 'Lượt hôm nay', 'Practice': 'Luyện tập', 'Clever': 'Lanh lợi',
+      "Today's dig: the same 7 prompts for everyone, once a day. Practice: as many as you like.": 'Lượt hôm nay: 7 câu giống nhau cho mọi người, mỗi ngày một lần. Luyện tập: chơi bao nhiêu tùy thích.',
+      'WORDS · 1-8 PLAYERS': 'CHỮ · 1-8 NGƯỜI', '1-8 PLAYERS · ~4 MIN': '1-8 NGƯỜI · ~4 PHÚT', '1-8 PLAYERS · RARE ANSWERS': '1-8 NGƯỜI · CÂU TRẢ LỜI HIẾM',
+      'DIGS': 'LƯỢT ĐÀO', 'DEEPEST': 'SÂU NHẤT', 'DAILY STREAK': 'CHUỖI NGÀY', 'LEGENDARY FINDS': 'CÂU HUYỀN THOẠI',
       // Bump Off
       'Bumper boats! Everyone secretly picks a direction and power, then all boats move at once. Knock the others off the pond.': 'Thuyền đụng! Mọi người bí mật chọn hướng và lực, rồi tất cả thuyền chạy cùng lúc. Húc những thuyền khác rơi khỏi hồ.',
       'Everyone secretly picks a direction and power, then all boats move at once. Bump the others off the pond!': 'Mọi người bí mật chọn hướng và lực, rồi tất cả thuyền chạy cùng lúc. Húc những thuyền khác rơi khỏi hồ!',

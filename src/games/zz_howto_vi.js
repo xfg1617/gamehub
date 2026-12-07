@@ -85,6 +85,13 @@
           ['Đáp án', 'Ghim của mọi người hiện trên bản đồ, có đường nối tới chỗ thật (lá cờ xanh), và mỗi người lệch bao xa.'],
           ['Chiến thắng', 'Sau con đường cuối, ai nhiều điểm nhất thắng. Chơi một mình? Hãy cố phá kỷ lục của chính mình.']],
           tip: 'Đi thêm vài bước: góc đường kế tiếp có thể có biển tên. Tuyết, cây dừa, ruộng lúa hay núi non giúp khoanh vùng rất nhanh. Nhìn chữ trên biển hiệu là đoán được nước nào!', online: 'Mọi người thấy cùng một bức ảnh và đoán cùng lúc. Chơi một mình, phòng riêng với bạn bè, hoặc thêm người chơi máy (Khách du lịch, Lữ khách, Nhà thám hiểm).' },
+        digdeep: { goal: 'Đưa ra câu trả lời ít người nghĩ tới, để mũi khoan của bạn đào sâu nhất.', steps: [
+          ['Đọc câu hỏi', 'Mỗi câu hỏi yêu cầu một thứ, ví dụ "Kể tên một món ăn có nước dùng". Bạn có khoảng 25 giây.'],
+          ['Gõ một câu trả lời', 'Gõ MỘT câu trả lời rồi bấm ĐÀO. Sai chính tả chút hay không gõ dấu đều được. Nếu câu trả lời không có trong danh sách, thử câu khác trước khi hết giờ.'],
+          ['Chọn câu hiếm', 'Càng ít người trả lời giống bạn, bạn càng đào sâu: "Phở" (35% người chơi) đào 126 m, "Bánh canh ghẹ" (0,2%) đào 746 m. Bạn sẽ thấy bao nhiêu người chọn mỗi câu trả lời.'],
+          ['Lượt hôm nay', 'Chơi một mình, Lượt hôm nay cho mọi người cùng 7 câu, mỗi ngày một lần. Giữ chuỗi ngày và sao chép kết quả để khoe bạn bè. Luyện tập thì chơi bao nhiêu cũng được.'],
+          ['Chơi cùng bạn bè', 'Trong bàn, mọi người trả lời cùng một câu cùng lúc. Nếu hai người trùng câu trả lời, cả hai chỉ đào được một nửa, nên hãy nghĩ khác đi! Ai đào sâu nhất thắng.']], online: ONT,
+          tip: 'Bỏ qua ý đầu tiên bật ra trong đầu: ai cũng nghĩ tới nó. Ý thứ hai, thứ ba sẽ đào sâu hơn nhiều.' },
         bumpoff: { goal: 'Là chiếc thuyền cuối cùng còn nổi: húc những thuyền khác rơi khỏi hồ.', steps: [
           ['Vị trí xuất phát', 'Phòng chọn chỗ các thuyền bắt đầu: ngẫu nhiên, chia đều quanh mép hồ, hoặc tất cả sát nhau ở giữa (hỗn loạn!).'],
           ['Tính nước đi bí mật', 'Bạn thấy mọi thuyền, nhưng không biết họ sẽ đi đâu. Di chuột, mũi tên sẽ đi theo (trên điện thoại thì kéo ngón tay); đầu mũi tên là chỗ thuyền dừng lại, nên mũi tên càng dài lực càng mạnh. Bấm chuột, hoặc thả ngón tay, để chốt nước đi (bàn phím: phím mũi tên + Enter). Hết giờ thì mũi tên đang có sẽ được dùng.'],

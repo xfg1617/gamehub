@@ -162,6 +162,19 @@
             r.total += n; r.week += n; r.games++; r.wg++; if (won) { r.wins++; r.ww++; }
             d.points[uid] = r; save(d, { k: 'pts' }); return { total: r.total, week: r.week };
           },
+          /* Dig Deep answers (stand-in for backend/digdeep.sql) */
+          async digCounts(lang, ids) {
+            const d = db(), g = (d.dig || {})[lang] || {}; const out = [];
+            ids.forEach((pid) => { const r = g[pid]; if (r) Object.entries(r.a).forEach(([ans, n]) => out.push({ pid, ans, n, total: r.t })); });
+            return out;
+          },
+          async digSubmit(day, lang, ans) {
+            const d = db(); d.dig = d.dig || {}; d.digDone = d.digDone || {}; const k = uid + ':' + lang + ':' + day;
+            if (day > 0 && d.digDone[k]) return false; if (day > 0) d.digDone[k] = 1;
+            const g = d.dig[lang] = d.dig[lang] || {};
+            (ans || []).slice(0, 10).forEach(([pid, a]) => { const r = g[pid] = g[pid] || { t: 0, a: {} }; r.t++; if (a) r.a[a] = (r.a[a] || 0) + 1; });
+            save(d, { k: 'dig' }); return true;
+          },
           async pointsBoard(scope) {
             const d = db(), wk = weekStart(), fr = d.friends || [];
             const isFr = (id) => id === uid || fr.some((f) => f.status === 'accepted' && ((f.from === uid && f.to === id) || (f.from === id && f.to === uid)));
@@ -389,6 +402,8 @@
           async rating(game) { return ok(await sb.from('ratings').select('elo,games').eq('user_id', uid).eq('game', game).maybeSingle()) || { elo: 1200, games: 0 }; },
           async addPoints(n, won) { return ok(await rpc('add_points', { n, won: !!won })); },
           async pointsBoard(scope) { return ok(await rpc('points_board', { scope })) || []; },
+          async digCounts(lang, ids) { return ok(await rpc('dig_counts', { p_lang: lang, p_ids: ids })) || []; },
+          async digSubmit(day, lang, ans) { return ok(await rpc('dig_submit', { p_day: day, p_lang: lang, p_ans: ans })); },
           async profileOf(id) { if (pcache[id]) return pcache[id]; const p = ok(await sb.from('profiles').select('name,avatar').eq('id', id).maybeSingle()) || { name: 'Player', avatar: '🙂' }; pcache[id] = p; return p; },
           /* friends (backend/friends.sql) */
           async searchPlayers(q) { if (String(q || '').trim().length < 2) return []; return ok(await rpc('search_players', { q: String(q).trim() })) || []; },
@@ -554,6 +569,9 @@
       // points (backend/points.sql). Until that file is run in Supabase these fail quietly and the board says so.
       NET.addPoints = (n, won) => (NET.on ? B.addPoints(n, won).catch(() => null) : Promise.resolve(null));
       NET.pointsBoard = (scope) => B.pointsBoard(scope || 'week');
+      // Dig Deep: how often each answer was given by real players (empty until backend/digdeep.sql is run)
+      NET.digCounts = (lang, ids) => (NET.on ? B.digCounts(lang, ids).catch(() => []) : Promise.resolve([]));
+      NET.digSubmit = (day, lang, ans) => (NET.on ? B.digSubmit(day, lang, ans).catch(() => null) : Promise.resolve(null));
       NET.profileOf = (id) => B.profileOf(id);
     })();
 

@@ -5,6 +5,15 @@
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-07',
+        en: ['New game: Dig Deep',
+          'Type the answer nobody else thinks of! Each prompt, like "Name a fruit that is red", gets one answer: the fewer players who say it, the deeper your drill digs.',
+          "Today's dig: the same 7 prompts for everyone, a new dig every day. Keep your streak and copy your result to show friends. Prompts in English or Vietnamese.",
+          'Play with friends too: if two of you give the same answer, you both dig only half.'],
+        vi: ['Trò mới: Đào Sâu',
+          'Gõ câu trả lời mà không ai nghĩ ra! Mỗi câu hỏi, như "Kể tên một món ăn có nước dùng", bạn trả lời một lần: càng ít người trả lời giống bạn, mũi khoan càng đào sâu.',
+          'Lượt hôm nay: 7 câu giống nhau cho mọi người, mỗi ngày một lượt mới. Giữ chuỗi ngày và sao chép kết quả để khoe bạn bè. Câu hỏi tiếng Anh hoặc tiếng Việt.',
+          'Chơi cùng bạn bè: nếu hai người trùng câu trả lời, cả hai chỉ đào được một nửa.'] },
       { date: '2026-12-04',
         en: ['Rematch for everyone, and best of 3 / 5',
           'After an online game every player now gets a Rematch button straight away, not just the first player. One tap and the whole table starts again.',

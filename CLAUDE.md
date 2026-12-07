@@ -1651,3 +1651,22 @@ folder that was handed over, so they do not exist here.)
 * **Four-in-a-Row MATCH** One game / Best of 3 / Best of 5 (`len`, default one game): `gameEnd` counts wins (`G.wins`,
   `G.draws`), between games the host sends `{t:'next', g}` after 2.6 s, the other player goes first next game, the result
   screen shows the match score. Tic-Tac-Toe and Caro already had best-of. `test/t_c4_match.py` (vs computer + online).
+
+## 5bd. Dig Deep (Dec 7 2026, Inna: "something like Krillion", our own version; prototype `prototypes/round14/`)
+
+* `src/games/digdeep.js` + `src/css/39-digdeep.css`; Vietnamese name "Đào Sâu". Each prompt ("Name a fruit that is red") gets
+  ONE typed answer; the fewer players who give it, the deeper the pixel drill digs: meters = 120 × ln(100 / share %)
+  (COMMON ≥10 %, UNCOMMON ≥3, RARE ≥0.5, VERY RARE ≥0.1, else LEGENDARY = 💎 fun moment). Earth layers by depth (topsoil,
+  clay, stone 1100 m, crystal caves 2200, magma 3500, gem core 5000); canvas drawn into an ImageData buffer, only when moving.
+* Prompts: `digdeep_prompts_en.js` (70) / `digdeep_prompts_vi.js` (50, written for Vietnamese players), `window.DIG_P[lang]` =
+  `[id, prompt, 'answer:share/other spelling,...']`. Matching (`find`): exact spelling first (Vietnamese words that differ only
+  by accents: cỏ / cờ), then without accents / đ, small spelling slips, plurals, a / the / con / trái... Not on the list = shake,
+  try again. Add prompts in the same format (ids e71.., v51..); `test/t_digdeep.py` checks the lists.
+* Solo (SOLO_MODE): **Today's dig** = 7 prompts, same for everyone, picked from the date (Dig #1 = Dec 7 2026, `dailySet`:
+  a seeded shuffle per cycle, no repeats inside a cycle: 10 days English, 7 days Vietnamese; more prompts = longer cycles),
+  once per day per language (`gstat('digdeep').daily`), streak, COPY RESULT (emoji squares). Practice = any number.
+  Tables (2-8, computer players Easy/Smart/Clever): `S.collect` per prompt; an answer two players both gave digs half.
+* Real players' answers: `NET.digCounts` / `NET.digSubmit` → **`backend/digdeep.sql`** (dig_answers / dig_totals / dig_done,
+  daily counted once per player per day). Only solo games use the live counts (blended with the built-in share, K = 40), so
+  a table's screens always agree. Without the SQL the game uses the built-in shares.
+* Tests: `test/t_digdeep.py`, `test/t_np_digdeep.py`. What's new `2026-12-07`.

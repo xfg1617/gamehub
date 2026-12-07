@@ -512,7 +512,7 @@ async function rewards() {
   const before = tierOf(P.week); await countUp($('r-wk'), P.week, P.week + total, 500, ' pts', (v) => ($('r-wbar').style.width = Math.min(100, v / 800 * 100) + '%')); P.week += total;
   const after = tierOf(P.week);
   if (after !== before) { SND.promo(); confetti(60); $('r-promo').innerHTML = `<div class="promo">${SHIELD(after)}<div><b>PROMOTED TO ${after.toUpperCase()}!</b><span>Stay ${after} till Monday to keep the badge.</span></div></div>`; }
-  else { const nx = nextTier(P.week); if (nx) $('r-promo').innerHTML = `<div class="near">Only ${nx[1] - P.week} points to ${nx[0]}. About ${Math.ceil((nx[1] - P.week) / 15)} more wins.</div>`; }
+  else { const nx = nextTier(P.week); if (nx) $('r-promo').innerHTML = `<div class="near">Only ${nx[1] - P.week} points to ${nx[0]}. ${Math.ceil((nx[1] - P.week) / 15) === 1 ? 'One more win does it!' : 'About ' + Math.ceil((nx[1] - P.week) / 15) + ' more wins.'}</div>`; }
   // daily streak
   if (first) { P.today = true; P.streak++; paintTop(); paintSide(); await sleep(300);
     const it = byId('b-gold'); give(it);

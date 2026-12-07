@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Era Siege · prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #050E18; --bone: #F7F4EC; --amber: #F5B041; --teal: #2DD4BF; --coral: #FB7185; --emerald: #34D399; --muted: #9DB4CC; --navy: #0B1B2E; --well: #12304C; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #0A1626; color: var(--bone); font-family: 'Outfit', sans-serif; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .pix { font-family: 'Jersey 15', monospace; letter-spacing: .04em; font-weight: 400; }
+  #app { display: flex; flex-direction: column; height: 100dvh; max-width: 1500px; margin: 0 auto; padding: 8px; gap: 8px; }
+  .hud { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+  .chip { background: var(--navy); border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); padding: 4px 9px 3px; line-height: 1; }
+  .chip small { display: block; font: 800 10px/1 'Outfit'; color: var(--muted); letter-spacing: .07em; margin-bottom: 3px; }
+  .chip b { font: 400 24px/1 'Jersey 15', monospace; }
+  .chip.gold b { color: var(--amber); }
+  .era { background: var(--amber); color: var(--ink); } .era small { color: rgba(5,14,24,.65); }
+  .hp { flex: 1; min-width: 130px; }
+  .hp .bar { height: 12px; background: var(--ink); position: relative; margin-top: 2px; }
+  .hp .bar i { position: absolute; left: 0; top: 0; bottom: 0; transition: width .2s; }
+  .hp.me .bar i { background: var(--teal); } .hp.foe .bar i { background: var(--coral); right: 0; left: auto; }
+  .hp.foe { text-align: right; }
+  .xp { flex: 1.3; min-width: 170px; display: flex; gap: 8px; align-items: center; }
+  .xp .wrap { flex: 1; } .xp .bar { height: 12px; background: var(--ink); position: relative; margin-top: 2px; } .xp .bar i { position: absolute; inset: 0 auto 0 0; background: var(--emerald); }
+  .tiny { background: var(--well); color: var(--bone); border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); font: 400 20px/1 'Jersey 15'; padding: 6px 10px 4px; cursor: pointer; }
+  .tiny:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+  #stage { flex: 1; position: relative; min-height: 0; border: 4px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); background: #000; overflow: hidden; cursor: grab; touch-action: none; }
+  #cv { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+  #mini { position: absolute; left: 8px; right: 8px; bottom: 6px; height: 14px; background: rgba(5,14,24,.7); border: 2px solid var(--ink); }
+  #mini canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+  .toast { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); background: var(--amber); color: var(--ink); border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); padding: 6px 12px 4px; font: 400 22px/1 'Jersey 15'; letter-spacing: .05em; opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap; }
+  .toast.on { opacity: 1; }
+  .bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1.2fr)) repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .btn { position: relative; background: var(--navy); color: var(--bone); border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); padding: 6px 6px 5px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 78px; justify-content: center; font-family: 'Outfit'; }
+  .btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn canvas { width: 40px; height: 44px; image-rendering: pixelated; object-fit: contain; }
+  .btn .nm { font: 800 12px/1.1 'Outfit'; text-align: center; }
+  .btn .pr { font: 400 18px/1 'Jersey 15'; color: var(--amber); }
+  .btn .q { position: absolute; top: -8px; right: -8px; background: var(--amber); color: var(--ink); border: 2px solid var(--ink); font: 400 16px/1 'Jersey 15'; padding: 2px 5px 1px; display: none; }
+  .btn .tag { position: absolute; top: 3px; left: 4px; font: 800 9px/1 'Outfit'; color: var(--muted); letter-spacing: .05em; }
+  .btn.unit .tr { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--emerald); width: 0; }
+  .btn.age { background: var(--emerald); color: var(--ink); } .btn.age .pr { color: var(--ink); }
+  .btn.sp { background: #3A1E1E; } .btn.sp .cdv { position: absolute; inset: 0; background: rgba(5,14,24,.7); transform-origin: bottom; }
+  .ico { font: 400 30px/1 'Jersey 15'; color: var(--amber); }
+  #panel { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(5,14,24,.72); z-index: 9; padding: 16px; }
+  #panel.off { display: none; }
+  .card { width: min(560px, 100%); background: var(--navy); border: 4px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); padding: 18px; max-height: 100%; overflow: auto; }
+  .card h1 { margin: 0 0 6px; font: 400 52px/1 'Jersey 15'; color: var(--amber); letter-spacing: .04em; }
+  .card p { color: var(--muted); font-weight: 600; margin: 6px 0; line-height: 1.4; }
+  .card p b { color: var(--bone); }
+  .seg { display: flex; gap: 6px; margin: 6px 0 12px; } .seg button { flex: 1; background: var(--well); color: var(--bone); border: 3px solid var(--ink); font: 400 22px/1 'Jersey 15'; padding: 8px 4px 6px; cursor: pointer; }
+  .seg button.on { background: var(--amber); color: var(--ink); }
+  .lbl { font: 800 11px/1 'Outfit'; color: var(--muted); letter-spacing: .08em; margin-top: 8px; }
+  .go { width: 100%; background: var(--amber); color: var(--ink); border: 3px solid var(--ink); box-shadow: 0 6px 0 var(--ink); padding: 12px; font: 400 30px/1 'Jersey 15'; letter-spacing: .06em; cursor: pointer; margin-top: 8px; }
+  .go:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
+  .how { display: grid; gap: 6px; margin: 10px 0; } .how div { display: flex; gap: 10px; align-items: center; font-weight: 700; font-size: 14px; }
+  .how em { flex: none; width: 30px; height: 30px; display: grid; place-items: center; background: var(--well); border: 2px solid var(--ink); font: 400 18px/1 'Jersey 15'; font-style: normal; color: var(--amber); }
+  .stats { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; background: var(--ink); padding: 10px; margin: 10px 0; font-weight: 700; }
+  .stats span { color: var(--muted); } .stats b { font: 400 22px/1 'Jersey 15'; color: var(--amber); }
+  .proto { position: fixed; right: 8px; bottom: 4px; font: 700 10px 'Outfit'; color: var(--muted); opacity: .7; pointer-events: none; z-index: 3; }
+  @media (max-width: 760px) {
+    #app { padding: 6px; gap: 6px; }
+    .hud { gap: 5px; } .chip { padding: 3px 6px 2px; } .chip b { font-size: 19px; } .hp, .xp { min-width: 0; }
+    .hud .hp { order: 3; flex-basis: calc(50% - 3px); } .hud .xp { flex-basis: 100%; order: 2; }
+    .bar { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .btn { min-height: 62px; padding: 4px 3px; } .btn canvas { width: 34px; height: 34px; } .btn .nm { font-size: 11px; } .ico { font-size: 24px; }
+    .card h1 { font-size: 42px; }
+  }
+  @media (orientation: portrait) and (max-width: 900px) {
+    #stage { flex: none; height: min(100vw, 52dvh); }
+    .bar { flex: 1; align-content: stretch; } .btn { min-height: 86px; } .btn canvas { width: 40px; height: 44px; }
+  }
+  @media (max-height: 520px) and (orientation: landscape) {
+    .bar { grid-template-columns: repeat(7, minmax(0, 1fr)); } .btn { min-height: 54px; } .btn canvas { width: 28px; height: 28px; }
+    .hud .xp { flex-basis: auto; order: 0; } .hud .hp { flex-basis: auto; order: 0; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hud">
+    <div class="chip gold"><small>GOLD</small><b id="gold">0</b></div>
+    <div class="chip era"><small>ERA</small><b id="era" class="pix">CAVE</b></div>
+    <div class="chip xp"><div class="wrap"><small id="xpl">EXPERIENCE</small><div class="bar"><i id="xpb"></i></div></div></div>
+    <div class="chip hp me"><small>YOUR FORT</small><div class="bar"><i id="hpme"></i></div></div>
+    <div class="chip hp foe"><small>ENEMY FORT</small><div class="bar"><i id="hpfoe"></i></div></div>
+    <button class="tiny" id="spd" title="Game speed">1×</button>
+    <button class="tiny" id="pause" title="Pause">II</button>
+  </div>
+  <div id="stage"><canvas id="cv"></canvas><div id="mini"><canvas id="mcv" width="260" height="7"></canvas></div><div class="toast" id="toast"></div></div>
+  <div class="bar" id="bar"></div>
+</div>
+<div id="panel"></div>
+<div class="proto">PROTOTYPE · not on the site</div>
+<script>
+(() => {
+'use strict';
+const $ = (id) => document.getElementById(id);
+// ---------------- the world (all in low-res pixels) ----------------
+const H = 170, GROUND = 142, L = 560, FORT = 48;
+const TEAM = ['#2DD4BF', '#FB7185'], TEAM_D = ['#16907F', '#B8475A'];
+const ERAS = [
+  { name: 'CAVE', base: 600, need: 1300, sky: ['#F2A65A', '#F7C97E', '#FBE3A8'], hill: '#9A5A3A', hill2: '#7A4530', ground: '#6E4A2A', grass: '#7FA34A',
+    units: [
+      { id: 'club', name: 'Club Fighter', role: 'm', cost: 15, hp: 55, dmg: 9, rng: 5, spd: 15, cd: 0.9, tt: 1.0, w: 6 },
+      { id: 'sling', name: 'Rock Slinger', role: 'r', cost: 25, hp: 40, dmg: 7, rng: 56, spd: 14, cd: 1.2, tt: 1.3, w: 6 },
+      { id: 'mammoth', name: 'Mammoth Rider', role: 'h', cost: 110, hp: 300, dmg: 24, rng: 7, spd: 10, cd: 1.5, tt: 3.0, w: 22 },
+    ],
+    turret: { name: 'Rock Thrower', cost: 120, dmg: 12, rng: 75, cd: 1.8, kind: 'rock' },
+    special: { name: 'Boulder Fall', cd: 45, n: 9, dmg: 70, kind: 'boulder' } },
+  { name: 'KINGDOM', base: 1200, need: 99999, sky: ['#3B6EA8', '#6FA3D8', '#A9CDEB'], hill: '#4E7A52', hill2: '#3C6442', ground: '#5A4632', grass: '#5FA055',
+    units: [
+      { id: 'sword', name: 'Swordsman', role: 'm', cost: 45, hp: 150, dmg: 20, rng: 5, spd: 15, cd: 0.9, tt: 1.2, w: 7 },
+      { id: 'archer', name: 'Archer', role: 'r', cost: 65, hp: 100, dmg: 15, rng: 70, spd: 14, cd: 1.1, tt: 1.5, w: 6 },
+      { id: 'knight', name: 'Knight', role: 'h', cost: 260, hp: 700, dmg: 50, rng: 8, spd: 13, cd: 1.4, tt: 3.4, w: 20 },
+    ],
+    turret: { name: 'Crossbow', cost: 320, dmg: 22, rng: 90, cd: 1.1, kind: 'bolt' },
+    special: { name: 'Arrow Storm', cd: 55, n: 30, dmg: 34, kind: 'arrow' } },
+];
+// fighters beat ranged, ranged beat heavies, heavies beat fighters
+const BEATS = { m: 'r', r: 'h', h: 'm' };
+const mult = (a, b) => (BEATS[a] === b ? 1.5 : BEATS[b] === a ? 0.75 : 1);
+
+// ---------------- state ----------------
+let S = null, level = 'normal', speed = 1, paused = false, aiBoth = false;
+function side(team) { return { team, gold: 175, xp: 0, era: 0, hp: ERAS[0].base, max: ERAS[0].base, q: [], tq: 0, turrets: [null, null], spCd: 0, sent: 0, kills: 0, aiT: 0, plan: 0 }; }
+function newGame() {
+  S = { t: 0, sides: [side(0), side(1)], units: [], shots: [], fx: [], falls: [], over: false, id: 1, shake: 0 };
+  cam = 0; follow = true; buildBar(); bg = null;
+}
+const enemy = (t) => S.sides[1 - t];
+const dir = (t) => (t === 0 ? 1 : -1);
+const fortFront = (t) => (t === 0 ? FORT : L - FORT);
+const spawnX = (t) => (t === 0 ? FORT + 4 : L - FORT - 4);
+
+// ---------------- sound (tiny synth) ----------------
+let AC = null;
+function snd(f1, f2, d, type = 'square', v = 0.04, at = 0) {
+  if (!AC || (window.__quiet)) return; const t = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + d);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + 0.02);
+}
+function noise(d, v = 0.05, f = 800) {
+  if (!AC || window.__quiet) return; const n = AC.sampleRate * d, b = AC.createBuffer(1, n, AC.sampleRate), a = b.getChannelData(0);
+  for (let i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain(); fl.type = 'lowpass'; fl.frequency.value = f; g.gain.value = v;
+  s.buffer = b; s.connect(fl).connect(g).connect(AC.destination); s.start();
+}
+let lastHit = 0;
+const sHit = () => { const n = performance.now(); if (n - lastHit < 70) return; lastHit = n; noise(0.06, 0.04, 1400); };
+
+// ---------------- buying ----------------
+function buy(t, k) {
+  const sd = S.sides[t], u = ERAS[sd.era].units[k];
+  if (S.over || sd.gold < u.cost || sd.q.length >= 5) return false;
+  sd.gold -= u.cost; sd.q.push({ era: sd.era, k }); if (sd.q.length === 1) sd.tq = 0;
+  if (t === 0) snd(520, 780, 0.08, 'square', 0.03);
+  return true;
+}
+function buildTurret(t) {
+  const sd = S.sides[t], tr = ERAS[sd.era].turret, i = sd.turrets.indexOf(null);
+  if (S.over || i < 0 || sd.gold < tr.cost) return false;
+  sd.gold -= tr.cost; sd.turrets[i] = { era: sd.era, cd: 0, cost: tr.cost }; if (t === 0) { snd(300, 600, 0.15); toast(tr.name.toUpperCase() + ' BUILT'); }
+  return true;
+}
+function sellTurret(t) {
+  const sd = S.sides[t]; for (let i = 1; i >= 0; i--) if (sd.turrets[i]) { sd.gold += Math.floor(sd.turrets[i].cost / 2); sd.turrets[i] = null; if (t === 0) snd(700, 300, 0.12); return true; }
+  return false;
+}
+function advance(t) {
+  const sd = S.sides[t]; if (S.over || sd.era >= ERAS.length - 1 || sd.xp < ERAS[sd.era].need) return false;
+  sd.xp -= ERAS[sd.era].need; sd.era++; const add = ERAS[sd.era].base - sd.max; sd.max += add; sd.hp += add; sd.spCd = Math.min(sd.spCd, 10);
+  if (t === 0) { toast('YOU ADVANCED TO THE ' + ERAS[sd.era].name + ' ERA!'); [523, 659, 784, 1046].forEach((f, i) => snd(f, f, 0.18, 'square', 0.04, i * 0.12)); buildBar(); bg = null; }
+  else toast('THE ENEMY REACHED THE ' + ERAS[sd.era].name + ' ERA');
+  for (let i = 0; i < 30; i++) S.fx.push({ x: (t ? L - 24 : 24) + (Math.random() - 0.5) * 40, y: GROUND - 20 - Math.random() * 40, vx: (Math.random() - 0.5) * 30, vy: -20 - Math.random() * 30, t: 1, c: i % 2 ? '#F5B041' : '#F7F4EC' });
+  return true;
+}
+function special(t) {
+  const sd = S.sides[t], sp = ERAS[sd.era].special; if (S.over || sd.spCd > 0) return false;
+  sd.spCd = sp.cd; const foes = S.units.filter((u) => u.team !== t && !u.dead);
+  for (let i = 0; i < sp.n; i++) {
+    const target = foes.length ? foes[(Math.random() * foes.length) | 0].x : (t === 0 ? L * 0.55 + Math.random() * L * 0.35 : L * 0.1 + Math.random() * L * 0.35);
+    S.falls.push({ x: target + (Math.random() - 0.5) * 24, y: -10 - Math.random() * 70 - i * (sp.kind === 'arrow' ? 3 : 12), vy: sp.kind === 'arrow' ? 160 : 90, team: t, dmg: sp.dmg, kind: sp.kind });
+  }
+  if (t === 0) { toast(sp.name.toUpperCase() + '!'); snd(200, 60, 0.6, 'sawtooth', 0.05); } else toast('ENEMY ' + sp.name.toUpperCase() + '!');
+  return true;
+}
+
+// ---------------- simulation (fixed 30 steps a second) ----------------
+const DT = 1 / 30, SIEGE = 420;   // after 7 minutes forts take much more damage, so every game ends
+function step() {
+  if (S.over) return;
+  S.t += DT;
+  if (S.t > SIEGE && S.t - DT <= SIEGE) { toast('SIEGE TIME! FORTS TAKE DOUBLE DAMAGE'); snd(220, 110, 0.5, 'sawtooth', 0.05); }
+  for (const sd of S.sides) {
+    // a little steady income; the side that is behind earns more
+    const me = sd.hp / sd.max, them = enemy(sd.team).hp / enemy(sd.team).max;
+    sd.gold += DT * (3 + (them - me > 0.3 ? 2 : 0)) * ({ easy: 0.7, normal: 1, hard: 1.3 }[lvOf(sd.team)] || 1);
+    sd.spCd = Math.max(0, sd.spCd - DT);
+    // training: one unit at a time, it walks out when the gate is clear
+    if (sd.q.length) {
+      const it = sd.q[0], u = ERAS[it.era].units[it.k];
+      sd.tq += DT;
+      const busy = S.units.some((o) => o.team === sd.team && !o.dead && Math.abs(o.x - spawnX(sd.team)) < 3);
+      if (sd.tq >= u.tt && !busy) {
+        sd.q.shift(); sd.tq = 0; sd.sent++;
+        S.units.push({ id: S.id++, team: sd.team, def: u, era: it.era, x: spawnX(sd.team), hp: u.hp, cd: 0.3, t: Math.random(), atk: 0, w: u.w, dead: 0 });
+      }
+    }
+    // turrets shoot the nearest enemy in range
+    sd.turrets.forEach((tu, i) => {
+      if (!tu) return; tu.cd -= DT; if (tu.cd > 0) return;
+      const tr = ERAS[tu.era].turret, tx = sd.team === 0 ? 30 + i * 6 : L - 30 - i * 6, ty = GROUND - 44 - i * 8;
+      let best = null, bd = 1e9;
+      for (const u of S.units) if (u.team !== sd.team && !u.dead) { const d = Math.abs(u.x - tx); if (d < tr.rng + FORT && d < bd) { bd = d; best = u; } }
+      if (!best) return;
+      tu.cd = tr.cd; shoot(sd.team, tx, ty, best, tr.dmg, tr.kind, 'turret');
+    });
+  }
+  // units, front ones first so the line moves smoothly
+  const order = S.units.filter((u) => !u.dead).sort((a, b) => (a.team === b.team ? dir(a.team) * (b.x - a.x) : 0));
+  for (const u of order) {
+    if (u.dead) continue;
+    const d = dir(u.team); u.t += DT; u.cd -= DT; u.atk = Math.max(0, u.atk - DT);
+    // nearest enemy in front
+    let foe = null, fd = 1e9;
+    for (const o of S.units) if (o.team !== u.team && !o.dead) { const dd = (o.x - u.x) * d; if (dd > -4 && dd < fd) { fd = dd; foe = o; } }
+    const baseD = (fortFront(1 - u.team) - u.x) * d;
+    const reach = u.def.rng + u.w / 2;
+    let target = null;
+    if (foe && fd - foe.w / 2 <= reach) target = foe;
+    else if (baseD <= reach) target = 'base';
+    if (target) {
+      if (u.cd <= 0) {
+        u.cd = u.def.cd; u.atk = 0.25; u.lt = target === 'base' ? 'base' : target.id;
+        const dmg = u.def.dmg * (target === 'base' ? 1.6 : mult(u.def.role, target.def.role)) * (0.9 + Math.random() * 0.2);
+        if (u.def.role === 'r') shoot(u.team, u.x + d * 3, GROUND - 12, target, dmg, u.era === 0 ? 'stone' : 'arrow', u);
+        else if (u.def.role === 'h' && target !== 'base') { for (const o of S.units) if (o.team !== u.team && !o.dead && (o.x - u.x) * d > -4 && (o.x - u.x) * d - o.w / 2 <= reach + 8) hit(u.team, o, o === target ? dmg : dmg * 0.6 * mult('h', o.def.role), u); }
+        else hit(u.team, target, dmg, u);
+      }
+      continue;
+    }
+    // walk unless a friend is right in front
+    let blocked = false;
+    for (const o of S.units) if (o !== u && o.team === u.team && !o.dead && (u.def.role === 'r' || o.def.role !== 'r')) { const dd = (o.x - u.x) * d; if (dd > 0 && dd < (o.w + u.w) / 2 + 2) { blocked = true; break; } }
+    if (!blocked) u.x += d * u.def.spd * DT;
+  }
+  // projectiles
+  for (const p of S.shots) {
+    p.t += DT; const k = Math.min(1, p.t / p.T);
+    p.x = p.x0 + (p.tx - p.x0) * k; p.y = p.y0 + (p.ty - p.y0) * k - Math.sin(k * Math.PI) * p.arc;
+    if (k >= 1) { p.done = true; if (p.target === 'base' || !p.target.dead) hit(p.team, p.target, p.dmg, p.from); }
+  }
+  S.shots = S.shots.filter((p) => !p.done);
+  // falling boulders / arrows from the special
+  for (const f of S.falls) {
+    f.y += f.vy * DT; f.vy += 140 * DT;
+    if (f.y >= GROUND - 2) {
+      f.done = true;
+      for (const u of S.units) if (u.team !== f.team && !u.dead && Math.abs(u.x - f.x) < (f.kind === 'arrow' ? 6 : 12)) hit(f.team, u, f.dmg, 'sp');
+      for (let i = 0; i < (f.kind === 'arrow' ? 2 : 8); i++) S.fx.push({ x: f.x, y: GROUND - 2, vx: (Math.random() - 0.5) * 50, vy: -Math.random() * 50, t: 0.6, c: f.kind === 'arrow' ? '#C9D6E3' : '#8A7A6A' });
+      if (f.kind !== 'arrow') { S.shake = 0.25; noise(0.18, 0.06, 300); }
+    }
+  }
+  S.falls = S.falls.filter((f) => !f.done);
+  for (const f of S.fx) { f.x += f.vx * DT; f.y += f.vy * DT; f.vy += 120 * DT; f.t -= DT; }
+  S.fx = S.fx.filter((f) => f.t > 0);
+  for (const u of S.units) if (u.dead) u.dead += DT;
+  S.units = S.units.filter((u) => !u.dead || u.dead < 0.9);
+  S.shake = Math.max(0, S.shake - DT);
+  ai(1); if (aiBoth) ai(0);
+}
+function shoot(team, x, y, target, dmg, kind, from) {
+  const tx = target === 'base' ? fortFront(1 - team) + dir(team) * 10 : target.x, ty = target === 'base' ? GROUND - 20 : GROUND - 8;
+  const dist = Math.abs(tx - x), T = Math.max(0.25, dist / (kind === 'arrow' || kind === 'bolt' ? 160 : 110));
+  S.shots.push({ team, x0: x, y0: y, x, y, tx, ty, T, t: 0, arc: kind === 'rock' ? 30 : kind === 'stone' ? 14 : 8, dmg, target, kind, from });
+  if (team === 0 || Math.random() < 0.5) snd(kind === 'arrow' || kind === 'bolt' ? 900 : 300, kind === 'arrow' || kind === 'bolt' ? 500 : 180, 0.05, 'triangle', 0.02);
+}
+function hit(team, target, dmg, from) {
+  const sd = S.sides[team];
+  if (target === 'base') {
+    const e = enemy(team); e.hp = Math.max(0, e.hp - dmg * (S.t > SIEGE ? 2.5 : 1));
+    sd.xp += dmg * 0.15;
+    if (Math.random() < 0.4) S.fx.push({ x: fortFront(1 - team) + dir(team) * (2 + Math.random() * 10), y: GROUND - 10 - Math.random() * 30, vx: -dir(team) * 20, vy: -20, t: 0.5, c: '#8A8A8A' });
+    if (e.hp <= 0) end(team);
+    return;
+  }
+  target.hp -= dmg; sHit();
+  for (let i = 0; i < 3; i++) S.fx.push({ x: target.x, y: GROUND - 8 - Math.random() * 6, vx: (Math.random() - 0.5) * 40, vy: -Math.random() * 40, t: 0.35, c: '#F7F4EC' });
+  if (target.hp <= 0 && !target.dead) {
+    target.dead = 0.0001; const c = target.def.cost;
+    sd.gold += Math.round(c * 0.7); sd.xp += c * 2.2; sd.kills++;
+    if (team === 0) snd(880, 1320, 0.07, 'square', 0.025);
+  }
+}
+function end(winner) {
+  S.over = true; S.winner = winner;
+  if (winner === 0) [523, 659, 784, 1046, 784, 1046].forEach((f, i) => snd(f, f, 0.2, 'square', 0.045, i * 0.14)); else [400, 330, 260, 200].forEach((f, i) => snd(f, f * 0.9, 0.3, 'square', 0.04, i * 0.2));
+  setTimeout(() => showEnd(), window.__fast ? 10 : 1600);
+}
+
+// ---------------- computer player ----------------
+const lvOf = (t) => (t === 0 ? (aiBoth ? window.__lv0 || 'normal' : 'player') : level);
+function ai(t) {
+  const sd = S.sides[t], lv = lvOf(t);
+  sd.aiT -= DT; if (sd.aiT > 0) return;
+  sd.aiT = { easy: 3, normal: 1.3, hard: 0.8 }[lv] * (0.8 + Math.random() * 0.4);
+  const era = ERAS[sd.era];
+  // easy dawdles before moving up an era
+  if (sd.era < ERAS.length - 1 && sd.xp >= era.need) { sd.readyAt = sd.readyAt || S.t; if (lv !== 'easy' || S.t - sd.readyAt > 45) { if (advance(t)) return; } }
+  const foes = S.units.filter((u) => u.team !== t && !u.dead);
+  const near = foes.filter((u) => Math.abs(u.x - (t ? L : 0)) < L * 0.45);
+  // special when a crowd is coming
+  if (sd.spCd <= 0 && (near.length >= (lv === 'easy' ? 8 : 4) || (sd.hp < sd.max * 0.35 && near.length >= 2))) { special(t); return; }
+  if (lv === 'easy') {   // random soldiers, mostly cheap ones, no turrets
+    const r = Math.random(); buy(t, r < 0.6 ? 0 : r < 0.92 ? 1 : 2); return;
+  }
+  const saving = sd.era < ERAS.length - 1 && sd.xp > era.need * 0.8 && near.length < 3;
+  if (sd.turrets.includes(null) && sd.gold > era.turret.cost + 80 && S.t > 40 && (lv === 'hard' || sd.turrets[0] === null)) { buildTurret(t); return; }
+  if (sd.turrets.some((x) => x && x.era < sd.era) && sd.gold > era.turret.cost * 1.4) { sellTurret(t); return; }
+  if (saving && sd.gold < 200) return;
+  // rich: send a heavy
+  if (sd.gold > era.units[2].cost * 1.3 && buy(t, 2)) return;
+  let k;
+  if (near.length >= 2) {   // counter what is coming
+    const cnt = { m: 0, r: 0, h: 0 }; near.forEach((u) => (cnt[u.def.role] += u.def.cost));
+    const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+    k = era.units.findIndex((u) => BEATS[u.role] === top);
+  } else {
+    const plan = [0, 1, 0, 1, 2, 0, 1];
+    k = plan[sd.plan % plan.length]; sd.plan++;
+  }
+  if (k === 2 && sd.gold < era.units[2].cost && lv === 'hard' && sd.gold > 40) return;   // hard saves up for heavies
+  if (!buy(t, k) && k === 2 && Math.random() < 0.5) buy(t, 0);
+}
+
+// ---------------- drawing ----------------
+const cv = $('cv'); let C = cv.getContext('2d'), W = 0, cam = 0, follow = true, bg = null;
+function fit() {
+  const st = $('stage'), K = st.clientHeight / H;
+  W = Math.min(L, Math.ceil(st.clientWidth / K)); cv.width = W; cv.height = H;
+  cv.style.width = (W * K) + 'px'; cv.style.left = ((st.clientWidth - W * K) / 2) + 'px';
+  C = cv.getContext('2d'); C.imageSmoothingEnabled = false; clampCam();
+}
+const clampCam = () => { cam = Math.max(0, Math.min(L - W, cam)); };
+const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+// the background for the player's era: sky, hills, ground (whole world, drawn once)
+function makeBg(e) {
+  const c = document.createElement('canvas'); c.width = L; c.height = H; const g = c.getContext('2d'), E = ERAS[e];
+  for (let y = 0; y < GROUND; y++) { const k = y / GROUND; g.fillStyle = k < 0.35 ? E.sky[0] : k < 0.7 ? E.sky[1] : E.sky[2]; g.fillRect(0, y, L, 1); }
+  // sun
+  g.fillStyle = e ? '#FFF1B8' : '#FFE08A'; for (let y = -7; y <= 7; y++) { const w = Math.round(Math.sqrt(49 - y * y)); g.fillRect(L * 0.62 - w, 30 + y, w * 2, 1); }
+  // far hills, near hills
+  for (let x = 0; x < L; x++) {
+    const h1 = 34 + Math.sin(x / 37) * 10 + Math.sin(x / 13) * 4, h2 = 18 + Math.sin(x / 23 + 2) * 7 + Math.sin(x / 7) * 2;
+    g.fillStyle = E.hill; g.fillRect(x, GROUND - h1 - 6, 1, h1 + 6);
+    g.fillStyle = E.hill2; g.fillRect(x, GROUND - h2, 1, h2);
+    if (e === 1 && hash(x, 3) < 0.06) { g.fillStyle = '#2F5236'; const th = 6 + ((hash(x, 9) * 6) | 0); g.fillRect(x - 1, GROUND - h2 - th, 3, th); g.fillRect(x - 2, GROUND - h2 - th + 2, 5, th - 3); g.fillStyle = '#5A3A22'; g.fillRect(x, GROUND - h2, 1, 2); }
+    if (e === 0 && hash(x, 4) < 0.03) { g.fillStyle = '#5E3A26'; g.fillRect(x - 2, GROUND - h2 - 3, 5, 3); }
+  }
+  // ground
+  for (let y = GROUND; y < H; y++) for (let x = 0; x < L; x++) {
+    const r = hash(x >> 1, y >> 1);
+    g.fillStyle = y < GROUND + 3 ? (r < 0.3 ? '#4F7A35' : E.grass) : r < 0.12 ? '#4A3220' : r > 0.93 ? '#8A6A4A' : E.ground;
+    g.fillRect(x, y, 1, 1);
+  }
+  return c;
+}
+let R = null; // set per sprite
+function spr(x, f, ctx) {
+  const X0 = Math.round(x);
+  R = (dx, dy, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(f > 0 ? X0 + dx : X0 - dx - w + 1, GROUND + dy, w, h); };
+}
+const SKIN = '#D9A066', SKIN2 = '#B5793F', INK = '#050E18';
+function legs(fr, c, x1 = -2, x2 = 1) { if (fr) { R(x1, -4, 1, 4, c); R(x2, -4, 1, 3, c); R(x2 + 1, -1, 1, 1, c); } else { R(x1 + 1, -4, 1, 4, c); R(x2 - 1, -4, 1, 4, c); } }
+function drawUnit(u, x, team, fr, atk, ctx, era, id) {
+  const f = dir(team), tc = TEAM[team];
+  spr(x, f, ctx);
+  ctx.globalAlpha = u && u.dead ? Math.max(0, 1 - u.dead / 0.9) : 1;
+  R(-4, 0, 9, 1, 'rgba(0,0,0,.3)');
+  if (id === 'club') {
+    legs(fr, SKIN2); R(-2, -9, 5, 5, '#7A4B26'); R(-2, -5, 5, 1, '#5E3A1E'); R(-1, -13, 4, 4, SKIN); R(-1, -14, 4, 2, '#3A2414'); R(-1, -12, 4, 1, tc); R(2, -12, 1, 1, INK);
+    if (atk) { R(3, -9, 2, 1, SKIN); R(5, -10, 5, 3, '#8B5A2B'); } else { R(2, -8, 1, 3, SKIN); R(3, -14, 2, 6, '#8B5A2B'); R(3, -15, 3, 2, '#8B5A2B'); }
+  } else if (id === 'sling') {
+    legs(fr, SKIN2); R(-2, -9, 5, 5, '#A87A44'); R(-1, -13, 4, 4, SKIN); R(-1, -14, 4, 2, '#6B4423'); R(-1, -12, 4, 1, tc); R(2, -12, 1, 1, INK);
+    if (atk) { R(2, -13, 1, 4, SKIN); R(2, -17, 1, 4, '#C9B48A'); R(1, -18, 3, 2, '#7A7A7A'); } else { R(2, -8, 1, 3, SKIN); R(3, -6, 1, 3, '#C9B48A'); R(3, -3, 2, 2, '#7A7A7A'); }
+  } else if (id === 'mammoth') {
+    const b = '#7A4B26', b2 = '#5E3A1E';
+    const lg = (dx, up) => R(dx, up ? -6 : -5, 3, up ? 5 : 5, b2);
+    lg(-9, fr); lg(-5, !fr); lg(4, fr); lg(8, !fr);
+    R(-11, -15, 21, 10, b); R(-11, -15, 21, 2, '#93603A'); R(-12, -13, 1, 6, b2);
+    R(9, -17, 6, 8, b); R(13, -11, 2, 6 + (atk ? -3 : 0), b2); R(13, -9 + (atk ? -3 : 0), 1, 2, b2); R(11, -10, 5, 1, '#F2E6C8'); R(15, -11, 1, 1, '#F2E6C8'); R(12, -15, 1, 1, INK);
+    R(-6, -17, 9, 2, tc); // blanket
+    R(-3, -21, 3, 4, '#A87A44'); R(-3, -25, 3, 3, SKIN); R(-3, -26, 3, 1, '#3A2414'); R(-3, -24, 3, 1, tc);
+    if (atk) R(0, -22, 9, 1, '#8B5A2B'); else R(1, -29, 1, 9, '#8B5A2B');
+  } else if (id === 'sword') {
+    legs(fr, '#5A6A7E'); R(-2, -10, 5, 6, '#8D9BAA'); R(-2, -5, 5, 1, '#5A6A7E'); R(-1, -14, 4, 4, SKIN); R(-2, -15, 6, 3, '#A9B6C3'); R(2, -13, 1, 1, INK); R(-1, -16, 4, 1, tc);
+    R(-3, -10, 2, 6, tc); R(-3, -10, 2, 1, '#F7F4EC');
+    if (atk) { R(3, -9, 2, 1, SKIN); R(5, -9, 7, 1, '#E2E8EE'); R(4, -10, 1, 3, '#8B5A2B'); } else { R(3, -8, 1, 2, SKIN); R(4, -16, 1, 8, '#E2E8EE'); R(3, -8, 3, 1, '#8B5A2B'); }
+  } else if (id === 'archer') {
+    legs(fr, '#3C5A32'); R(-2, -10, 5, 6, '#4F7A42'); R(-1, -14, 4, 4, SKIN); R(-2, -15, 5, 3, '#3C5A32'); R(2, -13, 1, 1, INK); R(-2, -9, 5, 1, tc); R(-3, -12, 1, 6, '#8B5A2B');
+    const bx = atk ? 4 : 3; R(bx, -16, 1, 1, '#8B5A2B'); R(bx + 1, -15, 1, 9, '#8B5A2B'); R(bx, -6, 1, 1, '#8B5A2B'); R(bx, -15, 1, 9, '#E2E8EE'); if (atk) R(1, -11, 5, 1, '#C9D6E3');
+    R(2, -10, 2, 1, SKIN);
+  } else if (id === 'knight') {
+    const h = '#E2E8EE', h2 = '#B7C2CE';
+    const lg = (dx, up) => R(dx, up ? -6 : -5, 2, 5, '#6E5A4A');
+    lg(-8, fr); lg(-5, !fr); lg(5, fr); lg(8, !fr);
+    R(-10, -13, 19, 7, '#8C6A4F'); R(-9, -12, 15, 5, tc); R(-9, -12, 15, 1, '#F7F4EC'); R(8, -18, 4, 8, '#8C6A4F'); R(11, -18, 3, 4, '#8C6A4F'); R(12, -17, 1, 1, INK); R(-11, -12, 2, 5, '#4A3A2E');
+    R(-3, -20, 5, 7, h2); R(-2, -25, 4, 5, h); R(-2, -23, 4, 1, INK); R(-2, -26, 4, 1, tc); R(-4, -18, 2, 6, tc);
+    if (atk) R(2, -17, 14, 1, '#C9B48A'); else { R(3, -25, 1, 12, '#C9B48A'); R(3, -27, 1, 2, '#E2E8EE'); R(4, -25, 3, 2, tc); }
+  }
+  ctx.globalAlpha = 1;
+}
+function drawFort(t, sd, ctx) {
+  const f = t === 0 ? 1 : -1, x0 = t === 0 ? 0 : L - 1, tc = TEAM[t], hpK = sd.hp / sd.max;
+  const P = (dx, dy, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round((f > 0 ? x0 + dx : x0 - dx - w + 1) - cam), GROUND + dy, w, h); };
+  if (sd.era === 0) {
+    // rock mound with a cave mouth, a bone fence and a banner
+    for (let i = 0; i < 46; i++) { const h = Math.round(46 * Math.sqrt(1 - Math.pow((i - 20) / 26, 2))); P(i, -h, 1, h, hash(i, 1) < 0.5 ? '#7A6A5A' : '#6A5A4A'); P(i, -h, 1, 2, '#8E7E6C'); }
+    for (let i = 0; i < 70; i++) { const x = (hash(i, 5) * 44) | 0, y = (hash(i, 6) * 40) | 0; P(x, -y - 3, 2, 1, '#5A4A3A'); }
+    P(26, -16, 12, 16, '#1E140E'); P(27, -18, 10, 2, '#1E140E'); P(29, -19, 6, 1, '#1E140E');
+    const fl = (performance.now() / 120 | 0) % 2; P(40, -20, 1, 8, '#5A3A22'); P(39, -23 - fl, 3, 3, '#F5B041'); P(40, -24 - fl, 1, 2, '#FB7185');
+    for (let i = 0; i < 4; i++) { P(44 + i * 2, -8, 1, 8, '#EDE3CC'); P(43 + i * 2, -9, 3, 1, '#EDE3CC'); }
+    P(12, -62, 1, 18, '#5A3A22'); P(13, -62, 9, 6, tc); P(13, -57, 9, 1, TEAM_D[t]);
+  } else {
+    // stone castle with a tower and a gate facing the field
+    for (let y = 0; y < 36; y++) for (let x = 2; x < 44; x++) P(x, -y - 1, 1, 1, (((x >> 2) + (y >> 2)) % 2 ? '#8D96A0' : '#7E8792'));
+    for (let x = 2; x < 44; x += 6) P(x, -40, 4, 4, '#8D96A0');
+    for (let y = 0; y < 56; y++) P(6, -y - 1, 12, 1, y % 4 ? '#7E8792' : '#6C7580');
+    for (let x = 6; x < 18; x += 4) P(x, -60, 2, 4, '#8D96A0');
+    P(10, -50, 4, 6, '#1E2A36'); P(24, -28, 3, 5, '#1E2A36');
+    P(32, -18, 11, 18, '#3A2A1E'); P(33, -20, 9, 2, '#3A2A1E'); for (let x = 33; x < 42; x += 2) P(x, -18, 1, 18, '#2A1E14');
+    P(11, -76, 1, 16, '#5A3A22'); const wv = (performance.now() / 200 | 0) % 2; P(12, -76, 10, 6, tc); P(12 + 8 + wv, -71, 2, 1, tc); P(12, -71, 10, 1, TEAM_D[t]);
+  }
+  // turrets on top
+  sd.turrets.forEach((tu, i) => {
+    if (!tu) return; const bx = 24 + i * 6, by = sd.era === 0 ? -44 - i * 8 : -44 - i * 8;
+    if (tu.era === 0) { P(bx - 4, by, 9, 3, '#6B4423'); P(bx - 3, by + 3, 2, 2, '#3A2414'); P(bx + 2, by + 3, 2, 2, '#3A2414'); P(bx, by - 6, 1, 6, '#8B5A2B'); P(bx - 1, by - 8, 3, 2, '#7A7A7A'); }
+    else { P(bx - 4, by, 9, 4, '#6C7580'); P(bx - 2, by - 3, 8, 2, '#8B5A2B'); P(bx + 5, by - 4, 1, 4, '#C9D6E3'); P(bx - 3, by - 2, 2, 1, tc); }
+  });
+  // damage: cracks, smoke, fire
+  const dmg = 1 - hpK;
+  for (let i = 0; i < dmg * 30; i++) { const x = 4 + ((hash(i, 11 + t) * 38) | 0), y = 4 + ((hash(i, 12 + t) * 30) | 0); P(x, -y, 1 + (i % 2), 1, '#2A2420'); }
+  if (hpK < 0.5 && Math.random() < 0.3) S.fx.push({ x: t === 0 ? 10 + Math.random() * 30 : L - 10 - Math.random() * 30, y: GROUND - 40, vx: (Math.random() - 0.5) * 6, vy: -12, t: 1.4, c: 'rgba(60,60,60,.6)', smoke: 1 });
+  if (hpK < 0.25) { const fl = (performance.now() / 90 | 0) % 3; P(20, -40 - fl, 3, 4 + fl, '#F5B041'); P(21, -42 - fl, 1, 3, '#FB7185'); }
+}
+function draw() {
+  const now = performance.now();
+  if (!bg) bg = [makeBg(0), makeBg(1)];
+  const me = S.sides[0];
+  // follow the front line unless the player is looking around
+  if (follow) { const mine = S.units.filter((u) => u.team === 0 && !u.dead); const front = mine.length ? Math.max(...mine.map((u) => u.x)) : FORT; const want = Math.max(0, front - W * 0.55); cam += (want - cam) * 0.04; clampCam(); }
+  const sx = S.shake > 0 ? Math.round((Math.random() - 0.5) * 4) : 0;
+  C.setTransform(1, 0, 0, 1, sx, 0);
+  C.drawImage(bg[me.era], Math.round(cam), 0, W, H, 0, 0, W, H);
+  // clouds
+  C.fillStyle = 'rgba(255,255,255,.7)';
+  for (let i = 0; i < 6; i++) { const x = ((i * 137 + now / 300) % (L + 60)) - 30 - cam * 0.5, y = 14 + i * 7 % 30; C.fillRect(Math.round(x), y, 18, 4); C.fillRect(Math.round(x) + 4, y - 3, 10, 3); }
+  drawFort(0, S.sides[0], C); drawFort(1, S.sides[1], C);
+  const vis = S.units.slice().sort((a, b) => b.def.w - a.def.w);
+  for (const u of vis) {
+    const x = u.x - cam; if (x < -30 || x > W + 30) continue;
+    const moving = !u.atk && !u.dead, fr = moving ? ((u.t * 6) | 0) % 2 : 0;
+    drawUnit(u, x, u.team, fr, u.atk > 0, C, u.era, u.def.id);
+    if (!u.dead && u.hp < u.def.hp) { const w = Math.max(6, Math.min(16, u.w)), hy = GROUND - (u.def.role === 'h' ? 31 : 19); C.fillStyle = INK; C.fillRect(Math.round(x - w / 2), hy, w, 2); C.fillStyle = TEAM[u.team]; C.fillRect(Math.round(x - w / 2), hy, Math.max(1, Math.round(w * u.hp / u.def.hp)), 2); }
+  }
+  for (const p of S.shots) {
+    const x = Math.round(p.x - cam), y = Math.round(p.y);
+    if (p.kind === 'arrow' || p.kind === 'bolt') { C.fillStyle = '#E2E8EE'; C.fillRect(x - 2, y, p.kind === 'bolt' ? 5 : 4, 1); C.fillStyle = TEAM[p.team]; C.fillRect(p.tx > p.x0 ? x - 2 : x + 1, y, 1, 1); }
+    else { C.fillStyle = '#5A5A5A'; const s = p.kind === 'rock' ? 3 : 2; C.fillRect(x, y, s, s); }
+  }
+  for (const fl of S.falls) {
+    const x = Math.round(fl.x - cam), y = Math.round(fl.y);
+    if (fl.kind === 'arrow') { C.fillStyle = '#E2E8EE'; C.fillRect(x, y - 4, 1, 5); C.fillStyle = TEAM[fl.team]; C.fillRect(x, y - 5, 1, 1); }
+    else { C.fillStyle = '#5E5246'; C.fillRect(x - 3, y - 3, 7, 6); C.fillStyle = '#7A6E60'; C.fillRect(x - 2, y - 3, 4, 2); C.fillStyle = 'rgba(245,176,65,.6)'; C.fillRect(x - 1, y - 7, 3, 3); }
+  }
+  for (const f of S.fx) { C.fillStyle = f.c; C.fillRect(Math.round(f.x - cam), Math.round(f.y), f.smoke ? 3 : 1, f.smoke ? 3 : 1); }
+  C.setTransform(1, 0, 0, 1, 0, 0);
+  drawMini();
+}
+const mcv = $('mcv'), M = mcv.getContext('2d');
+function drawMini() {
+  const k = mcv.width / L; M.clearRect(0, 0, mcv.width, 7);
+  M.fillStyle = 'rgba(247,244,236,.18)'; M.fillRect(Math.round(cam * k), 0, Math.round(W * k), 7);
+  M.fillStyle = TEAM[0]; M.fillRect(0, 1, 6, 5); M.fillStyle = TEAM[1]; M.fillRect(mcv.width - 6, 1, 6, 5);
+  for (const u of S.units) if (!u.dead) { M.fillStyle = TEAM[u.team]; M.fillRect(Math.round(u.x * k), u.def.role === 'h' ? 1 : 3, u.def.role === 'h' ? 3 : 2, u.def.role === 'h' ? 5 : 3); }
+}
+
+// ---------------- the buttons ----------------
+function icon(era, id) {
+  const big = id === 'mammoth' || id === 'knight', c = document.createElement('canvas');
+  c.width = big ? 30 : 16; c.height = big ? 31 : 18; const g = c.getContext('2d');
+  g.translate(0, c.height - 1 - GROUND); drawUnit(null, big ? 13 : 6, 0, 0, false, g, era, id);
+  return c;
+}
+function buildBar() {
+  const me = S.sides[0], E = ERAS[me.era];
+  $('bar').innerHTML = E.units.map((u, i) => `<button class="btn unit" data-k="${i}"><span class="tag">${['FIGHTER', 'RANGED', 'HEAVY'][i]}</span><span class="ic"></span><span class="nm">${u.name}</span><span class="pr">${u.cost}</span><span class="q"></span><span class="tr"></span></button>`).join('')
+    + `<button class="btn" id="b-tur"><span class="ico">⌂</span><span class="nm">${E.turret.name}</span><span class="pr">${E.turret.cost}</span></button>`
+    + `<button class="btn sp" id="b-sp"><span class="cdv"></span><span class="ico">✸</span><span class="nm">${E.special.name}</span><span class="pr" id="spt">READY</span></button>`
+    + `<button class="btn age" id="b-age"><span class="ico" style="color:#050E18">▲</span><span class="nm">${me.era < ERAS.length - 1 ? 'Advance Age' : 'Sell turret'}</span><span class="pr" id="aget"></span></button>`;
+  E.units.forEach((u, i) => { const b = document.querySelector(`.btn.unit[data-k="${i}"] .ic`); b.appendChild(icon(me.era, u.id)); });
+  document.querySelectorAll('.btn.unit').forEach((b) => (b.onclick = () => { if (!buy(0, +b.dataset.k)) nope(b); }));
+  $('b-tur').onclick = () => { if (!buildTurret(0)) nope($('b-tur')); };
+  $('b-sp').onclick = () => { if (!special(0)) nope($('b-sp')); };
+  $('b-age').onclick = () => { if (me.era >= ERAS.length - 1) { if (!sellTurret(0)) nope($('b-age')); } else if (!advance(0)) nope($('b-age')); };
+}
+function nope(b) { snd(180, 120, 0.12, 'square', 0.03); b.animate([{ transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'none' }], { duration: 200 }); }
+function hud() {
+  const me = S.sides[0], foe = S.sides[1], E = ERAS[me.era];
+  $('gold').textContent = Math.floor(me.gold);
+  $('era').textContent = E.name;
+  const last = me.era >= ERAS.length - 1;
+  $('xpb').style.width = (last ? 100 : Math.min(100, me.xp / E.need * 100)) + '%';
+  $('xpl').textContent = last ? 'TOP ERA REACHED (more eras in the full game)' : `EXPERIENCE ${Math.floor(me.xp)} / ${E.need}`;
+  $('hpme').style.width = (me.hp / me.max * 100) + '%'; $('hpfoe').style.width = (foe.hp / foe.max * 100) + '%';
+  document.querySelectorAll('.btn.unit').forEach((b) => {
+    const k = +b.dataset.k, u = E.units[k], n = me.q.filter((q) => q.k === k && q.era === me.era).length;
+    b.disabled = me.gold < u.cost || me.q.length >= 5; const q = b.querySelector('.q'); q.style.display = n ? 'block' : 'none'; q.textContent = n;
+    const tr = b.querySelector('.tr'), head = me.q[0]; tr.style.width = head && head.k === k && head.era === me.era ? Math.min(100, me.tq / ERAS[head.era].units[k].tt * 100) + '%' : '0';
+  });
+  $('b-tur').disabled = me.gold < E.turret.cost || !me.turrets.includes(null);
+  const sp = $('b-sp'); sp.disabled = me.spCd > 0; sp.querySelector('.cdv').style.transform = `scaleY(${me.spCd / E.special.cd})`; $('spt').textContent = me.spCd > 0 ? Math.ceil(me.spCd) + 's' : 'READY';
+  const ab = $('b-age');
+  if (!last) { ab.disabled = me.xp < E.need; $('aget').textContent = me.xp >= E.need ? 'READY!' : Math.floor(me.xp / E.need * 100) + '%'; }
+  else { ab.disabled = !me.turrets.some(Boolean); $('aget').textContent = '+½ back'; }
+}
+let toastT = 0;
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 1800); }
+
+// ---------------- camera: drag to look around, tap the strip to jump ----------------
+let drag = null;
+$('stage').addEventListener('pointerdown', (e) => { if (e.target.closest('#mini')) return; drag = { x: e.clientX, cam }; follow = false; $('stage').setPointerCapture(e.pointerId); });
+$('stage').addEventListener('pointermove', (e) => { if (!drag) return; const K = $('stage').clientHeight / H; cam = drag.cam - (e.clientX - drag.x) / K; clampCam(); });
+$('stage').addEventListener('pointerup', () => { drag = null; clearTimeout(drag && 0); setTimeout(() => { if (!drag) follow = true; }, 4000); });
+$('stage').addEventListener('wheel', (e) => { cam += (e.deltaX || e.deltaY) * 0.4; clampCam(); follow = false; clearTimeout(window.__wf); window.__wf = setTimeout(() => (follow = true), 4000); e.preventDefault(); }, { passive: false });
+$('mini').addEventListener('pointerdown', (e) => { const r = $('mini').getBoundingClientRect(); cam = (e.clientX - r.left) / r.width * L - W / 2; clampCam(); follow = false; setTimeout(() => (follow = true), 4000); e.stopPropagation(); });
+addEventListener('keydown', (e) => {
+  if (!S || S.over) return;
+  if (e.key === '1' || e.key === '2' || e.key === '3') buy(0, +e.key - 1);
+  if (e.key === 't') buildTurret(0); if (e.key === 's') special(0); if (e.key === 'a') advance(0);
+  if (e.key === 'ArrowLeft') { cam -= 20; clampCam(); follow = false; } if (e.key === 'ArrowRight') { cam += 20; clampCam(); follow = false; }
+});
+$('spd').onclick = () => { speed = speed === 1 ? 2 : 1; $('spd').textContent = speed + '×'; };
+$('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? '▶' : 'II'; if (paused) toast('PAUSED'); };
+
+// ---------------- panels ----------------
+function showStart() {
+  const p = $('panel'); p.classList.remove('off');
+  p.innerHTML = `<div class="card"><h1>ERA SIEGE</h1>
+    <p>Send soldiers down the field, knock down the enemy fort, and grow from the <b>Cave</b> era into the <b>Kingdom</b> era.</p>
+    <div class="how"><div><em>1</em>Buy soldiers. They march out and fight whatever they meet.</div>
+    <div><em>⚔</em>Fighters beat ranged, ranged beat heavies, heavies beat fighters.</div>
+    <div><em>$</em>Every enemy you defeat gives gold and experience.</div>
+    <div><em>▲</em>Fill the experience bar, then ADVANCE AGE for stronger soldiers.</div>
+    <div><em>✸</em>Turrets guard your fort. The special power hits every enemy on the field.</div></div>
+    <div class="lbl">COMPUTER LEVEL</div><div class="seg" id="lv">${['easy', 'normal', 'hard'].map((l) => `<button data-l="${l}" class="${l === level ? 'on' : ''}">${l.toUpperCase()}</button>`).join('')}</div>
+    <button class="go" id="go">START THE SIEGE</button>
+    <p style="font-size:12px">Drag the battlefield to look around (it follows your front line by itself). Keys: 1 2 3 soldiers, T turret, S special, A advance.</p></div>`;
+  p.querySelectorAll('#lv button').forEach((b) => (b.onclick = () => { level = b.dataset.l; p.querySelectorAll('#lv button').forEach((x) => x.classList.toggle('on', x === b)); }));
+  $('go').onclick = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {} p.classList.add('off'); newGame(); fit(); };
+}
+function showEnd() {
+  const me = S.sides[0], win = S.winner === 0, m = Math.floor(S.t / 60), s = Math.floor(S.t % 60);
+  const p = $('panel'); p.classList.remove('off');
+  p.innerHTML = `<div class="card"><h1 style="color:${win ? '#F5B041' : '#FB7185'}">${win ? 'VICTORY!' : 'YOUR FORT FELL'}</h1>
+    <p>${win ? `You knocked down the enemy fort in <b>${m}:${String(s).padStart(2, '0')}</b>.` : 'The enemy broke through. Try sending a better mix of soldiers, and build a turret early.'}</p>
+    <div class="stats"><span>Soldiers sent</span><b>${me.sent}</b><span>Enemies defeated</span><b>${me.kills}</b><span>Era reached</span><b>${ERAS[me.era].name}</b><span>Computer level</span><b>${level.toUpperCase()}</b></div>
+    <button class="go" id="again">PLAY AGAIN</button></div>`;
+  $('again').onclick = () => showStart();
+}
+
+// ---------------- main loop ----------------
+let acc = 0, last = performance.now();
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (!S) return;
+  if (!paused && !S.over) { acc += dt * speed; while (acc >= DT) { step(); acc -= DT; } }
+  draw(); hud();
+}
+addEventListener('resize', () => { if (S) fit(); });
+newGame(); fit(); showStart();
+requestAnimationFrame(loop);
+// for testing: run the game quickly with the computer on both sides
+window.__es = { get S() { return S; }, newGame, step, buy, advance, special, buildTurret, setLevel: (l) => (level = l), set aiBoth(v) { aiBoth = v; }, fit };
+})();
+</script>
+</body>
+</html>

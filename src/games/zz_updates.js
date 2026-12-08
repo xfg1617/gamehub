@@ -5,6 +5,13 @@
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-07', id: '2026-12-07g',
+        en: ['Era Siege: Cave era sounds',
+          'The first era now sounds like the Stone Age: wooden clubs knock, thrown stones crack, cavemen grunt and shout.',
+          'Mammoths stomp the ground, Boulder Fall brings a real rockslide, and tribal drums beat when the fight gets big.'],
+        vi: ['Công Thành: âm thanh thời Đồ Đá',
+          'Thời đại đầu tiên giờ nghe đúng chất Đồ Đá: chùy gỗ nện cốc cốc, đá ném lách cách, người tiền sử gầm gừ và hò hét.',
+          'Voi ma mút dậm rung đất, chiêu Đá Lăn là cả một trận lở đá thật, và trống bộ lạc nổi lên khi trận đánh căng.'] },
       { date: '2026-12-07', id: '2026-12-07f',
         en: ['Era Siege: real battle sounds',
           'Swords clash, bows twang, muskets crack and cannons really boom now: real recordings instead of computer beeps.',

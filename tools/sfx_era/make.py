@@ -42,6 +42,14 @@ PICK = {
     'horn':    [('392180', ('at', 0.0, 2.6))],
     'grunt':   [('547209', ('at', 0.0, 0.32)), ('413186', ('at', 0.0, 0.38)), ('464486', ('at', 0.0, 0.57))],
     'fall':    [('504626', ('hits', 1, 0.7)), ('417994', ('hits', 1, 0.7))],
+    # Cave era (era 0): wood clubs, stones, cavemen, mammoth steps, tribal drums, rockslides
+    'cclub':   [('319213', ('hits', 3, 0.32)), ('319217', ('hits', 2, 0.32)), ('162886', ('hits', 1, 0.35))],
+    'cstone':  [('319226', ('hits', 1, 0.35)), ('319227', ('hits', 1, 0.45)), ('504507', ('hits', 1, 0.45)), ('319222', ('hits', 1, 0.5))],
+    'cgrunt':  [('697500', ('at', 0.0, 0.7)), ('867185', ('hits', 1, 0.8)), ('884375', ('hits', 2, 0.8))],
+    'ccry':    [('521832', ('at', 0.0, 1.05)), ('521830', ('at', 0.0, 1.5))],
+    'cdrum':   [('672602', ('hits', 3, 0.5)), ('575447', ('hits', 3, 0.5))],
+    'cstomp':  [('588655', ('hits', 3, 0.9)), ('813053', ('hits', 1, 0.8))],
+    'cslide':  [('489646', ('hits', 1, 2.6)), ('488660', ('hits', 1, 2.6)), ('608957', ('hits', 1, 2.6))],
 }
 
 
@@ -84,7 +92,7 @@ if __name__ == '__main__':
             segs = hits(x, how[1], how[2]) if how[0] == 'hits' else []
             if not segs: segs = [piece(x, how[1] if how[0] == 'at' else 0.0, how[2])]   # the sound starts right away: take it from the start
             for s in segs:
-                if len(s) > SR * 0.05: out.append(clean(s, 40 if name in ('cannon', 'boom', 'crumble', 'drum', 'fall') else 80, 0.06, -50))
+                if len(s) > SR * 0.05: out.append(clean(s, 40 if name in ('cannon', 'boom', 'crumble', 'drum', 'fall', 'cdrum', 'cstomp', 'cslide') else 80, 0.06, -50))
         made[name] = out
         for f in glob.glob(os.path.join(OUT, f'es{name}_*.mp3')): os.remove(f)
         for i, s in enumerate(out): to_mp3(s, os.path.join(OUT, f'es{name}_{i + 1}.mp3'))

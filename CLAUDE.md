@@ -1751,3 +1751,8 @@ folder that was handed over, so they do not exist here.)
   says which recording and where); find more with `tools/sfx_era/search.py "words"`. In the game `SND.*` calls
   `es(name, vol, rate, lowpass)` = `window.realSnd('es' + name, ...)` and falls back to the made-up sound until the
   recordings are decoded (first tap). Sample: `prototypes/round15/era-siege-real-sounds.mp3`. `test/t_es_sounds.py`.
+* **Cave era sounds** (same day, Inna: "better sound for first era"): sets `escclub` (wood on wood), `escstone` (rock on
+  wood / dirt), `escgrunt` (caveman), `esccry` (war cry, sometimes when a club man is trained), `escstomp` (mammoth steps,
+  after its trumpet and when a heavy falls), `escslide` (rockslide = Boulder Fall), `escdrum` (tribal drum, used for the war
+  drums while YOUR era is the Cave). `SND.club / stone / rockhit / stomp / caveman / cry / slide` in erasiege.js; a Cave
+  soldier dying grunts. Sample `prototypes/round15/era-siege-cave-sounds.mp3`.

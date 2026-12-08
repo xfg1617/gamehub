@@ -365,9 +365,17 @@
         streak(n) { [659, 784, 988, 1318, 1568].slice(0, Math.min(5, n + 1)).forEach((f, i) => tone({ type: 'square', f1: f, t: i * 0.06, d: 0.1, v: 0.12 })); },
         click() { tone({ type: 'square', f1: 520, f2: 780, d: 0.06, v: 0.14 }); },
         nope() { tone({ type: 'square', f1: 180, f2: 120, d: 0.12, v: 0.15 }); },
-        drum(k, v) { if (es('drum', (k === 'K' ? 0.55 : 0.35) * v, k === 'K' ? 0.75 : 1.15)) return; if (k === 'K') { tone({ type: 'sine', f1: 110, f2: 42, d: 0.28, v: 0.55 * v }); noise({ type: 'lowpass', f1: 200, d: 0.08, v: 0.4 * v }); } else { tone({ type: 'sine', f1: 190, f2: 120, d: 0.18, v: 0.3 * v }); noise({ type: 'bandpass', f1: 800, q: 1, d: 0.05, v: 0.25 * v }); } },
+        // Cave era: wooden clubs, thrown stones, mammoth steps, cavemen, rockslides, tribal drums (es c* recordings)
+        club(v) { if (!es('cclub', 0.6 * v, 0.85 + rand() * 0.25)) SND.thud(v); },
+        stone(v) { if (!es('cstone', 0.9 * v, 0.9 + rand() * 0.3)) SND.thud(v); },
+        rockhit(v) { if (es('cstone', 1.1 * v, 0.6 + rand() * 0.15, 2200)) { es('rock', 0.25 * v, 0.7, 1500); return; } SND.rock(v); },
+        stomp(v) { if (!es('cstomp', 0.6 * v, 0.85 + rand() * 0.15, 1400)) SND.heavy(v); },
+        caveman(v) { if (!es('cgrunt', 0.32 * v, 0.85 + rand() * 0.3)) SND.grunt(v); },
+        cry(v) { es('ccry', 0.3 * v, 0.8 + rand() * 0.2, 2500); },
+        slide(v) { if (es('cslide', 1.3 * v, 0.9 + rand() * 0.15)) { later(450, () => es('cstone', 0.8 * v, 0.7)); return; } SND.rumble(); },
+        drum(k, v) { if (G.view && G.view.sides[G.me] && G.view.sides[G.me].era === 0 && es('cdrum', (k === 'K' ? 0.75 : 0.45) * v, k === 'K' ? 0.8 : 1.2)) return; if (es('drum', (k === 'K' ? 0.55 : 0.35) * v, k === 'K' ? 0.75 : 1.15)) return; if (k === 'K') { tone({ type: 'sine', f1: 110, f2: 42, d: 0.28, v: 0.55 * v }); noise({ type: 'lowpass', f1: 200, d: 0.08, v: 0.4 * v }); } else { tone({ type: 'sine', f1: 190, f2: 120, d: 0.18, v: 0.3 * v }); noise({ type: 'bandpass', f1: 800, q: 1, d: 0.05, v: 0.25 * v }); } },
       };
-      const HIT_SND = { club: 'thud', mammoth: 'heavy', sword: 'clang', knight: 'clang', grenadier: 'stab', stone: 'thud', arrow: 'tick', bullet: 'bullet', bolt: 'tick', rock: 'rock' };
+      const HIT_SND = { club: 'club', mammoth: 'stomp', sword: 'clang', knight: 'clang', grenadier: 'stab', stone: 'stone', arrow: 'tick', bullet: 'bullet', bolt: 'tick', rock: 'rockhit' };
 
       // ---------------- effects: what every screen does with what happened ----------------
       function puff(W, x, y, n, c, o = {}) { for (let i = 0; i < n; i++) W.fx.push({ x: x + (rand() - 0.5) * (o.w || 4), y, vx: (rand() - 0.5) * (o.sp || 50), vy: -rand() * (o.up || 50), t: (o.t || 0.5) * (0.6 + rand() * 0.6), c: Array.isArray(c) ? c[i % c.length] : c, g: o.g, s: o.s }); }
@@ -382,7 +390,7 @@
         if (k === 'hit') {
           const u = W.units.find((q) => q.id === e[4]); if (u) u.fl = 0.1;
           puff(W, e[2], GROUND - 9, 3, '#F7F4EC', { sp: 40, up: 40, t: 0.3 });
-          const s = HIT_SND[e[3]] || (e[3] == null ? ['thud', 'clang', 'stab'][W.sides[1 - e[1]].era] : null);
+          const s = HIT_SND[e[3]] || (e[3] == null ? ['club', 'clang', 'stab'][W.sides[1 - e[1]].era] : null);
           if (s && gap('hit' + s, s === 'tick' ? 90 : 75)) SND[s](0.8);
         } else if (k === 'kill') {
           puff(W, e[2], GROUND - 4, e[5] ? 12 : 6, ['#8A6A4A', '#6E4A2A', '#C9B48A'], { sp: 50, up: 30, t: 0.6 });
@@ -390,11 +398,15 @@
             W.fx.push({ x: e[2], y: GROUND - 22, vx: 0, vy: -18, g: 0, t: 1.1, txt: '+' + e[3], c: '#F5B041' });
             if (gap('coin', 60)) SND.coin();
             G.goldBump = true; streak();
-          } else if (gap('grunt', 120)) SND.grunt(0.8);
-          if (e[5] && gap('heavyfall', 200)) SND.heavy(1);
+          }
+          const du = W.units.find((q) => q.id === e[4]), cave = du ? du.era === 0 : W.sides[1 - e[1]].era === 0;
+          if (cave) { if (gap('cgrunt', mine ? 260 : 160)) SND.caveman(mine ? 0.7 : 0.9); }
+          else if (!mine && gap('grunt', 120)) SND.grunt(0.8);
+          if (e[5] && gap('heavyfall', 200)) { if (cave) SND.stomp(1.2); else SND.heavy(1); }
         } else if (k === 'spawn') {
           puff(W, e[3], GROUND - 2, 4, ['#8A6A4A', '#C9B48A'], { sp: 30, up: 20, t: 0.4 });
-          if (e[2] === 'mammoth') SND.trumpet(); else if (e[2] === 'knight') SND.hooves(); else if (e[2] === 'cannon') SND.wheels();
+          if (e[2] === 'mammoth') { SND.trumpet(); later(260, () => SND.stomp(0.9)); later(620, () => SND.stomp(0.7)); }
+          else if (e[2] === 'club' && gap('cry', 5000) && rand() < 0.5) SND.cry(mine ? 1 : 0.7); else if (e[2] === 'knight') SND.hooves(); else if (e[2] === 'cannon') SND.wheels();
           else if (mine && gap('march', 120)) tone({ type: 'triangle', f1: 330, f2: 300, d: 0.05, v: 0.08 });
         } else if (k === 'shot') {
           const kind = e[2], v = mine ? 1 : 0.6, dx = (e[1] === 0 ? 1 : -1) * 2;
@@ -405,7 +417,7 @@
         } else if (k === 'land') {
           const kind = e[2];
           if (kind === 'arrow') { puff(W, e[3], GROUND - 2, 2, '#C9D6E3', { sp: 20, up: 15, t: 0.3 }); if (gap('atick', 50)) SND.tick(0.7); }
-          else if (kind === 'boulder') { puff(W, e[3], GROUND - 2, 12, ['#8A7A6A', '#6E4A2A', '#C9B48A'], { sp: 90, up: 70, t: 0.7, w: 8 }); G.shake = Math.max(G.shake, 0.22); if (gap('boom', 90)) SND.rock(1.2); }
+          else if (kind === 'boulder') { puff(W, e[3], GROUND - 2, 12, ['#8A7A6A', '#6E4A2A', '#C9B48A'], { sp: 90, up: 70, t: 0.7, w: 8 }); G.shake = Math.max(G.shake, 0.22); if (gap('boom', 90)) { SND.rockhit(1.2); if (gap('cslidel', 1500)) SND.slide(0.4); } }
           else { explode(W, e[3], kind === 'shell'); G.shake = Math.max(G.shake, kind === 'shell' ? 0.25 : 0.15); if (gap('boom', 90)) SND.boom(kind === 'shell' ? 1 : 0.75); }
         } else if (k === 'fort') {
           G.fs[e[1]] = 0.15;
@@ -427,7 +439,7 @@
           else toast(T('THE ENEMY REACHED THE ', 'ĐỐI THỦ ĐÃ LÊN THỜI ') + nm(ERAS[e[2]].name));
         } else if (k === 'special') {
           const sp = ERAS[e[2]].special;
-          if (sp.kind === 'boulder') SND.rumble(); else if (sp.kind === 'arrow') SND.storm(); else SND.whistle();
+          if (sp.kind === 'boulder') SND.slide(1); else if (sp.kind === 'arrow') SND.storm(); else SND.whistle();
           if (mine) big(nm(sp.name).toUpperCase() + '!'); else toast(T('INCOMING: ', 'ĐỊCH TUNG CHIÊU: ') + nm(sp.name).toUpperCase() + '!');
         } else if (k === 'siege') { big(T('SIEGE TIME!', 'GIỜ CÔNG THÀNH!')); toast(T('BOTH FORTS ARE CRUMBLING', 'CẢ HAI PHÁO ĐÀI ĐANG SỤP')); tone({ type: 'sawtooth', f1: 220, f2: 110, d: 0.6, v: 0.2, r: 0.4 }); }
       }

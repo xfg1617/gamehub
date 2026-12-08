@@ -1,0 +1,89 @@
+# Animals and nature
+Name an animal with a long neck | giraffe:62, swan, ostrich, llama, camel, flamingo, horse, goose, alpaca, emu, heron, crane, gerenuk, okapi, brachiosaurus, turtle
+Name an animal with a trunk | elephant:86, tapir, mammoth, elephant seal, shrew, proboscis monkey, anteater, mastodon, saiga antelope
+Name an animal with stripes | zebra:52, tiger, skunk, bee, raccoon, chipmunk, lemur, bass, tabby cat, okapi, wasp, clownfish, badger, hyena, snake, bongo, numbat, angelfish
+Name an animal with spots | leopard:26, cheetah, dalmatian, giraffe, ladybug, jaguar, cow, hyena, deer/fawn, pig, frog, owl, snow leopard, whale shark, salamander, appaloosa, ocelot, gecko
+Name an animal that lives in a tree | monkey:24, squirrel, bird, koala, sloth, owl, orangutan, chimpanzee, lemur, tree frog, raccoon, snake, possum, woodpecker, leopard, gecko, red panda, tarsier, bat
+Name an animal that lives in the desert | camel:46, snake, lizard, scorpion, coyote, rattlesnake, roadrunner, fennec fox, tortoise, vulture, gila monster, jackrabbit, armadillo, meerkat, tarantula, kangaroo rat, dingo, horned toad
+Name an animal that lives in Africa | lion:30, elephant, giraffe, zebra, hippo, rhino, cheetah, gorilla, hyena, leopard, crocodile, chimpanzee, meerkat, wildebeest, gazelle, ostrich, warthog, baboon, okapi, lemur
+Name an animal found in Australia | kangaroo:56, koala, platypus, wombat, emu, dingo, wallaby, tasmanian devil, crocodile, kookaburra, echidna, cockatoo, quokka, possum, cassowary, funnel-web spider, numbat, sugar glider
+Name an animal in the Arctic | polar bear:52, penguin, seal, walrus, arctic fox, snowy owl, reindeer, narwhal, orca, beluga whale, arctic hare, musk ox, lemming, puffin, caribou, wolf, ermine
+Name an animal that swims but is not a fish | dolphin:24, whale, seal, turtle, duck, otter, frog, penguin, crocodile, shark, beaver, hippo, sea lion, polar bear, swan, octopus, walrus, manatee, dog
+Name an animal that can fly | bird:30, bat, eagle, butterfly, bee, fly, owl, parrot, pigeon, hawk, dragonfly, mosquito, crow, flying squirrel, hummingbird, seagull, ladybug, moth, flying fish
+Name a bird that cannot fly | penguin:48, ostrich, emu, chicken, kiwi, dodo, cassowary, turkey, rhea, kakapo, peacock, takahe, steamer duck, weka
+Name an animal that hibernates | bear:66, bat, groundhog, squirrel, frog, hedgehog, snake, chipmunk, turtle, skunk, ladybug, bee, raccoon, snail, dormouse, marmot, lizard, prairie dog
+Name an animal that is slow | sloth:44, turtle, snail, tortoise, slug, koala, manatee, starfish, sea horse, worm, panda, caterpillar, hippo, loris, banana slug, jellyfish, gila monster
+Name an animal that is fast | cheetah:52, horse, rabbit, gazelle, falcon, leopard, greyhound, ostrich, antelope, deer, hare, lion, kangaroo, jaguar, sailfish, hummingbird, roadrunner, pronghorn, dragonfly
+Name an animal that eats bugs | frog:28, bird, lizard, spider, anteater, bat, chameleon, gecko, toad, armadillo, aardvark, hedgehog, mole, woodpecker, venus flytrap, salamander, shrew, pangolin, praying mantis
+Name an animal that eats plants | cow:24, rabbit, horse, deer, elephant, giraffe, sheep, goat, panda, zebra, koala, hippo, caterpillar, kangaroo, gorilla, tortoise, manatee, rhino, iguana
+Name a pet that lives in a cage or tank | hamster:30, fish, bird, guinea pig, rabbit, gerbil, mouse, turtle, snake, lizard, parrot, rat, hermit crab, ferret, chinchilla, frog, axolotl, tarantula
+Name an animal that has a shell | turtle:52, snail, crab, tortoise, lobster, clam, armadillo, oyster, shrimp, hermit crab, mussel, scallop, beetle, nautilus, barnacle, sea urchin, conch, crayfish
+Name an animal that has horns | rhino:26, goat, bull, deer, ram, cow, antelope, buffalo, moose, triceratops, gazelle, yak, ibex, bighorn sheep, oryx, kudu, giraffe, chameleon
+Name an animal that has feathers | bird:30, chicken, parrot, eagle, peacock, owl, duck, ostrich, swan, flamingo, pigeon, turkey, penguin, hawk, crow, goose, robin, dinosaur, emu
+Name a baby animal | puppy:34, kitten, calf, foal, cub, chick, lamb, piglet, fawn, duckling, joey, bunny, tadpole, kid, gosling, owlet, cygnet, eaglet, kit
+Name an animal sound | moo:22, bark, meow, oink, quack, roar, neigh, baa, hiss, woof, tweet, cluck, howl, growl, buzz, ribbit, purr, squeak, hoot, chirp
+Name an animal people ride | horse:68, camel, elephant, donkey, pony, mule, ostrich, bull, llama, yak, dolphin, mechanical bull, zebra, reindeer, water buffalo, whale shark
+Name an animal that is green | frog:42, lizard, turtle, snake, grasshopper, iguana, parrot, gecko, caterpillar, chameleon, praying mantis, alligator, crocodile, tree frog, katydid, green mamba, budgie, stink bug
+Name an animal that is pink | flamingo:46, pig, shrimp, axolotl, pink dolphin, salmon, jellyfish, naked mole rat, roseate spoonbill, starfish, earthworm, octopus, lobster, cockatoo, piglet, pink fairy armadillo
+Name an animal that is gray | elephant:34, mouse, wolf, rhino, hippo, koala, donkey, dolphin, shark, pigeon, squirrel, seal, rat, raccoon, whale, gorilla, chinchilla, manatee, possum
+Name a nocturnal animal | owl:46, bat, raccoon, possum, fox, cat, wolf, hedgehog, skunk, firefly, moth, mouse, coyote, badger, aye-aye, kiwi, tarsier, bush baby, scorpion
+Name a sea creature without a backbone | jellyfish:28, octopus, starfish, squid, crab, shrimp, lobster, clam, sea urchin, snail, coral, sponge, sea cucumber, oyster, anemone, cuttlefish, mussel, nautilus, krill
+Name a type of shark | great white:52, hammerhead, tiger shark, whale shark, bull shark, mako, nurse shark, megalodon, blue shark, lemon shark, basking shark, goblin shark, thresher, reef shark, greenland shark, angel shark
+Name a type of snake | rattlesnake:28, cobra, python, boa, anaconda, garter snake, king cobra, copperhead, black mamba, viper, cottonmouth, corn snake, coral snake, king snake, sea snake, adder, milk snake, taipan
+Name a type of bear | polar bear:30, grizzly, black bear, brown bear, panda, teddy bear, koala, kodiak, sun bear, sloth bear, spectacled bear, care bear, honey badger, moon bear
+Name a type of monkey or ape | gorilla:24, chimpanzee, orangutan, baboon, capuchin, spider monkey, howler monkey, gibbon, macaque, mandrill, lemur, bonobo, marmoset, squirrel monkey, tamarin, proboscis monkey, snow monkey
+Name a type of whale | blue whale:38, killer whale/orca, humpback, sperm whale, beluga, narwhal, gray whale, right whale, minke, bowhead, fin whale, pilot whale, sei whale, bryde's whale, dolphin
+Name a type of duck | mallard:44, wood duck, rubber duck, donald duck, pekin, muscovy, teal, canvasback, eider, merganser, pintail, bufflehead, mandarin duck, scaup, daffy duck, call duck
+Name a type of horse | pony:22, mustang, clydesdale, arabian, thoroughbred, palomino, appaloosa, quarter horse, stallion, mare, shetland, pinto, bronco, draft horse, friesian, shire, morgan, lipizzaner
+Name a type of cat | siamese:22, persian, tabby, maine coon, calico, sphynx, bengal, ragdoll, tiger, lion, british shorthair, russian blue, tuxedo, scottish fold, abyssinian, himalayan, burmese, manx
+Name a dinosaur | t-rex/tyrannosaurus:46, triceratops, stegosaurus, velociraptor, brachiosaurus, pterodactyl, brontosaurus, spinosaurus, ankylosaurus, diplodocus, allosaurus, iguanodon, parasaurolophus, pachycephalosaurus, dilophosaurus, carnotaurus, gallimimus
+Name an extinct animal | dinosaur:30, dodo, mammoth, saber-toothed tiger, t-rex, passenger pigeon, tasmanian tiger, megalodon, quagga, great auk, woolly rhino, giant sloth, moa, steller's sea cow, mastodon, cave bear, irish elk
+Name an animal in a zoo | lion:24, monkey, elephant, giraffe, tiger, zebra, bear, penguin, gorilla, hippo, panda, rhino, flamingo, kangaroo, snake, seal, cheetah, camel, koala, sloth
+Name an animal you see in a city | pigeon:32, rat, dog, squirrel, cat, raccoon, crow, mouse, seagull, sparrow, cockroach, coyote, possum, ant, fox, bat, duck, skunk, hawk
+Name a bug that bites or stings | mosquito:34, bee, wasp, spider, ant, fire ant, hornet, tick, flea, yellow jacket, scorpion, bed bug, horsefly, chigger, deer fly, lice, centipede, kissing bug
+Name something a bird does | fly:40, sing, chirp, build a nest, eat, lay eggs, peck, tweet, migrate, poop, flap wings, swoop, perch, hunt, preen, dive, squawk, hop
+Name something a dog does | bark:38, fetch, wag its tail, sit, eat, sleep, lick, play, chew, dig, run, beg, roll over, growl, sniff, howl, shake, jump, pant
+Name something a cat does | meow:30, purr, sleep, scratch, eat, hiss, hunt, play, knead, lick, jump, climb, stretch, nap, pounce, groom, chase mice, hide, cuddle
+Name a type of flower that is yellow | sunflower:46, daffodil, dandelion, rose, tulip, marigold, buttercup, daisy, lily, black-eyed susan, goldenrod, chrysanthemum, forsythia, hibiscus, zinnia, iris, poppy, primrose
+Name something that grows in a garden | tomato:24, flowers, carrots, lettuce, weeds, roses, potatoes, cucumber, peppers, strawberries, beans, zucchini, corn, herbs, pumpkins, grass, onions, sunflowers, peas
+Name a type of tree that loses its leaves | maple:38, oak, birch, elm, apple, cherry, willow, ash, beech, aspen, poplar, dogwood, sycamore, walnut, chestnut, ginkgo, hickory, larch
+Name a type of evergreen tree | pine:40, christmas tree, fir, spruce, cedar, redwood, holly, cypress, juniper, sequoia, hemlock, yew, palm, eucalyptus, magnolia, live oak, douglas fir, olive
+Name a plant that grows in the desert | cactus:66, aloe, yucca, agave, saguaro, sagebrush, tumbleweed, joshua tree, prickly pear, palm tree, mesquite, succulent, desert rose, ocotillo, jade plant
+Name something you find in a pond | fish:28, frog, lily pad, duck, turtle, water, algae, tadpole, rocks, mud, reeds, snail, dragonfly, cattail, goose, swan, koi, mosquito, salamander
+Name something you find on the ocean floor | sand:24, coral, shells, seaweed, starfish, rocks, shipwreck, crab, octopus, fish, treasure, sea urchin, clam, sponge, anemone, sea cucumber, oyster, eel, anchor
+Name something you find in a cave | bats:38, rocks, stalactites, water, darkness, spiders, bears, crystals, stalagmites, treasure, minerals, moss, fossils, caveman drawings, bugs, snakes, salamanders, echo, mushrooms
+Name something you find in a desert | sand:44, cactus, camel, snake, sun, scorpion, oasis, lizard, rocks, sand dunes, tumbleweed, mirage, coyote, vulture, bones, pyramid, heat, nomads
+Name something you find in the mountains | snow:26, rocks, trees, goats, bears, rivers, hikers, cabins, eagles, lakes, trails, caves, waterfalls, ski lifts, pine trees, deer, clouds, campers, wolves
+Name something you find in a jungle | trees:22, monkeys, snakes, vines, tigers, parrots, bugs, frogs, jaguars, river, gorillas, flowers, leaves, waterfall, crocodile, sloth, mosquitoes, spiders, bananas
+Name a type of weather disaster | tornado:38, hurricane, flood, earthquake, blizzard, tsunami, wildfire, drought, hail storm, landslide, avalanche, typhoon, heat wave, ice storm, mudslide, dust storm, volcano, cyclone
+Name something that falls from the sky | rain:44, snow, hail, leaves, meteor, bird poop, sleet, airplane, lightning, star, satellite, feathers, parachute, frogs, ash, rocks, money, balloon
+Name something you see at night | stars:46, moon, fireflies, owls, bats, streetlights, darkness, planets, shooting star, city lights, headlights, northern lights, raccoons, dreams, neon signs, satellites, ghosts, fireworks
+Name something in the solar system | sun:26, earth, moon, mars, jupiter, saturn, planets, venus, mercury, neptune, uranus, pluto, asteroids, comet, stars, asteroid belt, satellite, rings, meteor
+Name something that is made of wood | table:24, chair, door, pencil, house, fence, desk, bat, floor, boat, bed, guitar, toothpick, deck, cabinet, picture frame, spoon, log cabin, paper, ladder
+Name something that is made of glass | window:36, cup, bottle, mirror, glasses, vase, jar, light bulb, phone screen, door, windshield, marble, bowl, aquarium, lens, ornament, hourglass, chandelier, plate
+Name something made of metal | car:22, fork, spoon, knife, key, coin, can, nail, pot, pan, door handle, hammer, airplane, chain, jewelry, bike, fence, train, paper clip, bridge
+Name something made of rubber | tire:32, ball, eraser, rubber band, boots, gloves, duck, balloon, shoe soles, band-aid, hose, glove, mat, flip flops, bouncy ball, wetsuit, tube, condom
+Name something made of plastic | bottle:32, bag, toys, straw, cup, container, lego, phone case, comb, toothbrush, chair, bucket, spoon, credit card, wrap, plate, fork, hanger, keyboard
+Name something made of paper | book:30, money, notebook, newspaper, card, envelope, napkin, tissue, paper towel, bag, cup, plane, map, receipt, box, ticket, poster, kite, mask
+Name something made of leather | shoes:28, jacket, belt, wallet, purse, boots, gloves, couch, football, baseball glove, saddle, car seats, watch band, briefcase, collar, chaps, whip, bible cover
+Name something made of gold | ring:30, jewelry, necklace, coin, medal, crown, watch, earrings, bracelet, trophy, tooth, bar, chain, oscar statue, teeth, nugget, chalice, key
+Name a type of rock or stone | granite:24, marble, diamond, limestone, sandstone, quartz, slate, obsidian, basalt, lava rock, pebble, flint, shale, pumice, coal, gravel, jade, geode, chalk
+Name a type of metal | gold:30, silver, iron, steel, copper, aluminum, bronze, platinum, tin, brass, titanium, zinc, lead, nickel, mercury, chrome, tungsten, cobalt, uranium
+Name something that is soft | pillow:34, blanket, cotton, teddy bear, kitten, bed, marshmallow, feather, fur, bread, cloud, sweater, puppy, baby, couch, towel, butter, slipper, tissue
+Name something that is hard | rock:36, diamond, brick, wood, metal, steel, bone, concrete, ice, table, teeth, glass, shell, nut, floor, wall, test, math, skull
+Name something that is wet | water:36, rain, ocean, pool, dog's nose, towel, tears, paint, fish, sweat, puddle, river, sponge, tongue, swimsuit, grass, shower, frog, glue
+Name something that is shiny | diamond:22, gold, mirror, silver, jewelry, coin, car, glitter, star, sun, metal, glass, crystal, shoes, trophy, sequins, water, nails, disco ball
+Name something that is fuzzy | peach:24, teddy bear, kitten, socks, blanket, slippers, caterpillar, sweater, puppy, tennis ball, moss, kiwi, bunny, carpet, hair, bee, chick, pom pom
+Name something that is smelly | garbage:24, socks, feet, skunk, fart, cheese, onion, diaper, fish, dog, armpits, bathroom, durian, rotten eggs, perfume, gym bag, sewer, compost, gas
+Name something that bounces | ball:56, trampoline, kangaroo, rabbit, basketball, check, bouncy castle, frog, rubber ball, spring, pogo stick, baby, tennis ball, slinky, heart rate, jelly
+Name something that floats | boat:30, ducks, balloon, cloud, leaves, wood, bubbles, raft, ice, log, swimmer, life jacket, buoy, feather, cork, pool noodle, oil, iceberg, rubber duck
+Name something that sinks | rock:44, anchor, titanic, coin, ship, stone, submarine, heart, sun, key, phone, brick, metal, sand, ring, iron, car, pebble, shoe
+Name something that spins | top:24, wheel, fan, earth, record, merry-go-round, washing machine, tornado, ballerina, ceiling fan, fidget spinner, carousel, globe, helicopter blades, windmill, ferris wheel, dryer, yo-yo, propeller
+Name something that is bright | sun:46, light bulb, lamp, flashlight, star, headlights, moon, fire, lightning, neon sign, snow, screen, highlighter, laser, candle, stadium lights, fireworks, diamond
+Name something that has wings | bird:30, airplane, butterfly, bat, bee, angel, dragon, fly, eagle, dragonfly, fairy, chicken, moth, pegasus, ladybug, owl, mosquito, cupid, plane
+Name something with thorns | rose:68, cactus, blackberry bush, bush, thistle, hawthorn, porcupine, bougainvillea, acacia, raspberry, pineapple, lemon tree, holly, briar, puffer fish
+Name something that changes color | chameleon:34, leaves, traffic light, mood ring, sky, octopus, hair, chameleon lizard, banana, squid, mood, octopus, lights, nail polish, cuttlefish, eyes, litmus paper, apples
+Name a type of cloud | cumulus:42, cirrus, stratus, nimbus, storm cloud, cumulonimbus, rain cloud, thunderhead, altostratus, fog, mammatus, cirrostratus, lenticular, cirrocumulus, altocumulus, nimbostratus
+Name something you see at the beach | sand:28, ocean, shells, umbrella, seagulls, waves, towels, sunscreen, crabs, sandcastle, lifeguard, surfers, swimsuits, boats, volleyball, rocks, seaweed, starfish, pier
+Name something you see at a lake | water:22, fish, boats, ducks, trees, docks, swimmers, geese, rocks, sand, cabins, fishing poles, kayaks, frogs, swans, canoes, lily pads, turtles, jet skis
+Name something you see on a hike | trees:28, birds, rocks, trail, deer, flowers, water, squirrels, mountains, bugs, other hikers, river, waterfall, snakes, bears, view, mushrooms, signs, leaves

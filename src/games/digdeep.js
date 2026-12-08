@@ -21,7 +21,7 @@
         if (CACHE[lang]) return CACHE[lang];
         // the first lists (DIG_P) + the later files (DIG_P2: extra answers for old prompts, then new prompts)
         const more = ((window.DIG_P2 || {})[lang]) || {}, add = more.add || {};
-        const raw = (((window.DIG_P || {})[lang]) || []).concat(more.new || []);
+        const raw = (((window.DIG_P || {})[lang]) || []).concat(more.new || [], ((window.DIG_P3 || {})[lang]) || []);
         const parse = (list) => list.split(',').map((x) => {
           const i = x.lastIndexOf(':'), name = x.slice(0, i).trim(), rest = x.slice(i + 1).split('/');
           return { name, p: Math.max(0.01, parseFloat(rest[0]) || 0.01), alias: rest.slice(1).map((s) => s.trim()).filter(Boolean) };
@@ -72,6 +72,25 @@
         const c = Math.floor((day - 1) / cyc), k = ((day - 1) % cyc + cyc) % cyc;
         const order = seeded(0x5eed + c * 7919 + (lang === 'vi' ? 104729 : 0)).shuffle(all);
         return order.slice(k * per, k * per + per);
+      }
+      // prompts you have never had (Inna: "i dont want repeat"): every prompt you see is remembered per language in
+      // gstat('digdeep').seen (saved with the profile, so it follows an account). Practice and tables pick only unseen
+      // prompts that today's dig won't use in the next 3 weeks; once you have seen them all, the older half comes back.
+      function freshPick(lang, n) {
+        const all = prompts(lang), st = gstat('digdeep'); st.seen = st.seen || {};
+        const seenL = st.seen[lang] || [], seen = new Set(seenL), soon = new Set(), d0 = dayNo();
+        for (let d = d0; d < d0 + 21; d++) dailySet(lang, d).forEach((p) => soon.add(p.id));
+        let pool = all.filter((p) => !seen.has(p.id) && !soon.has(p.id));
+        if (pool.length < n) {
+          const keep = seenL.slice(-Math.floor(all.length / 2)), recent = new Set(keep);
+          st.seen[lang] = keep; pool = all.filter((p) => !recent.has(p.id) && !soon.has(p.id));
+          if (pool.length < n) pool = all.filter((p) => !recent.has(p.id));
+        }
+        return shuffle(pool.slice()).slice(0, n).map((p) => p.id);
+      }
+      function markSeen(lang, id) {
+        const st = gstat('digdeep'); st.seen = st.seen || {}; const L = st.seen[lang] = st.seen[lang] || [];
+        if (!L.includes(id)) L.push(id);
       }
       // the share of players for each answer: the built-in guess, moved towards what real players answered
       function shares(pr) {
@@ -130,74 +149,329 @@
       const TRE32 = TRE.map((t) => { const o = {}; for (const k in t[5]) o[k] = u32(t[5][k]); return o; });
       const PX = 4, PPM = 0.06;   // screen pixels per canvas pixel; canvas pixels per metre
       const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+      /* ---------- the underground world (Dec 8 2026, Inna: "more immersive like krillion") ----------
+         Every world pixel row is made once (rock texture, roots, pebbles, strata, cracks, gold ore, water, caves,
+         crystals, lava, gems + how much each pixel glows) and kept in G.rows. Each frame: the rows on screen, the tunnels,
+         creatures and floating dust are lit by daylight that fades with depth, every drill's headlamp and the glow of
+         lava / crystals / gems. Glowing things are drawn unlit on top. */
+      const vn = (x, y) => {
+        const xi = Math.floor(x), yi = Math.floor(y), u = x - xi, v = y - yi, s = (t) => t * t * (3 - 2 * t);
+        const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1), su = s(u), sv = s(v);
+        return a + (b - a) * su + (c - a) * sv + (a - b - c + d) * su * sv;
+      };
+      const fbm = (x, y) => vn(x, y) * 0.65 + vn(x * 2.7 + 9, y * 2.7 + 3) * 0.35;
+      const rgb = (h) => parseInt(h.slice(1), 16);
+      const RGB = LAYERS.map((l) => l.slice(3).map(rgb));
+      // light colour per layer (r, g, b multipliers) and the colour of things glowing in it
+      const TINT = [[1, 1, 1], [1.02, 0.97, 0.93], [0.92, 0.97, 1.06], [0.82, 0.96, 1.16], [1.25, 0.82, 0.66], [1.06, 0.84, 1.16]];
+      const GLOWC = [[0, 0, 0], [0, 0, 0], [70, 150, 230], [45, 212, 191], [255, 110, 30], [251, 113, 133]];
+      // creatures (pixel maps, two frames): a = body, b = detail; glowing eyes are drawn unlit
+      const CRIT = {
+        worm: { f: [['.aa.a', 'a..a.'], ['a.aa.', '.a..a']], c: { a: rgb('#E58A8A') }, v: 0.06 },
+        mole: { f: [['.aaaa.', 'aaaaab', 'a.a.a.'], ['.aaaa.', 'aaaaab', '.a.a.a']], c: { a: rgb('#4A4048'), b: rgb('#FB9AAE') }, v: 0.12 },
+        beetle: { f: [['.ab.', 'aaaa', 'a..a'], ['.ab.', 'aaaa', '.aa.']], c: { a: rgb('#1C2A2A'), b: rgb('#2DD4BF') }, v: 0.16 },
+        bat: { f: [['a.....a', 'aa.e.aa', '..aaa..'], ['.......', '.aaeaa.', 'a.aaa.a']], c: { a: rgb('#3A3050') }, e: rgb('#FB7185'), v: 0.38, fly: 1 },
+        lizard: { f: [['..aae', 'aaaa.', 'a.a..'], ['..aae', 'aaaa.', '.a.a.']], c: { a: rgb('#E2552A') }, e: rgb('#FFD25A'), v: 0.18 },
+        fly: { f: [['e'], ['e']], c: {}, e: rgb('#C9FFF5'), v: 0.1, fly: 1 },
+      };
+      const CRIT_AT = [['worm', 'mole'], ['worm', 'beetle'], ['beetle'], ['bat', 'bat', 'beetle'], ['lizard'], ['fly', 'bat']];
+      const spk = (li) => { const v = RGB[li][3]; return pack(v >> 16 & 255, v >> 8 & 255, v & 255); };
+      function genRow(wy, W) {
+        const c = new Int32Array(W), m = new Uint8Array(W), g = new Uint8Array(W), half = W >> 1;
+        for (let x = 0; x < W; x++) {
+          const wx = x - half;
+          // layer edges are a little ragged
+          let li = 0; for (let k = 1; k < LAYERS.length; k++) if (wy >= LAYERS[k][0] * PPM + (vn(wx / 9, k * 7) - 0.5) * 5) li = k;
+          const P = RGB[li], r = hash(wx >> 1, wy >> 1);
+          let col = r < 0.10 ? P[1] : r > 0.94 ? P[2] : r > 0.935 && hash(wx, wy) < 0.25 ? P[3] : P[0], mat = 0, gl = 0;
+          if (li <= 1) {   // strata bands
+            const band = Math.sin(wy * 0.55 + vn(wx / 14, wy / 30) * 4);
+            if (band > 0.8) col = P[2]; else if (band < -0.85) col = P[1];
+          }
+          if (li === 0) {
+            if (wy < 20 && hash(wx, 99) < 0.05 && wy < 4 + hash(wx, 98) * 16) col = rgb('#3A2412');   // roots
+            if (wy < 6 && hash(wx, 97) < 0.14 && wy < 4 + hash(wx, 96) * 3) col = rgb('#4A2E14');
+          }
+          if (li <= 2 && hash(wx >> 2, wy >> 2) < 0.035 && hash(wx, wy) < 0.7) col = (wx & 3) === 0 && (wy & 3) === 0 ? rgb('#C9C2B4') : rgb('#8D8578');   // pebbles
+          if (li === 2) {
+            const n = vn(wx / 8, wy / 8);
+            if (Math.abs(n - 0.5) < 0.018) col = rgb('#262E3C');   // cracks
+            if (vn(wx / 5 + 40, wy / 5) > 0.86 && hash(wx, wy) < 0.3) { col = rgb('#F5B041'); g[x] = 60; }   // gold ore
+            const w = fbm(wx / 16 + 3, wy / 7 + 50);
+            if (w > 0.83) { mat = 5; col = rgb('#1E5A8A'); gl = 70; } else if (w > 0.75) gl = (w - 0.75) / 0.08 * 50;
+          }
+          if (li >= 3) {
+            const cave = fbm(wx / 15, wy / 7);
+            if (cave > 0.6) { mat = 1; col = (hash(wx, wy) < 0.2 ? P[2] : P[1]); col = ((col >> 16 & 255) * 0.45) << 16 | ((col >> 8 & 255) * 0.45) << 8 | (col & 255) * 0.45; }
+            if (li === 3) {
+              if (cave > 0.56 && cave <= 0.6 && hash(wx, wy * 3) < 0.3) { mat = 3; col = hash(wx + 5, wy) < 0.4 ? rgb('#C9FFF5') : rgb('#2DD4BF'); }
+              gl = Math.max(gl, Math.max(0, cave - 0.5) / 0.1 * 45);
+            }
+            if (li === 4) {
+              const lava = fbm(wx / 13 + 70, wy / 6);
+              if (lava > 0.75) { mat = 2; } else if (lava > 0.72) { mat = 0; col = rgb('#7E2A12'); }
+              gl = Math.max(0, Math.min(1, (lava - 0.55) / 0.2)) * 150;
+            }
+            if (li === 5 && mat !== 1 && hash(wx >> 1, wy >> 1) < 0.006) { mat = 4; col = [rgb('#FB7185'), rgb('#2DD4BF'), rgb('#F5B041'), rgb('#F7F4EC')][(hash(wx, 3) * 4) | 0]; }
+            if (li === 5) gl = Math.max(gl, vn(wx / 10, wy / 10) * 80);
+          }
+          c[x] = col; m[x] = mat; g[x] = Math.max(g[x], Math.min(255, gl | 0));
+        }
+        return { c, m, g, li: layerIdx(wy / PPM) };
+      }
       function fit() {
         const box = $('dd-earth'); if (!box || !G) return;
         const w = Math.max(40, Math.ceil(box.clientWidth / PX)), h = Math.max(40, Math.ceil(box.clientHeight / PX));
         if (box.width === w && box.height === h && G.img) return;
         box.width = w; box.height = h; G.ctx = box.getContext('2d'); G.img = G.ctx.createImageData(w, h); G.buf = new Uint32Array(G.img.data.buffer); G.dirty = true;
+        G.rows = new Map(); G.base = new Int32Array(w * h); G.mat = new Uint8Array(w * h); G.glw = new Uint8Array(w * h); G.lit = new Float32Array(w * h);
+      }
+      function rowAt(wy, W) { let r = G.rows.get(wy); if (!r) { r = genRow(wy, W); G.rows.set(wy, r); } return r; }
+      const pack = (r, g, b) => (0xFF000000 | (b > 255 ? 255 : b) << 16 | (g > 255 ? 255 : g) << 8 | (r > 255 ? 255 : r)) >>> 0;
+      function skyPix(x, wy, W, t) {
+        const wx = x - (W >> 1);
+        if (wy >= -1 && wy < 0 && hash(wx, 5) < 0.35) return hash(wx, 6) < 0.08 ? (hash(wx, 7) < 0.5 ? rgb('#FB7185') : rgb('#F5B041')) : rgb('#34D399');   // grass tufts, flowers
+        // a tree at the left and a fence
+        const tx = -Math.round(W * 0.28);
+        if (wx >= tx - 1 && wx <= tx && wy > -9) return rgb('#5E3A1E');
+        const dx = wx - tx, dy = wy + 13;
+        if (dx * dx * 0.7 + dy * dy < 30 && hash(wx, wy) > 0.06) return hash(wx >> 1, wy >> 1) < 0.3 ? rgb('#1F9D55') : rgb('#2E7D5B');
+        if (wx > Math.round(W * 0.18) && wx < Math.round(W * 0.34) && ((wy === -3) || (wy > -5 && wx % 5 === 0))) return rgb('#C9A27A');
+        // rolling hills
+        const h1 = 5 + vn(wx / 22, 3) * 9, h2 = 9 + vn(wx / 40 + 9, 5) * 14;
+        if (-wy < h1) return rgb('#2E7D5B');
+        if (-wy < h2) return rgb('#3F8F7A');
+        // sun, clouds, sky
+        const sx = Math.round(W * 0.3), sy = -48, sd = (wx - sx) * (wx - sx) + (wy - sy) * (wy - sy);
+        if (sd < 20) return rgb('#FFE08A'); if (sd < 36) return rgb('#F9D77A');
+        if (wy < -18 && wy > -64 && fbm((wx + t * 0.002) / 12, wy / 3.5) > 0.66) return hash(wx >> 1, wy) < 0.25 ? rgb('#D6E4F2') : rgb('#F7F4EC');
+        const k = Math.max(0, Math.min(1, (-wy) / 90));
+        const r0 = 156 + (46 - 156) * k, g0 = 201 + (94 - 201) * k, b0 = 238 + (152 - 238) * k;
+        return (r0 << 16) | (g0 << 8) | b0;
       }
       function draw(t) {
-        const W = G.img.width, H = G.img.height, b = G.buf, me = G.dig[G.me];
-        const dy = Math.round(H * 0.36), top = Math.round(me.shown * PPM) - dy;
+        const W = G.img.width, H = G.img.height, b = G.buf, me = G.dig[G.me], N = W * H;
+        const sh = G.shake > 0.2 ? Math.round((Math.random() - 0.5) * G.shake) : 0;
+        const dy = Math.round(H * 0.36), top = Math.round(me.shown * PPM) - dy + sh;
+        const base = G.base, mat = G.mat, glw = G.glw, lit = G.lit;
+        // 1) world pixels (sky above the grass)
         for (let y = 0; y < H; y++) {
           const wy = top + y, row = y * W;
-          if (wy < 0) { const c = wy >= -2 ? C.grass2 : wy < -40 ? C.sky : C.sky2; b.fill(c, row, row + W); continue; }
-          if (wy < 3) { b.fill(wy < 2 ? C.grass : C.grass2, row, row + W); continue; }
-          const P = PAL[LAYERS.indexOf(layerAt(wy / PPM))];
+          if (wy < 0) { for (let x = 0; x < W; x++) { base[row + x] = skyPix(x, wy, W, t); mat[row + x] = 9; glw[row + x] = 0; } continue; }
+          if (wy < 3) { for (let x = 0; x < W; x++) { base[row + x] = wy < 2 ? (hash(x, wy) < 0.2 ? rgb('#5BE0A8') : rgb('#34D399')) : rgb('#1F9D55'); mat[row + x] = 9; glw[row + x] = 0; } continue; }
+          const R = rowAt(wy, W); base.set(R.c, row); mat.set(R.m, row); glw.set(R.g, row);
+        }
+        // 2) tunnels (dark, with walls) and treasures, creatures and dust: these get lit
+        const put = (x, y, c, m) => { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= W || y >= H) return; const i = y * W + x; base[i] = c; mat[i] = m || 0; };
+        G.dig.forEach((d, i) => {
+          const cx = G.colX(i, W), yb = Math.round(d.shown * PPM) - top, ty = Math.max(0, 3 - top);
+          for (let y = Math.max(ty, 0); y < Math.min(H, yb); y++) for (let x = cx - 5; x <= cx + 4; x++) { if (x < 0 || x >= W) continue; const k = y * W + x; base[k] = x === cx - 5 || x === cx + 4 ? rgb('#2A3240') : (hash(x, y + top) < 0.06 ? rgb('#141A26') : rgb('#0A0F18')); mat[k] = 0; glw[k] = 0; }
+        });
+        const mx = G.colX(G.me, W);
+        G.tre.forEach((tr) => {
+          if (tr.got) return;
+          const t0 = TRE[tr.k], y = Math.round(tr.m * PPM) - top - 3, x = mx - 3 + tr.dx;
+          if (y < -8 || y > H) return;
+          t0[4].forEach((rw, yy) => { for (let xx = 0; xx < rw.length; xx++) { const c = t0[5][rw[xx]]; if (c) put(x + xx, y + yy, rgb(c)); } });
+        });
+        // floating dust in the lamp light
+        G.motes.forEach((p) => { if (!p.e) put(p.x, p.y - top, p.c); });
+        // creatures
+        G.crit.forEach((k) => {
+          const S = CRIT[k.k], fr = S.f[((t / (k.k === 'bat' ? 120 : 260) + k.ph) | 0) % 2], fl = k.vx > 0;
+          fr.forEach((rw, yy) => { for (let xx = 0; xx < rw.length; xx++) { const ch = rw[fl ? rw.length - 1 - xx : xx]; if (S.c[ch] !== undefined) put(k.x + xx, k.y - top + yy, S.c[ch]); } });
+        });
+        // 3) light: daylight fading with depth + each drill's headlamp (longer downwards)
+        for (let y = 0; y < H; y++) {
+          const wy = top + y, a = wy < 12 ? 1 : Math.max(0.13, 1 - (wy - 12) / 230 * 0.87);
+          lit.fill(a, y * W, y * W + W);
+        }
+        G.dig.forEach((d, i) => {
+          const cx = G.colX(i, W), cy = Math.round(d.shown * PPM) - top + 2, mine = i === G.me;
+          const Rr = (mine ? 62 : 32) + Math.sin(t / 170 + i) * 1.5, In = mine ? 1.15 : 0.75;
+          const x0 = Math.max(0, cx - Rr | 0), x1 = Math.min(W - 1, cx + Rr | 0), y0 = Math.max(0, cy - Rr * 0.7 | 0), y1 = Math.min(H - 1, cy + Rr * 1.2 | 0);
+          for (let y = y0; y <= y1; y++) {
+            const ddy = y - cy, ey = ddy < 0 ? ddy * 1.5 : ddy * 0.82;
+            for (let x = x0; x <= x1; x++) { const ddx = x - cx, dd = Math.sqrt(ddx * ddx + ey * ey); if (dd < Rr) { const q = 1 - dd / Rr; lit[y * W + x] += In * q * q * 1.3; } }
+          }
+        });
+        // 4) colour = rock x light x layer tint + glow; lava / crystals / gems / sky glow by themselves
+        let li = 0, T0 = TINT[0], GC = GLOWC[0];
+        for (let y = 0; y < H; y++) {
+          const wy = top + y;
+          if (wy >= 3) { li = layerIdx(wy / PPM); T0 = TINT[li]; GC = GLOWC[li]; }
+          const row = y * W;
           for (let x = 0; x < W; x++) {
-            const r = hash(x >> 1, wy >> 1);
-            b[row + x] = r < 0.10 ? P[1] : r > 0.94 ? P[2] : r > 0.935 && hash(x, wy) < 0.25 ? P[3] : P[0];
+            const k = row + x, m = mat[k], c = base[k];
+            if (m === 9) { b[k] = pack(c >> 16 & 255, c >> 8 & 255, c & 255); continue; }
+            if (m === 2) {   // lava: bright and slowly moving
+              const n = vn((x - (W >> 1)) / 4, (wy + t / 700) / 3), f = 0.85 + 0.15 * Math.sin(t / 300 + x * 0.3);
+              b[k] = pack((255 * f) | 0, ((110 + n * 120) * f) | 0, ((30 + n * 40) * f) | 0); continue;
+            }
+            if (m === 3 || m === 4) { const tw = (hash(x, wy + ((t / 400) | 0)) < 0.04 ? 1.35 : 1) * (m === 4 ? Math.min(1, 0.3 + lit[k]) : 1); b[k] = pack(((c >> 16 & 255) * tw) | 0, ((c >> 8 & 255) * tw) | 0, ((c & 255) * tw) | 0); continue; }
+            let L = lit[k]; if (L > 1.5) L = 1.5;
+            const gv = glw[k] / 255;
+            let r = (c >> 16 & 255) * L * T0[0] + GC[0] * gv * 0.6, g = (c >> 8 & 255) * L * T0[1] + GC[1] * gv * 0.6, bl = (c & 255) * L * T0[2] + GC[2] * gv * 0.6;
+            if (m === 5) { const s = Math.sin(x * 0.7 + t / 260 + wy) > 0.93 ? 70 : 0; r += s; g += s; bl += s; }
+            b[k] = pack(r | 0, g | 0, bl | 0);
           }
         }
+        // 5) unlit things on top
         const rect = (x, y, w, h, c) => { x |= 0; y |= 0; const x0 = Math.max(0, x), x1 = Math.min(W, x + w), y0 = Math.max(0, y), y1 = Math.min(H, y + h); for (let yy = y0; yy < y1; yy++) b.fill(c, yy * W + x0, yy * W + x1); };
-        for (const l of LAYERS) { const y = Math.round(l[0] * PPM) - top; if (l[0] > 0 && y >= 0 && y < H - 1) for (let x = 0; x < W; x += 2) rect(x, y + (hash(x, l[0]) < 0.5 ? 0 : 1), 2, 1, C.ink); }
-        for (let m = 500; m < 12000; m += 500) { const y = Math.round(m * PPM) - top; if (y > 0 && y < H) rect(W - 6, y, 6, 1, C.mark); }
-        // your best depth ever: a dashed gold line
         if (G.best > 0) { const y = Math.round(G.best * PPM) - top; if (y > 0 && y < H) for (let x = 0; x < W; x += 6) rect(x, y, 3, 1, C.best); }
-        // treasures still buried in your path (a glint now and then)
-        const mx = G.colX(G.me, W);
-        G.tre.forEach((tr, k) => {
+        G.tre.forEach((tr, k) => {   // treasures glint in the dark
           if (tr.got) return;
-          const t0 = TRE[tr.k], P32 = TRE32[tr.k], y = Math.round(tr.m * PPM) - top - 3, x = mx - 3 + tr.dx;
+          const y = Math.round(tr.m * PPM) - top - 3, x = mx - 3 + tr.dx;
           if (y < -8 || y > H) return;
-          t0[4].forEach((row, yy) => { for (let xx = 0; xx < row.length; xx++) { const c = P32[row[xx]]; if (c) rect(x + xx, y + yy, 1, 1, c); } });
-          if (((t / 120 + k * 7) | 0) % 9 === 0) { rect(x + 1, y + 1, 1, 1, C.glint); rect(x - 1, y - 1, 1, 1, C.glint); }
+          const ph = ((t / 110 + k * 7) | 0) % 14;
+          if (ph < 2) { rect(x + 1 + ph, y + 1, 1, 1, C.glint); rect(x + 3, y - 1 + ph, 1, 1, C.glint); }
         });
-        // one tunnel + drill per player (yours in the middle)
+        G.crit.forEach((k) => {   // glowing eyes / fireflies
+          const S = CRIT[k.k]; if (!S.e) return;
+          const fr = S.f[((t / (k.k === 'bat' ? 120 : 260) + k.ph) | 0) % 2], fl = k.vx > 0;
+          fr.forEach((rw, yy) => { for (let xx = 0; xx < rw.length; xx++) if (rw[fl ? rw.length - 1 - xx : xx] === 'e') rect(k.x + xx, k.y - top + yy, 1, 1, pack(S.e >> 16 & 255, S.e >> 8 & 255, S.e & 255)); });
+          if (k.k === 'fly' && ((t / 200 + k.ph) | 0) % 3) rect(k.x - (k.vx > 0 ? 1 : -1), k.y - top, 1, 1, pack(45, 140, 130));
+        });
+        G.motes.forEach((p) => { if (p.e) rect(p.x, p.y - top, 1, 1, p.c); });
+        // one drill per player (yours in the middle)
         G.dig.forEach((d, i) => {
-          const cx = G.colX(i, W), mine = i === G.me, yb = Math.round(d.shown * PPM) - top, ty = Math.max(0, -top);
-          if (yb > ty) { rect(cx - 5, ty, 10, yb - ty, C.hole); rect(cx - 5, ty, 1, yb - ty, C.wall); rect(cx + 4, ty, 1, yb - ty, C.wall); }
+          const cx = G.colX(i, W), mine = i === G.me, yb = Math.round(d.shown * PPM) - top;
           const moving = d.goal - d.shown > 1 || (mine && t - (G.rev || 0) < 140), j = moving ? ((t / 50) | 0) % 2 : 0, y0 = yb - 14 + j;
           const D = (x, y, w, h, c) => rect(cx + x, y0 + y, w, h, c);
           D(-7, 0, 14, 9, C.ink); D(-6, 1, 12, 7, mine ? (d.hot >= 3 && ((t / 90) | 0) % 2 ? C.fever : C.body) : C.other); D(-6, 1, 12, 2, mine ? C.hi : C.other2); D(-3, 2, 6, 3, C.glass); D(-2, 2, 2, 1, C.white);
           D(-5, 9, 10, 2, C.ink); D(-4, 9, 8, 1, C.steel);
+          D(4, 6, 2, 2, ((t / 400) | 0) % 2 ? C.fever : C.ink);   // blinking light
           const sp = moving ? ((t / 40) | 0) % 3 : 0;
           for (let k = 0; k < 5; k++) { const w = 9 - k * 2; D(-Math.ceil(w / 2), 11 + k, w, 1, (k + sp) % 2 ? C.steel2 : C.steel); }
           D(0, 16, 1, 1, C.steel2);
-          if (moving && Math.random() < (d.goal - d.shown > 1 ? (layerIdx(d.shown) >= 2 ? 1 : 0.6) : 0.15)) G.dust.push({ x: cx + (Math.random() - 0.5) * 14, y: d.shown * PPM + 3, vx: (Math.random() - 0.5) * 0.8, vy: -Math.random() * 0.8, t: 30, c: PAL[LAYERS.indexOf(layerAt(d.shown))][3] });
+          if (moving && Math.random() < (d.goal - d.shown > 1 ? (layerIdx(d.shown) >= 2 ? 1 : 0.6) : 0.15)) G.dust.push({ x: cx + (Math.random() - 0.5) * 14, y: d.shown * PPM + 3, vx: (Math.random() - 0.5) * 0.8, vy: -Math.random() * 0.8, t: 30, c: spk(layerIdx(d.shown)) });
+          if (mine && d.goal - d.shown > 60 && Math.random() < 0.6) G.streak.push({ x: cx + (Math.random() < 0.5 ? -1 : 1) * (8 + Math.random() * W * 0.3), y: d.shown * PPM - top + 10 + Math.random() * H * 0.5, l: 3 + (Math.random() * 6 | 0), t: 18 });
         });
         if (G.sparks) { G.sparks.forEach((p) => { p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.t--; rect(Math.round(p.x), Math.round(p.y - top), 1, 1, p.c); }); G.sparks = G.sparks.filter((p) => p.t > 0); }
         G.dust.forEach((p) => { p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.t--; rect(Math.round(p.x), Math.round(p.y - top), 1, 1, p.c); });
         G.dust = G.dust.filter((p) => p.t > 0);
+        // speed streaks rushing up past you while you dig fast
+        G.streak.forEach((s) => { s.y -= 5; s.t--; rect(s.x, s.y, 1, s.l, pack(157, 180, 204)); });
+        G.streak = G.streak.filter((s) => s.t > 0 && s.y > -10);
         G.ctx.putImageData(G.img, 0, 0);
       }
+      // creatures and floating dust come and go around the part of the world you can see
+      function lifeTick(W, H, top) {
+        const L = (wy) => layerIdx(wy / PPM), mx = G.colX(G.me, W), my = G.dig[G.me].shown * PPM;
+        if (G.crit.length < 5 && Math.random() < 0.03) {
+          const wy = top + 4 + Math.random() * (H - 8) | 0;
+          if (wy > 6) {
+            const list = CRIT_AT[L(wy)], k = list[Math.random() * list.length | 0], S = CRIT[k], left = Math.random() < 0.5;
+            G.crit.push({ k, x: S.fly && k === 'fly' ? Math.random() * W : left ? -8 : W + 2, y: wy, vx: (left ? 1 : -1) * S.v * (0.7 + Math.random() * 0.6), ph: Math.random() * 4 | 0, y0: wy });
+          }
+        }
+        G.crit.forEach((k) => {
+          const S = CRIT[k.k], dx = k.x - mx, dyy = k.y - my;
+          if (dx * dx + dyy * dyy < 26 * 26) { k.vx = (dx < 0 ? -1 : 1) * S.v * 4; k.run = 1; }   // scurry away from the drill
+          k.x += k.vx; if (S.fly) k.y = k.y0 + Math.sin(k.x / 6 + k.ph) * (k.k === 'fly' ? 4 : 2);
+        });
+        G.crit = G.crit.filter((k) => k.x > -14 && k.x < W + 14 && k.y > top - 30 && k.y < top + H + 30);
+        if (G.motes.length < 26) {
+          const wy = top + Math.random() * H, li = L(wy);
+          if (wy > 4) {
+            const e = li >= 3 && Math.random() < (li === 4 ? 0.5 : 0.25);
+            G.motes.push({ x: Math.random() * W, y: wy, vx: (Math.random() - 0.5) * 0.08, vy: li === 4 ? -0.12 - Math.random() * 0.1 : 0.03 + Math.random() * 0.04, t: 200 + Math.random() * 300 | 0, e,
+              c: e ? (li === 4 ? pack(255, 170, 60) : li === 3 ? pack(160, 255, 235) : pack(255, 170, 190)) : rgb('#C9B79A') });
+          }
+        }
+        G.motes.forEach((p) => { p.x += p.vx; p.y += p.vy; p.t--; });
+        G.motes = G.motes.filter((p) => p.t > 0 && p.y > top - 4 && p.y < top + H + 4);
+        if (G.rows.size > 900) { for (const k of G.rows.keys()) if (k < top - 60 || k > top + H + 60) G.rows.delete(k); }
+      }
+      /* ---------- sound of the underground: drill motor, rumble, drips, lava, chimes, birds ---------- */
+      const AMB = { on: false };
+      function ambStart() {
+        ambStop();
+        if (navigator.webdriver || typeof SFX === 'undefined' || !SFX._master) return;
+        try {
+          const master = SFX._master(), ctx = SFX._ctx(); if (!ctx || !master) return;
+          const nb = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = nb.getChannelData(0);
+          let last = 0; for (let i = 0; i < d.length; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; }   // brown noise
+          const src = ctx.createBufferSource(); src.buffer = nb; src.loop = true;
+          const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 300;
+          const g = ctx.createGain(); g.gain.value = 0;
+          src.connect(lp); lp.connect(g); g.connect(master); src.start();
+          // drill motor: two buzzing saws through a filter, loud only while digging
+          const m1 = ctx.createOscillator(), m2 = ctx.createOscillator(); m1.type = 'sawtooth'; m2.type = 'square'; m1.frequency.value = 62; m2.frequency.value = 93;
+          const mf = ctx.createBiquadFilter(); mf.type = 'lowpass'; mf.frequency.value = 420; const mg = ctx.createGain(); mg.gain.value = 0;
+          m1.connect(mf); m2.connect(mf); mf.connect(mg); mg.connect(master); m1.start(); m2.start();
+          const grind = ctx.createBufferSource(); grind.buffer = nb; grind.loop = true; const gf = ctx.createBiquadFilter(); gf.type = 'bandpass'; gf.frequency.value = 900; gf.Q.value = 0.8;
+          const gg = ctx.createGain(); gg.gain.value = 0; grind.connect(gf); gf.connect(gg); gg.connect(master); grind.start();
+          Object.assign(AMB, { on: true, ctx, nodes: [src, m1, m2, grind], g, lp, mg, m1, m2, gg, gf, next: 0 });
+        } catch (e) { AMB.on = false; }
+      }
+      function ambStop() {
+        if (!AMB.on) return;
+        try { const now = AMB.ctx.currentTime; [AMB.g, AMB.mg, AMB.gg].forEach((x) => x.gain.setTargetAtTime(0, now, 0.05)); const nodes = AMB.nodes; setTimeout(() => nodes.forEach((n) => { try { n.stop(); } catch (e) {} }), 300); } catch (e) {}
+        AMB.on = false;
+      }
+      function ambTick(t, spd, depth) {
+        if (!AMB.on) return;
+        const now = AMB.ctx.currentTime, li = depth < 2 ? -1 : layerIdx(depth), on = SFX.isOn && SFX.isOn();
+        const amp = !on ? 0 : li < 0 ? 0.015 : [0.05, 0.06, 0.07, 0.07, 0.09, 0.08][li];
+        AMB.g.gain.setTargetAtTime(amp, now, 0.4);
+        AMB.lp.frequency.setTargetAtTime(li < 0 ? 600 : [260, 220, 180, 160, 140, 170][li], now, 0.4);
+        const dig = on ? Math.min(1, spd / 40) : 0, rev = on && t - (G.rev || 0) < 160 ? 0.35 : 0, mv = Math.max(dig, rev);
+        AMB.mg.gain.setTargetAtTime(mv * 0.07, now, 0.08);
+        AMB.gg.gain.setTargetAtTime(dig * (li >= 2 ? 0.22 : 0.14), now, 0.08);
+        AMB.m1.frequency.setTargetAtTime(55 + mv * 30, now, 0.1); AMB.m2.frequency.setTargetAtTime(82 + mv * 45, now, 0.1);
+        AMB.gf.frequency.setTargetAtTime(li >= 2 ? 1400 : 700, now, 0.2);
+        if (!on || t < AMB.next) return;
+        AMB.next = t + 1400 + Math.random() * 3200;
+        const r = Math.random();
+        if (li < 0 || (li === 0 && depth < 60)) {   // birds at the surface
+          const f = 2200 + Math.random() * 900; for (let i = 0; i < 3; i++) SFX.tone({ type: 'sine', f1: f, f2: f * 1.3, t: i * 0.09, d: 0.05, v: 0.025 });
+        } else if (li >= 2 && li !== 4 && r < 0.7) {   // water dripping in the dark
+          const f = 1300 + Math.random() * 1200; SFX.tone({ type: 'sine', f1: f, f2: f * 0.55, d: 0.07, v: 0.05, r: 0.9 });
+          if (Math.random() < 0.4) SFX.tone({ type: 'sine', f1: f * 1.1, f2: f * 0.6, t: 0.35, d: 0.06, v: 0.03, r: 0.9 });
+        } else if (li === 4) {   // lava bubbling
+          for (let i = 0; i < 3; i++) { const f = 90 + Math.random() * 80; SFX.tone({ type: 'sine', f1: f, f2: f * 2.4, t: i * 0.13 + Math.random() * 0.05, d: 0.09, v: 0.09 }); }
+          SFX.noise({ type: 'lowpass', f1: 500, f2: 150, d: 0.4, v: 0.06 });
+        }
+        if ((li === 3 || li === 5) && r > 0.55) { const f = [1568, 1760, 2093, 2349, 2637][Math.random() * 5 | 0]; SFX.tone({ type: 'triangle', f1: f, d: 0.6, v: 0.025, r: 0.8 }); SFX.tone({ type: 'triangle', f1: f * 1.5, t: 0.15, d: 0.5, v: 0.015, r: 0.8 }); }
+        if (li >= 1 && r < 0.08) SFX.noise({ type: 'lowpass', f1: 300, f2: 60, d: 0.9, v: 0.12 });   // a far rumble
+      }
       function loop(tok) {
-        let last = performance.now();
+        let last = performance.now(), lastDraw = 0;
         const step = (t) => {
-          if (!G || G.tok !== tok) return;
+          if (!G || G.tok !== tok) { if (!G) ambStop(); return; }
           const dt = Math.min(50, t - last); last = t;
           let moving = false;
           G.dig.forEach((d) => { if (d.shown < d.goal) { d.shown = Math.min(d.goal, d.shown + Math.max(1.2, (d.goal - d.shown) * 0.05) * dt / 16.7); moving = true; } });
           fit();
-          if (G.img && (moving || G.dust.length || (G.sparks && G.sparks.length) || G.dirty || G.tre.some((x) => !x.got))) { G.dirty = false; draw(t); }
-          const me = G.dig[G.me], dep = $('dd-dep'), lay = $('dd-layer');
+          const me = G.dig[G.me], spd = Math.max(0, me.goal - me.shown);
+          G.shake = moving ? Math.min(3, spd / 120) : G.shake * 0.9;
+          if (G.img && (moving || t - lastDraw > 33 || G.dirty)) {
+            G.dirty = false; lastDraw = t;
+            const H = G.img.height, top = Math.round(me.shown * PPM) - Math.round(H * 0.36);
+            lifeTick(G.img.width, H, top);
+            draw(t);
+          }
+          const dep = $('dd-dep'), lay = $('dd-layer');
           passEvents(me);
           if (dep) dep.textContent = Math.round(me.shown).toLocaleString('en-US') + ' m';
-          if (lay) lay.textContent = me.shown < 2 ? T('GRASS', 'MẶT ĐẤT') : layerName(me.shown);
-          if (moving && t - (G.lastRumble || 0) > 140) { G.lastRumble = t; SFX.play('ddDrill'); }
+          if (lay) { const v = me.shown < 2 ? T('GRASS', 'MẶT ĐẤT') : layerName(me.shown); if (lay.textContent !== v) lay.textContent = v; }
+          gauge();
+          if (AMB.on) ambTick(t, spd, me.shown);
+          else if (moving && t - (G.lastRumble || 0) > 140) { G.lastRumble = t; SFX.play('ddDrill'); }
           gRaf(step);
         };
         gRaf(step);
+      }
+      // the depth gauge down the right side: layers, you, the others and your best
+      const GMAX = LAYER_END;
+      function gaugeHTML() {
+        return `<div class="dd-gauge" id="dd-gauge" aria-hidden="true">${LAYERS.map((l, i) => { const a = l[0] / GMAX * 100, z = ((LAYERS[i + 1] ? LAYERS[i + 1][0] : GMAX) - l[0]) / GMAX * 100; return `<i class="dd-gs" style="top:${a}%;height:${z}%;background:${l[3]}"><em>${(l[0] / 1000).toFixed(l[0] % 1000 ? 1 : 0)}k</em></i>`; }).join('')}
+          ${G.best > 0 ? `<b class="dd-gbest" style="top:${Math.min(100, G.best / GMAX * 100)}%"></b>` : ''}
+          ${G.dig.map((d) => `<span class="dd-gm${d.seat === G.me ? ' me' : ''}" id="dd-gm-${d.seat}">${d.seat === G.me ? '' : d.av}</span>`).join('')}</div>`;
+      }
+      function gauge() {
+        G.dig.forEach((d) => { const el = $('dd-gm-' + d.seat); if (!el) return; const v = Math.min(100, d.shown / GMAX * 100).toFixed(2) + '%'; if (el.style.top !== v) el.style.top = v; });
       }
       /* ---------- moments while your drill goes down ---------- */
       const fx = () => !(typeof NP !== 'undefined' && NP.catchup);
@@ -279,6 +553,7 @@
 
       /* ---------- setup ---------- */
       function open(root) {
+        ambStop();
         const body = gameShell(root, mod, '', 'max-w-none');
         const def = typeof LANG !== 'undefined' && LANG.code === 'vi' ? 'vi' : 'en';
         setupScreen(body, mod, [
@@ -299,8 +574,8 @@
         const lang = sel.lang === 'vi' ? 'vi' : 'en', solo = S.seats.length === 1 && !S.online;
         const daily = solo && sel.mode !== 'practice', day = dayNo();
         const st = gstat('digdeep'); st.daily = st.daily || {};
-        G = { S, sel, lang, solo, daily, day: daily ? day : 0, me: S.online ? S.me : 0, secs: +sel.secs || 25, lvl: S.online ? (+sel.lvl || 2) : (+sel.lvl || 2), tok: ++GT.cur, dust: [], live: null, res: [], qi: -1 };
-        G.list = daily ? dailySet(lang, day) : S.rng.shuffle(prompts(lang)).slice(0, Math.min(10, +sel.pn || 7));
+        G = { S, sel, lang, solo, daily, day: daily ? day : 0, me: S.online ? S.me : 0, secs: +sel.secs || 25, lvl: S.online ? (+sel.lvl || 2) : (+sel.lvl || 2), tok: ++GT.cur, dust: [], crit: [], motes: [], streak: [], shake: 0, live: null, res: [], qi: -1 };
+        G.list = daily ? dailySet(lang, day) : Array(Math.min(10, +sel.pn || 7)).fill(null);   // practice / tables: picked in run()
         G.dig = S.seats.map((x, i) => ({ seat: i, name: x.name, av: x.avatar, total: 0, shown: 0, goal: 0, finds: [], hot: 0 }));
         G.best = st.deepest || 0; G.li = 0; G.found = []; G.sparks = [];
         // treasures for this game: 2-3 per layer at random depths (my path only; they don't change the score)
@@ -315,6 +590,7 @@
         G.colX = (i, W) => { if (n === 1) return Math.round(W / 2); const order = G.dig.map((_, k) => k).filter((k) => k !== G.me); order.splice(Math.floor(order.length / 2), 0, G.me); const pos = order.indexOf(i); return Math.round(W * (pos + 1) / (n + 1)); };
         body.innerHTML = `<div class="dd-wrap" ${lang === 'vi' ? 'lang="vi"' : ''}>
           <canvas id="dd-earth" class="dd-earth"></canvas>
+          ${gaugeHTML()}
           <div class="dd-top">
             <div class="dd-chip logo"><small>${daily ? T('DAILY', 'HÔM NAY') : solo ? T('PRACTICE', 'LUYỆN TẬP') : T('TABLE', 'BÀN CHƠI')}</small><b class="pix">${daily ? T('DIG', 'LƯỢT') + ' #' + day : 'DIG DEEP'}</b></div>
             <div class="dd-chip depth"><small>${T('DEPTH', 'ĐỘ SÂU')}</small><b id="dd-dep" class="pix">0 m</b></div>
@@ -331,7 +607,7 @@
         S.onLeft = (a) => { if (!G) return; const d = G.dig[a.s]; if (d) { d.name += ' (CPU)'; d.av = '🤖'; } tags(); };
         S.onCollect = (key, got) => { if (!G || key !== 'p' + G.qi) return; G.got = got; tags(); };
         npBar('');
-        fit(); loop(G.tok);
+        fit(); loop(G.tok); ambStart();
         if (G.daily && st.daily[lang] && st.daily[lang].day === day) return doneToday(st.daily[lang]);
         run().catch((e) => { if (e !== ABORT) throw e; });
       }
@@ -357,6 +633,15 @@
           if (!G || G.tok !== tok) return;
           if (rows && rows.length) { G.live = {}; rows.forEach((r) => { const L = G.live[r.pid] = G.live[r.pid] || { total: +r.total || 0, a: {} }; const k = String(r.ans).toLowerCase(); L.a[k] = (L.a[k] || 0) + (+r.n || 0); }); }
         }
+        if (!G.daily) {
+          // the host picks prompts nobody at this screen has had, and every screen gets the same list
+          const n = G.list.length, tok = G.tok;
+          const a = await G.S.ask(-1, () => ({ t: 'list', ids: freshPick(G.lang, n) }), 5, (x) => x.t === 'list');
+          if (!G || G.tok !== tok) return;
+          const byId = {}; prompts(G.lang).forEach((p) => { byId[p.id] = p; });
+          G.list = ((a && a.ids) || []).map((id) => byId[id]).filter(Boolean);
+          if (G.list.length < n) G.list = G.list.concat(G.S.rng.shuffle(prompts(G.lang)).filter((p) => !G.list.includes(p)).slice(0, n - G.list.length));
+        }
         if (G.solo) await intro();
         for (G.qi = 0; G.qi < G.list.length; G.qi++) { await ask(G.list[G.qi]); if (!G) return; }
         finish();
@@ -379,7 +664,7 @@
       }
       async function ask(pr) {
         const S = G.S, t = G.tok, key = 'p' + G.qi, me = G.dig[G.me];
-        G.got = {}; G.showing = false; G.mineAns = undefined;
+        G.got = {}; G.showing = false; G.mineAns = undefined; markSeen(G.lang, pr.id);
         dots(); tags();
         const fin = G.qi === G.list.length - 1 && G.list.length > 1, nextMult = hotMult(me.hot + 1);
         $('dd-panel').innerHTML = `<div class="dd-qn">${T('PROMPT', 'CÂU')} ${G.qi + 1} / ${G.list.length}</div>
@@ -574,7 +859,7 @@
           '<strong class="text-bone">With friends:</strong> everyone answers at once. If two of you give the same answer, you both dig half.',
         ], tip: "Skip the first thing that comes to mind: everybody thinks of that. Go for the second or third idea." },
         profileTiles: (s) => [['DIGS', s.digs || 0, 'text-bone'], ['DEEPEST', (s.deepest || 0).toLocaleString('en-US') + ' m', 'text-amber'], ['DAILY STREAK', s.streak || 0, 'text-coral'], ['LEGENDARY FINDS', s.legend || 0, 'text-emerald'], ['TREASURES', Object.keys(s.tre || {}).length + ' / 14', 'text-teal']],
-        engine: { prompts, find, norm, meters, rare, dayNo, dailySet, hotMult, TRE, titleOf, botPick: (pr) => botPick(pr), get G() { return G; } }, open, close() { G = null; },
+        engine: { prompts, freshPick, markSeen, find, norm, meters, rare, dayNo, dailySet, hotMult, TRE, titleOf, botPick: (pr) => botPick(pr), get G() { return G; } }, open, close() { ambStop(); G = null; },
         online: { seats: (sel) => Math.max(2, +sel.n || 4), min: 2, ranked: false, start: (body, sel, S) => start(body, sel, S) },
       };
       registerGame(mod);

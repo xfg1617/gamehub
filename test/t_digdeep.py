@@ -32,7 +32,12 @@ with sync_playwright() as p:
         out[L] = { n: P.length, bad }; });
       return out; })()""")
     print('prompts:', r['en']['n'], 'English,', r['vi']['n'], 'Vietnamese')
-    check(r['en']['n'] >= 60 and r['vi']['n'] >= 40, 'enough prompts in both languages')
+    check(r['en']['n'] >= 1000 and r['vi']['n'] >= 1000, '1,000+ prompts in both languages')
+    fr = pg.evaluate("""(() => { const E = GAME_MODS.digdeep.engine, st = gstat('digdeep'), old = st.seen; st.seen = {};
+      const got = new Set(); let rep = 0, soon = 0; const today = new Set(); for (let d = E.dayNo(); d < E.dayNo() + 21; d++) E.dailySet('en', d).forEach((p) => today.add(p.id));
+      for (let g = 0; g < 100; g++) E.freshPick('en', 7).forEach((id) => { if (got.has(id)) rep++; if (today.has(id)) soon++; got.add(id); E.markSeen('en', id); });
+      st.seen = old; return { n: got.size, rep, soon }; })()""")
+    check(fr['rep'] == 0 and fr['soon'] == 0 and fr['n'] == 700, f"100 practice games in a row: {fr['n']} different prompts, never a repeat, none from the next 3 weeks of daily digs")
     check(not r['en']['bad'] and not r['vi']['bad'], 'every prompt has 8+ different answers with shares ' + str((r['en']['bad'] + r['vi']['bad'])[:4]))
     m = pg.evaluate("""(() => { const E = GAME_MODS.digdeep.engine, en = E.prompts('en'), vi = E.prompts('vi');
       const f = (P, id, t) => { const e = E.find(P.find((x) => x.id === id), t); return e ? e.name : null; };

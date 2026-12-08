@@ -1,0 +1,44 @@
+# Những thứ có đặc điểm
+Kể tên một thứ có thể bay | máy bay:30, chim, diều, bóng bay, trực thăng, bướm, ong, flycam, dơi, khinh khí cầu, đèn trời, máy bay giấy, ruồi, muỗi, tên lửa, siêu nhân, lá cây, bụi, tàu vũ trụ
+Kể tên một thứ có thể nổi trên nước | thuyền:30, phao, lá cây, gỗ, vịt, chai nhựa, bèo, xốp, dầu, đá bọt, bóng, quả dừa, tàu, bè, lục bình, rác, băng, giấy, người
+Kể tên một thứ có thể chìm | đá:34, sắt, đồng xu, chìa khóa, tàu Titanic, điện thoại, nhẫn, mỏ neo, viên bi, cát, người không biết bơi, thuyền thủng, kim, búa, dao, vàng, chai thủy tinh
+Kể tên một thứ có thể nóng lên | nước:24, nồi, bàn ủi, điện thoại, lò, bếp, mặt trời, cơ thể khi sốt, xe máy, ấm đun, laptop, cát, bóng đèn, chảo, sạc, máy sấy tóc, lò vi sóng, trán, mặt đường
+Kể tên một thứ lạnh | đá:36, tủ lạnh, kem, tuyết, gió mùa đông, điều hòa, nước đá, Bắc Cực, tủ đông, bia lạnh, tay chân mùa đông, núi tuyết, sương, kim loại, quạt, nước giếng, trà đá
+Kể tên một thứ rất nặng | voi:24, ô tô, xe tải, tảng đá, tạ, máy bay, tàu, núi, nhà, tủ lạnh, piano, két sắt, sắt thép, cá voi, ba lô đi học, nồi cơm, bê tông, vàng, đàn guitar
+Kể tên một thứ rất nhẹ | lông chim:34, giấy, bông, lá cây, bong bóng, bụi, khăn giấy, xốp, không khí, tóc, cánh bướm, kiến, mây, bọt xà phòng, hạt gạo, tờ tiền, túi nilon, sợi chỉ
+Kể tên một thứ rất dài | sông:22, đường, tàu hỏa, rắn, tóc, cầu, dây thừng, Vạn Lý Trường Thành, thước, ống nước, xe buýt, cầu thang, đêm, bài văn, hàng người, áo dài, trường kỳ, đường ray, sợi dây điện
+Kể tên một thứ rất nhỏ | kiến:24, hạt cát, bụi, hạt gạo, vi khuẩn, kim, đầu bút, hạt mè, con muỗi, nút áo, đinh, hạt tiêu, nguyên tử, chấy, viên bi, hạt muối, nốt ruồi, chìa khóa, sim điện thoại
+Kể tên một thứ rất ồn | kẹt xe:18, còi xe, pháo, sấm, máy bay, loa kẹo kéo, karaoke hàng xóm, trẻ con khóc, khoan tường, xây dựng, chó sủa, nhạc sàn, đám cưới, xe máy độ, máy cắt cỏ, búa, quán nhậu, chợ, sân vận động
+Kể tên một thứ rất yên tĩnh | thư viện:36, chùa, đêm khuya, phòng ngủ, rừng, nghĩa trang, phòng thi, bệnh viện, sáng sớm, nhà thờ, cánh đồng, núi, phòng thiền, đáy biển, vũ trụ, ao làng, quê
+Kể tên một thứ rất mềm | gối:28, bông, chăn, gấu bông, nệm, mây, đậu hũ, bánh bông lan, kẹo dẻo, mèo, lông thỏ, khăn, bột, slime, tóc em bé, xôi, kem, má em bé, bánh flan
+Kể tên một thứ rất cứng | đá:36, kim cương, sắt, thép, bê tông, xương, gạch, gỗ lim, răng, đầu, vỏ dừa, kính, mai rùa, bánh mì để lâu, đá hoa cương, móng tay, kẹo cứng
+Kể tên một thứ trơn | xà phòng:30, sàn nhà ướt, băng, lươn, cá, dầu ăn, vỏ chuối, rêu, bùn, đường mưa, chạch, ốc, nhớt, gel, bồn tắm, sàn đá, tuyết
+Kể tên một thứ dính | keo:36, băng dính, kẹo cao su, mật ong, xôi, nhựa cây, kẹo dẻo, slime, bùn, nhớt, sơn ướt, mạng nhện, sirô, hồ dán, nhãn dán, mủ mít, bánh nếp
+Kể tên một thứ sáng | mặt trời:30, đèn, ngôi sao, mặt trăng, lửa, điện thoại, đom đóm, nến, đèn pin, kim cương, sét, đèn đường, màn hình, pháo hoa, đèn lồng, gương, tuyết, vàng
+Kể tên một thứ tối | đêm:34, hang động, phòng không đèn, đáy biển, bóng râm, gầm giường, tủ quần áo, đường hầm, lỗ đen, vũ trụ, rừng sâu, mây đen, giếng, rạp phim, kính râm, mất điện, hầm
+Kể tên một thứ có mùi rất mạnh | sầu riêng:32, mắm tôm, nước hoa, tỏi, hành, nước mắm, xăng, thuốc lá, cà phê, đậu hũ thối, mít, rác, nhang, sơn, nhà vệ sinh, cá khô, rượu
+Kể tên một thứ có thể bị đóng băng | nước:44, kem, thịt, cá, tuyết, sông, tay chân, nước ngọt, đá, bia, trái cây, rau, máy tính, màn hình, cảm xúc, tài khoản, hồ
+Kể tên một thứ có thể nở ra | hoa:34, bỏng ngô, bánh mì, bóng bay, bột nở, đậu, hạt giống, gạo, kẹo bông, sắt khi nóng, bụng, bánh bao, mì, trứng, nấm, xốp, chè
+Kể tên một thứ quay tròn | bánh xe:28, quạt, Trái Đất, đồng hồ, con quay, vòng quay, máy giặt, đu quay, cánh quạt, cối xay gió, đĩa CD, chong chóng, bông lúa, máy khoan, vô lăng, bóng, ngựa gỗ, mặt trăng
+Kể tên một thứ có dây | đàn guitar:24, giày, điện thoại, tai nghe, quạt, diều, túi xách, đèn, đàn violin, sạc, ổ cắm, cung tên, xích đu, võng, rèm, đồng hồ, dây chuyền, cần câu, mặt nạ
+Kể tên một thứ có lỗ | áo:16, bánh donut, kim, nút áo, cửa, ống hút, rổ, phô mai, sáo, vợt, lưới, tổ ong, bánh quy, tai, mũi, vớ rách, đường, ống nước, thắt lưng
+Kể tên một thứ có răng | người:22, cá mập, cá sấu, lược, cưa, chó, mèo, khóa kéo, bánh răng, hổ, chuột, sư tử, ngựa, ngựa vằn, cá piranha, máy cắt, dao răng cưa, voi
+Kể tên một thứ có vảy | cá:56, rắn, cá sấu, rồng, thằn lằn, tê tê, rùa, kỳ đà, gà chân, khủng long, quả dứa, quả thông, tắc kè
+Kể tên một thứ có cánh | chim:30, máy bay, bướm, ong, gà, quạt, ruồi, thiên thần, dơi, chuồn chuồn, muỗi, cửa sổ, rồng, ngựa thần, vịt, chim cánh cụt, tiên, chong chóng
+Kể tên một thứ có số | đồng hồ:24, điện thoại, tiền, biển số xe, nhà, lịch, xúc xắc, máy tính, thước, áo cầu thủ, vé, phòng khách sạn, thang máy, bài, sách, hóa đơn, thẻ ngân hàng, bàn phím, căn cước
+Kể tên một thứ có hai đầu | dây:24, đũa, cây bút, cầu, gậy, xương, đường, con giun, nam châm, chổi, que, cầu bập bênh, bút chì, pin, khăn, thước, kim, sâu
+Kể tên một thứ có nhiều màu | cầu vồng:36, bút màu, hoa, cờ, quần áo, kẹo, bong bóng, tranh, vẹt, bướm, đèn lồng, bánh, áo hoa, đèn nháy, xôi ngũ sắc, cá vàng, thổ cẩm, kính vạn hoa, rubik
+Kể tên một thứ có hình trái tim | thiệp Valentine:22, bánh quy, bóng bay, socola, gối, dây chuyền, emoji, lá cây, nhẫn, kẹo, hộp quà, bánh kem, cái chảo, dấu like, lá trầu, quả dâu, bong bóng
+Kể tên một thứ hay đi thành đôi | đũa:28, giày, dép, vớ, bông tai, găng tay, mắt kính, nhẫn cưới, cô dâu chú rể, tai nghe, chim uyên ương, đôi mắt, cặp đôi, ly cụng, câu đối, gối, áo đôi, rồng phượng
+Kể tên một thứ người ta hay xếp hàng để mua | trà sữa:20, vé xem phim, điện thoại mới, vé xem ca nhạc, bánh mì, vé tàu xe Tết, vàng ngày vía Thần Tài, cơm, iPhone, bánh trung thu, vé bóng đá, phở, gà rán, kem, đồ khuyến mãi, xăng, đồ ăn miễn phí, vé số
+Kể tên một thứ có thể tái chế | chai nhựa:30, giấy, lon nhôm, thùng carton, chai thủy tinh, sắt vụn, báo cũ, quần áo cũ, túi nilon, hộp sữa, pin, đồ điện tử, lốp xe, gỗ, kim loại, rác hữu cơ, ly nhựa
+Kể tên một thứ người ta hay vứt đi | rác:30, giấy, vỏ chai, đồ ăn thừa, túi nilon, quần áo cũ, vỏ hộp, hóa đơn, khẩu trang, đồ hỏng, giày cũ, ly nhựa, vỏ trái cây, pin, tàn thuốc, hộp xốp, thư rác
+Kể tên một thứ người ta hay cất giữ làm kỷ niệm | ảnh:36, thư tay, quà, vé xem phim, áo đồng phục, nhẫn, nhật ký, thiệp, gấu bông, lưu bút, vé tàu, đồ chơi cũ, huy chương, giấy khen, bằng tốt nghiệp, tóc em bé, đồ của người yêu cũ
+Kể tên một thứ mà tiền không mua được | tình yêu:36, sức khỏe, thời gian, hạnh phúc, tình bạn, gia đình, tuổi trẻ, niềm tin, bình yên, trí tuệ, kỷ niệm, lòng tốt, sự tôn trọng, giấc ngủ ngon, tự do, tình mẹ
+Kể tên một thứ người ta hay cho mượn rồi không lấy lại | tiền:40, bút, sách, ô dù, sạc, quần áo, đồ chơi, áo khoác, xe, đĩa, tai nghe, nồi, kéo, máy tính, truyện tranh, son
+Kể tên một thứ người ta đếm | tiền:40, số, ngày, cừu, bước chân, người, sao, giờ, tuổi, điểm, calo, phút, ngày nghỉ, lượt like, follower, quà, bậc cầu thang
+Kể tên một thứ có thể bị cháy | gỗ:30, giấy, nhà, rừng, cơm, đồ ăn, nến, củi, xăng, quần áo, tóc, bánh mì, rác, nhựa, dây điện, than, điện thoại, xe
+Kể tên một thứ có thể bị mất | chìa khóa:26, điện thoại, tiền, ví, trí nhớ, thời gian, người yêu, việc làm, giấc ngủ, sức khỏe, mạng, điện, đồ, lòng tin, giọng, cân, vé, tóc
+Kể tên một thứ có thể bị đứt | dây:30, tóc, chỉ, dây giày, dây điện, ngón tay, dép, dây đàn, mạng, dây diều, dây chuyền, xích xe, tình cảm, dây chun, dây phơi, móng tay
+Kể tên một thứ có thể trồng | cây:30, rau, hoa, lúa, cà chua, cây ăn quả, ngô, sen, khoai, ớt, xương rồng, chuối, hành, sả, cây xanh, đậu, nấm, răng, tóc
+Kể tên một thứ có thể nuôi | chó:28, mèo, cá, gà, chim, heo, vịt, thỏ, rùa, bò, hamster, tóc, râu, móng tay, ước mơ, con, tôm, ong

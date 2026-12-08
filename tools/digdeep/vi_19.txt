@@ -1,0 +1,33 @@
+# Linh tinh 2
+Kể tên một thứ làm bạn nhớ tới Tết | bánh chưng:34, hoa mai, hoa đào, lì xì, pháo hoa, mứt, áo mới, về quê, câu đối, nhà cửa sạch, dưa hành, giao thừa, chúc Tết, đi chùa, cây quất, phong bao đỏ, nghỉ học, kẹo
+Kể tên một thứ làm bạn nhớ tới Hà Nội | hồ Gươm:30, phở, phố cổ, hoa sữa, mùa thu, bún chả, cầu Long Biên, trà đá, cốm, lăng Bác, kem Tràng Tiền, gánh hàng rong, cà phê trứng, Hồ Tây, mưa phùn, xích lô, nhà ống, ngõ nhỏ
+Kể tên một thứ làm bạn nhớ tới Sài Gòn | kẹt xe:24, xe máy, cà phê bệt, cơm tấm, Landmark 81, chợ Bến Thành, Nhà thờ Đức Bà, nắng, mưa chiều, bánh mì, phố đi bộ, Bùi Viện, hủ tiếu gõ, nhà cao tầng, quán nhậu, chợ Lớn, sông Sài Gòn, hẻm
+Kể tên một thứ làm bạn nhớ tới miền Tây | sông nước:26, chợ nổi, xuồng ba lá, dừa, cầu khỉ, đờn ca tài tử, áo bà ba, khăn rằn, vườn trái cây, lẩu mắm, bánh xèo, cá linh, mùa nước nổi, cây bần, bông điên điển, kênh rạch, cải lương, đờn kìm
+Kể tên một thứ làm bạn nhớ tới Huế | sông Hương:26, cầu Trường Tiền, Đại Nội, áo dài tím, nón lá, bún bò Huế, chùa Thiên Mụ, lăng tẩm, ca Huế, mưa, chè Huế, núi Ngự, bánh bèo, vua chúa, đò, mè xửng, tử cấm thành
+Kể tên một thứ làm bạn nhớ tới trường học | bảng đen:22, phấn, thầy cô, bạn bè, đồng phục, trống trường, sân trường, ghế đá, cây phượng, sách vở, kiểm tra, bài tập, căng tin, giờ ra chơi, khăn quàng đỏ, lớp học, thi cử, lưu bút
+Kể tên một thứ làm bạn nhớ tới mẹ | bữa cơm:28, giọng nói, nụ cười, áo bà ba, bàn tay, món canh, lời mắng, ru ngủ, mùi tóc, nhà, cái ôm, quê hương, chè, bếp, lời dặn, nước mắt, Vu Lan, hoa hồng
+Kể tên một thứ làm bạn nhớ tới bố | xe máy:22, điếu thuốc, ấm trà, tờ báo, đôi vai, mồ hôi, chén rượu, sửa đồ, bóng đá, đôi giày cũ, lời dạy, cái lưng, công việc, tiếng ho, dạy đi xe đạp, ti vi thời sự, chiếc mũ, im lặng
+Kể tên một thứ làm bạn nhớ tới mùa hè tuổi thơ | ve sầu:28, hoa phượng, kem que, thả diều, tắm sông, nghỉ hè, về quê, bắt ve, đá bóng, ngủ trưa, chơi đồ hàng, dưa hấu, nước mía, phim hoạt hình, câu cá, leo cây, mưa rào, trò chơi điện tử
+Kể tên một thứ có trong một chuyến đi phượt | xe máy:30, ba lô, lều, đèo, áo khoác, bản đồ, mì gói, đèn pin, máy ảnh, bạn bè, đường xấu, cảnh đẹp, sạc dự phòng, mũ bảo hiểm, áo mưa, Hà Giang, cung đường, nhà nghỉ
+Kể tên một thứ có trong một quán phở | nước dùng:28, bánh phở, thịt bò, hành, rau thơm, chanh, ớt, tương đen, tương ớt, quẩy, đũa, bát, tỏi ngâm, giá, người phục vụ, nồi xương, bàn ghế nhựa, khăn giấy, muỗng
+Kể tên một thứ có trong một tiệm bánh | bánh mì:22, bánh kem, bánh ngọt, lò nướng, bột mì, thợ làm bánh, tủ kính, bánh bông lan, bánh su kem, bánh quy, croissant, bơ, đường, trứng, khay, hộp bánh, mùi thơm, bánh tart
+Kể tên một thứ có trong tiệm trà sữa | trà sữa:30, trân châu, ống hút to, ly nhựa, đá, menu, máy dán nắp, thạch, sữa, đường, nhân viên, bàn ghế, wifi, học sinh, kem cheese, bình trà, máy rung gọi, pudding
+Kể tên một thứ có trong rạp xiếc | chú hề:30, xiếc thú, ảo thuật gia, nghệ sĩ đu dây, voi, khỉ, ngựa, sư tử, vòng lửa, xe đạp một bánh, tung hứng, khán giả, rạp tròn, nhạc, bóng bay, đu bay, chó làm xiếc, bỏng ngô
+Kể tên một thứ có trong trò chơi ở hội chợ | ném vòng:24, bắn bóng, câu cá, đu quay, nhà ma, gấu bông, kẹo bông, tàu lượn, xe đụng, ném lon, đập chuột, đoán số, quay số trúng thưởng, ngựa gỗ, vé, bắn súng hơi, cối xay, đồ ăn
+Kể tên một con số hay gặp trong cuộc sống | 1:14, 10, 100, 0, 7, 12, 24, 365, 2, 3, 5, 9, 1000, 60, 18, 8, 13, 113, 115
+Kể tên một số điện thoại khẩn cấp ở Việt Nam | 113:44, 114, 115, 111, 112, 116, 1080, 911, 18001091
+Kể tên một thứ có số 7 | bảy ngày một tuần:24, bảy sắc cầu vồng, bảy chú lùn, bảy nốt nhạc, bảy kỳ quan, bảy viên ngọc rồng, số áo Ronaldo, bảy tầng trời, Thất Tịch, bảy châu lục, Sao Bắc Đẩu, tháng 7, bảy vía, đường 7, 7-Eleven, 7Up
+Kể tên một thứ có số 12 | 12 tháng:44, 12 con giáp, 12 giờ, 12 cung hoàng đạo, lớp 12, một tá, 12 sứ đồ, đồng hồ, nửa đêm, 12 người, 12 vị thần
+Kể tên một thứ người ta đếm ngược | giao thừa:36, phóng tên lửa, thi đại học, ngày cưới, nghỉ hè, sinh nhật, lương về, Tết, đèn đỏ, khởi hành, hẹn hò, ngày ra trường, concert, thời gian chờ, bom hẹn giờ, năm mới, Giáng sinh
+Kể tên một thứ người ta hay chơi trong ngày Tết | đánh bài:34, lô tô, bầu cua, xì dách, tiến lên, chơi game, xem phim, karaoke, cờ tướng, đá gà, cá ngựa, đi chơi, đổ xúc xắc, ném phi tiêu, xem bói, đánh cờ, bầu cua tôm cá
+Kể tên một thứ hay xuất hiện trong giấc mơ trúng số | tiền:46, vé số, con số, người thân đã mất, rắn, nước, lửa, phân, cá, vàng, rồng, máu, ma, mèo, chó, đám cưới
+Kể tên một thứ người Việt kiêng ngày Tết | quét nhà:30, cho lửa, vay tiền, cãi nhau, làm vỡ đồ, mặc đồ đen, khóc, nói điều xấu, đổ rác, cắt tóc, cho mượn đồ, ăn tôm, ăn mực, mua thuốc, đi đám ma, may vá, xông đất người hợp tuổi, ăn vịt
+Kể tên một điều kiêng kỵ của người Việt | cắm đũa vào bát cơm:24, chụp ảnh ba người, gác chân, nói gở, mua giày tặng người yêu, tặng dao kéo, cắt móng tay ban đêm, huýt sáo ban đêm, xây nhà năm tuổi, đi qua người khác khi họ đang ăn, chỉ tay vào cầu vồng, cưới năm Kim Lâu, đốt đuốc ban đêm, đặt gương đối giường, dẫm lên ngưỡng cửa, gõ bát
+Kể tên một thứ người Việt tin là mang lại may mắn | số 8:20, cây phát tài, mèo thần tài, hoa mai, tỳ hưu, đồng xu, cá chép, lì xì, xông đất, cây kim tiền, bàn thờ Thần Tài, màu đỏ, quả quất, hồ lô, vòng phong thủy, số 9, chuông gió, hoa đào
+Kể tên một thứ người ta xem bói | tình duyên:30, tuổi, tử vi, chỉ tay, bài tarot, công danh, tiền tài, sức khỏe, cung hoàng đạo, xem ngày, phong thủy, tướng mặt, giải mộng, quẻ, sim số đẹp, nốt ruồi, thần số học
+Kể tên một cung hoàng đạo | Bạch Dương:14, Kim Ngưu, Song Tử, Cự Giải, Sư Tử, Xử Nữ, Thiên Bình, Bọ Cạp/Thiên Yết, Nhân Mã, Ma Kết, Bảo Bình, Song Ngư
+Kể tên một thứ có trong ngày lễ Vu Lan | hoa hồng cài áo:44, chùa, báo hiếu, cha mẹ, cúng cô hồn, đèn hoa đăng, ăn chay, nhang, bánh, mâm cúng, nước mắt, bài hát, Mục Kiền Liên, phóng sinh, tháng 7, giật cô hồn, tiền giấy
+Kể tên một thứ có trong ngày Giáng sinh | cây thông:30, ông già Noel, quà, tuyết, chuông, đèn nháy, nhà thờ, tuần lộc, bánh khúc cây, ngôi sao, tất, bài hát Jingle Bells, gà tây, kẹo gậy, xe trượt tuyết, người tuyết, áo len đỏ, thiệp
+Kể tên một thứ có trong ngày Halloween | bí ngô:36, ma, phù thủy, kẹo, hóa trang, mặt nạ, dơi, nhện, xương, ma cà rồng, xác ướp, mèo đen, nến, chổi bay, quỷ, zombie, lâu đài, mạng nhện
+Kể tên một nhân vật người ta hay hóa trang | phù thủy:22, ma cà rồng, xác ướp, công chúa, siêu nhân, cướp biển, chú hề, Joker, Người Nhện, zombie, mèo, ninja, y tá, cảnh sát, Elsa, Harry Potter, ông già Noel, thiên thần
+Kể tên một thứ trong lớp mẫu giáo | đồ chơi:26, cô giáo, bàn ghế nhỏ, tranh vẽ, bút màu, nệm ngủ, khăn mặt, bài hát, giờ ăn, sữa, hình dán, đất nặn, cầu trượt, xích đu, bập bênh, sách tranh, ca nhựa, xếp hàng

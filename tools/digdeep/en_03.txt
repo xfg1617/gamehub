@@ -1,0 +1,87 @@
+# Home and everyday things
+Name something you find in a living room | couch/sofa:32, tv, coffee table, lamp, chair, rug, pillows, remote, bookshelf, fireplace, curtains, plants, pictures, blanket, clock, armchair, ottoman, speakers, window
+Name something you find in a garage | car:38, tools, bike, lawn mower, boxes, ladder, shelves, workbench, paint, garbage cans, freezer, toolbox, rake, shovel, hose, oil, sports equipment, christmas decorations, spiders
+Name something you find in a basement | washer:18, boxes, furnace, storage, spiders, dryer, water heater, tools, old furniture, pool table, freezer, mold, stairs, christmas decorations, laundry, treadmill, wine, mice, bar
+Name something you find in an attic | boxes:34, dust, old clothes, christmas decorations, spiders, insulation, photo albums, furniture, toys, bats, mice, trunk, old books, suitcases, cobwebs, ghosts, baby clothes, wedding dress
+Name something you find under a bed | dust bunnies/dust:30, shoes, socks, boxes, toys, monster, cat, suitcase, storage bins, books, clothes, money, slippers, magazines, wrappers, phone charger, sword, lost earring
+Name something you find in a drawer | socks:22, clothes, pens, utensils, paper, underwear, scissors, batteries, tape, rubber bands, keys, receipts, tools, junk, spoons, knives, menus, charger, coins
+Name something you keep in a closet | clothes:46, shoes, coats, hangers, boxes, vacuum, towels, sheets, jackets, bags, board games, suitcases, blankets, skeletons, broom, sweaters, uniforms, dresses, hats
+Name something you find on a desk | computer:22, pen, paper, pencil, lamp, books, stapler, phone, keyboard, mouse, notebook, calendar, coffee mug, sticky notes, tape, scissors, monitor, plant, calculator
+Name something you find in a medicine cabinet | medicine/pills:30, band-aids, toothpaste, aspirin, razor, toothbrush, cotton balls, thermometer, vitamins, cough syrup, tweezers, floss, lotion, deodorant, mouthwash, nail clippers, peroxide, q-tips, eye drops
+Name something you find in a junk drawer | batteries:20, rubber bands, pens, tape, scissors, keys, paper clips, takeout menus, coupons, matches, screwdriver, twist ties, receipts, birthday candles, glue, string, flashlight, thumbtacks, coins
+Name something you find in a laundry room | washer/washing machine:40, dryer, detergent, dryer sheets, clothes, laundry basket, iron, ironing board, bleach, socks, hangers, lint, fabric softener, mop, sink, stain remover, broom, lost sock
+Name something with a handle | door:24, cup/mug, bag, pan, suitcase, bucket, knife, umbrella, hammer, broom, drawer, purse, pot, briefcase, toothbrush, sword, car door, basket, racket
+Name something with a zipper | jacket:38, backpack, pants/jeans, purse, suitcase, sleeping bag, hoodie, tent, boots, wallet, dress, pencil case, pillow case, lunch bag, coat, sweatshirt, tent door, cushion
+Name something with a cord | phone charger:24, lamp, tv, computer, vacuum, hair dryer, toaster, blinds, curtains, headphones, iron, microwave, extension cord, telephone, bungee, cable, guitar, mixer, fan
+Name something with a remote control | tv:66, car, garage door, toy car, drone, air conditioner, fan, fireplace, stereo, dvd player, projector, lights, blinds, robot, ceiling fan, game console, gate
+Name something you charge | phone:66, laptop, car, tablet, watch, headphones, batteries, toothbrush, camera, credit card, scooter, game controller, flashlight, drone, vape, earbuds, speaker, bike
+Name something that beeps | microwave:30, alarm clock, smoke detector, car horn, phone, truck backing up, oven, timer, watch, cash register, scanner, dishwasher, washing machine, heart monitor, pager, robot, car, metal detector, game show buzzer
+Name something that rings | phone:44, doorbell, alarm clock, bell, church bell, school bell, ears, wedding bells, timer, bicycle bell, cash register, telephone, jingle bells, boxing bell, fire alarm, ice cream truck, wind chimes
+Name something that has keys | piano:32, keyboard, computer, car, lock, door, typewriter, keychain, phone, organ, map, janitor, laptop, accordion, xylophone, saxophone, calculator, flute
+Name something you can fill with water | glass/cup:24, bottle, pool, bathtub, balloon, bucket, sink, pitcher, kettle, pot, vase, tub, watering can, water gun, fish tank, jug, ice tray, pond, hot water bottle
+Name something you squeeze | toothpaste:24, lemon, orange, hand, stress ball, ketchup bottle, sponge, juice, mustard, lotion, pimple, trigger, hug, tube, accordion, cheeks, wet towel, grapes, glue
+Name something you can pour | water:34, milk, juice, coffee, cereal, soda, tea, syrup, gravy, sauce, sand, wine, rice, paint, salt, sugar, cement, oil, honey
+Name something you shake | hands:24, salt, pepper, dice, maraca, milk, snow globe, rug, tambourine, bottle, ketchup, polaroid, booty, head, towel, piggy bank, rattle, cocktail, magic 8 ball
+Name something you can lock | door:56, car, phone, safe, diary, locker, bike, window, gate, suitcase, computer, drawer, mailbox, jewelry box, shed, trunk, screen, cabinet
+Name something you can tie | shoes/shoelaces:52, tie, knot, rope, ribbon, hair, bow, scarf, boat, string, balloon, belt, bandana, apron, trash bag, robe, hammock, sailor knot
+Name something you can stack | blocks:22, plates, books, chairs, cups, pancakes, boxes, coins, cards, chips, rocks, lego, pillows, papers, cans, pizza boxes, dominoes, logs, bricks
+Name something you sharpen | pencil:60, knife, sword, axe, saw, scissors, skills, mind, claws, crayon, eyeliner, skates, lawn mower blade, teeth, chisel, needle
+Name something you wind up | clock:34, watch, toy, music box, yarn, hose, kite string, fishing line, pitcher, garden hose, alarm, rope, tape measure, jack in the box, spring
+Name something you can blow out | candle:76, match, birthday candle, fire, tire, knee, speaker, eardrum, lantern, birthday cake, smoke, eggs
+Name something you blow up | balloon:66, tire, pool float, air mattress, beach ball, raft, bomb, bridge, building, bubble, ball, bounce house, photo, phone, inflatable
+Name something you might spill | milk:30, coffee, water, juice, drink, soda, cereal, paint, food, wine, ink, beans, tea, salt, nail polish, sauce, sugar, gravy, popcorn
+Name something you might break | glass:30, plate, phone, bone, arm, window, leg, heart, promise, mirror, record, vase, egg, law, rules, nail, pencil, toy, screen
+Name something you might lose | keys:42, phone, wallet, glasses, socks, remote, mind, money, game, weight, earring, umbrella, hair, temper, sunglasses, homework, ring, glove, receipt
+Name something you might forget | keys:24, name, birthday, phone, homework, password, wallet, lunch, umbrella, appointment, anniversary, glasses, groceries, purse, jacket, coat, dentist, test, kid
+Name something you hang on a wall | picture:42, clock, mirror, painting, calendar, tv, poster, coat, shelf, hat, diploma, plaque, flag, shelves, map, lights, wreath, guitar, key holder
+Name something people hang on a door | wreath:32, coat, sign, towel, calendar, picture, keys, robe, mirror, hat, bag, door hanger, bell, decoration, bulletin board, poster, mistletoe, jersey
+Name something you put in a vase | flowers:80, water, roses, sticks, marbles, sand, plants, rocks, feathers, money, candy, sunflowers, tulips, lucky bamboo
+Name something you put on a bed | sheets:24, pillow, blanket, comforter, bedspread, mattress, quilt, teddy bear, stuffed animal, mattress pad, duvet, pajamas, cat, throw, dog, clothes, laptop, book
+Name something you use to clean | sponge:24, broom, mop, vacuum, soap, towel, rag, paper towel, bleach, cleaner, wipes, duster, brush, water, dish soap, windex, toothbrush, scrubber, magic eraser
+Name a chore | dishes:30, laundry, vacuuming, sweeping, mopping, cleaning room, taking out trash, mowing the lawn, making the bed, dusting, cooking, walking the dog, raking leaves, cleaning bathroom, folding clothes, washing car, ironing, grocery shopping, feeding the pet
+Name something in a kitchen drawer | forks:24, spoons, knives, spatula, can opener, scissors, foil, plastic wrap, whisk, measuring cups, tongs, peeler, ladle, takeout menus, bottle opener, dish towels, rubber bands, matches, corkscrew
+Name a kitchen appliance | microwave:28, refrigerator, oven, toaster, dishwasher, blender, stove, coffee maker, air fryer, mixer, slow cooker, kettle, food processor, rice cooker, instant pot, waffle maker, juicer, toaster oven, garbage disposal
+Name something you use to cook | pan:28, pot, stove, oven, spatula, microwave, knife, spoon, grill, oil, cutting board, wok, whisk, tongs, skillet, air fryer, measuring cup, ladle, rolling pin
+Name something you do in the bathroom | brush teeth:24, shower, pee, wash hands, poop, bathe, shave, comb hair, put on makeup, read, use phone, cry, sing, floss, wash face, cut nails, change clothes, dye hair, hide
+Name something you do before leaving the house | lock the door:26, get dressed, brush teeth, grab keys, put on shoes, check the mirror, turn off lights, eat, grab phone, comb hair, shower, check wallet, feed the pet, use the bathroom, check the weather, put on coat, kiss family, pack bag
+Name something you do when you get home | take off shoes:26, eat, relax, watch tv, change clothes, shower, lock door, check mail, nap, feed pet, put keys down, cook, wash hands, check fridge, use bathroom, hug kids, turn on lights, do homework
+Name something people keep in their car | sunglasses:18, napkins, phone charger, spare tire, water, change/coins, jumper cables, map, umbrella, trash, registration, flashlight, snacks, blanket, first aid kit, gum, car seat, jacket, ice scraper
+Name something in a first aid kit | band-aids:42, gauze, bandages, tape, antiseptic, scissors, gloves, tweezers, ointment, aspirin, thermometer, alcohol wipes, ice pack, cotton balls, splint, safety pins, burn cream, sling
+Name something you need for camping | tent:42, sleeping bag, fire, flashlight, food, water, marshmallows, lantern, matches, bug spray, cooler, chairs, firewood, pillow, backpack, map, knife, sunscreen, first aid kit
+Name something you pack for a beach trip | sunscreen:30, towel, swimsuit, umbrella, sunglasses, snacks, water, cooler, chairs, hat, flip flops, sand toys, book, ball, phone, speaker, frisbee, boogie board
+Name something in a toolbox that is not a hammer | screwdriver:42, wrench, nails, pliers, tape measure, screws, saw, drill, level, flashlight, duct tape, utility knife, allen wrench, sandpaper, bolts, clamp, chisel, wire cutters
+Name something with a battery | phone:30, remote, car, flashlight, watch, laptop, smoke detector, toy, clock, camera, calculator, tablet, hearing aid, game controller, scale, golf cart, drone, pacemaker, keyless remote
+Name something you set | table:28, alarm, clock, goal, timer, bone, record, trap, hair, oven, sun, date, jello, fire, example, broken bone, tv, mood, sail
+Name something you turn | page:22, key, doorknob, steering wheel, head, corner, light switch, faucet, screw, wheel, knob, pancake, volume dial, age, cheek, ankle, crank, tide, back
+Name something that is square | box:24, tile, window, napkin, sandwich, cracker, picture frame, tv, cheese slice, waffle, pillow, chessboard, rubik's cube, sticky note, dice, brownie, quilt, envelope, block
+Name something that is triangle shaped | pizza slice:28, pyramid, sign, tent, slice of pie, triangle ruler, sandwich, doritos/nacho chip, roof, hanger, sail, flag, yield sign, guitar pick, cheese, mountain, arrow, coat hanger, kite
+Name something that has a face | clock:34, person, watch, coin, dog, emoji, cat, doll, phone, mountain, moon, cliff, die, playing card, card, building, teddy bear, smiley, statue
+Name something that has a tongue | dog:22, shoe, person, snake, cat, frog, bell, lizard, giraffe, anteater, chameleon, cow, horse, anglerfish, flame, boot, sneaker, wagon, lion
+Name something that has legs | table:24, chair, dog, person, spider, cat, bed, horse, bug, desk, pants, frog, ant, stool, octopus, crab, piano, bench, centipede
+Name something that has teeth | shark:28, comb, saw, zipper, dog, person, crocodile, lion, gear, rake, tiger, wolf, alligator, cat, horse, beaver, piranha, fork, key
+Name something that has a crust | pizza:30, bread, pie, sandwich, earth, toast, snow, cheese, sore, quiche, pot pie, cake, creme brulee, baguette, salt crust, lava, scab, snow crust
+Name something that ticks | clock:62, watch, bomb, time bomb, metronome, timer, tick, ticker, parent, heart, oven timer, geiger counter, stopwatch, turn signal, toaster oven, crocodile
+Name something that has a ring tone | phone:68, doorbell, alarm clock, computer, tablet, watch, landline, baby monitor, intercom, walkie talkie, smart speaker, cash register
+Name something that comes in a bottle | water:28, soda, ketchup, shampoo, wine, juice, milk, medicine, lotion, beer, perfume, ranch, mustard, syrup, hot sauce, nail polish, sunscreen, glue, message
+Name something that comes in a jar | jam/jelly:30, peanut butter, pickles, honey, salsa, mayonnaise, sauce, olives, cookies, candy, nutella, coins, baby food, fireflies, candles, peppers, mustard, marbles, applesauce
+Name something that comes in a tube | toothpaste:58, lotion, lipstick, glue, paint, chips, frosting, sunscreen, ointment, hair gel, mascara, tennis balls, caulk, wasabi, sausage, tube socks, cookie dough
+Name something that has a wick | candle:78, lantern, oil lamp, firecracker, dynamite, bomb, tiki torch, kerosene heater, molotov, sparkler, incense
+Name something you can recycle | paper:28, cans, plastic bottles, glass, cardboard, newspaper, bottles, aluminum, batteries, phones, clothes, magazines, tires, metal, jars, boxes, electronics, books, ink cartridges
+Name something people throw away | trash:24, food, paper, bottles, wrappers, old clothes, cans, boxes, junk mail, money, receipts, broken things, diapers, leftovers, tissues, gum, furniture, cigarettes, love letters
+Name something that needs to be watered | plants:46, flowers, garden, lawn/grass, trees, vegetables, crops, cactus, seeds, horse, dog, bonsai, pet, seedlings, ferns, herbs, tomatoes, cows
+Name something that needs to be fed | baby:28, dog, cat, fish, pet, horse, chickens, meter/parking meter, fire, hamster, ducks, family, kid, cows, birds, goldfish, plant, sourdough starter, tamagotchi
+Name something you open with a key | door:54, car, lock, safe, mailbox, locker, padlock, diary, treasure chest, house, drawer, cabinet, gate, jewelry box, padlocked bike, handcuffs, suitcase, can of sardines
+Name something that runs | water:20, people, car, nose, faucet, engine, clock, river, refrigerator, horse, dog, train, computer program, stockings, mouth, makeup, race, paint, motor
+Name something that has a cap | bottle:38, pen, head, hat, tooth, knee, toothpaste, marker, jar, glue, lipstick, mushroom, mountain, chapstick, gas tank, graduation, salt shaker, soda can, tire valve
+Name something you wear in winter | coat:32, gloves, hat, scarf, boots, sweater, mittens, jacket, thermal underwear, earmuffs, beanie, socks, snow pants, hoodie, long johns, parka, fleece, balaclava, chapstick
+Name something you wear in summer | shorts:28, sunglasses, flip flops, tank top, sandals, swimsuit, hat, t-shirt, sunscreen, dress, baseball cap, skirt, bikini, crop top, sundress, visor, linen pants, nothing
+Name something you wear on your feet | shoes:34, socks, boots, sandals, sneakers, slippers, flip flops, heels, cleats, crocs, skates, flippers, loafers, stockings, ankle bracelet, toe ring, snowshoes, clogs, moccasins
+Name something you wear on your head | hat:42, cap, helmet, crown, headband, beanie, wig, bandana, scarf, tiara, sunglasses, hood, headphones, visor, turban, hairband, bow, hijab, sombrero
+Name something people wear to bed | pajamas:56, nightgown, t-shirt, underwear, socks, boxers, sleep mask, robe, shorts, nothing, retainer, hair net, sweatpants, onesie, nightcap, mouth guard, face mask, ear plugs
+Name a piece of jewelry | ring:32, necklace, earrings, bracelet, watch, anklet, brooch, chain, pendant, tiara, nose ring, locket, belly ring, crown, charm, cufflinks, choker, toe ring, pin
+Name something with pockets | pants:36, jacket, jeans, shorts, coat, backpack, purse, apron, shirt, hoodie, pool table, kangaroo, dress, vest, cargo pants, wallet, overalls, suitcase, robe
+Name a type of bag | backpack:26, purse, suitcase, grocery bag, trash bag, paper bag, duffel bag, handbag, plastic bag, tote bag, sleeping bag, lunch bag, gym bag, diaper bag, briefcase, bean bag, tea bag, fanny pack, clutch
+Name something you put in a suitcase | clothes:56, shoes, toothbrush, toiletries, underwear, socks, pajamas, swimsuit, charger, jacket, makeup, shampoo, hair dryer, sunglasses, books, souvenirs, passport, medicine, laptop
+Name something you buy at a drugstore | medicine:28, shampoo, toothpaste, candy, band-aids, makeup, vitamins, deodorant, soap, lotion, cough drops, greeting cards, snacks, tissues, razor, sunscreen, prescription, diapers, nail polish
+Name something you buy at a hardware store | tools:22, nails, hammer, paint, screws, light bulbs, wood, screwdriver, tape, lumber, drill, rope, batteries, glue, keys, ladder, plants, saw, pipes
+Name something you buy at a gas station | gas:44, snacks, drinks, candy, chips, soda, lottery tickets, cigarettes, coffee, ice, water, beef jerky, hot dog, gum, oil, energy drink, windshield fluid, sunglasses, map

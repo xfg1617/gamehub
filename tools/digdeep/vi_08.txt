@@ -1,0 +1,41 @@
+# Cơ thể, sức khỏe, quần áo, làm đẹp
+Kể tên một bộ phận cơ thể có hai cái | mắt:30, tai, tay, chân, đầu gối, vai, phổi, thận, má, khuỷu tay, lông mày, bàn chân, mắt cá chân, hông, cổ tay, núm vú, mông, buồng trứng
+Kể tên một bộ phận bên trong cơ thể | tim:34, phổi, gan, dạ dày, thận, não, ruột, xương, máu, lá lách, ruột thừa, mật, bàng quang, tụy, cơ, mạch máu, dây thần kinh, tử cung, thực quản
+Kể tên một bệnh hay gặp | cảm cúm:34, sốt, ho, đau đầu, đau bụng, sốt xuất huyết, viêm họng, tiêu chảy, đau răng, tiểu đường, huyết áp cao, đau lưng, dị ứng, sổ mũi, đau dạ dày, cận thị, thủy đậu, viêm xoang, mất ngủ
+Kể tên một bộ phận người ta hay bị đau | đầu:34, bụng, lưng, răng, chân, cổ, vai, họng, mắt, đầu gối, tay, tim, dạ dày, tai, ngực, cổ tay, bàn chân, gót chân
+Kể tên một thứ bác sĩ hay khuyên | uống nhiều nước:24, nghỉ ngơi, ăn nhiều rau, tập thể dục, ngủ đủ giấc, bỏ thuốc lá, bớt rượu bia, uống thuốc đúng giờ, ăn ít dầu mỡ, giảm cân, ăn ít muối, bớt đường, tái khám, đi bộ, giảm căng thẳng, ăn trái cây, không thức khuya, khám định kỳ
+Kể tên một loại thuốc ai cũng biết | Panadol/paracetamol:44, thuốc cảm, dầu gió, vitamin C, kháng sinh, thuốc ho, Berberin, Efferalgan, Salonpas, men tiêu hóa, oresol, thuốc đau đầu, cao sao vàng, aspirin, thuốc nhỏ mắt, thuốc dị ứng, canxi, thuốc ngủ
+Kể tên một mẹo dân gian chữa bệnh | cạo gió:28, xông hơi, uống nước gừng, chanh mật ong, đánh cảm, ăn cháo hành, ngậm muối, bôi dầu gió, uống nước lá, đắp khăn ấm, ăn tỏi, nhổ tóc sâu, chườm đá, giác hơi, lá trầu không, nước muối súc miệng, tía tô, rau diếp cá
+Kể tên một thứ tốt cho sức khỏe | rau xanh:26, nước, trái cây, tập thể dục, ngủ đủ, sữa, cá, đi bộ, yoga, trà xanh, mật ong, các loại hạt, cười, nắng sáng, yến mạch, trứng, thiền, vitamin, tỏi
+Kể tên một thứ có hại cho sức khỏe | thuốc lá:36, rượu bia, đồ chiên, thức khuya, đồ ngọt, nước ngọt có ga, căng thẳng, mì gói, khói bụi, ma túy, ăn mặn, ngồi nhiều, đồ ăn nhanh, ít vận động, điện thoại, ô nhiễm, thuốc lá điện tử, ăn khuya
+Kể tên một loại vitamin hoặc chất | vitamin C:36, canxi, sắt, vitamin D, vitamin A, protein/đạm, vitamin B, kẽm, vitamin E, omega 3, chất xơ, magie, collagen, i-ốt, kali, tinh bột, chất béo, đường
+Kể tên một thứ người ta đeo trên người | đồng hồ:24, nhẫn, kính, dây chuyền, vòng tay, bông tai, khẩu trang, kẹp tóc, cà vạt, thắt lưng, túi xách, ba lô, mũ, khăn quàng, tai nghe, lắc chân, ghim cài áo, găng tay, huy hiệu
+Kể tên một loại giày dép | dép lê:24, giày thể thao, giày cao gót, dép tông, giày tây, sandal, ủng, guốc, giày búp bê, dép lào, giày lười, boot, dép quai hậu, giày vải, giày đá bóng, dép tổ ong, giày patin, giày chạy bộ, giày bata
+Kể tên một loại mũ nón | nón lá:30, mũ bảo hiểm, mũ lưỡi trai, nón tai bèo, mũ len, mũ phớt, mũ cối, mũ bảo hộ, mũ bucket, mũ rộng vành, mũ cao bồi, mũ sinh nhật, mũ bơi, mũ beret, mũ phù thủy, mũ cử nhân, mũ đầu bếp, vương miện
+Kể tên một loại áo | áo sơ mi:24, áo thun, áo dài, áo khoác, áo len, áo ba lỗ, áo polo, áo hoodie, áo vest, áo bà ba, áo mưa, áo phao, áo đồng phục, áo ngực, áo croptop, áo tứ thân, áo choàng, áo bơi, áo gió
+Kể tên một loại quần | quần jean:34, quần đùi, quần tây, quần short, quần thể thao, quần kaki, quần legging, quần ống rộng, quần lót, quần ngủ, quần yếm, quần bơi, quần jogger, quần lửng, quần ống loe, quần culottes
+Kể tên một trang phục truyền thống | áo dài:52, áo bà ba, áo tứ thân, kimono, hanbok, sườn xám, khăn rằn, áo the khăn xếp, nón lá, sari, váy thổ cẩm, áo yếm, khăn piêu, kilt, váy H'Mông
+Kể tên một thứ trong túi xách của phụ nữ | son:24, điện thoại, ví, chìa khóa, gương, khăn giấy, kem chống nắng, lược, nước hoa, sạc dự phòng, tai nghe, khẩu trang, kẹp tóc, băng vệ sinh, phấn, kẹo, bút, kính, nước rửa tay
+Kể tên một loại mỹ phẩm | son môi:30, kem chống nắng, phấn, kem dưỡng da, sữa rửa mặt, mascara, kem nền, nước hoa, toner, phấn mắt, kẻ mắt, má hồng, serum, mặt nạ, tẩy trang, chì kẻ mày, sơn móng, kem che khuyết điểm, xịt khoáng
+Kể tên một kiểu tóc | tóc dài:20, tóc ngắn, tóc xoăn, tóc buộc đuôi ngựa, tóc mái, tóc tết, tóc húi cua, tóc bob, đầu trọc, tóc uốn, tóc mohican, tóc búi, tóc thẳng, tóc layer, tóc undercut, tóc 2 mái, tóc nhuộm, tóc tém, tóc bổ luống
+Kể tên một màu tóc | đen:40, nâu, vàng, bạc, đỏ, hồng, xanh, tím, khói, nâu tây, bạch kim, cam, muối tiêu, rêu, highlight
+Kể tên một thứ người ta làm ở tiệm nail hoặc spa | sơn móng:30, cắt móng, đắp mặt nạ, massage, gội đầu, nặn mụn, tẩy lông, nối mi, chăm sóc da, đắp gel, xông hơi, tẩy tế bào chết, ngâm chân, vẽ móng, chà gót chân, tắm trắng, triệt lông, uốn mi
+Kể tên một bài tập thể dục | chạy bộ:22, chống đẩy, gập bụng, squat, nhảy dây, plank, đạp xe, bơi, yoga, hít xà, đi bộ, nhảy aerobic, tạ tay, burpee, kéo giãn, lunge, leo cầu thang, zumba, đá chân
+Kể tên một thứ người ta làm khi đi khám bệnh | lấy số:22, đo huyết áp, xét nghiệm máu, siêu âm, chụp X quang, nghe tim phổi, chờ đợi, đóng tiền, nhận thuốc, kể triệu chứng, đo nhiệt độ, cân, khám răng, tiêm, đưa thẻ bảo hiểm, nội soi, đo mắt, xếp hàng
+Kể tên một chuyên khoa ở bệnh viện | nhi:24, tim mạch, răng hàm mặt, mắt, tai mũi họng, da liễu, sản, nội, ngoại, cấp cứu, thần kinh, xương khớp, tiêu hóa, ung bướu, tâm thần, hô hấp, phụ khoa, tiết niệu, dinh dưỡng
+Kể tên một thứ có trên răng | sâu răng:30, cao răng, niềng răng, mảng bám, kẽ răng, men răng, lợi, trám răng, bọc sứ, răng khôn, thức ăn thừa, ố vàng, răng khểnh, rau dính, khấp khểnh, răng giả
+Kể tên một thứ trên bàn tay | ngón tay:34, móng tay, vân tay, lòng bàn tay, nhẫn, đường chỉ tay, ngón cái, đốt tay, mạch máu, nốt ruồi, chai tay, sẹo, hình xăm, mu bàn tay, ngón út, lông
+Kể tên một thứ có trong máu | hồng cầu:36, bạch cầu, tiểu cầu, huyết tương, đường, sắt, oxy, nước, mỡ, cholesterol, kháng thể, protein, muối, hormone, virus, rượu
+Kể tên một giác quan hoặc thứ cảm nhận được | thị giác:30, thính giác, vị giác, khứu giác, xúc giác, đau, nóng, lạnh, đói, cân bằng, ngứa, mệt, khát, giác quan thứ sáu, thăng bằng
+Kể tên một mùi vị | ngọt:30, chua, cay, mặn, đắng, chát, béo, umami, tê, thơm, nhạt, the, bùi, ngậy, đậm đà, chua cay, ngọt thanh
+Kể tên một thứ có vị đắng | khổ qua/mướp đắng:40, cà phê, thuốc, trà, socola đen, bia, mật, rau đắng, lá đu đủ, nhân sâm, thuốc bắc, vỏ cam, bồ kết, rượu thuốc, cam thảo, ngò đắng
+Kể tên một thứ có vị mặn | muối:40, nước mắm, nước biển, cá khô, mắm tôm, nước tương, khoai tây chiên, dưa muối, trứng muối, bột nêm, mì gói, xúc xích, thịt muối, cà muối, phô mai, chà bông, mồ hôi, nước mắt
+Kể tên một thứ có vị chua | chanh:42, me, giấm, xoài xanh, sấu, khế, cóc, dưa chua, sữa chua, quất, cam, nem chua, chùm ruột, mận, bưởi chua, lẩu thái, canh chua, dứa non
+Kể tên một thứ có vị cay | ớt:56, tiêu, gừng, tỏi, mù tạt, mì cay, tương ớt, sa tế, kim chi, wasabi, hành tây, riềng, lẩu thái, sả, tỏi tây, củ cải
+Kể tên một thứ người ta làm khi bị cảm | uống thuốc:30, nghỉ ngơi, xông hơi, ăn cháo hành, uống nước gừng, đắp chăn, uống chanh mật ong, cạo gió, đi khám bác sĩ, uống nhiều nước, uống vitamin C, ngủ, đeo khẩu trang, xin nghỉ, nhỏ mũi, súc miệng nước muối, tắm nước ấm, uống sữa
+Kể tên một thứ hay có trong đồ ăn chay | đậu hũ:34, nấm, rau, chả chay, mì căn, cơm, đậu phộng, rong biển, tương, khoai, bí, bánh mì chay, hạt sen, đậu đen, giò chay, chao, mít non, súp chay
+Kể tên một thứ khiến người ta béo lên | đồ ngọt:24, trà sữa, ăn khuya, đồ chiên, lười vận động, bia, cơm nhiều, bánh kẹo, nước ngọt, đồ ăn nhanh, ngủ nhiều, căng thẳng, ăn vặt, Tết, mì gói, ăn buffet, kem, uống rượu, ngồi nhiều
+Kể tên một kiểu dáng người | gầy:30, mập/béo, cao, thấp, cân đối, mũm mĩm, vạm vỡ, đô con, mảnh mai, đồng hồ cát, lùn, nhỏ con, ốm nhom, chuẩn, cơ bắp, bụng bia, quả lê, tròn trịa
+Kể tên một thứ đặc biệt trên cơ thể ai đó | nốt ruồi:34, hình xăm, sẹo, má lúm đồng tiền, tàn nhang, răng khểnh, bớt, mắt hai mí, tóc xoăn, lông mày rậm, mắt hai màu, khuyên tai, xoáy tóc, ngón tay dài, giọng nói, chiều cao
+Kể tên một thứ có thể làm rụng tóc | căng thẳng:30, già, nhuộm tóc, gội đầu nhiều, ốm, di truyền, thiếu ngủ, ăn uống kém, sinh con, uốn tóc, hóa trị, nắng, buộc tóc chặt, nước bẩn, thuốc, lo lắng, gàu, thiếu sắt
+Kể tên một thứ giúp người ta ngủ ngon | phòng tối:18, uống sữa ấm, nhạc nhẹ, gối êm, mệt, tắm nước ấm, không dùng điện thoại, đọc sách, quạt mát, điều hòa, chăn ấm, yên tĩnh, đọc truyện, tinh dầu, thiền, nệm tốt, mát xa, trà hoa cúc, ôm gấu bông

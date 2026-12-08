@@ -1677,6 +1677,17 @@ folder that was handed over, so they do not exist here.)
   More prompts: `digdeep_prompts_en2.js` / `_vi2.js` = `window.DIG_P2[lang] = {add: {id: 'extra answers'}, new: [...]}`;
   `prompts()` merges them (extra answers skip names already on the list). Now 120 EN (avg 37 answers) / 90 VI (avg 32).
   Inside the single-quoted strings, write apostrophes as \' and never use / or , inside an answer (they split).
+* **Dec 8 2026 round 2 (Inna: "more immersive", "1000 questions, no repeat")**: the dig fills the screen on computers
+  (`.dd-wrap` fixed). Pixel world drawn per row (`genRow`: materials, caves, water, lava, crystals, gems + glow) and LIT:
+  ambient + headlamp light buffer, lava / crystals / gems glow; creatures (`CRIT`: worm, mole, beetle, bat, lizard, fly) flee
+  the drill; dust motes; shake. Ambient sound built from SFX nodes (`ambStart/ambTick/ambStop`: rumble, drill motor, grind,
+  birds, drips, lava, chimes), off under webdriver. Depth gauge on the right (`gaugeHTML/gauge`).
+  **1,000+ prompts each language**: write `tools/digdeep/<lang>_NN.txt` (`prompt | most common, next, alias/other spelling,
+  answer:share, ...`, 8+ answers, `#` comments) and run `python3 tools/digdeep/make_prompts.py [en|vi]` → `src/games/
+  digdeep_p3_<lang>.js` (`window.DIG_P3`; shares made automatically from the order; it refuses repeated prompts and prompts
+  already in the older lists). **No repeats**: practice / table games pick with `freshPick` (prompts never seen by this
+  player, `gstat('digdeep').seen[lang]`, and not in the next 21 days of daily digs; the host's pick is a table decision
+  `{t:'list', ids}`); when all are used, the older half comes back. `markSeen` on every prompt shown.
 * **Profile MATCHES** (base page) now adds up every game's played count (it used to be Sea Battle + Four-in-a-Row only).
 
 ## 5be. Rewards everywhere (Dec 7 2026, Inna approved `prototypes/round16/rewards-showcase.html`)

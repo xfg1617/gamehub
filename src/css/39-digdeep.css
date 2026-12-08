@@ -105,3 +105,27 @@
     .dd-alg span.on { border-color: #24425F; } .dd-alg span.now { border-color: #F5B041; background: #2A2410; }
     @media (max-width: 640px) { .dd-nextfind { top: 90px; left: 8px; font-size: 13px; } .dd-best { top: 112px; left: 8px; font-size: 12px; } .dd-banner b { font-size: 24px; } }
     @media (prefers-reduced-motion: reduce) { .dd-wrap.dd-shake, .dd-banner, .dd-pop, .dd-rare.stamp { animation-duration: .01s; } }
+    /* Dec 8 2026 v3, immersive (Inna: "more immersive like krillion"): the dig fills the whole screen, a depth gauge
+       down the right side, a dark edge so the lamp-lit middle stands out, see-through panels */
+    @media (min-width: 641px) {
+      body.in-game[data-game="digdeep"] .dd-wrap { position: fixed; inset: 0; height: auto; border: 0; box-shadow: none; z-index: 1; }
+      body.in-game[data-game="digdeep"] #gs-wrap > .panel:first-child { position: fixed; z-index: 20; }
+      body.in-game[data-game="digdeep"] .dd-top { top: 58px; }
+      body.in-game[data-game="digdeep"] .dd-layer { top: 70px; } body.in-game[data-game="digdeep"] .dd-nextfind { top: 100px; } body.in-game[data-game="digdeep"] .dd-best { top: 124px; }
+      body.in-game[data-game="digdeep"] .dd-tags { top: 70px; right: 58px; }
+      body.in-game[data-game="digdeep"] .dd-panel { bottom: 22px; }
+    }
+    .dd-wrap > .dd-earth + .dd-gauge ~ .dd-panel { background: rgba(11, 27, 46, .9); }
+    .dd-wrap::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; box-shadow: inset 0 0 120px 30px rgba(2, 6, 12, .55); }
+    .dd-gauge { position: absolute; right: 14px; top: 70px; bottom: 120px; width: 14px; z-index: 3; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); background: #0A0F18; }
+    .dd-gs { position: absolute; left: 0; right: 0; display: block; border-top: 1px solid rgba(5, 14, 24, .8); }
+    .dd-gs em { position: absolute; right: 18px; top: -7px; font: 800 10px/1 Outfit, sans-serif; font-style: normal; color: #9DB4CC; text-shadow: 1px 1px 0 #050E18; white-space: nowrap; }
+    .dd-gs:first-child em { display: none; }
+    .dd-gbest { position: absolute; left: -6px; right: -6px; height: 2px; background: #F5B041; }
+    .dd-gm { position: absolute; right: 18px; transform: translateY(-50%); font-size: 13px; line-height: 1; transition: top .1s linear; }
+    .dd-gm.me { right: -9px; width: 0; height: 0; border: 8px solid transparent; border-right: 10px solid #F5B041; border-left: 0; transform: translate(-14px, -50%); filter: drop-shadow(1px 1px 0 #050E18); }
+    @media (max-width: 640px) {
+      .dd-gauge { right: 6px; top: 64px; bottom: 46%; width: 10px; border-width: 2px; }
+      .dd-gs em { display: none; }
+      .dd-tags { right: 24px; }
+    }

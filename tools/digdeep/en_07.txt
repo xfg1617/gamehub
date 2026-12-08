@@ -1,0 +1,60 @@
+# Starting letters
+Name an animal that starts with B | bear:28, bird, bat, bee, buffalo, beaver, bunny, butterfly, baboon, bull, beetle, bison, badger, barracuda, bobcat, blue jay, boar, buzzard, bongo
+Name an animal that starts with C | cat:34, cow, cheetah, camel, chicken, crocodile, crab, chimpanzee, cobra, coyote, cougar, caterpillar, cricket, chipmunk, chinchilla, condor, capybara, crow, clownfish
+Name an animal that starts with D | dog:46, deer, dolphin, duck, donkey, dinosaur, dragonfly, dove, dingo, dalmatian, dodo, dragon, dormouse, dugong, dachshund, dung beetle, dik-dik
+Name an animal that starts with E | elephant:56, eagle, eel, emu, elk, earthworm, echidna, egret, ermine, emperor penguin, electric eel, eland, emerald tree boa, eider
+Name an animal that starts with G | giraffe:30, gorilla, goat, goose, gecko, gazelle, gerbil, guinea pig, grasshopper, groundhog, gopher, gibbon, gnu, grizzly bear, goldfish, gnat, gull, gila monster
+Name an animal that starts with H | horse:34, hippo, hamster, hyena, hawk, hedgehog, hen, hummingbird, hare, hornet, heron, hog, hermit crab, hammerhead, husky, honey badger, horned toad, humpback whale
+Name an animal that starts with L | lion:46, lizard, leopard, llama, lamb, ladybug, lobster, lemur, lynx, lark, leech, lemming, loon, lamprey, labrador, lovebird, lionfish, liger
+Name an animal that starts with P | pig:22, panda, penguin, parrot, peacock, polar bear, puppy, porcupine, pigeon, panther, puma, platypus, pelican, possum, poodle, piranha, python, puffin, pony
+Name an animal that starts with S | snake:30, shark, sheep, squirrel, seal, skunk, spider, sloth, swan, snail, starfish, sparrow, salmon, scorpion, seahorse, stingray, squid, stork, salamander
+Name an animal that starts with T | tiger:46, turtle, turkey, toad, tortoise, tarantula, toucan, termite, tuna, t-rex, trout, tapir, tasmanian devil, tick, tadpole, terrier, tamarin, tern
+Name an animal that starts with W | whale:32, wolf, walrus, worm, woodpecker, wombat, weasel, warthog, wildebeest, wasp, wolverine, woodchuck, wallaby, water buffalo, weevil, wren, wombat, walleye
+Name a food that starts with B | banana:26, bread, burger, bacon, broccoli, beans, butter, bagel, brownie, blueberry, beef, burrito, biscuit, beet, bologna, brussels sprouts, brie, barbecue, baklava
+Name a food that starts with C | cake:20, cheese, chicken, cookie, carrot, chocolate, corn, cereal, cherry, candy, celery, cucumber, chips, cupcake, croissant, cabbage, cauliflower, chili, crab
+Name a food that starts with P | pizza:42, pasta, pancakes, popcorn, potato, pie, peanut butter, pear, peach, pineapple, pork, pickle, pretzel, pepperoni, pudding, peas, plum, pumpkin, pho
+Name a food that starts with S | spaghetti:22, sandwich, salad, soup, steak, sushi, strawberry, sausage, shrimp, salmon, spinach, sugar, salsa, squash, scone, sauerkraut, sherbet, smoothie, s'mores
+Name a food that starts with M | macaroni:16, mango, meatball, muffin, milk, mushroom, melon, meatloaf, mashed potatoes, mac and cheese, marshmallow, mayonnaise, mozzarella, mustard, mint, mussels, milkshake, mochi, moussaka
+Name a fruit that starts with P | pear:26, peach, pineapple, plum, papaya, pomegranate, passion fruit, persimmon, prune, pumpkin, pomelo, plantain, pawpaw, physalis, pitaya, pluot, prickly pear
+Name a vegetable that starts with C | carrot:44, celery, cucumber, corn, cabbage, cauliflower, collard greens, chard, chives, chili pepper, chickpea, celeriac, courgette, cassava, chayote, cress, cardoon
+Name something in the kitchen that starts with S | spoon:30, sink, stove, spatula, salt, sugar, sponge, strainer, skillet, soap, shelf, scissors, spices, saucepan, salad bowl, stool, scale, sieve, sauce
+Name something that starts with Q | queen:44, quarter, quilt, question, quiet, quail, quiz, quack, quick, quarterback, quinoa, quote, quicksand, quill, quiche, quokka, quartz, quesadilla, queue
+Name something that starts with Z | zebra:56, zoo, zipper, zero, zucchini, zombie, zone, zap, zigzag, zinc, zeppelin, zodiac, zen, zest, zit, zamboni, ziti, zinnia
+Name something that starts with X | x-ray:62, xylophone, xbox, xerox, x-men, xenon, xmas, xenophobia, xavier, xanax, xena, xerxes, xi'an, xyz
+Name something that starts with J | jelly:18, juice, jacket, jam, jar, jeans, jump rope, jet, jellyfish, jaguar, joke, jewelry, jug, jungle, jeep, jacuzzi, jigsaw, jalapeno, judge
+Name something that starts with K | kite:26, kangaroo, key, king, kitten, koala, kiwi, kitchen, ketchup, knife, kettle, kayak, karate, kid, kiss, keyboard, kale, knot, karaoke
+Name something that starts with V | violin:24, vase, van, volcano, vest, vacuum, vegetables, vampire, valentine, vanilla, video game, volleyball, village, vulture, vine, vinegar, vitamin, voice, vote
+Name something that starts with Y | yo-yo:30, yellow, yarn, yogurt, yacht, yak, yard, yawn, yoga, yolk, yam, year, yesterday, yeti, yearbook, yeast, yodel, yield sign
+Name a word that rhymes with day | play:20, say, may, way, hay, stay, pay, ray, gray, bay, clay, tray, pray, spray, sway, okay, today, away, display
+Name a word that rhymes with light | night:22, bright, kite, fight, might, right, sight, white, bite, tight, flight, height, write, knight, fright, delight, tonight, polite, slight
+Name a word that rhymes with bee | tree:22, see, free, me, knee, sea, tea, three, key, flea, pea, glee, we, he, she, ski, spree, guarantee, chimpanzee
+Name a word that rhymes with cake | bake:22, lake, make, snake, take, wake, rake, shake, fake, flake, mistake, brake, steak, break, stake, quake, sake, awake, earthquake
+Name a word that rhymes with blue | true:20, new, shoe, two, you, glue, clue, flew, due, do, zoo, few, chew, threw, through, crew, stew, view, boo
+Name a word that rhymes with cold | gold:26, old, hold, bold, told, sold, mold, fold, rolled, scold, behold, controlled, foretold, strolled, polled, blindfold, household
+Name a word that rhymes with fun | sun:30, run, bun, done, one, won, gun, ton, none, son, nun, pun, stun, spun, begun, shun, rerun, outrun
+Name a word that rhymes with ring | sing:24, king, thing, wing, bring, spring, swing, sting, string, fling, cling, ding, ping, zing, ceiling, everything, anything, sling
+Name a word that rhymes with head | bed:24, red, bread, said, fed, led, dead, sled, shed, thread, spread, wed, ahead, instead, sped, dread, ted, fled, shred
+Name a word that rhymes with go | snow:20, no, know, slow, show, toe, row, glow, blow, throw, grow, low, flow, bow, crow, below, though, tow, mow
+Name a word that rhymes with mouse | house:56, louse, blouse, spouse, grouse, douse, souse, warehouse, greenhouse, lighthouse, dollhouse, birdhouse, outhouse, firehouse, penthouse
+Name a word that rhymes with star | car:30, far, jar, bar, tar, guitar, scar, are, char, mar, spar, cigar, radar, bizarre, czar, ajar, sitar, memoir
+Name a word that ends in -ing | sing:10, ring, king, thing, swing, spring, bring, sting, wing, running, playing, morning, evening, everything, something, nothing, building, wedding, ceiling
+Name a word with double letters | book:12, ball, apple, coffee, balloon, door, moon, letter, butter, happy, little, tree, cookie, kitten, bubble, yellow, rabbit, puppy, mississippi
+Name a word that means big | huge:30, large, giant, enormous, massive, gigantic, tall, vast, immense, colossal, jumbo, mega, humongous, great, grand, hefty, bulky, titanic, mammoth
+Name a word that means small | tiny:36, little, mini, petite, short, teeny, wee, miniature, minuscule, compact, microscopic, slight, itty bitty, puny, minute, baby, pocket-sized, dwarf, minor
+Name a word that means happy | joyful:20, glad, cheerful, excited, content, delighted, merry, ecstatic, jolly, pleased, elated, thrilled, upbeat, chipper, overjoyed, sunny, giddy, blissful, jubilant
+Name a word that means fast | quick:36, rapid, speedy, swift, hasty, fleet, zippy, brisk, nimble, snappy, lightning, hurried, express, breakneck, accelerated, high-speed, turbo, prompt
+Name a word that means pretty | beautiful:42, gorgeous, cute, lovely, attractive, stunning, hot, handsome, adorable, elegant, sexy, fine, charming, cute as a button, radiant, ravishing, fair, dazzling, exquisite
+Name a word that means smart | intelligent:34, clever, bright, brilliant, wise, genius, brainy, sharp, gifted, knowledgeable, quick, nerdy, savvy, witty, educated, astute, shrewd, scholarly, erudite
+Name a word that means angry | mad:40, furious, upset, irritated, annoyed, livid, enraged, cross, irate, heated, fuming, outraged, hostile, steaming, cranky, grumpy, bitter, salty, ticked off
+Name a word that means tired | sleepy:38, exhausted, drowsy, worn out, weary, fatigued, beat, drained, wiped out, spent, pooped, burnt out, dead, zonked, lethargic, groggy, run down, bushed
+Name a word that means scared | afraid:36, frightened, terrified, fearful, nervous, spooked, petrified, anxious, horrified, panicked, startled, shaken, jumpy, alarmed, timid, chicken, scaredy-cat, aghast
+Name a word that means funny | hilarious:36, silly, comical, humorous, goofy, witty, amusing, laughable, ridiculous, entertaining, ludicrous, absurd, side-splitting, zany, wacky, droll, playful, priceless
+Name a word that means cold | freezing:36, chilly, icy, frozen, frigid, cool, frosty, nippy, arctic, glacial, wintry, bitter, polar, brisk, raw, numbing, crisp, bone-chilling
+Name a word that means good | great:30, excellent, nice, awesome, fine, amazing, wonderful, fantastic, superb, outstanding, splendid, terrific, cool, decent, positive, marvelous, fabulous, stellar, sweet
+Name a word that means bad | terrible:28, awful, horrible, poor, evil, wrong, lousy, wicked, dreadful, nasty, rotten, atrocious, crappy, dire, inferior, abysmal, subpar, appalling, vile
+Name a word that means talk | speak:36, chat, say, tell, discuss, converse, gossip, chatter, communicate, babble, yap, lecture, whisper, express, mention, address, rant, ramble, gab
+Name a word that means walk | stroll:26, step, march, hike, stride, wander, pace, trek, amble, saunter, stomp, tiptoe, roam, trudge, waddle, strut, shuffle, ramble, tread
+Name something that comes in a set of three | triplets:16, three little pigs, traffic light, triangle, tricycle, three musketeers, primary colors, three stooges, trilogy, three bears, blind mice, wise men, ready set go, olympic medals, three wishes, tripod, strikes, trident, triathlon
+Name something that has a number on it | clock:24, phone, jersey, house, dice, calculator, money, playing card, license plate, ticket, remote, calendar, keyboard, page, bus, scale, mailbox, thermometer, address
+Name something that comes in dozens | eggs:66, donuts, roses, cookies, bagels, cupcakes, muffins, pencils, rolls, oysters, crayons, cans, bottles, golf balls, months, wings, tacos
+Name a number people think is lucky | 7/seven:62, 3/three, 13/thirteen, 8/eight, 9/nine, 21/twenty one, 11/eleven, 777, 23/twenty three, 1/one, 4/four, 5/five, 2/two, 6/six, 10/ten, 12/twelve, 42/forty two, 99/ninety nine, 88/eighty eight

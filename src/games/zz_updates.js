@@ -5,6 +5,17 @@
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-08', id: '2026-12-08c',
+        en: ['Dig Deep: a real trip underground + 1,000 prompts',
+          'The whole screen is now the dig: your drill lights up the dark, worms and moles scurry away, lava glows and crystals sparkle, with rumbling drill sounds.',
+          'A depth gauge on the side shows how deep everyone has gone.',
+          'Over 1,000 prompts in English and over 1,000 in Vietnamese.',
+          'Practice and table games never give you a prompt you have already had.'],
+        vi: ['Đào Sâu: xuống lòng đất thật sự + 1.000 câu hỏi',
+          'Cả màn hình giờ là hố đào: mũi khoan rọi sáng bóng tối, giun và chuột chũi chạy trốn, dung nham rực sáng, pha lê lấp lánh, kèm tiếng khoan ầm ầm.',
+          'Thước đo độ sâu bên cạnh cho thấy mọi người đã đào sâu tới đâu.',
+          'Hơn 1.000 câu hỏi tiếng Anh và hơn 1.000 câu hỏi tiếng Việt.',
+          'Chơi luyện tập và chơi cùng bàn sẽ không bao giờ gặp lại câu đã chơi.'] },
       { date: '2026-12-08', id: '2026-12-08b',
         en: ['A calmer Rewards page',
           'Streak, missions and your weekly rank are now three simple cards with one big number each.',

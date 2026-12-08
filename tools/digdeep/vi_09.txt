@@ -1,0 +1,43 @@
+# Từ ngữ, chữ cái, tiếng Việt
+Kể tên một con vật bắt đầu bằng chữ C | con chó:30, con cá, con cua, con cò, con cóc, con cừu, con công, con cáo, con chuột, con chim, con châu chấu, con cú, con chuồn chuồn, cá sấu, con cào cào, con chồn, con cút, con cọp
+Kể tên một con vật bắt đầu bằng chữ M | con mèo:56, con muỗi, con mực, con mối, con mọt, con ma mút, con mèo rừng, con mang, con mèo mướp
+Kể tên một loại trái cây bắt đầu bằng chữ M | mít:22, mận, măng cụt, mãng cầu, me, mơ, mướp, mắc coọc, mâm xôi, mãng cầu xiêm, mộc qua, mùng quân, móc mật, mắm, mơ lông
+Kể tên một loại trái cây bắt đầu bằng chữ B | bưởi:36, bơ, bòn bon, bình bát, bí đỏ, bần, bứa, bồ quân, bòn bon, bí đao, bầu, bắp
+Kể tên một thứ bắt đầu bằng chữ B | bàn:20, bánh, bút, bóng, bò, bé, bố, bà, bát, bảng, bếp, biển, bông, bia, bầu trời, bạn, bờ, bún, búp bê
+Kể tên một thứ bắt đầu bằng chữ T | tay:16, tóc, táo, trà, tủ, tivi, trứng, tiền, tim, tôm, thuyền, trường, trăng, trời, tai, thỏ, túi, tre, thước
+Kể tên một thứ bắt đầu bằng chữ H | hoa:28, hồ, hộp, heo, hổ, hạt, hành, hòn đá, hương, hàng rào, hoàng hôn, hến, hũ, hình, hạc, hè, họa sĩ, hột vịt
+Kể tên một thứ bắt đầu bằng chữ Đ | đèn:22, đồng hồ, đũa, đá, đường, đầu, đất, đậu, đĩa, điện thoại, đàn, đồi, đêm, đỏ, đu đủ, đuôi, đám mây, đôi dép, đảo
+Kể tên một thứ bắt đầu bằng chữ X | xe:44, xoài, xôi, xà phòng, xương, xích đu, xúc xích, xẻng, xu, xô, xi măng, xe đạp, xương rồng, xoong, xì dầu, xếp hình
+Kể tên một thứ bắt đầu bằng chữ K | kéo:24, kẹo, kem, khế, kính, khoai, khỉ, khăn, khóa, kiến, kiếm, kim, kệ, khay, khói, khung, kẹp, khúc gỗ, kiwi
+Kể tên một thứ bắt đầu bằng chữ N | nhà:26, nước, nón, nồi, nắng, nến, nho, nhẫn, nấm, ngựa, nai, nệm, nhện, nem, nghêu, ngô, nụ hoa, núi, nĩa
+Kể tên một thứ bắt đầu bằng chữ S | sách:24, sữa, sao, sông, sư tử, sò, sầu riêng, sóc, sen, sân, súng, sáo, sừng, sắt, son, súp, sọt rác, sấm, sương
+Kể tên một từ chỉ màu sắc | đỏ:22, xanh, vàng, trắng, đen, tím, hồng, cam, nâu, xám, xanh lá, xanh dương, be, bạc, kem, ngọc, tím than, đỏ đô, hồng phấn
+Kể tên một từ chỉ người thân trong tiếng Việt | mẹ:24, bố/ba, ông, bà, anh, chị, em, cô, chú, dì, cậu, mợ, bác, thím, dượng, cháu, chắt, con, ông ngoại
+Kể tên một từ láy | lung linh:14, xinh xắn, đẹp đẽ, long lanh, lấp lánh, rì rào, ríu rít, mênh mông, thăm thẳm, lom khom, khúc khích, ầm ầm, lộp độp, róc rách, xanh xao, nho nhỏ, thướt tha, vội vàng, lững thững
+Kể tên một từ chỉ tiếng kêu của con vật | gâu gâu:24, meo meo, ò ó o, quạc quạc, ụt ịt, be be, ò ò, chiêm chiếp, ộp ộp, cục tác, rống, gầm, hí, kêu ríu rít, vo ve, rít, tu hú, cúc cu, eng éc
+Kể tên một từ chỉ âm thanh | rầm:16, ào ào, lộp độp, tích tắc, đùng đoàng, róc rách, xì xào, leng keng, ầm ầm, tí tách, vù vù, lách cách, rì rào, bụp, đoàng, sột soạt, choang, tùng tùng, ting ting
+Kể tên một thành ngữ có con vật | đầu voi đuôi chuột:14, nước đổ đầu vịt, mèo mả gà đồng, chó cắn áo rách, ếch ngồi đáy giếng, cưỡi ngựa xem hoa, như mèo thấy mỡ, đàn gảy tai trâu, gà cùng một mẹ, cá lớn nuốt cá bé, thả hổ về rừng, chuột sa chĩnh gạo, mèo khen mèo dài đuôi, trâu buộc ghét trâu ăn, rồng rắn lên mây, khỉ ho cò gáy, con sâu làm rầu nồi canh, nuôi ong tay áo
+Kể tên một câu tục ngữ quen thuộc | uống nước nhớ nguồn:22, có công mài sắt có ngày nên kim, ăn quả nhớ kẻ trồng cây, một cây làm chẳng nên non, gần mực thì đen gần đèn thì rạng, tốt gỗ hơn tốt nước sơn, đi một ngày đàng học một sàng khôn, lá lành đùm lá rách, không thầy đố mày làm nên, nước chảy đá mòn, tiên học lễ hậu học văn, thương người như thể thương thân, ăn cây nào rào cây nấy, cái nết đánh chết cái đẹp, mất bò mới lo làm chuồng, chị ngã em nâng, bầu ơi thương lấy bí cùng, có chí thì nên
+Kể tên một từ để gọi người yêu | anh:20, em, bé, cưng, honey, vợ, chồng, ông xã, bà xã, baby, bảo bối, cục cưng, người ấy, nàng, chàng, gấu, heo, mình
+Kể tên một từ để khen ai đó | đẹp:24, giỏi, xinh, dễ thương, đỉnh, tuyệt vời, thông minh, đẹp trai, tốt bụng, ngầu, xịn, chất, cute, hay, tài năng, mãi đỉnh, quá trời, xuất sắc, ra gì
+Kể tên một từ để chê ai đó | xấu:22, ngu, lười, phiền, đáng ghét, béo, keo kiệt, chảnh, lùn, hèn, gàn, nhây, lố, quê, dở, chậm, vô duyên, điêu, ác
+Kể tên một từ nhiều người viết sai chính tả | dành dụm:14, sắp xếp, xuất sắc, giành giật, chân thành, chia sẻ, sáng lạn, trân trọng, chẩn đoán, xán lạn, se sẽ, giản dị, sương mù, rực rỡ, xử lý, chậm trễ, dở dang, giấc mơ, sơ sài
+Kể tên một từ có chữ đ | đẹp:22, đi, đường, đỏ, đen, đầu, đất, đũa, đồng, đêm, đông, đá, đánh, đau, đậu, đông đúc, đợi, đọc, đèn
+Kể tên một thứ người Việt hay nói khi ngạc nhiên | trời ơi:44, ơ kìa, ủa, ôi, thật á, hả, ồ, chết rồi, má ơi, ối giời ơi, oa, wow, vãi, cái gì, đùa à, không thể tin được, u là trời
+Kể tên một câu hay nói khi ăn cơm | mời cả nhà ăn cơm:44, ngon quá, ăn nhiều vào, chúc ngon miệng, cho xin bát nữa, con ăn no rồi, ăn đi kẻo nguội, gắp cho bà, mặn quá, thêm nước mắm, ai nấu đấy, nhạt quá, ăn rau đi, hết cơm rồi
+Kể tên một thứ người ta hay nói khi chụp ảnh | cười lên:30, một hai ba, cheese, nhìn đây, chụp lại đi, xấu quá, xóa đi, đẹp đó, chụp nữa, xích lại gần, chỉnh ánh sáng, tạo dáng đi, đừng nhắm mắt, kim chi, cho xem nào, thêm tấm nữa
+Kể tên một từ người miền Nam hay dùng | dzậy:16, ba, má, hông, nha, nè, heng, chèn ơi, quá trời, bển, mắc cười, dề, trái thơm, chén, muỗng, cái mền, tía, xài, nón
+Kể tên một từ người miền Bắc hay dùng | bố:20, mẹ, bát, thìa, quả dứa, ạ, thế, nhỉ, chăn, mũ, hoa quả, ô, ngô, lạc, nhé, đấy, mì chính, bao giờ, giời ơi
+Kể tên một từ địa phương miền Trung | mô:28, tê, răng, rứa, chi, mạ, bọ, ri, nỏ, tau, mi, eng, ả, chộ, đi mô, bổ, cấy, nác, trốc
+Kể tên một chữ trong bảng chữ cái tiếng Việt | A:22, B, C, Đ, Ă, Â, Ê, Ô, Ơ, Ư, E, O, I, Y, U, K, L, M, X
+Kể tên một dấu trong tiếng Việt | dấu sắc:34, dấu huyền, dấu hỏi, dấu ngã, dấu nặng, dấu chấm, dấu phẩy, dấu mũ, dấu chấm hỏi, dấu chấm than, dấu móc, dấu trăng, dấu hai chấm, dấu ngoặc kép, dấu gạch ngang
+Kể tên một con số may mắn với người Việt | 8:30, 9, 6, 68, 86, 39, 79, 7, 1, 3, 99, 888, 6868, 2, 5, 39, 18
+Kể tên một con số xui xẻo với người Việt | 13:40, 4, 49, 53, 7, 0, 44, 14, 444, 23, 5, 3, 35, 78
+Kể tên một tháng trong năm có ngày lễ lớn | tháng 1:24, tháng 2, tháng 4, tháng 9, tháng 12, tháng 3, tháng 10, tháng 11, tháng 5, tháng 6, tháng 8, tháng 7
+Kể tên một con giáp | tý/chuột:18, sửu/trâu, dần/hổ, mão/mèo, thìn/rồng, tỵ/rắn, ngọ/ngựa, mùi/dê, thân/khỉ, dậu/gà, tuất/chó, hợi/heo
+Kể tên một thứ trong tiếng Việt có nhiều nghĩa | đường:22, bàn, chạy, đá, bò, sao, cổ, mũi, đầu, chân, cây, ăn, mắt, lá, đi, câu, bóng, cờ, quả
+Kể tên một từ tiếng Việt khó với người nước ngoài | nguyễn:24, ngoằn ngoèo, khuỷu tay, nghiêng, người, xin chào, cảm ơn, đường, ừ, khuya, ngũ, quyển, nghìn, khoẻ, chuyện, trường, nguyệt, rượu, gừng
+Kể tên một tên tiếng Việt thường gặp cho chó | Lu:16, Mực, Vàng, Bông, Cún, Milo, Lucky, Bé, Cà Phê, Bơ, Sữa, Ki, Ổi, Mic, Kem, Na, Bin, Ken, Bi
+Kể tên một tên tiếng Việt thường gặp cho mèo | Mướp:20, Miu, Mun, Bông, Mimi, Tôm, Sữa, Bơ, Kitty, Mi, Mèo Mập, Gấu, Bé, Nhím, Mochi, Bánh Bao, Đậu, Tom, Mít
+Kể tên một danh hiệu ở trường | học sinh giỏi:40, học sinh tiên tiến, học sinh xuất sắc, thủ khoa, cháu ngoan Bác Hồ, học sinh ba tốt, sinh viên năm tốt, chiến sĩ thi đua, giáo viên giỏi, lớp tiên tiến, đoàn viên ưu tú, á khoa, học sinh khá, giải nhất
+Kể tên một thứ người ta hay xin ở chùa đầu năm | bình an:30, sức khỏe, may mắn, tài lộc, công danh, tình duyên, thi đỗ, xin con, gia đình hạnh phúc, xin xăm, lộc, buôn bán thuận lợi, thăng tiến, hòa thuận, giải hạn, nhà mới, đi du học

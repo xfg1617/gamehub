@@ -1,0 +1,36 @@
+# Linh tinh 1
+Kể tên một thứ có trong túi quần | điện thoại:36, chìa khóa, ví, tiền lẻ, khăn giấy, kẹo cao su, tai nghe, bật lửa, hóa đơn, thẻ xe, son, giấy gói kẹo, cục tẩy, vé gửi xe, đồng xu, khẩu trang, bút
+Kể tên một thứ có trong cốp xe máy | áo mưa:48, mũ bảo hiểm, giấy tờ xe, khẩu trang, khăn, găng tay, áo khoác, chai nước, sạc dự phòng, ổ khóa, túi nilon, ví, tua vít, bơm xe, đồ ăn, dép
+Kể tên một thứ có trong cốp ô tô | lốp dự phòng:30, kích, bình cứu hỏa, ô dù, nước, đồ nghề, hộp cứu thương, túi đồ, vali, giày, xe đẩy em bé, dây câu bình, áo mưa, đồ ăn, khăn, thảm, bóng
+Kể tên một thứ có trong ngăn kéo bàn | bút:26, giấy, kéo, băng dính, ghim, sổ tay, cục tẩy, thước, pin, sạc, kẹp giấy, hóa đơn, ảnh, thư, chìa khóa, kẹo, son, dây chun, hộp đựng card
+Kể tên một thứ có trong túi đồ trang điểm | son:40, phấn, mascara, kẻ mắt, kem nền, chì kẻ mày, má hồng, gương, cọ, bông phấn, kem chống nắng, kem che khuyết điểm, phấn mắt, nhíp, nước hoa, sơn móng, xịt khoáng
+Kể tên một thứ có trong hộp đồ nghề | búa:30, tua vít, kìm, cờ lê, đinh, ốc vít, thước dây, băng keo, cưa, mỏ lết, dao, keo, giấy nhám, bút thử điện, máy khoan, đèn pin, bản lề
+Kể tên một thứ có trong hộp kim chỉ | kim:30, chỉ, kéo, cúc áo, đê khâu, thước dây, ghim, khóa kéo, phấn may, kim băng, dây thun, vải vụn, móc, kẹp, nút bấm, ruy băng
+Kể tên một thứ có trong tủ đồ ăn vặt | bánh quy:22, kẹo, bim bim, socola, mì gói, hạt dưa, khô bò, bánh gạo, sữa hộp, mứt, kẹo dẻo, bánh xốp, ô mai, đậu phộng, bánh chocopie, hạt điều, trà, cà phê gói
+Kể tên một thứ có trong tủ giày | giày thể thao:30, dép, giày cao gót, giày tây, dép lê, ủng, vớ, xi đánh giày, sandal, giày lười, dép tông, boot, giày búp bê, khử mùi, giấy báo, giày đá bóng, hộp giày
+Kể tên một thứ có trên ban công | cây cảnh:34, quần áo phơi, ghế, bàn nhỏ, chậu hoa, máy giặt, cục nóng điều hòa, xe đạp, giỏ đồ, giàn phơi, đèn, chuồng chim, lưới chắn, bể cá, dép, rau, võng
+Kể tên một thứ có trên sân thượng | cây cảnh:22, bồn nước, quần áo phơi, ghế, rau, giàn phơi, ăng ten, dây phơi, bể cá, chim bồ câu, pin mặt trời, ô che, bàn nướng, chậu cây, đèn, võng, bàn trà, đồ cũ
+Kể tên một thứ trong phòng ngủ | giường:36, gối, chăn, tủ quần áo, đèn ngủ, điều hòa, quạt, gương, bàn trang điểm, rèm cửa, đồng hồ báo thức, gấu bông, sạc điện thoại, nệm, thảm, bàn học, ảnh, tranh
+Kể tên một thứ có trong một bữa tiệc | đồ ăn:28, nhạc, bánh kem, nước ngọt, bia, bóng bay, bạn bè, quà, đèn, karaoke, trò chơi, nến, hoa, áo đẹp, chụp ảnh, nhảy, rượu, bàn ghế
+Kể tên một thứ có trong bộ bài tây | quân Át:22, quân K, quân Q, quân J, cơ, rô, chuồn/nhép, bích, phăng teo/Joker, số 2, số 10, 52 lá, số 7, mặt sau, số 3, số 5
+Kể tên một quân cờ tướng | tướng:24, xe, pháo, mã, tượng, sĩ, tốt/binh, chốt, soái
+Kể tên một quân cờ vua | vua:30, hậu, xe, mã, tượng, tốt, mã trắng, hậu đen
+Kể tên một thứ có trong trận đấu quyền anh | găng tay:30, võ đài, trọng tài, chuông, dây đài, khán giả, đai vô địch, huấn luyện viên, quần đùi, mũ bảo hộ, máu, đấm, knock-out, hiệp đấu, khăn, nước, bảo vệ răng
+Kể tên một môn thể thao một người chơi | chạy bộ:26, bơi, golf, cử tạ, bắn cung, đạp xe, leo núi, thể dục dụng cụ, trượt ván, nhảy cao, cờ vua, bắn súng, lướt sóng, ném lao, bowling, bi-a, yoga, trượt patin, nhảy xa
+Kể tên một môn thể thao cần vợt | cầu lông:42, tennis, bóng bàn, pickleball, squash, bóng quần, vợt bãi biển, padel, cầu lông bãi biển
+Kể tên một thứ trong phòng thay đồ thể thao | tủ đồ:28, giày, khăn, áo đấu, vòi sen, ghế dài, móc treo, quần áo, chai nước, xà phòng, gương, túi thể thao, tất, nước hoa, máy sấy, băng cổ chân, huấn luyện viên
+Kể tên một thứ cổ động viên hay mang | cờ:44, áo đội, khăn quàng, kèn, trống, băng rôn, mũ, sơn mặt, đèn flash, pháo sáng, bóng bay, vé, điện thoại, nước, loa, quạt
+Kể tên một thứ có trong một chiếc ví nam | tiền:44, căn cước, bằng lái, thẻ ngân hàng, ảnh người yêu, hóa đơn, danh thiếp, thẻ xe, đồng xu, vé số, bao cao su, ảnh gia đình, giấy tờ xe, thẻ thành viên, tiền lì xì
+Kể tên một thứ có trong túi đi chợ | rau:34, thịt, cá, trứng, trái cây, hành tỏi, đậu hũ, gạo, gia vị, tôm, nước mắm, bánh mì, sữa, dầu ăn, ớt, chanh, rau thơm, mì gói
+Kể tên một thứ có trong thùng quà Tết | bánh kẹo:30, rượu, mứt, hạt điều, trà, cà phê, nước ngọt, bánh quy, hạt dưa, socola, lạp xưởng, nước mắm, dầu ăn, nước yến, sữa, giỏ mây, nho khô, khô bò
+Kể tên một thứ người ta hay đem theo khi về quê | quà:28, bánh kẹo, quần áo, tiền, trái cây, sữa, đồ ăn, rượu, bánh mì, giò chả, thuốc, đồ chơi cho cháu, sạc điện thoại, vali, mũ bảo hiểm, thịt, áo mưa
+Kể tên một thứ người ta đem từ quê lên thành phố | gạo:30, rau, trứng gà, gà, trái cây, mắm, đậu phộng, cá khô, khoai, bánh, thịt, chuối, dầu phụng, mật ong, măng, nước mắm, dưa muối, mít
+Kể tên một thứ trong phòng chờ sân bay | ghế:30, hành khách, vali, cửa ra tàu bay, màn hình giờ bay, quán cà phê, nhà vệ sinh, ổ sạc, cửa kính, máy bay, wifi, loa thông báo, cửa hàng miễn thuế, đồ ăn, gối cổ, sách, trẻ con
+Kể tên một thứ hay bị cấm mang lên máy bay | dao:30, bật lửa, chất lỏng, súng, sạc dự phòng lớn, pháo, xăng, kéo, sầu riêng, mắm tôm, nước hoa lớn, rượu, bình gas, hóa chất, cồn, búa, vũ khí, thú cưng
+Kể tên một thứ có trong một chiếc tủ lạnh trống | nước lọc:34, đá, trứng, chai tương ớt, sữa, bia, đồ ăn thừa, bơ, chanh, nước mắm, hành, rau héo, mì gói, kim chi, mứt, cà chua, ớt, sô cô la
+Kể tên một thứ người ta hay quên trong máy giặt | quần áo ướt:30, tiền, khăn giấy, điện thoại, chìa khóa, tai nghe, son, bút, vớ, giấy, thẻ xe, bật lửa, kẹo cao su, hóa đơn, khẩu trang, dây buộc tóc
+Kể tên một thứ hay rơi vào kẽ ghế sofa | điều khiển:36, đồng xu, điện thoại, bánh vụn, bút, kẹo, chìa khóa, tiền lẻ, đồ chơi, kẹp tóc, son, bỏng ngô, tai nghe, ghim, khăn giấy, cục sạc
+Kể tên một thứ có trên bàn trà phòng khách | ấm trà:30, chén, bánh kẹo, điều khiển, khăn giấy, bình hoa, gạt tàn, báo, trái cây, điện thoại, đĩa hạt dưa, lọ tăm, bình nước, sách, kính, hộp mứt
+Kể tên một thứ có trong một quán karaoke | micro:36, màn hình, loa, sofa, đèn nháy, bia, trái cây, nước ngọt, điều khiển, phục vụ, sổ bài hát, bánh snack, bàn, khói, đèn mờ, máy lắc, bạn bè
+Kể tên một thứ có trong một quán nhậu | bia:34, mồi nhậu, ghế nhựa, đá, đậu phộng, khô mực, lẩu, nướng, khăn lạnh, gạt tàn, rượu, phục vụ, tiếng hô dzô, ly, ốc, gỏi, bàn inox, xiên que
+Kể tên một món nhắm phổ biến | đậu phộng:22, khô mực, lạc rang, chân gà, ốc, nem chua, gỏi, đậu hũ chiên, khoai tây chiên, lòng, cánh gà, xúc xích, khô bò, bò lá lốt, sụn gà, nộm, bò nướng, mực nướng, tôm chiên

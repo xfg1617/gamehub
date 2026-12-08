@@ -1,0 +1,34 @@
+# Mùa, nông thôn, thiên nhiên
+Kể tên một thứ gắn với mùa xuân | hoa đào:28, Tết, hoa mai, mưa phùn, chồi non, lễ hội, chim én, bánh chưng, áo mới, hoa ban, lì xì, đi chùa, ấm áp, hoa nở, cây quất, xuân về, nồm, hái lộc
+Kể tên một thứ gắn với mùa hè | nắng:26, biển, kem, nghỉ hè, hoa phượng, ve sầu, mưa rào, dưa hấu, đi bơi, nóng, quạt, điều hòa, thi cử, trà đá, du lịch, cắm trại, áo phông, xoài, vải
+Kể tên một thứ gắn với mùa thu | lá vàng:28, Trung thu, hoa sữa, cốm, gió heo may, trăng, khai giảng, hồng, se lạnh, sương mù, lá rơi, cúc họa mi, bánh trung thu, hồ Gươm, bưởi, áo khoác mỏng, thu Hà Nội, chuồn chuồn
+Kể tên một thứ gắn với mùa đông | lạnh:24, áo khoác, khăn len, Giáng sinh, tuyết, lẩu, mưa phùn, nồm, chăn ấm, ngô nướng, khoai nướng, gió mùa, găng tay, sương muối, trà gừng, hoa cải, đêm dài, mũ len, sưởi
+Kể tên một thứ có ở cánh đồng lúa | lúa:34, con trâu, bù nhìn, con cò, nông dân, nón lá, bờ ruộng, ốc, cua đồng, châu chấu, máy cày, rơm, chuột đồng, nước, ếch, cá, máy gặt, diều, cái liềm
+Kể tên một thứ người nông dân dùng | cuốc:24, xẻng, liềm, cày, trâu, nón lá, máy cày, phân bón, thuốc trừ sâu, bình tưới, ủng, quang gánh, thúng, rổ, cào, dao, máy bơm, xe bò, giỏ
+Kể tên một loại cây lương thực | lúa:44, ngô/bắp, khoai lang, khoai tây, sắn/khoai mì, lúa mì, đậu, kê, khoai môn, cao lương, lúa mạch, yến mạch, đậu tương, khoai sọ
+Kể tên một loại cây công nghiệp | cà phê:28, cao su, chè, hồ tiêu, điều, mía, bông, dừa, thuốc lá, ca cao, đậu phộng, đay, cói, dâu tằm, cọ dầu, mắc ca
+Kể tên một loại cây mọc ở biển hoặc ven biển | dừa:36, phi lao, đước, rong biển, cỏ biển, bàng, muống biển, san hô, cây sú, cây vẹt, xương rồng, cây bần, dứa dại, hoa muống biển, rau câu
+Kể tên một thứ có trong ao làng | cá:30, bèo, ếch, sen, súng, vịt, nòng nọc, ốc, rau muống, đỉa, cây chuối, cầu ao, cá rô, rêu, chuồn chuồn, rắn nước, cua, cò
+Kể tên một loại cá nước ngọt | cá lóc/cá quả:24, cá rô, cá chép, cá trê, cá tra, cá basa, cá diêu hồng, cá trắm, cá mè, cá rô phi, cá kèo, cá bống, cá linh, cá chạch, cá lăng, cá thát lát, cá tai tượng, cá chim trắng, cá trôi
+Kể tên một loại cá biển | cá thu:28, cá ngừ, cá hồi, cá mú, cá nục, cá đuối, cá chim, cá cơm, cá bạc má, cá hồng, cá mập, cá kiếm, cá trích, cá sòng, cá đối, cá ngân, cá bớp, cá tráp, cá chỉ vàng
+Kể tên một thứ có trong rừng ngập mặn | cây đước:30, cua, cá thòi lòi, khỉ, ba khía, tôm, ốc, cò, rắn, ong, cá sấu, cây mắm, cây bần, bùn, thuyền, kênh rạch, mật ong, chim
+Kể tên một loại chim nước | cò:34, vịt, ngỗng, bói cá, sếu, diệc, thiên nga, hồng hạc, mòng biển, bồ nông, le le, chim cốc, cuốc, ngan, chim cánh cụt, hải âu, sâm cầm, gà nước
+Kể tên một thứ trên núi cao | tuyết:24, mây, đá, đỉnh núi, cột mốc, sương mù, gió lạnh, cây thông, đại bàng, hang động, thác nước, suối, dê núi, trạm nghỉ, cáp treo, hoa đỗ quyên, lều, người leo núi
+Kể tên một thứ có trong hang động | thạch nhũ:36, dơi, bóng tối, nước, đá, sông ngầm, nhện, rêu, tiếng vọng, đèn pin, người thám hiểm, gấu, ma, kho báu, tranh vẽ cổ, mạng nhện, nhũ đá
+Kể tên một thứ thấy khi trời mưa | cầu vồng:20, áo mưa, ô dù, vũng nước, sấm sét, ngập đường, mây đen, ếch, giun, ốc sên, kẹt xe, nước chảy, sét, trẻ con tắm mưa, xe chết máy, lá ướt, cửa sổ đọng nước, sương
+Kể tên một thứ thấy khi trời nắng | mặt trời:30, bóng cây, mồ hôi, kính râm, mũ, ô dù, kem, nước đá, bóng râm, cháy nắng, phơi đồ, phơi lúa, kem chống nắng, áo chống nắng, gió nóng, đường bốc hơi, ve sầu
+Kể tên một thứ người ta phơi ngoài nắng | quần áo:44, lúa, cá khô, chăn, giày, mực, cà phê, ớt, rau, gạo, hạt, thịt bò, chiếu, tôm khô, gối, đồ ăn vặt, bánh tráng, lạp xưởng
+Kể tên một loại gió hoặc mưa ở Việt Nam | gió mùa đông bắc:30, gió Lào, mưa phùn, mưa rào, mưa ngâu, bão, áp thấp nhiệt đới, gió chướng, gió heo may, mưa đá, mưa dầm, giông, mưa bóng mây, gió biển, lốc xoáy
+Kể tên một thứ có trên bãi cát | cát:24, vỏ sò, cua, lâu đài cát, dấu chân, rong biển, ô dù, ghế nằm, khăn, người tắm nắng, sóng, rác, dừa, bóng chuyền, đá, chai nhựa, dép, sao biển
+Kể tên một thứ người ta trồng trong chậu | xương rồng:22, hoa hồng, sen đá, rau thơm, cây kim tiền, lưỡi hổ, hoa lan, ớt, hành lá, cây phát tài, trầu bà, cây cảnh, hoa giấy, bonsai, hoa cúc, cà chua bi, nha đam, dâu tây, ngò
+Kể tên một loại hoa ngày Tết | hoa mai:30, hoa đào, hoa cúc, hoa lan, hoa ly, hoa thược dược, hoa layơn, hoa thủy tiên, hoa mẫu đơn, hoa vạn thọ, hoa trạng nguyên, hoa hồng, hoa sen, hoa đồng tiền, hoa cát tường, hoa mười giờ, hoa giấy, hoa tulip
+Kể tên một thứ có trong mùa lũ miền Tây | cá linh:30, bông điên điển, nước nổi, xuồng, lưới cá, chuột đồng, rắn, ốc, tép, cá kèo, cá lóc, bông súng, nhà sàn, rau muống, ếch, phù sa, lục bình, cá rô
+Kể tên một thứ có trong vườn rau | rau muống:22, cải, xà lách, cà chua, dưa leo, hành, ớt, rau thơm, bí, mướp, đậu, cà tím, rau ngót, khổ qua, giàn, bù nhìn, sâu, xẻng, vòi tưới
+Kể tên một con vật ăn sâu bọ | chim:30, ếch, thạch sùng, nhện, cóc, dơi, gà, tắc kè, kiến, thằn lằn, nhím, chuồn chuồn, chim sâu, cá, rùa, chuột chũi, bọ ngựa
+Kể tên một con côn trùng có ích | ong:44, bọ rùa, tằm, chuồn chuồn, bướm, kiến, giun, bọ ngựa, nhện, ong mật, bọ cánh cứng, ve, dế, đom đóm, châu chấu, kiến vàng
+Kể tên một con côn trùng có hại | muỗi:36, gián, ruồi, châu chấu, sâu, mối, rệp, rầy nâu, bọ chét, chấy, mọt, kiến lửa, ong bắp cày, sâu róm, bọ xít, ruồi vàng, cào cào
+Kể tên một con vật hay thấy vào ban đêm | muỗi:22, dơi, cú, đom đóm, mèo, thạch sùng, chuột, ếch, gián, dế, bướm đêm, chó, ve sầu, tắc kè, cóc, sói, rắn, nhện
+Kể tên một con vật sống theo đàn | kiến:24, ong, cá, chim, sói, voi, trâu, cừu, ngựa vằn, linh dương, vịt, khỉ, cá mòi, chim én, sư tử, dơi, ngựa, cò, cá heo
+Kể tên một con vật có túi | kangaroo:58, gấu koala, chuột túi, thú túi opossum, wombat, chuột túi wallaby, bò sát, thú có túi, gấu túi
+Kể tên một con vật có mỏ | chim:30, vịt, gà, ngỗng, vẹt, cò, thú mỏ vịt, rùa, chim gõ kiến, đại bàng, bồ nông, cú, chim cánh cụt, hồng hạc, mực, tu hú, thiên nga, chim sẻ
+Kể tên một con vật đổi màu được | tắc kè hoa:62, bạch tuộc, mực, cá, thằn lằn, ếch, cáo Bắc Cực, cá bơn, tắc kè, nhện cua

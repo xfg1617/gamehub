@@ -15445,11 +15445,19 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
       /* ---------- moments while your drill goes down ---------- */
       const fx = () => !(typeof NP !== 'undefined' && NP.catchup);
       function wrapFx(cls) { const w = document.querySelector('.dd-wrap'); if (!w || !fx()) return; w.classList.remove(cls); void w.offsetWidth; w.classList.add(cls); }
+      // big moments take turns (Inna's screenshot check: LEGENDARY + a layer banner + treasure labels used to pile up in one spot)
+      function inTurn(hold, fn) {
+        const now = Date.now(), wait = Math.max(0, (G.fxNext || 0) - now);
+        G.fxNext = now + wait + hold; gTimeout(fn, wait); return wait;
+      }
       function banner(txt, sub, kind) {
-        const w = document.querySelector('.dd-wrap'); if (!w || !fx()) return;
-        const old = w.querySelector('.dd-banner'); if (old) old.remove();
-        const b = document.createElement('div'); b.className = 'dd-banner ' + (kind || ''); b.innerHTML = `<b class="pix">${txt}</b>${sub ? `<small>${sub}</small>` : ''}`;
-        w.appendChild(b); gTimeout(() => b.remove(), 2300);
+        if (!document.querySelector('.dd-wrap') || !fx()) return;
+        inTurn(1900, () => {
+          const w = document.querySelector('.dd-wrap'); if (!w) return;
+          const old = w.querySelector('.dd-banner'); if (old) old.remove();
+          const b = document.createElement('div'); b.className = 'dd-banner ' + (kind || ''); b.innerHTML = `<b class="pix">${txt}</b>${sub ? `<small>${sub}</small>` : ''}`;
+          w.appendChild(b); gTimeout(() => b.remove(), 2300);
+        });
       }
       function drillXY() {
         const cv = $('dd-earth'); if (!cv || !G.img) return null;
@@ -15464,10 +15472,15 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
           const isNew = !st.tre[t0[0]]; st.tre[t0[0]] = (st.tre[t0[0]] || 0) + 1; G.found.push(tr.k);
           const p = drillXY(), w = document.querySelector('.dd-wrap');
           if (p && w && fx()) {
-            const el = document.createElement('div'); el.className = 'dd-pop' + (isNew ? ' new' : '');
-            el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
-            el.innerHTML = `${treSVG(t0)}<span><b class="pix">${treName(t0)}</b>${isNew ? `<em class="pix">${T('NEW!', 'MỚI!')}</em>` : ''}</span>`;
-            w.appendChild(el); gTimeout(() => el.remove(), 1900);
+            // treasure labels wait their turn with the banners, so they never sit on top of each other
+            inTurn(1300, () => {
+              const q = drillXY() || p;
+              document.querySelectorAll('.dd-pop').forEach((o) => o.remove());
+              const el = document.createElement('div'); el.className = 'dd-pop' + (isNew ? ' new' : '');
+              el.style.left = q.x + 'px'; el.style.top = (q.y + 40) + 'px';
+              el.innerHTML = `${treSVG(t0)}<span><b class="pix">${treName(t0)}</b>${isNew ? `<em class="pix">${T('NEW!', 'MỚI!')}</em>` : ''}</span>`;
+              w.appendChild(el); gTimeout(() => el.remove(), 1900);
+            });
           }
           for (let i = 0; i < 18; i++) G.sparks.push({ x: G.colX(G.me, G.img.width) + (Math.random() - 0.5) * 6, y: tr.m * PPM, vx: (Math.random() - 0.5) * 2.4, vy: -Math.random() * 2.2, t: 34, c: TRE32[tr.k][Object.keys(TRE32[tr.k])[1] || 'a'] });
           if (fx()) SFX.play(isNew ? 'ddTreNew' : 'ddTre');
@@ -15693,6 +15706,7 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
         G.gain = f ? { from: me.total - f.m, m: f.m } : null;
         G.dig.forEach((d) => {
           d.goal = d.total; const x = d.finds[G.qi];
+          if (x && x.p < 0.1 && d.seat === G.me) inTurn(2600, () => {});   // the LEGENDARY sign gets the middle to itself first
           if (x && x.p < 0.1) funMoment('dd-seat-' + d.seat, { key: 'legend', icon: '💎', label: T('LEGEND', 'HUYỀN THOẠI'), burst: T('LEGENDARY!', 'HUYỀN THOẠI!'), sub: `${d.name}: ${cap(x.name)}`, mine: d.seat === G.me });
         });
         tags();

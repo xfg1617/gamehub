@@ -465,27 +465,38 @@
         const nextGift = Object.keys(STREAK_ITEM).map(Number).find((k) => k > n);
         const kinds = [['frame', L('Frames', 'Khung')], ['color', L('Name colours', 'Màu tên')], ['title', L('Titles', 'Danh hiệu')]];
         const list = ITEMS.filter((it) => it.k === tab);
+        // calmer layout (Dec 8 2026, Inna: "less cluttered and easier on the eyes"): one big number per card, explanations folded away
+        const toLv = 100 - (xp % 100), mDone = m.done.length;
         el.innerHTML = `<div class="win max-w-3xl mx-auto overflow-hidden"><div class="winbar amber"><span>${L('REWARDS', 'PHẦN THƯỞNG')}</span><button class="pix text-sm" data-x aria-label="Close">✕</button></div>
-          <div class="jr-pg">
-            <div class="jr-me"><span class="avatar-tile w-16 h-16 text-3xl" style="${d.av}">${esc(profile.avatar || '🦊')}</span><div class="min-w-0"><div class="text-xl font-extrabold text-bone truncate" style="${d.name}">${esc(profile.username || '')}</div>${d.title}
-              <div class="jr-lab"><span>${L('LEVEL', 'CẤP')} ${lvl()}</span><span>${xp % 100} / 100 XP</span></div><div class="jr-bar"><i style="width:${xp % 100}%"></i></div></div></div>
-            <div class="jr-cols">
-              <div class="jr-sec"><div class="jr-h">${L('DAYS IN A ROW', 'CHUỖI NGÀY')} <small>${n} ${L(n === 1 ? 'DAY' : 'DAYS', 'NGÀY')}</small></div>
-                <div class="jr-days">${days.map((x) => `<span class="${x.on ? 'on' : ''} ${x.today ? 'today' : ''}">${FLAME(x.on, 18)}<small>${x.today ? L('TODAY', 'NAY') : ''}</small></span>`).join('')}</div>
-                <div class="jr-note">${L('Shields', 'Khiên')}: <b>${s.sh || 0}</b> · ${L('a missed day uses one instead of ending your streak. You get one every 7 days.', 'lỡ 1 ngày sẽ dùng 1 khiên thay vì mất chuỗi. Cứ 7 ngày được 1 khiên.')}${nextGift ? `<br>${L(`Day ${nextGift} gift:`, `Quà ngày ${nextGift}:`)} <b>${esc(nm(byId(STREAK_ITEM[nextGift])))}</b>` : ''}</div></div>
-              <div class="jr-sec"><div class="jr-h">${L("TODAY'S MISSIONS", 'NHIỆM VỤ HÔM NAY')} <small>${L('NEW ONES TOMORROW', 'MAI CÓ NHIỆM VỤ MỚI')}</small></div>
-                ${m.ids.map((id) => { const M = MIS[id], p = Math.min(M.goal, m.p[id] || 0), ok = m.done.includes(id); return `<div class="jr-mis ${ok ? 'ok' : ''}"><span>${ok ? '✓ ' : ''}${esc(misName(id))}</span><b>+${M.xp} XP</b><i><em style="width:${(p / M.goal) * 100}%"></em></i><small>${p} / ${M.goal}</small></div>`; }).join('')}
-                <div class="jr-note">${L('Finish all 3:', 'Xong cả 3:')} <b>+${ALL_XP} XP ${L('and a free chest', 'và 1 rương miễn phí')}</b></div></div>
-              <div class="jr-sec"><div class="jr-h">${L('THIS WEEK', 'TUẦN NÀY')} <small>${L('NEW WEEK ON MONDAY', 'TUẦN MỚI VÀO THỨ HAI')}</small></div>
-                <div class="jr-tierbig">${shield(t[3], 36)}<div><b>${esc(tierName(t).toUpperCase())}</b><small>${wk} ${L('points this week', 'điểm tuần này')}${nx ? ` · <em>${nx[2] - wk} ${L('to', 'nữa lên')} ${esc(tierName(nx))}</em>` : ''}</small></div></div>
-                <div class="jr-bar amb"><i style="width:${Math.min(100, (wk / 300) * 100)}%"></i></div><div class="jr-tiers">${TIERS.map((x) => `<span>${esc(tierName(x).toUpperCase())}${x[2] ? ' ' + x[2] : ''}</span>`).join('')}</div>
-                <div class="jr-note">${L('Points come from every game you finish. Win, play with friends and earn fun moments to climb.', 'Điểm có từ mọi ván bạn chơi xong. Thắng, chơi cùng bạn bè và có khoảnh khắc đỉnh để leo hạng.')}</div></div>
+          <div class="jr-pg jr2">
+            <div class="jr2-me"><span class="avatar-tile w-14 h-14 text-3xl" style="${d.av}">${esc(profile.avatar || '🦊')}</span>
+              <div class="min-w-0 flex-1"><div class="jr2-name truncate" style="${d.name}">${esc(profile.username || '')}</div>${d.title}
+                <div class="jr2-lv"><b>${L('Level', 'Cấp')} ${lvl()}</b><span>${toLv} XP ${L('to the next level', 'nữa lên cấp')}</span></div><div class="jr2-bar"><i style="width:${xp % 100}%"></i></div></div></div>
+            <div class="jr2-cards">
+              <div class="jr2-card"><div class="jr2-k">${L('Streak', 'Chuỗi ngày')}</div>
+                <div class="jr2-big">${FLAME(n > 0, 22)}<b>${n}</b><span>${L(n === 1 ? 'day' : 'days', 'ngày')}</span></div>
+                <div class="jr2-dots">${days.map((x) => `<i class="${x.on ? 'on' : ''} ${x.today ? 'today' : ''}"></i>`).join('')}</div>
+                <div class="jr2-sub">${nextGift ? L(`Gift on day ${nextGift}`, `Quà ở ngày ${nextGift}`) : L('Keep it going!', 'Giữ chuỗi nhé!')}${s.sh ? ` · ${s.sh} ${L(s.sh === 1 ? 'shield' : 'shields', 'khiên')}` : ''}</div></div>
+              <div class="jr2-card"><div class="jr2-k">${L("Today's missions", 'Nhiệm vụ hôm nay')}</div>
+                <div class="jr2-big"><b>${mDone}</b><span>/ ${m.ids.length} ${L('done', 'xong')}</span></div>
+                <div class="jr2-mis">${m.ids.map((id) => { const M = MIS[id], p = Math.min(M.goal, m.p[id] || 0), ok = m.done.includes(id); return `<div class="${ok ? 'ok' : ''}"><i>${ok ? '✓' : ''}</i><span>${esc(misName(id))}</span><small>${ok ? '+' + M.xp : p + '/' + M.goal}</small></div>`; }).join('')}</div></div>
+              <div class="jr2-card"><div class="jr2-k">${L('This week', 'Tuần này')}</div>
+                <div class="jr2-big">${shield(t[3], 26)}<b class="jr2-tier">${esc(tierName(t))}</b></div>
+                <div class="jr2-bar amb"><i style="width:${nx ? Math.min(100, ((wk - t[2]) / (nx[2] - t[2])) * 100) : 100}%"></i></div>
+                <div class="jr2-sub">${wk} ${L('pts', 'điểm')}${nx ? ` · ${nx[2] - wk} ${L('to', 'nữa lên')} ${esc(tierName(nx))}` : ''}</div></div>
             </div>
-            <div class="jr-sec"><div class="jr-h">${L('MY COLLECTION', 'BỘ SƯU TẬP')} <small>${r.own.length} / ${ITEMS.length}</small></div>
-              <div class="jr-tabs">${kinds.map(([k, lb]) => `<button class="${k === tab ? 'on' : ''}" data-tab="${k}">${esc(lb)}</button>`).join('')}</div>
-              <div class="jr-grid">${list.map((it) => { const own = owned(it.id), on = r.eq[it.k] === it.id; return `<button class="jr-it ${it.r} ${own ? '' : 'locked'} ${on ? 'on' : ''}" data-it="${it.id}"><span class="jr-pic">${art(it)}</span><b>${esc(nm(it))}</b><small>${own ? (on ? L('WEARING', 'ĐANG DÙNG') : r.fresh.includes(it.id) ? L('NEW · TAP TO WEAR', 'MỚI · CHẠM ĐỂ DÙNG') : L('TAP TO WEAR', 'CHẠM ĐỂ DÙNG')) : '🔒 ' + esc(howToGet(it))}</small></button>`; }).join('')}</div>
+            <div class="jr2-col">
+              <div class="jr2-colh"><span>${L('My collection', 'Bộ sưu tập')}</span><small>${r.own.length} / ${ITEMS.length}</small></div>
+              <div class="jr2-tabs">${kinds.map(([k, lb]) => `<button class="${k === tab ? 'on' : ''}" data-tab="${k}">${esc(lb)}</button>`).join('')}</div>
+              <div class="jr2-grid">${list.map((it) => { const own = owned(it.id), on = r.eq[it.k] === it.id; return `<button class="jr2-it ${own ? '' : 'locked'} ${on ? 'on' : ''}" data-it="${it.id}"><span class="jr-pic">${art(it)}</span><b>${esc(nm(it))}</b><small>${own ? (on ? L('Wearing', 'Đang dùng') : r.fresh.includes(it.id) ? L('New!', 'Mới!') : L('Tap to wear', 'Chạm để dùng')) : '🔒 ' + esc(howToGet(it))}</small></button>`; }).join('')}</div>
               ${r.eq[tab] ? `<button class="jr-off" data-off="${tab}">${L('Take it off', 'Bỏ ra')}</button>` : ''}
-              <div class="jr-note">${L('Other players see your frame, name colour and title on your player card. Everything here is free: earned by playing, never bought.', 'Người khác sẽ thấy khung, màu tên và danh hiệu trên thẻ người chơi của bạn. Tất cả đều miễn phí: chơi để nhận, không bao giờ phải mua.')}</div></div>
+            </div>
+            <details class="jr2-how"><summary>${L('How rewards work', 'Phần thưởng hoạt động thế nào')}</summary>
+              <p><b>${L('Streak', 'Chuỗi ngày')}:</b> ${L('play one game a day. Every 7 days you get a shield, which saves your streak if you miss a day.', 'mỗi ngày chơi 1 ván. Cứ 7 ngày được 1 khiên, giúp giữ chuỗi nếu bạn lỡ 1 ngày.')}</p>
+              <p><b>${L('Missions', 'Nhiệm vụ')}:</b> ${L(`3 new ones every day. Finish all 3 for +${ALL_XP} XP and a free chest.`, `Mỗi ngày 3 nhiệm vụ mới. Xong cả 3 được +${ALL_XP} XP và 1 rương miễn phí.`)}</p>
+              <p><b>${L('Weekly rank', 'Hạng tuần')}:</b> ${TIERS.map((x) => `${esc(tierName(x))} ${x[2]}`).join(' · ')} ${L('points. Starts again every Monday.', 'điểm. Tính lại mỗi thứ Hai.')}</p>
+              <p><b>${L('Collection', 'Bộ sưu tập')}:</b> ${L('other players see your frame, name colour and title. Everything is free: earned by playing, never bought.', 'người khác thấy khung, màu tên và danh hiệu của bạn. Tất cả miễn phí: chơi để nhận, không bao giờ phải mua.')}</p>
+            </details>
           </div></div>`;
         el.querySelector('[data-x]').onclick = () => el.remove();
         el.querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => { tab = b.dataset.tab; openRewards(); }; });

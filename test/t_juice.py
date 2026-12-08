@@ -44,13 +44,13 @@ with sync_playwright() as p:
     # rewards page + wear / take off + Vietnamese
     pg.evaluate("() => { document.getElementById('g-modal').classList.add('hidden'); navigateTo('play'); openRewards(); }")
     pg.wait_for_timeout(200)
-    check(pg.evaluate("() => document.querySelectorAll('#jr-page .jr-it').length") == 6, 'collection shows 6 frames')
+    check(pg.evaluate("() => document.querySelectorAll('#jr-page .jr2-it').length") == 6, 'collection shows 6 frames')
     pg.evaluate("() => document.querySelector('#jr-page [data-tab=title]').click()")
     pg.wait_for_timeout(100)
-    pg.evaluate("() => document.querySelector('#jr-page .jr-it.locked').click()")
+    pg.evaluate("() => document.querySelector('#jr-page .jr2-it.locked').click()")
     pg.screenshot(path=os.path.join(SHOTS, 'juice_page.png'))
     pg.evaluate("() => setLang('vi')"); pg.wait_for_timeout(300)
-    check('BỘ SƯU TẬP' in pg.evaluate("() => document.getElementById('jr-page').innerText"), 'Rewards page in Vietnamese')
+    check('Bộ sưu tập' in pg.evaluate("() => document.getElementById('jr-page').innerText"), 'Rewards page in Vietnamese')
     pg.evaluate("() => setLang('en')")
     pg.evaluate("() => document.getElementById('jr-page').remove()")
 

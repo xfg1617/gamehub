@@ -5,6 +5,13 @@
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-08', id: '2026-12-08b',
+        en: ['A calmer Rewards page',
+          'Streak, missions and your weekly rank are now three simple cards with one big number each.',
+          'Your collection is easier to look through, and the long explanations are tucked under "How rewards work".'],
+        vi: ['Trang Phần thưởng gọn gàng hơn',
+          'Chuỗi ngày, nhiệm vụ và hạng tuần giờ là ba thẻ đơn giản, mỗi thẻ một con số lớn.',
+          'Bộ sưu tập dễ xem hơn, còn phần giải thích dài được gom vào mục "Phần thưởng hoạt động thế nào".'] },
       { date: '2026-12-08',
         en: ['Dig Deep: more prompts, more answers, more digging fun',
           'Many more prompts: 120 in English and 90 in Vietnamese, and lots of new rare answers to dig with.',

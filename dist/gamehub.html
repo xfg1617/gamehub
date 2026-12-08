@@ -2313,6 +2313,70 @@
 @media (prefers-reduced-motion: reduce) {
   .jr-ln, .jr-promo, .jr-streak, .jr-chest, .jr-reveal, .jr-lv-n, .jr-lv-prize, .jr-rays, .jr-chest-btn.wob, .jr-art-c.shine { animation: none !important; }
 }
+
+/* Rewards page v2 (Dec 8 2026, Inna: "less cluttered and easier on the eyes"): fewer outlines, one big number per card,
+   muted labels, amber only for what matters, explanations folded into "How rewards work". */
+.jr2 { gap: 18px; padding: 18px; }
+.jr2-me { display: flex; align-items: center; gap: 14px; }
+.jr2-name { font-size: 20px; font-weight: 800; color: #F7F4EC; line-height: 1.2; }
+.jr2-lv { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 6px 0 5px; font-size: 13px; color: #9DB4CC; }
+.jr2-lv b { font-size: 15px; font-weight: 800; color: #F5B041; }
+.jr2-bar { height: 8px; background: #050E18; overflow: hidden; }
+.jr2-bar i { display: block; height: 100%; background: #2DD4BF; }
+.jr2-bar.amb i { background: #F5B041; }
+.jr2-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.jr2-card { background: #0D2034; border: 1px solid #1B3650; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.jr2-k { font-size: 12px; font-weight: 700; color: #9DB4CC; letter-spacing: .06em; text-transform: uppercase; }
+.jr2-big { display: flex; align-items: center; gap: 8px; min-height: 34px; }
+.jr2-big b { font-size: 30px; font-weight: 800; line-height: 1; color: #F7F4EC; font-family: 'Outfit', sans-serif; }
+.jr2-big span { font-size: 14px; color: #9DB4CC; }
+.jr2-big .jr2-tier { font-size: 24px; color: #F5B041; }
+.jr2-sub { font-size: 13px; color: #9DB4CC; }
+.jr2-dots { display: flex; gap: 5px; }
+.jr2-dots i { flex: 1; height: 8px; background: #050E18; }
+.jr2-dots i.on { background: #FB923C; }
+.jr2-dots i.today { outline: 2px solid #F5B041; outline-offset: 1px; }
+.jr2-mis { display: flex; flex-direction: column; gap: 7px; }
+.jr2-mis > div { display: grid; grid-template-columns: 16px 1fr auto; align-items: center; gap: 8px; font-size: 13px; color: #F7F4EC; }
+.jr2-mis i { width: 16px; height: 16px; background: #050E18; border: 1px solid #2A4A68; font-style: normal; font-size: 11px; line-height: 14px; text-align: center; color: #050E18; font-weight: 900; }
+.jr2-mis small { font-size: 12px; color: #9DB4CC; }
+.jr2-mis .ok i { background: #34D399; border-color: #34D399; }
+.jr2-mis .ok span { color: #9DB4CC; text-decoration: line-through; }
+.jr2-mis .ok small { color: #34D399; font-weight: 800; }
+.jr2-colh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.jr2-colh span { font-size: 16px; font-weight: 800; color: #F7F4EC; }
+.jr2-colh small { font-size: 13px; color: #9DB4CC; }
+.jr2-tabs { display: flex; gap: 4px; margin-bottom: 12px; border-bottom: 1px solid #1B3650; }
+.jr2-tabs button { padding: 7px 12px; font-size: 13px; font-weight: 700; color: #9DB4CC; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.jr2-tabs button.on { color: #F7F4EC; border-bottom-color: #F5B041; }
+.jr2-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+.jr2-it { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px 10px; background: #0D2034; border: 1px solid #1B3650; color: #F7F4EC; text-align: center; cursor: pointer; }
+.jr2-it .jr-pic { background: transparent; border: 0; }
+.jr2-it b { font-size: 13px; font-weight: 700; line-height: 1.2; }
+.jr2-it small { font-size: 11px; color: #9DB4CC; line-height: 1.25; }
+.jr2-it.locked .jr-pic { opacity: .35; filter: grayscale(1); }
+.jr2-it.locked b { color: #9DB4CC; }
+.jr2-it.on { border-color: #2DD4BF; background: #0E2E33; }
+.jr2-it.on small { color: #2DD4BF; font-weight: 700; }
+.jr2-it:hover { border-color: #2A4A68; }
+.jr2 .jr-off { align-self: flex-start; margin-top: 10px; }
+.jr2-how { font-size: 13px; color: #9DB4CC; line-height: 1.5; }
+.jr2-how summary { cursor: pointer; color: #9DB4CC; font-weight: 700; list-style: none; }
+.jr2-how summary::before { content: '? '; display: inline-block; width: 18px; height: 18px; margin-right: 6px; text-align: center; line-height: 18px; background: #17324D; color: #F7F4EC; font-weight: 800; }
+.jr2-how summary::-webkit-details-marker { display: none; }
+.jr2-how[open] summary { color: #F7F4EC; margin-bottom: 6px; }
+.jr2-how p { margin: 4px 0; }
+.jr2-how b { color: #F7F4EC; }
+@media (max-width: 760px) {
+  .jr2 { padding: 14px; gap: 14px; }
+  .jr2-cards { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .jr2-card:nth-child(2) { grid-column: 1 / -1; order: 3; }
+  .jr2-big b { font-size: 26px; } .jr2-big .jr2-tier { font-size: 20px; }
+  .jr2-card { padding: 12px; gap: 8px; }
+  .jr2-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .jr2-it { padding: 10px 4px 8px; }
+  .jr2-it .jr-pic { width: 44px; height: 44px; }
+}
     /* ===== manor mystery ===== */
     .mm-map { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 6px; background: var(--ink); border: 4px solid var(--ink); box-shadow: 0 5px 0 var(--ink); }
     .mm-room { position: relative; min-height: 128px; background-color: var(--rc); background-image: linear-gradient(rgba(255,255,255,.05) 2px, transparent 2px), linear-gradient(90deg, rgba(255,255,255,.05) 2px, transparent 2px); background-size: 18px 18px; box-shadow: inset 0 0 0 3px rgba(255,255,255,.08); padding: 6px; display: flex; flex-direction: column; gap: 4px; }
@@ -30045,27 +30109,38 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
         const nextGift = Object.keys(STREAK_ITEM).map(Number).find((k) => k > n);
         const kinds = [['frame', L('Frames', 'Khung')], ['color', L('Name colours', 'Màu tên')], ['title', L('Titles', 'Danh hiệu')]];
         const list = ITEMS.filter((it) => it.k === tab);
+        // calmer layout (Dec 8 2026, Inna: "less cluttered and easier on the eyes"): one big number per card, explanations folded away
+        const toLv = 100 - (xp % 100), mDone = m.done.length;
         el.innerHTML = `<div class="win max-w-3xl mx-auto overflow-hidden"><div class="winbar amber"><span>${L('REWARDS', 'PHẦN THƯỞNG')}</span><button class="pix text-sm" data-x aria-label="Close">✕</button></div>
-          <div class="jr-pg">
-            <div class="jr-me"><span class="avatar-tile w-16 h-16 text-3xl" style="${d.av}">${esc(profile.avatar || '🦊')}</span><div class="min-w-0"><div class="text-xl font-extrabold text-bone truncate" style="${d.name}">${esc(profile.username || '')}</div>${d.title}
-              <div class="jr-lab"><span>${L('LEVEL', 'CẤP')} ${lvl()}</span><span>${xp % 100} / 100 XP</span></div><div class="jr-bar"><i style="width:${xp % 100}%"></i></div></div></div>
-            <div class="jr-cols">
-              <div class="jr-sec"><div class="jr-h">${L('DAYS IN A ROW', 'CHUỖI NGÀY')} <small>${n} ${L(n === 1 ? 'DAY' : 'DAYS', 'NGÀY')}</small></div>
-                <div class="jr-days">${days.map((x) => `<span class="${x.on ? 'on' : ''} ${x.today ? 'today' : ''}">${FLAME(x.on, 18)}<small>${x.today ? L('TODAY', 'NAY') : ''}</small></span>`).join('')}</div>
-                <div class="jr-note">${L('Shields', 'Khiên')}: <b>${s.sh || 0}</b> · ${L('a missed day uses one instead of ending your streak. You get one every 7 days.', 'lỡ 1 ngày sẽ dùng 1 khiên thay vì mất chuỗi. Cứ 7 ngày được 1 khiên.')}${nextGift ? `<br>${L(`Day ${nextGift} gift:`, `Quà ngày ${nextGift}:`)} <b>${esc(nm(byId(STREAK_ITEM[nextGift])))}</b>` : ''}</div></div>
-              <div class="jr-sec"><div class="jr-h">${L("TODAY'S MISSIONS", 'NHIỆM VỤ HÔM NAY')} <small>${L('NEW ONES TOMORROW', 'MAI CÓ NHIỆM VỤ MỚI')}</small></div>
-                ${m.ids.map((id) => { const M = MIS[id], p = Math.min(M.goal, m.p[id] || 0), ok = m.done.includes(id); return `<div class="jr-mis ${ok ? 'ok' : ''}"><span>${ok ? '✓ ' : ''}${esc(misName(id))}</span><b>+${M.xp} XP</b><i><em style="width:${(p / M.goal) * 100}%"></em></i><small>${p} / ${M.goal}</small></div>`; }).join('')}
-                <div class="jr-note">${L('Finish all 3:', 'Xong cả 3:')} <b>+${ALL_XP} XP ${L('and a free chest', 'và 1 rương miễn phí')}</b></div></div>
-              <div class="jr-sec"><div class="jr-h">${L('THIS WEEK', 'TUẦN NÀY')} <small>${L('NEW WEEK ON MONDAY', 'TUẦN MỚI VÀO THỨ HAI')}</small></div>
-                <div class="jr-tierbig">${shield(t[3], 36)}<div><b>${esc(tierName(t).toUpperCase())}</b><small>${wk} ${L('points this week', 'điểm tuần này')}${nx ? ` · <em>${nx[2] - wk} ${L('to', 'nữa lên')} ${esc(tierName(nx))}</em>` : ''}</small></div></div>
-                <div class="jr-bar amb"><i style="width:${Math.min(100, (wk / 300) * 100)}%"></i></div><div class="jr-tiers">${TIERS.map((x) => `<span>${esc(tierName(x).toUpperCase())}${x[2] ? ' ' + x[2] : ''}</span>`).join('')}</div>
-                <div class="jr-note">${L('Points come from every game you finish. Win, play with friends and earn fun moments to climb.', 'Điểm có từ mọi ván bạn chơi xong. Thắng, chơi cùng bạn bè và có khoảnh khắc đỉnh để leo hạng.')}</div></div>
+          <div class="jr-pg jr2">
+            <div class="jr2-me"><span class="avatar-tile w-14 h-14 text-3xl" style="${d.av}">${esc(profile.avatar || '🦊')}</span>
+              <div class="min-w-0 flex-1"><div class="jr2-name truncate" style="${d.name}">${esc(profile.username || '')}</div>${d.title}
+                <div class="jr2-lv"><b>${L('Level', 'Cấp')} ${lvl()}</b><span>${toLv} XP ${L('to the next level', 'nữa lên cấp')}</span></div><div class="jr2-bar"><i style="width:${xp % 100}%"></i></div></div></div>
+            <div class="jr2-cards">
+              <div class="jr2-card"><div class="jr2-k">${L('Streak', 'Chuỗi ngày')}</div>
+                <div class="jr2-big">${FLAME(n > 0, 22)}<b>${n}</b><span>${L(n === 1 ? 'day' : 'days', 'ngày')}</span></div>
+                <div class="jr2-dots">${days.map((x) => `<i class="${x.on ? 'on' : ''} ${x.today ? 'today' : ''}"></i>`).join('')}</div>
+                <div class="jr2-sub">${nextGift ? L(`Gift on day ${nextGift}`, `Quà ở ngày ${nextGift}`) : L('Keep it going!', 'Giữ chuỗi nhé!')}${s.sh ? ` · ${s.sh} ${L(s.sh === 1 ? 'shield' : 'shields', 'khiên')}` : ''}</div></div>
+              <div class="jr2-card"><div class="jr2-k">${L("Today's missions", 'Nhiệm vụ hôm nay')}</div>
+                <div class="jr2-big"><b>${mDone}</b><span>/ ${m.ids.length} ${L('done', 'xong')}</span></div>
+                <div class="jr2-mis">${m.ids.map((id) => { const M = MIS[id], p = Math.min(M.goal, m.p[id] || 0), ok = m.done.includes(id); return `<div class="${ok ? 'ok' : ''}"><i>${ok ? '✓' : ''}</i><span>${esc(misName(id))}</span><small>${ok ? '+' + M.xp : p + '/' + M.goal}</small></div>`; }).join('')}</div></div>
+              <div class="jr2-card"><div class="jr2-k">${L('This week', 'Tuần này')}</div>
+                <div class="jr2-big">${shield(t[3], 26)}<b class="jr2-tier">${esc(tierName(t))}</b></div>
+                <div class="jr2-bar amb"><i style="width:${nx ? Math.min(100, ((wk - t[2]) / (nx[2] - t[2])) * 100) : 100}%"></i></div>
+                <div class="jr2-sub">${wk} ${L('pts', 'điểm')}${nx ? ` · ${nx[2] - wk} ${L('to', 'nữa lên')} ${esc(tierName(nx))}` : ''}</div></div>
             </div>
-            <div class="jr-sec"><div class="jr-h">${L('MY COLLECTION', 'BỘ SƯU TẬP')} <small>${r.own.length} / ${ITEMS.length}</small></div>
-              <div class="jr-tabs">${kinds.map(([k, lb]) => `<button class="${k === tab ? 'on' : ''}" data-tab="${k}">${esc(lb)}</button>`).join('')}</div>
-              <div class="jr-grid">${list.map((it) => { const own = owned(it.id), on = r.eq[it.k] === it.id; return `<button class="jr-it ${it.r} ${own ? '' : 'locked'} ${on ? 'on' : ''}" data-it="${it.id}"><span class="jr-pic">${art(it)}</span><b>${esc(nm(it))}</b><small>${own ? (on ? L('WEARING', 'ĐANG DÙNG') : r.fresh.includes(it.id) ? L('NEW · TAP TO WEAR', 'MỚI · CHẠM ĐỂ DÙNG') : L('TAP TO WEAR', 'CHẠM ĐỂ DÙNG')) : '🔒 ' + esc(howToGet(it))}</small></button>`; }).join('')}</div>
+            <div class="jr2-col">
+              <div class="jr2-colh"><span>${L('My collection', 'Bộ sưu tập')}</span><small>${r.own.length} / ${ITEMS.length}</small></div>
+              <div class="jr2-tabs">${kinds.map(([k, lb]) => `<button class="${k === tab ? 'on' : ''}" data-tab="${k}">${esc(lb)}</button>`).join('')}</div>
+              <div class="jr2-grid">${list.map((it) => { const own = owned(it.id), on = r.eq[it.k] === it.id; return `<button class="jr2-it ${own ? '' : 'locked'} ${on ? 'on' : ''}" data-it="${it.id}"><span class="jr-pic">${art(it)}</span><b>${esc(nm(it))}</b><small>${own ? (on ? L('Wearing', 'Đang dùng') : r.fresh.includes(it.id) ? L('New!', 'Mới!') : L('Tap to wear', 'Chạm để dùng')) : '🔒 ' + esc(howToGet(it))}</small></button>`; }).join('')}</div>
               ${r.eq[tab] ? `<button class="jr-off" data-off="${tab}">${L('Take it off', 'Bỏ ra')}</button>` : ''}
-              <div class="jr-note">${L('Other players see your frame, name colour and title on your player card. Everything here is free: earned by playing, never bought.', 'Người khác sẽ thấy khung, màu tên và danh hiệu trên thẻ người chơi của bạn. Tất cả đều miễn phí: chơi để nhận, không bao giờ phải mua.')}</div></div>
+            </div>
+            <details class="jr2-how"><summary>${L('How rewards work', 'Phần thưởng hoạt động thế nào')}</summary>
+              <p><b>${L('Streak', 'Chuỗi ngày')}:</b> ${L('play one game a day. Every 7 days you get a shield, which saves your streak if you miss a day.', 'mỗi ngày chơi 1 ván. Cứ 7 ngày được 1 khiên, giúp giữ chuỗi nếu bạn lỡ 1 ngày.')}</p>
+              <p><b>${L('Missions', 'Nhiệm vụ')}:</b> ${L(`3 new ones every day. Finish all 3 for +${ALL_XP} XP and a free chest.`, `Mỗi ngày 3 nhiệm vụ mới. Xong cả 3 được +${ALL_XP} XP và 1 rương miễn phí.`)}</p>
+              <p><b>${L('Weekly rank', 'Hạng tuần')}:</b> ${TIERS.map((x) => `${esc(tierName(x))} ${x[2]}`).join(' · ')} ${L('points. Starts again every Monday.', 'điểm. Tính lại mỗi thứ Hai.')}</p>
+              <p><b>${L('Collection', 'Bộ sưu tập')}:</b> ${L('other players see your frame, name colour and title. Everything is free: earned by playing, never bought.', 'người khác thấy khung, màu tên và danh hiệu của bạn. Tất cả miễn phí: chơi để nhận, không bao giờ phải mua.')}</p>
+            </details>
           </div></div>`;
         el.querySelector('[data-x]').onclick = () => el.remove();
         el.querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => { tab = b.dataset.tab; openRewards(); }; });
@@ -31374,6 +31449,13 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-08', id: '2026-12-08b',
+        en: ['A calmer Rewards page',
+          'Streak, missions and your weekly rank are now three simple cards with one big number each.',
+          'Your collection is easier to look through, and the long explanations are tucked under "How rewards work".'],
+        vi: ['Trang Phần thưởng gọn gàng hơn',
+          'Chuỗi ngày, nhiệm vụ và hạng tuần giờ là ba thẻ đơn giản, mỗi thẻ một con số lớn.',
+          'Bộ sưu tập dễ xem hơn, còn phần giải thích dài được gom vào mục "Phần thưởng hoạt động thế nào".'] },
       { date: '2026-12-08',
         en: ['Dig Deep: more prompts, more answers, more digging fun',
           'Many more prompts: 120 in English and 90 in Vietnamese, and lots of new rare answers to dig with.',

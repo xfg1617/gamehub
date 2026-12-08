@@ -1701,6 +1701,11 @@ folder that was handed over, so they do not exist here.)
   (`JUICE.look()`), drawn on player cards / full profiles with `JUICE.deco()` (zz_friends.js).
 * Side menu "Rewards" (`#nav-rewards`, badge = missions left / ! for new items), home strip `#jr-home` under the friends
   banner (streak, missions, rank). All text EN/VI through `L()` (`data-no-tr`).
+* **Rewards page v2** (Dec 8 2026, Inna: "less cluttered, easier on the eyes"): `openRewards` draws `.jr2-*` (33-juice.css):
+  header (name, level, XP to next level, thin bar), three quiet cards with one big number (Streak + 7 dots, Today's
+  missions as a checklist, This week's rank + bar to the next one), collection with underline tabs and plain tiles (locked
+  = greyed picture), and all explanations folded into `<details>` "How rewards work". Phones: Streak + Week side by side,
+  missions under them. `test/t_juice.py` uses `.jr2-it`.
 * Under `navigator.webdriver` the block is drawn at once with no pop-ups, sounds or sparks (`window.__juiceFx = true` turns
   the full show on). `test/t_juice.py`.
 

@@ -4111,7 +4111,8 @@
             </div>
           </div>`;
       } else {
-        const matches = s.naval.played + s.c4.played;
+        // every game counts (it used to add up only Sea Battle + Four-in-a-Row)
+        const seenG = new Set(), matches = GAMES.filter((g) => !seenG.has(g.id) && seenG.add(g.id)).reduce((t, g) => t + (+g.played(p) || 0), 0);
         const earned = BADGES.filter((b) => b.ok(p));
         const liveGames = GAMES.filter((g) => g.live);
         const triedCount = liveGames.filter((g) => g.played(p) > 0).length;

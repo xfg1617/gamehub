@@ -59,7 +59,7 @@ with sync_playwright() as p:
     pg.screenshot(path='test/shots/digdeep_prompt.png')
     rare_pick = lambda qi: pg.evaluate(f"(() => {{ const G = GAME_MODS.digdeep.engine.G, a = G.list[{qi}].a; return a[{qi} % 2 ? a.length - 1 : 0].name; }})()")
     pg.fill('#dd-in', rare_pick(0)); pg.press('#dd-in', 'Enter'); pg.wait_for_timeout(300)
-    check(pg.query_selector('.dd-bar') and pg.query_selector('.dd-rare'), 'result: rarity chip and the answer bars')
+    check(pg.query_selector('.dd-rare') and not pg.query_selector('.dd-bar'), 'result: rarity chip, no list of other answers')
     pg.wait_for_timeout(900); pg.screenshot(path='test/shots/digdeep_answer.png')
     pg.click('#dd-nx')
     n = play(pg, rare_pick)

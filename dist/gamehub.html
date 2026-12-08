@@ -3138,6 +3138,47 @@
       .dd-tags .tg-tag { transform: scale(.85); transform-origin: right top; }
       .dd-panel { bottom: 56px; padding: 12px; width: calc(100% - 16px); max-height: calc(100% - 130px); }
     }
+    /* Dec 2026 v2: treasures, banners, suspense, streaks */
+    .dd-hide { display: none !important; }
+    .dd-nextfind { position: absolute; left: 12px; top: 104px; z-index: 3; font-size: 15px; line-height: 1; letter-spacing: .05em; color: #2DD4BF; background: rgba(5, 14, 24, .72); border: 2px solid var(--ink); padding: 3px 7px 2px; }
+    .dd-nextfind:empty { display: none; }
+    .dd-best { position: absolute; left: 12px; top: 128px; z-index: 3; font-size: 14px; line-height: 1; color: #F5B041; background: rgba(5, 14, 24, .72); border: 2px solid var(--ink); padding: 3px 7px 2px; }
+    .dd-tagrow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .dd-x { display: inline-block; font-size: 16px; line-height: 1; letter-spacing: .05em; padding: 4px 8px 3px; border: 2px solid var(--ink); margin: 4px 6px 0 0; }
+    .dd-x.fin { background: #FB7185; color: #050E18; }
+    .dd-x.hot { background: #12304C; color: #F5B041; }
+    .dd-sus { display: flex; align-items: baseline; gap: 8px; margin: 2px 0; }
+    .dd-sus small { font: 800 11px/1 Outfit, sans-serif; color: #9DB4CC; letter-spacing: .07em; }
+    .dd-sus b { font-size: 30px; line-height: 1; color: #F7F4EC; font-weight: 400; min-width: 70px; }
+    .dd-stamps { min-height: 30px; }
+    .dd-rare.stamp { animation: dd-stamp .38s cubic-bezier(.2, 1.6, .4, 1) both; }
+    @keyframes dd-stamp { from { transform: scale(2.6) rotate(-12deg); opacity: 0; } to { transform: scale(1) rotate(-3deg); opacity: 1; } }
+    .dd-title { display: inline-block; font-size: 20px; line-height: 1; letter-spacing: .06em; color: #050E18; background: #2DD4BF; border: 2px solid var(--ink); padding: 4px 8px 3px; margin: 2px 0 4px; }
+    .dd-title i { font-style: normal; background: #F5B041; padding: 0 4px; margin-left: 6px; }
+    .dd-banner { position: absolute; left: 50%; top: 28%; z-index: 6; transform: translate(-50%, -50%); text-align: center; pointer-events: none; background: #0B1B2E; border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 10px 18px 8px; animation: dd-ban 2.2s ease both; white-space: nowrap; max-width: calc(100% - 24px); }
+    .dd-banner b { display: block; font-size: 34px; line-height: 1; letter-spacing: .05em; color: #F5B041; font-weight: 400; white-space: normal; }
+    .dd-banner small { display: block; font: 800 12px/1.3 Outfit, sans-serif; color: #9DB4CC; letter-spacing: .07em; margin-top: 4px; text-transform: uppercase; }
+    .dd-banner.layer b { color: #2DD4BF; } .dd-banner.hot b { color: #FB7185; } .dd-banner.rec { background: #F5B041; } .dd-banner.rec b { color: #050E18; } .dd-banner.rec small { color: #3A2A10; }
+    @keyframes dd-ban { 0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; } 12% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; } 20%, 80% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -80%) scale(1); opacity: 0; } }
+    .dd-pop { position: absolute; z-index: 5; pointer-events: none; display: flex; align-items: center; gap: 6px; transform: translate(-50%, -50%); animation: dd-pop 1.8s ease-out both; background: rgba(5, 14, 24, .85); border: 2px solid var(--ink); padding: 4px 8px 3px 4px; white-space: nowrap; }
+    .dd-pop svg { width: 34px; height: 30px; }
+    .dd-pop b { display: block; font-size: 18px; line-height: 1; color: #F7F4EC; font-weight: 400; }
+    .dd-pop em { display: block; font-style: normal; font-size: 13px; line-height: 1; color: #050E18; background: #F5B041; padding: 1px 4px 0; margin-top: 2px; width: max-content; }
+    .dd-pop.new { border-color: #F5B041; }
+    @keyframes dd-pop { 0% { transform: translate(-50%, -50%) scale(.4); opacity: 0; } 15% { transform: translate(-50%, -110%) scale(1.15); opacity: 1; } 75% { transform: translate(-50%, -160%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -210%) scale(1); opacity: 0; } }
+    .dd-wrap.dd-shake { animation: dd-quake .42s linear; }
+    @keyframes dd-quake { 20% { transform: translate(-4px, 2px); } 40% { transform: translate(4px, -2px); } 60% { transform: translate(-3px, -1px); } 80% { transform: translate(2px, 2px); } }
+    .dd-wrap::after { content: ''; position: absolute; inset: 0; background: #F7F4EC; opacity: 0; pointer-events: none; z-index: 7; }
+    .dd-wrap.dd-flashy::after { animation: dd-fl .45s ease-out; }
+    @keyframes dd-fl { from { opacity: .55; } to { opacity: 0; } }
+    .dd-album { margin: 12px 0 4px; background: var(--ink); padding: 8px; }
+    .dd-alh { font-size: 16px; line-height: 1; letter-spacing: .06em; color: #9DB4CC; margin-bottom: 6px; } .dd-alh b { color: #F5B041; font-weight: 400; }
+    .dd-alg { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .dd-alg span { aspect-ratio: 1; background: #0B1B2E; border: 2px solid #12304C; display: grid; place-items: center; padding: 3px; }
+    .dd-alg span svg { width: 100%; height: 100%; }
+    .dd-alg span.on { border-color: #24425F; } .dd-alg span.now { border-color: #F5B041; background: #2A2410; }
+    @media (max-width: 640px) { .dd-nextfind { top: 90px; left: 8px; font-size: 13px; } .dd-best { top: 112px; left: 8px; font-size: 12px; } .dd-banner b { font-size: 24px; } }
+    @media (prefers-reduced-motion: reduce) { .dd-wrap.dd-shake, .dd-banner, .dd-pop, .dd-rare.stamp { animation-duration: .01s; } }
     /* Era Siege (Dec 7 2026) */
     .es-app { display: flex; flex-direction: column; gap: 8px; height: calc(var(--av, 100vh) - 40px); min-height: 380px; max-height: 760px; user-select: none; -webkit-user-select: none; }
     .es-hud { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
@@ -7420,7 +7461,8 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
             </div>
           </div>`;
       } else {
-        const matches = s.naval.played + s.c4.played;
+        // every game counts (it used to add up only Sea Battle + Four-in-a-Row)
+        const seenG = new Set(), matches = GAMES.filter((g) => !seenG.has(g.id) && seenG.add(g.id)).reduce((t, g) => t + (+g.played(p) || 0), 0);
         const earned = BADGES.filter((b) => b.ok(p));
         const liveGames = GAMES.filter((g) => g.live);
         const triedCount = liveGames.filter((g) => g.played(p) > 0).length;
@@ -15220,11 +15262,21 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
       const CACHE = {};
       function prompts(lang) {
         if (CACHE[lang]) return CACHE[lang];
-        const raw = ((window.DIG_P || {})[lang]) || [];
-        return (CACHE[lang] = raw.map(([id, q, list]) => ({ id, q, a: list.split(',').map((x) => {
+        // the first lists (DIG_P) + the later files (DIG_P2: extra answers for old prompts, then new prompts)
+        const more = ((window.DIG_P2 || {})[lang]) || {}, add = more.add || {};
+        const raw = (((window.DIG_P || {})[lang]) || []).concat(more.new || []);
+        const parse = (list) => list.split(',').map((x) => {
           const i = x.lastIndexOf(':'), name = x.slice(0, i).trim(), rest = x.slice(i + 1).split('/');
           return { name, p: Math.max(0.01, parseFloat(rest[0]) || 0.01), alias: rest.slice(1).map((s) => s.trim()).filter(Boolean) };
-        }) })));
+        }).filter((e) => e.name);
+        return (CACHE[lang] = raw.map(([id, q, list]) => {
+          const a = parse(list);
+          if (add[id]) {
+            const have = new Set(); a.forEach((e) => [e.name].concat(e.alias).forEach((n) => have.add(norm(n))));
+            parse(add[id]).forEach((e) => { if (!have.has(norm(e.name))) { a.push(e); have.add(norm(e.name)); } });
+          }
+          return { id, q, a };
+        }));
       }
       const norm = (s) => String(s || '').toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
       function lev(a, b) {
@@ -15282,12 +15334,43 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
         [3500, 'MAGMA ROCK', 'ĐÁ MAGMA', '#3A1E1E', '#2A1414', '#5A2A22', '#F5B041'],
         [5000, 'GEM CORE', 'LÕI ĐÁ QUÝ', '#1A1030', '#120A24', '#2A1C44', '#FB7185'],
       ];
+      const LAYER_END = 7000;
+      // what you are called by how deep you got (one per layer)
+      const TITLES = [['Backyard Digger', 'Thợ Đào Sân Sau'], ['Mud Explorer', 'Nhà Thám Hiểm Bùn'], ['Rock Breaker', 'Kẻ Phá Đá'], ['Cave Diver', 'Thợ Lặn Hang Động'], ['Lava Driller', 'Thợ Khoan Dung Nham'], ['Core Legend', 'Huyền Thoại Lõi Đất']];
+      // treasures buried along the way: dig past one to collect it (album in gstat('digdeep').tre)
+      const TRE = [
+        ['coin', 'OLD COIN', 'ĐỒNG XU CỔ', 0, ['..aaa..', '.abbba.', 'abbcbba', 'abbcbba', '.abbba.', '..aaa..'], { a: '#8A5A12', b: '#F5B041', c: '#FFF1B8' }],
+        ['bone', 'BIG BONE', 'KHÚC XƯƠNG', 0, ['a.....a', 'ab...ba', '.bbbbb.', 'ab...ba', 'a.....a'], { a: '#B5AFA3', b: '#F7F4EC' }],
+        ['key', 'RUSTY KEY', 'CHÌA KHÓA GỈ', 0, ['.aa....', 'a..aaaa', 'a..a.a.', '.aa....'], { a: '#C97B3A' }],
+        ['pot', 'CLAY POT', 'HŨ ĐẤT CỔ', 1, ['..aaa..', '.abbba.', 'abbbbba', 'accccca', 'abbbbba', '.aaaaa.'], { a: '#5E3A1E', b: '#C9763F', c: '#F5B041' }],
+        ['arrow', 'STONE ARROWHEAD', 'MŨI TÊN ĐÁ', 1, ['...a...', '..aba..', '.abbba.', '.abbba.', '..aca..', '..aca..'], { a: '#2A2A30', b: '#7A8090', c: '#7A4B26' }],
+        ['shell', 'FOSSIL SHELL', 'HÓA THẠCH ỐC', 2, ['.aaaa..', 'a.bbba.', 'a.b..ba', 'a.b.a.a', 'a..bb.a', '.aaaaa.'], { a: '#E3CFA0', b: '#8A7A5A' }],
+        ['skull', 'DINO SKULL', 'SỌ KHỦNG LONG', 2, ['.aaaaa.', 'abbbbba', 'abcbcba', 'abbbbba', '.babab.'], { a: '#B5AFA3', b: '#F7F4EC', c: '#050E18' }],
+        ['crystal', 'CAVE CRYSTAL', 'PHA LÊ HANG', 3, ['...a...', '..aba..', '.abcba.', '.abcba.', '.abbba.', '..aaa..'], { a: '#1F9D8A', b: '#2DD4BF', c: '#C9FFF5' }],
+        ['geode', 'GEODE', 'HỐC THẠCH ANH', 3, ['.aaaaa.', 'abbbbba', 'abcdcba', 'abdcdba', 'abbbbba', '.aaaaa.'], { a: '#6E6E78', b: '#3A4868', c: '#FB7185', d: '#FFC2CC' }],
+        ['obsid', 'OBSIDIAN', 'ĐÁ VỎ CHAI', 4, ['..aa...', '.abba..', 'abbcba.', '.abbbba', '..abba.', '...aa..'], { a: '#050E18', b: '#2A2A3A', c: '#9DB4CC' }],
+        ['opal', 'FIRE OPAL', 'NGỌC LỬA', 4, ['..aaa..', '.abcba.', 'abcdcba', '.abcba.', '..aaa..'], { a: '#7E2A12', b: '#F5B041', c: '#FB7185', d: '#FFF1B8' }],
+        ['ruby', 'RUBY', 'HỒNG NGỌC', 5, ['.aaaaa.', 'abbcbba', '.abbba.', '..aba..', '...a...'], { a: '#6E1020', b: '#FB7185', c: '#FFC2CC' }],
+        ['diamond', 'DIAMOND', 'KIM CƯƠNG', 5, ['.aaaaa.', 'abcbcba', '.abbba.', '..aba..', '...a...'], { a: '#9DB4CC', b: '#F7F4EC', c: '#C9FFF5' }],
+        ['star', 'STAR GEM', 'NGỌC SAO', 5, ['...a...', '..aba..', 'aabcbaa', '.abbba.', '.ab.ba.', 'a.....a'], { a: '#8A5A12', b: '#F5B041', c: '#FFF1B8' }],
+      ];
+      const treName = (t) => T(t[1], t[2]);
+      function treSVG(t, off) {
+        let r = '';
+        t[4].forEach((row, y) => { for (let x = 0; x < row.length; x++) { const c = t[5][row[x]]; if (c) r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${off ? '#24425F' : c}"/>`; } });
+        return `<svg viewBox="-1 -1 9 8" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
+      }
+      // deep answers (uncommon or rarer) in a row multiply the depth; the last prompt digs double
+      const DEEP = 10, hotMult = (h) => (h >= 4 ? 1.5 : h === 3 ? 1.25 : h === 2 ? 1.1 : 1);
       const layerAt = (m) => { let L = LAYERS[0]; for (const l of LAYERS) if (m >= l[0]) L = l; return L; };
       const layerName = (m) => { const L = layerAt(m); return T(L[1], L[2]); };
+      const layerIdx = (m) => LAYERS.indexOf(layerAt(m));
+      const titleOf = (m) => { const t = TITLES[layerIdx(m)]; return T(t[0], t[1]); };
       const u32 = (h) => { const n = parseInt(h.slice(1), 16); return (0xFF << 24 | (n & 255) << 16 | (n >> 8 & 255) << 8 | n >> 16) >>> 0; };
       const PAL = LAYERS.map((l) => l.slice(3).map(u32));
       const C = { sky: u32('#3B6EA8'), sky2: u32('#6FA3D8'), grass: u32('#34D399'), grass2: u32('#1F9D55'), ink: u32('#050E18'), hole: u32('#0A0F18'), wall: u32('#1A2230'), mark: u32('#8D9BAA'),
-        body: u32('#F5B041'), hi: u32('#FFD27A'), glass: u32('#2DD4BF'), white: u32('#F7F4EC'), steel: u32('#7A8BA0'), steel2: u32('#C9D6E3'), other: u32('#9DB4CC'), other2: u32('#C9D6E3') };
+        body: u32('#F5B041'), hi: u32('#FFD27A'), glass: u32('#2DD4BF'), white: u32('#F7F4EC'), steel: u32('#7A8BA0'), steel2: u32('#C9D6E3'), other: u32('#9DB4CC'), other2: u32('#C9D6E3'), fever: u32('#FB7185'), best: u32('#F5B041'), glint: u32('#FFFFFF') };
+      const TRE32 = TRE.map((t) => { const o = {}; for (const k in t[5]) o[k] = u32(t[5][k]); return o; });
       const PX = 4, PPM = 0.06;   // screen pixels per canvas pixel; canvas pixels per metre
       const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
       function fit() {
@@ -15312,19 +15395,31 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
         const rect = (x, y, w, h, c) => { x |= 0; y |= 0; const x0 = Math.max(0, x), x1 = Math.min(W, x + w), y0 = Math.max(0, y), y1 = Math.min(H, y + h); for (let yy = y0; yy < y1; yy++) b.fill(c, yy * W + x0, yy * W + x1); };
         for (const l of LAYERS) { const y = Math.round(l[0] * PPM) - top; if (l[0] > 0 && y >= 0 && y < H - 1) for (let x = 0; x < W; x += 2) rect(x, y + (hash(x, l[0]) < 0.5 ? 0 : 1), 2, 1, C.ink); }
         for (let m = 500; m < 12000; m += 500) { const y = Math.round(m * PPM) - top; if (y > 0 && y < H) rect(W - 6, y, 6, 1, C.mark); }
+        // your best depth ever: a dashed gold line
+        if (G.best > 0) { const y = Math.round(G.best * PPM) - top; if (y > 0 && y < H) for (let x = 0; x < W; x += 6) rect(x, y, 3, 1, C.best); }
+        // treasures still buried in your path (a glint now and then)
+        const mx = G.colX(G.me, W);
+        G.tre.forEach((tr, k) => {
+          if (tr.got) return;
+          const t0 = TRE[tr.k], P32 = TRE32[tr.k], y = Math.round(tr.m * PPM) - top - 3, x = mx - 3 + tr.dx;
+          if (y < -8 || y > H) return;
+          t0[4].forEach((row, yy) => { for (let xx = 0; xx < row.length; xx++) { const c = P32[row[xx]]; if (c) rect(x + xx, y + yy, 1, 1, c); } });
+          if (((t / 120 + k * 7) | 0) % 9 === 0) { rect(x + 1, y + 1, 1, 1, C.glint); rect(x - 1, y - 1, 1, 1, C.glint); }
+        });
         // one tunnel + drill per player (yours in the middle)
         G.dig.forEach((d, i) => {
           const cx = G.colX(i, W), mine = i === G.me, yb = Math.round(d.shown * PPM) - top, ty = Math.max(0, -top);
           if (yb > ty) { rect(cx - 5, ty, 10, yb - ty, C.hole); rect(cx - 5, ty, 1, yb - ty, C.wall); rect(cx + 4, ty, 1, yb - ty, C.wall); }
-          const moving = d.goal - d.shown > 1, j = moving ? ((t / 50) | 0) % 2 : 0, y0 = yb - 14 + j;
+          const moving = d.goal - d.shown > 1 || (mine && t - (G.rev || 0) < 140), j = moving ? ((t / 50) | 0) % 2 : 0, y0 = yb - 14 + j;
           const D = (x, y, w, h, c) => rect(cx + x, y0 + y, w, h, c);
-          D(-7, 0, 14, 9, C.ink); D(-6, 1, 12, 7, mine ? C.body : C.other); D(-6, 1, 12, 2, mine ? C.hi : C.other2); D(-3, 2, 6, 3, C.glass); D(-2, 2, 2, 1, C.white);
+          D(-7, 0, 14, 9, C.ink); D(-6, 1, 12, 7, mine ? (d.hot >= 3 && ((t / 90) | 0) % 2 ? C.fever : C.body) : C.other); D(-6, 1, 12, 2, mine ? C.hi : C.other2); D(-3, 2, 6, 3, C.glass); D(-2, 2, 2, 1, C.white);
           D(-5, 9, 10, 2, C.ink); D(-4, 9, 8, 1, C.steel);
           const sp = moving ? ((t / 40) | 0) % 3 : 0;
           for (let k = 0; k < 5; k++) { const w = 9 - k * 2; D(-Math.ceil(w / 2), 11 + k, w, 1, (k + sp) % 2 ? C.steel2 : C.steel); }
           D(0, 16, 1, 1, C.steel2);
-          if (moving && Math.random() < 0.6) G.dust.push({ x: cx + (Math.random() - 0.5) * 14, y: d.shown * PPM + 3, vx: (Math.random() - 0.5) * 0.8, vy: -Math.random() * 0.8, t: 30, c: PAL[LAYERS.indexOf(layerAt(d.shown))][3] });
+          if (moving && Math.random() < (d.goal - d.shown > 1 ? (layerIdx(d.shown) >= 2 ? 1 : 0.6) : 0.15)) G.dust.push({ x: cx + (Math.random() - 0.5) * 14, y: d.shown * PPM + 3, vx: (Math.random() - 0.5) * 0.8, vy: -Math.random() * 0.8, t: 30, c: PAL[LAYERS.indexOf(layerAt(d.shown))][3] });
         });
+        if (G.sparks) { G.sparks.forEach((p) => { p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.t--; rect(Math.round(p.x), Math.round(p.y - top), 1, 1, p.c); }); G.sparks = G.sparks.filter((p) => p.t > 0); }
         G.dust.forEach((p) => { p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.t--; rect(Math.round(p.x), Math.round(p.y - top), 1, 1, p.c); });
         G.dust = G.dust.filter((p) => p.t > 0);
         G.ctx.putImageData(G.img, 0, 0);
@@ -15337,8 +15432,9 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
           let moving = false;
           G.dig.forEach((d) => { if (d.shown < d.goal) { d.shown = Math.min(d.goal, d.shown + Math.max(1.2, (d.goal - d.shown) * 0.05) * dt / 16.7); moving = true; } });
           fit();
-          if (G.img && (moving || G.dust.length || G.dirty)) { G.dirty = false; draw(t); }
+          if (G.img && (moving || G.dust.length || (G.sparks && G.sparks.length) || G.dirty || G.tre.some((x) => !x.got))) { G.dirty = false; draw(t); }
           const me = G.dig[G.me], dep = $('dd-dep'), lay = $('dd-layer');
+          passEvents(me);
           if (dep) dep.textContent = Math.round(me.shown).toLocaleString('en-US') + ' m';
           if (lay) lay.textContent = me.shown < 2 ? T('GRASS', 'MẶT ĐẤT') : layerName(me.shown);
           if (moving && t - (G.lastRumble || 0) > 140) { G.lastRumble = t; SFX.play('ddDrill'); }
@@ -15346,7 +15442,65 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
         };
         gRaf(step);
       }
+      /* ---------- moments while your drill goes down ---------- */
+      const fx = () => !(typeof NP !== 'undefined' && NP.catchup);
+      function wrapFx(cls) { const w = document.querySelector('.dd-wrap'); if (!w || !fx()) return; w.classList.remove(cls); void w.offsetWidth; w.classList.add(cls); }
+      function banner(txt, sub, kind) {
+        const w = document.querySelector('.dd-wrap'); if (!w || !fx()) return;
+        const old = w.querySelector('.dd-banner'); if (old) old.remove();
+        const b = document.createElement('div'); b.className = 'dd-banner ' + (kind || ''); b.innerHTML = `<b class="pix">${txt}</b>${sub ? `<small>${sub}</small>` : ''}`;
+        w.appendChild(b); gTimeout(() => b.remove(), 2300);
+      }
+      function drillXY() {
+        const cv = $('dd-earth'); if (!cv || !G.img) return null;
+        const k = cv.clientWidth / cv.width; return { x: G.colX(G.me, cv.width) * k, y: Math.round(cv.height * 0.36) * k };
+      }
+      function passEvents(me) {
+        if (!G.img) return;
+        // treasures
+        G.tre.forEach((tr) => {
+          if (tr.got || me.shown < tr.m) return;
+          tr.got = true; const t0 = TRE[tr.k], st = gstat('digdeep'); st.tre = st.tre || {};
+          const isNew = !st.tre[t0[0]]; st.tre[t0[0]] = (st.tre[t0[0]] || 0) + 1; G.found.push(tr.k);
+          const p = drillXY(), w = document.querySelector('.dd-wrap');
+          if (p && w && fx()) {
+            const el = document.createElement('div'); el.className = 'dd-pop' + (isNew ? ' new' : '');
+            el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
+            el.innerHTML = `${treSVG(t0)}<span><b class="pix">${treName(t0)}</b>${isNew ? `<em class="pix">${T('NEW!', 'MỚI!')}</em>` : ''}</span>`;
+            w.appendChild(el); gTimeout(() => el.remove(), 1900);
+          }
+          for (let i = 0; i < 18; i++) G.sparks.push({ x: G.colX(G.me, G.img.width) + (Math.random() - 0.5) * 6, y: tr.m * PPM, vx: (Math.random() - 0.5) * 2.4, vy: -Math.random() * 2.2, t: 34, c: TRE32[tr.k][Object.keys(TRE32[tr.k])[1] || 'a'] });
+          if (fx()) SFX.play(isNew ? 'ddTreNew' : 'ddTre');
+        });
+        // breaking into a new layer
+        const li = layerIdx(me.shown);
+        if (li > G.li) {
+          G.li = li;
+          banner(T('BROKE INTO THE ', 'ĐÃ TỚI ') + layerName(me.shown) + '!', titleOf(me.shown).toUpperCase(), 'layer');
+          wrapFx('dd-shake'); wrapFx('dd-flashy'); if (fx()) SFX.play('ddLayer');
+        }
+        // a new personal best
+        if (!G.recordDone && G.best >= 300 && me.shown > G.best) { G.recordDone = true; banner(T('NEW RECORD!', 'KỶ LỤC MỚI!'), T('deeper than ever before', 'sâu hơn mọi lần trước'), 'rec'); if (fx()) SFX.play('ddRecord'); }
+        // the "+N m" counter of this prompt
+        if (G.gain) { const el = $('dd-gain'); if (el) el.textContent = '+' + Math.max(0, Math.min(G.gain.m, Math.round(me.shown - G.gain.from))).toLocaleString('en-US') + ' m'; }
+        // how far to the next treasure
+        const nx = G.tre.filter((x) => !x.got).sort((a, b) => a.m - b.m)[0], el = $('dd-nextfind');
+        if (el) { const v = nx ? T('NEXT TREASURE ', 'KHO BÁU TIẾP ') + Math.max(0, Math.round(nx.m - me.shown)).toLocaleString('en-US') + ' m' : T('ALL TREASURES FOUND!', 'ĐÃ ĐÀO HẾT KHO BÁU!'); if (el.textContent !== v) el.textContent = v; }
+      }
+      function rareSnd(k) {   // 0 common ... 4 legendary
+        const n = [[440], [523, 784], [523, 659, 988], [523, 659, 784, 1175], [523, 659, 784, 1046, 1318, 1568]][k];
+        n.forEach((f, i) => SFX.tone({ type: 'square', f1: f, t: i * 0.07, d: 0.16, v: 0.1 }));
+        if (k >= 3) SFX.tone({ type: 'triangle', f1: n[n.length - 1] * 2, t: n.length * 0.07, d: 0.5, v: 0.08, r: 0.3 });
+        if (k >= 2) SFX.noise({ type: 'highpass', f1: 4000, t: 0.02, d: 0.25, v: 0.12 });
+      }
       if (typeof SFX !== 'undefined' && SFX.def) {
+        SFX.def('ddKey', () => { SFX.tone({ type: 'square', f1: 120 + Math.random() * 30, f2: 90, d: 0.04, v: 0.04 }); });
+        SFX.def('ddRoll', () => { SFX.tone({ type: 'square', f1: 900, d: 0.025, v: 0.05 }); });
+        SFX.def('ddTre', () => { [1318, 1760].forEach((f, i) => SFX.tone({ type: 'square', f1: f, t: i * 0.06, d: 0.1, v: 0.09 })); });
+        SFX.def('ddTreNew', () => { [1046, 1318, 1568, 2093].forEach((f, i) => SFX.tone({ type: 'square', f1: f, t: i * 0.06, d: 0.12, v: 0.1 })); SFX.tone({ type: 'triangle', f1: 2637, t: 0.26, d: 0.4, v: 0.06, r: 0.3 }); });
+        SFX.def('ddLayer', () => { SFX.noise({ type: 'lowpass', f1: 700, f2: 80, d: 0.5, v: 0.5 }); SFX.tone({ type: 'sine', f1: 90, f2: 40, d: 0.45, v: 0.3 }); [392, 523, 659].forEach((f, i) => SFX.tone({ type: 'square', f1: f, t: 0.15 + i * 0.08, d: 0.14, v: 0.08 })); });
+        SFX.def('ddRecord', () => { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => SFX.tone({ type: 'square', f1: f, t: i * 0.09, d: 0.16, v: 0.1 })); });
+        SFX.def('ddBoom', () => { SFX.noise({ type: 'lowpass', f1: 400, f2: 60, d: 0.3, v: 0.5 }); SFX.tone({ type: 'sine', f1: 70, f2: 35, d: 0.3, v: 0.3 }); });
         SFX.def('ddDrill', () => { SFX.noise({ type: 'lowpass', f1: 500, f2: 200, d: 0.12, v: 0.12 }); SFX.tone({ type: 'sawtooth', f1: 95, f2: 70, d: 0.1, v: 0.05 }); });
         SFX.def('ddFind', () => { SFX.tone({ type: 'square', f1: 660, f2: 1320, d: 0.18, v: 0.12 }); SFX.tone({ type: 'square', f1: 990, f2: 1980, d: 0.16, v: 0.08, t: 0.08 }); });
         SFX.def('ddMiss', () => { SFX.tone({ type: 'square', f1: 300, f2: 100, d: 0.35, v: 0.12 }); });
@@ -15377,7 +15531,16 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
         const st = gstat('digdeep'); st.daily = st.daily || {};
         G = { S, sel, lang, solo, daily, day: daily ? day : 0, me: S.online ? S.me : 0, secs: +sel.secs || 25, lvl: S.online ? (+sel.lvl || 2) : (+sel.lvl || 2), tok: ++GT.cur, dust: [], live: null, res: [], qi: -1 };
         G.list = daily ? dailySet(lang, day) : S.rng.shuffle(prompts(lang)).slice(0, Math.min(10, +sel.pn || 7));
-        G.dig = S.seats.map((x, i) => ({ seat: i, name: x.name, av: x.avatar, total: 0, shown: 0, goal: 0, finds: [] }));
+        G.dig = S.seats.map((x, i) => ({ seat: i, name: x.name, av: x.avatar, total: 0, shown: 0, goal: 0, finds: [], hot: 0 }));
+        G.best = st.deepest || 0; G.li = 0; G.found = []; G.sparks = [];
+        // treasures for this game: 2-3 per layer at random depths (my path only; they don't change the score)
+        const tr = seeded((S.seed || 7) ^ (day * 2654435761) ^ (lang === 'vi' ? 99 : 0) ^ (daily ? 0 : Date.now() & 0xffff));
+        G.tre = [];
+        LAYERS.forEach((L, li) => {
+          const from = L[0] + 90, to = (LAYERS[li + 1] ? LAYERS[li + 1][0] : LAYER_END) - 90, pool = TRE.map((t, k) => k).filter((k) => TRE[k][3] === li);
+          const n = li === 0 ? 3 : li >= 4 ? 2 : 2;
+          for (let i = 0; i < n; i++) G.tre.push({ m: Math.round(from + (to - from) * (i + tr.random() * 0.8) / n), k: pool[tr.rnd(pool.length)], dx: tr.rnd(3) - 1 });
+        });
         const n = G.dig.length;
         G.colX = (i, W) => { if (n === 1) return Math.round(W / 2); const order = G.dig.map((_, k) => k).filter((k) => k !== G.me); order.splice(Math.floor(order.length / 2), 0, G.me); const pos = order.indexOf(i); return Math.round(W * (pos + 1) / (n + 1)); };
         body.innerHTML = `<div class="dd-wrap" ${lang === 'vi' ? 'lang="vi"' : ''}>
@@ -15388,6 +15551,8 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
             <div class="dd-chip"><small>${T('PROMPTS', 'CÂU HỎI')}</small><div class="dd-dots" id="dd-dots"></div></div>
           </div>
           <div class="dd-layer pix" id="dd-layer"></div>
+          <div class="dd-nextfind pix" id="dd-nextfind"></div>
+          ${G.best > 0 ? `<div class="dd-best pix">${T('YOUR BEST', 'KỶ LỤC')} ${G.best.toLocaleString('en-US')} m</div>` : ''}
           <div class="dd-tags" id="dd-tags"></div>
           <div class="dd-panel" id="dd-panel"></div>
         </div>`;
@@ -15433,6 +15598,8 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
             <p class="dd-p">${G.daily ? T(`${G.list.length} prompts, ${G.secs} seconds each. Everyone gets the same ones today.`, `${G.list.length} câu, mỗi câu ${G.secs} giây. Hôm nay ai cũng nhận cùng các câu này.`) : T(`${G.list.length} prompts, ${G.secs} seconds each.`, `${G.list.length} câu, mỗi câu ${G.secs} giây.`)}</p>
             <div class="dd-how"><div><em>?</em>${T('Type ONE answer to each prompt. Spelling slips are fine.', 'Gõ MỘT câu trả lời cho mỗi câu. Sai chính tả chút không sao, không cần dấu.')}</div>
             <div><em>★</em>${T('The fewer people who think of your answer, the deeper you dig.', 'Càng ít người nghĩ ra câu trả lời của bạn, bạn càng đào sâu.')}</div>
+            <div><em>🔥</em>${T('Deep answers in a row make your drill faster (up to x1.5). The last prompt digs DOUBLE.', 'Trả lời hiếm liên tiếp làm mũi khoan nhanh hơn (tới x1.5). Câu cuối đào GẤP ĐÔI.')}</div>
+            <div><em>💎</em>${T(`${TRE.length} treasures are buried down there. Dig past them to collect them all.`, `Có ${TRE.length} loại kho báu chôn dưới lòng đất. Đào qua để sưu tầm đủ bộ.`)}</div>
             <div><em>m</em>${T(`"${ex[0]}" digs ${meters(ex[1])} m. "${ex[2]}" digs ${meters(ex[3])} m.`, `"${ex[0]}" đào ${meters(ex[1])} m. "${ex[2]}" đào ${meters(ex[3])} m.`)}</div></div>
             <button class="dd-btn wide pix" id="dd-go">${T('START DIGGING', 'BẮT ĐẦU ĐÀO')}</button>`;
           dots(); tags();
@@ -15444,11 +15611,16 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
         const S = G.S, t = G.tok, key = 'p' + G.qi, me = G.dig[G.me];
         G.got = {}; G.showing = false; G.mineAns = undefined;
         dots(); tags();
-        $('dd-panel').innerHTML = `<div class="dd-qn">${T('PROMPT', 'CÂU')} ${G.qi + 1} / ${G.list.length}</div><div class="dd-q">${esc(pr.q)}</div>
+        const fin = G.qi === G.list.length - 1 && G.list.length > 1, nextMult = hotMult(me.hot + 1);
+        $('dd-panel').innerHTML = `<div class="dd-qn">${T('PROMPT', 'CÂU')} ${G.qi + 1} / ${G.list.length}</div>
+          ${fin || me.hot ? `<div class="dd-tagrow">${fin ? `<span class="dd-x fin pix">${T('FINAL DRILL · DOUBLE DEPTH', 'MŨI KHOAN CUỐI · GẤP ĐÔI')}</span>` : ''}${me.hot ? `<span class="dd-x hot pix">🔥 ${T(`${me.hot} DEEP IN A ROW`, `${me.hot} CÂU HIẾM LIÊN TIẾP`)}${nextMult > 1 ? ` · ${T('NEXT', 'TIẾP')} x${nextMult}` : ''}</span>` : ''}</div>` : ''}
+          <div class="dd-q">${esc(pr.q)}</div>
           <div class="dd-timer" id="dd-tm"><i id="dd-tmi" style="width:100%"></i></div>
           <form class="dd-row" id="dd-f"><input id="dd-in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" placeholder="${T('Your answer...', 'Câu trả lời của bạn...')}"><button class="dd-btn pix" type="submit">${T('DIG', 'ĐÀO')}</button></form>
           <div class="dd-msg" id="dd-msg"></div>`;
-        const inp = $('dd-in'); gTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60);
+        const inp = $('dd-in');
+        inp.addEventListener('input', () => { if (!G) return; G.rev = performance.now(); G.dirty = true; if (performance.now() - (G.lastKey || 0) > 70) { G.lastKey = performance.now(); SFX.play('ddKey'); } });
+        gTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60);
         $('dd-f').onsubmit = (e) => {
           e.preventDefault();
           if (G.mineAns !== undefined || !S.mine(me.seat)) return;
@@ -15474,30 +15646,59 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
         // score: meters by rarity; an answer two players both gave digs half
         const count = {};
         seats.forEach((s) => { const a = got[s] && got[s].a; if (a) count[a] = (count[a] || 0) + 1; });
-        G.showing = true;
-        const gains = {};
+        G.showing = true; G.gain = null;
         G.dig.forEach((d) => {
           const a = got[d.seat] && got[d.seat].a, e = a ? pr.a.find((x) => x.name === a) : null;
-          if (!e) { gains[d.seat] = 0; d.finds.push(null); return; }
-          const p = sh[pr.a.indexOf(e)], shared = count[a] > 1, m = Math.round(meters(p) / (shared ? 2 : 1));
-          d.total += m; d.goal = d.total; gains[d.seat] = m; d.finds.push({ name: e.name, p, m, shared });
-          if (p < 0.1) funMoment('dd-seat-' + d.seat, { key: 'legend', icon: '💎', label: T('LEGEND', 'HUYỀN THOẠI'), burst: T('LEGENDARY!', 'HUYỀN THOẠI!'), sub: `${d.name}: ${cap(e.name)}`, mine: d.seat === G.me });
+          if (!e) { d.hot = 0; d.finds.push(null); return; }
+          const p = sh[pr.a.indexOf(e)], shared = count[a] > 1;
+          d.hot = p < DEEP ? d.hot + 1 : 0;
+          const mult = hotMult(d.hot) * (fin ? 2 : 1), m = Math.round(meters(p) / (shared ? 2 : 1) * mult);
+          d.total += m; d.finds.push({ name: e.name, p, m, shared, hot: hotMult(d.hot), fin });
         });
         G.res.push({ id: pr.id, a: (me.finds[G.qi] || {}).name || '' });
-        dots(); tags();
+        dots();
         const f = me.finds[G.qi];
-        SFX.play(f ? 'ddFind' : 'ddMiss');
-        const top = pr.a.map((e, i) => ({ e, p: sh[i] })).sort((a, b) => b.p - a.p).slice(0, 5);
-        if (f && !top.some((x) => x.e.name === f.name)) top.push({ e: pr.a.find((x) => x.name === f.name), p: f.p });
-        const r = f ? rare(f.p) : null, others = G.dig.length > 1 ? G.dig.filter((d) => d.seat !== G.me) : [];
+        const r = f ? rare(f.p) : null, rk = f ? RARE.indexOf(r) : -1, others = G.dig.length > 1 ? G.dig.filter((d) => d.seat !== G.me) : [];
+        const chips = f ? [f.shared ? `<span class="dd-rare pix shared">${T('SHARED · HALF', 'TRÙNG · CHIA ĐÔI')}</span>` : '', f.hot > 1 ? `<span class="dd-x hot pix">🔥 x${f.hot}</span>` : '', f.fin ? `<span class="dd-x fin pix">${T('FINAL x2', 'CÂU CUỐI x2')}</span>` : ''].join('') : '';
         $('dd-panel').innerHTML = `<div class="dd-qn">${T('PROMPT', 'CÂU')} ${G.qi + 1} / ${G.list.length} · ${esc(pr.q.toUpperCase())}</div>
-          <div class="dd-res"><div>${f ? `<div class="dd-q" style="margin:6px 0 2px">${esc(cap(f.name))}</div><span class="dd-rare pix" style="background:${r[3]}">${T(r[1], r[2])}</span>${f.shared ? `<span class="dd-rare pix shared">${T('SHARED · HALF', 'TRÙNG · CHIA ĐÔI')}</span>` : ''}`
+          <div class="dd-res"><div>${f ? `<div class="dd-q" style="margin:6px 0 2px">${esc(cap(f.name))}</div>
+              <div class="dd-sus" id="dd-sus"><small>${T('PLAYERS WHO SAID IT', 'SỐ NGƯỜI TRẢ LỜI GIỐNG')}</small><b class="pix" id="dd-pct">100%</b></div>
+              <div class="dd-stamps"><span class="dd-rare pix dd-hide" id="dd-stamp" style="background:${r[3]}">${T(r[1], r[2])}</span>${chips ? `<span class="dd-hide" id="dd-chips">${chips}</span>` : ''}</div>`
             : `<div class="dd-q" style="margin:6px 0 2px;color:#FB7185">${T("Time's up!", 'Hết giờ!')}</div><p class="dd-p">${T('No answer, no digging.', 'Không trả lời thì không đào được.')}</p>`}</div>
-            <div class="dd-gain pix">+${f ? f.m : 0} m</div></div>
-          ${f ? `<p class="dd-p">${T(`${pctTxt(f.p)} of players said this.`, `${pctTxt(f.p)} người chơi trả lời giống bạn.`)}</p>` : ''}
+            <div class="dd-gain pix" id="dd-gain">+0 m</div></div>
+          <div class="dd-hide" id="dd-more">
           ${others.length ? `<div class="dd-others">${others.map((d) => { const x = d.finds[G.qi]; return `<span>${d.av} ${esc(d.name)}: <b>${x ? esc(cap(x.name)) : '—'}</b> +${x ? x.m : 0} m</span>`; }).join('')}</div>` : ''}
-          <div class="dd-bars">${top.map((x) => `<div class="dd-bar${f && x.e.name === f.name ? ' me' : ''}"><i style="width:${Math.min(100, x.p * 2.6)}%"></i><span>${esc(cap(x.e.name))}</span><em>${pctTxt(x.p)}</em></div>`).join('')}</div>
-          ${G.solo ? `<button class="dd-btn wide pix" id="dd-nx">${G.qi + 1 < G.list.length ? T('NEXT PROMPT', 'CÂU TIẾP') : T('SEE MY DIG', 'XEM KẾT QUẢ')}</button>` : `<p class="dd-p dd-next" id="dd-nx-t"></p>`}`;
+          ${G.solo ? `<button class="dd-btn wide pix" id="dd-nx">${G.qi + 1 < G.list.length ? T('NEXT PROMPT', 'CÂU TIẾP') : T('SEE MY DIG', 'XEM KẾT QUẢ')}</button>` : `<p class="dd-p dd-next" id="dd-nx-t"></p>`}
+          </div>`;
+        // the suspense: how many people said it? counts down from 100 %
+        if (f) {
+          const slow = !window.__fast && fx(), steps = slow ? 22 : 0, el = $('dd-pct');
+          for (let i = 1; i <= steps; i++) {
+            const k = 1 - Math.pow(1 - i / steps, 3), v = 100 - (100 - f.p) * k;
+            if (el) el.textContent = pctTxt(v);
+            if (i % 2) SFX.tone({ type: 'square', f1: 500 + i * 40, d: 0.025, v: 0.05 });
+            await W(i > steps - 5 ? 110 : 50);
+          }
+          if (el) el.textContent = pctTxt(f.p);
+          const sEl = $('dd-stamp'); if (sEl) { sEl.classList.remove('dd-hide'); sEl.classList.add('stamp'); }
+          const cEl = $('dd-chips'); if (cEl) cEl.classList.remove('dd-hide');
+          if (fx()) {
+            rareSnd(rk); SFX.play('ddBoom');
+            if (rk >= 2) wrapFx('dd-shake');
+            if (rk >= 3) wrapFx('dd-flashy');
+            if (rk >= 2 && window.JUICE && JUICE.good) try { JUICE.good(sEl, T(r[1], r[2])); } catch (e) {}
+          }
+        } else if (fx()) { SFX.play('ddMiss'); if (window.JUICE && JUICE.miss) try { JUICE.miss(); } catch (e) {} }
+        // now the drills go down
+        G.gain = f ? { from: me.total - f.m, m: f.m } : null;
+        G.dig.forEach((d) => {
+          d.goal = d.total; const x = d.finds[G.qi];
+          if (x && x.p < 0.1) funMoment('dd-seat-' + d.seat, { key: 'legend', icon: '💎', label: T('LEGEND', 'HUYỀN THOẠI'), burst: T('LEGENDARY!', 'HUYỀN THOẠI!'), sub: `${d.name}: ${cap(x.name)}`, mine: d.seat === G.me });
+        });
+        tags();
+        if (f && fx() && me.hot >= 3 && me.hot !== G.lastHot) { G.lastHot = me.hot; banner(me.hot >= 4 ? T('DRILL FEVER!', 'KHOAN CUỒNG NHIỆT!') : T('HOT DRILL!', 'MŨI KHOAN NÓNG!'), T(`${me.hot} deep answers in a row · x${hotMult(me.hot)}`, `${me.hot} câu hiếm liên tiếp · x${hotMult(me.hot)}`), 'hot'); }
+        await W(f ? 350 : 0);
+        const mo = $('dd-more'); if (mo) mo.classList.remove('dd-hide');
         if (G.solo) {
           await new Promise((res) => { $('dd-nx').onclick = res; if (window.__fast) res(); G.nextKey = res; });
           G.nextKey = null;
@@ -15517,13 +15718,20 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
       }
       function shareText() {
         const me = G.dig[G.me];
-        return `Dig Deep${G.daily ? ' #' + G.day : ''} ${G.lang === 'vi' ? '🇻🇳' : '🇺🇸'}: ${me.total.toLocaleString('en-US')} m (${layerName(me.total)})\n` + me.finds.map((f) => (f ? rare(f.p)[4] : '⬛')).join('') + '\ngamehub.us.com';
+        return `Dig Deep${G.daily ? ' #' + G.day : ''} ${G.lang === 'vi' ? '🇻🇳' : '🇺🇸'}: ${me.total.toLocaleString('en-US')} m (${layerName(me.total)})\n` + me.finds.map((f) => (f ? rare(f.p)[4] : '⬛')).join('') + (G.found.length ? ` 💎${G.found.length}` : '') + `\n${titleOf(me.total)}\ngamehub.us.com`;
       }
       function summary(me, extra) {
         const best = me.finds.filter(Boolean).sort((a, b) => b.m - a.m)[0];
-        return `<h2 class="dd-h pix">${me.total.toLocaleString('en-US')} M ${T('DEEP', 'SÂU')}</h2>
+        return `<h2 class="dd-h pix"><span id="dd-cnt">${me.total.toLocaleString('en-US')}</span> M ${T('DEEP', 'SÂU')}</h2>
+          <div class="dd-title pix">${titleOf(me.total).toUpperCase()}${G.best > 0 && me.total > G.best ? ` <i>${T('NEW RECORD', 'KỶ LỤC MỚI')}</i>` : ''}</div>
           <p class="dd-p">${T(`You reached the <b class="amb">${layerName(me.total)}</b>.`, `Bạn đã tới <b class="amb">${layerName(me.total)}</b>.`)}${best ? ' ' + T(`Your rarest find: <b>${esc(cap(best.name))}</b> (${pctTxt(best.p)}).`, `Câu hiếm nhất: <b>${esc(cap(best.name))}</b> (${pctTxt(best.p)}).`) : ''}</p>
-          <div class="dd-sum">${G.list.map((pr, i) => { const f = me.finds[i]; return `<div><div><b>${f ? esc(cap(f.name)) : '—'}</b><span>${esc(pr.q)}</span></div><em class="pix">+${f ? f.m : 0} m</em></div>`; }).join('')}</div>${extra || ''}`;
+          <div class="dd-sum">${G.list.map((pr, i) => { const f = me.finds[i]; return `<div><div><b>${f ? esc(cap(f.name)) : '—'}</b><span>${esc(pr.q)}</span></div><em class="pix">+${f ? f.m : 0} m</em></div>`; }).join('')}</div>${album(G.found)}${extra || ''}`;
+      }
+      // the treasure album: everything you have ever dug up (lit), this game's finds marked
+      function album(now) {
+        const st = gstat('digdeep'), have = st.tre || {}, n = TRE.filter((t) => have[t[0]]).length;
+        return `<div class="dd-album"><div class="dd-alh pix">${T('TREASURE ALBUM', 'BỘ SƯU TẬP KHO BÁU')} <b>${n} / ${TRE.length}</b>${now && now.length ? ` · ${T('THIS DIG', 'LẦN NÀY')} +${now.length}` : ''}</div>
+          <div class="dd-alg">${TRE.map((t, k) => `<span class="${have[t[0]] ? 'on' : ''}${now && now.includes(k) ? ' now' : ''}" title="${have[t[0]] ? esc(treName(t)) : '?'}">${treSVG(t, !have[t[0]])}</span>`).join('')}</div></div>`;
       }
       async function finish() {
         const S = G.S, me = G.dig[G.me], tok = G.tok;
@@ -15545,6 +15753,7 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
         const streak = G.daily ? `<p class="dd-p">🔥 ${T(`Daily streak: <b>${st.streak}</b> ${st.streak === 1 ? 'day' : 'days'}. A new dig comes at midnight.`, `Chuỗi ngày: <b>${st.streak}</b> ngày. Lượt mới lúc nửa đêm.`)}</p>` : '';
         $('dd-panel').innerHTML = summary(me, streak + `<div class="dd-row"><button class="dd-btn alt pix" id="dd-sh" style="flex:1">${T('COPY RESULT', 'SAO CHÉP KẾT QUẢ')}</button><button class="dd-btn pix" id="dd-ag" style="flex:1">${solo ? T('PRACTICE', 'LUYỆN TẬP') : T('RESULTS', 'KẾT QUẢ')}</button></div>`);
         $('dd-sh').onclick = () => copyResult(shareText());
+        if (fx() && !window.__fast) { const c = $('dd-cnt'), t0 = performance.now(), tk = G.tok; const up = (t) => { if (!G || G.tok !== tk || !c) return; const k = Math.min(1, (t - t0) / 1200); c.textContent = Math.round(me.total * (1 - Math.pow(1 - k, 3))).toLocaleString('en-US'); if (k < 1) gRaf(up); }; gRaf(up); }
         if (solo) {
           $('dd-ag').onclick = () => { setupSave && setupSave(mod.id, Object.assign({}, G.sel, { mode: 'practice' })); open($('game-root')); };
           if (me.total >= 2000) celebrate && celebrate();
@@ -15572,7 +15781,7 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
         G.dig[G.me].goal = G.dig[G.me].total = d.total || 0;
         $('dd-panel').innerHTML = `<h2 class="dd-h pix">${T('DUG TODAY', 'HÔM NAY ĐÃ ĐÀO')}</h2>
           <p class="dd-p">${T(`You dug <b class="amb">${(d.total || 0).toLocaleString('en-US')} m</b> in today's dig. A new one comes in <b>${left}</b>.`, `Hôm nay bạn đã đào <b class="amb">${(d.total || 0).toLocaleString('en-US')} m</b>. Lượt mới sau <b>${left}</b>.`)}${st.streak ? ' 🔥 ' + T(`Streak: ${st.streak}`, `Chuỗi: ${st.streak}`) : ''}</p>
-          <div class="dd-row"><button class="dd-btn alt pix" id="dd-sh" style="flex:1">${T('COPY RESULT', 'SAO CHÉP KẾT QUẢ')}</button><button class="dd-btn pix" id="dd-ag" style="flex:1">${T('PRACTICE', 'LUYỆN TẬP')}</button></div>`;
+          <div class="dd-row"><button class="dd-btn alt pix" id="dd-sh" style="flex:1">${T('COPY RESULT', 'SAO CHÉP KẾT QUẢ')}</button><button class="dd-btn pix" id="dd-ag" style="flex:1">${T('PRACTICE', 'LUYỆN TẬP')}</button></div>${album(null)}`;
         $('dd-sh').onclick = () => copyResult(d.text || '');
         $('dd-ag').onclick = () => { setupSave && setupSave(mod.id, Object.assign({}, G.sel, { mode: 'practice' })); open($('game-root')); };
         GT.started = false;
@@ -15589,10 +15798,12 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
           '<strong class="text-bone">One answer:</strong> each prompt ("Name a fruit that is red") gets ONE typed answer. Spelling slips are fine.',
           '<strong class="text-bone">Go rare:</strong> the fewer players who give your answer, the deeper you dig. "Apple" digs 144 m; "Rambutan" digs about 700 m.',
           "<strong class=\"text-bone\">Today's dig:</strong> the same 7 prompts for everyone, once a day. Keep your streak going and compare with friends.",
+          '<strong class="text-bone">Hot drill:</strong> deep answers (uncommon or rarer) in a row make you dig faster, up to x1.5. The last prompt digs double.',
+          '<strong class="text-bone">Treasures:</strong> 14 treasures are buried on the way down. Dig past them to fill your album.',
           '<strong class="text-bone">With friends:</strong> everyone answers at once. If two of you give the same answer, you both dig half.',
         ], tip: "Skip the first thing that comes to mind: everybody thinks of that. Go for the second or third idea." },
-        profileTiles: (s) => [['DIGS', s.digs || 0, 'text-bone'], ['DEEPEST', (s.deepest || 0).toLocaleString('en-US') + ' m', 'text-amber'], ['DAILY STREAK', s.streak || 0, 'text-coral'], ['LEGENDARY FINDS', s.legend || 0, 'text-emerald']],
-        engine: { prompts, find, norm, meters, rare, dayNo, dailySet, botPick: (pr) => botPick(pr), get G() { return G; } }, open, close() { G = null; },
+        profileTiles: (s) => [['DIGS', s.digs || 0, 'text-bone'], ['DEEPEST', (s.deepest || 0).toLocaleString('en-US') + ' m', 'text-amber'], ['DAILY STREAK', s.streak || 0, 'text-coral'], ['LEGENDARY FINDS', s.legend || 0, 'text-emerald'], ['TREASURES', Object.keys(s.tre || {}).length + ' / 14', 'text-teal']],
+        engine: { prompts, find, norm, meters, rare, dayNo, dailySet, hotMult, TRE, titleOf, botPick: (pr) => botPick(pr), get G() { return G; } }, open, close() { G = null; },
         online: { seats: (sel) => Math.max(2, +sel.n || 4), min: 2, ranked: false, start: (body, sel, S) => start(body, sel, S) },
       };
       registerGame(mod);
@@ -15672,6 +15883,78 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
       ['e69', 'Name something people are afraid of', 'spiders:25/spider,heights:15,snakes:10/snake,dark:8/the dark,clowns:6,death:4,public speaking:3,needles:3,ghosts:2,flying:2,the ocean:1.5/ocean/deep water,sharks:1.5,small spaces:1/claustrophobia,bees:1,dogs:1,thunder:.8,dentist:.8,failure:.8,being alone:.5,the unknown:.3,commitment:.3,dolls:.4,mice:.4,germs:.3,bugs:.5,crowds:.3,birds:.2,holes:.1,buttons:.02,long words:.02,clocks:.01'],
       ['e70', 'Name a fruit with seeds inside', 'watermelon:25,apple:20,orange:8,grape:6,pomegranate:6,kiwi:5,strawberry:5,papaya:3,pear:3,lemon:3,cucumber:1,tomato:2,pumpkin:2,melon:1.5/cantaloupe,dragon fruit:1.5,passion fruit:1,fig:1,guava:1,cherry:1,peach:.5,mango:.5,avocado:.5,plum:.5,pepper:.3,lime:.3,grapefruit:.3,persimmon:.2,custard apple:.1,soursop:.1,durian:.2,jackfruit:.2,lychee:.2,rambutan:.1,longan:.1,quince:.05,medlar:.01'],
     ];
+    /* Dig Deep, more English (Dec 8 2026, Inna: "more answers, more questions"). Same format as digdeep_prompts_en.js.
+       add = extra answers for existing prompts (rare ones, so the shares still add up); new = more prompts. Ours. */
+    window.DIG_P2 = window.DIG_P2 || {};
+    window.DIG_P2.en = {
+      add: {
+        e01: 'red apple:.5,currant:.1,red chili:.1/chili pepper,cranberries:.1,red plum:.1,cherry tomato:.2,red delicious:.2,honeycrisp:.1,red raspberry:.1,salak:.05,jujube:.05/red date,rose hip:.05/rosehip,miracle fruit:.05,red mango:.05,red papaya:.05,surinam cherry:.05,red gooseberry:.05,cloudberry:.05,boysenberry:.05,red kiwi:.05',
+        e02: 'washington d.c.:.1/dc,new england:.05',
+        e08: 'pluto:1,sedna:.1,quaoar:.1,orcus:.1,gonggong:.05,planet nine:.05,vesta:.05,the moon:.1/moon,sun:.1',
+        e16: 'tan:2/get a tan,beach volleyball:.5,run:.3,drink:.3,party:.3,bodyboard:.2/boogie board,windsurf:.1,kitesurf:.1/kite surfing,jet ski:.2,sail:.1,parasail:.1,scuba dive:.2/scuba,bbq:.2/grill,listen to music:.2,watch the sunset:.3/sunset,play cards:.1,skimboard:.05,beachcomb:.05,crab hunting:.05,play paddleball:.05/paddle ball,horseback ride:.05',
+        e25: 'sheepdog:.1,barn cat:.1,peacock:.1,pigeon:.05,cattle:.3,calf:.1,lamb:.2,piglet:.1,hen:.3,bull:.3,mare:.05,water buffalo:.05,bison:.05,camel:.05,reindeer:.05,ferret:.05,silkworm:.05,catfish:.05,trout:.05,mink:.05',
+        e38: 'spider crab:.2,sea star:.3,blue crab:.2,dungeness crab:.1,coconut crab:.1,giant squid:.3,vampire squid:.05,nautilus:.1,sea cucumber:.05,isopod:.05/giant isopod,copepod:.05,feather star:.05,sea lily:.05,crawfish:.1,prawn:.2,langoustine:.05,snow crab:.1,blue ringed octopus:.1,dumbo octopus:.05,sun star:.05',
+        e45: 'oregon:2,alaska:3,delaware:.5,new hampshire:.3,pennsylvania:.05,ohio:.05,michigan:.05,illinois:.05,minnesota:.05,wisconsin:.05,indiana:.05,new york:.5',
+        e48: 'birthday song:.3/happy birthday,goody bags:.2/goodie bag,party poppers:.1/popper,kids:.3,parents:.1,soda:.2,chips:.2,candy:.3,piñata:.1,hats:.2,cake knife:.05,wrapping paper:.3,bubbles:.1,water balloons:.1,sparklers:.1,trampoline:.05,mascot:.05,bowling:.05,laser tag:.05,cousins:.05',
+        e51: 'mat:.5,cat:.1,kat:.05,hazmat:.05,bobcat:.1,copycat:.1,tomcat:.1,polecat:.05,muskrat:.1,fiat:.05,democrat:.1,acrobat:.1,dingbat:.05,nonfat:.05,lowfat:.05,chitchat:.05,welcome mat:.05,hard hat:.05,top hat:.05,stat:.1,drat:.05,frat:.05',
+        e52: 'stripe:.05,barcode:.3,piano:.2,tie:.3/necktie,rainbow:.2,candy:.1,cushion:.05,deck chair:.1,beach umbrella:.1,road sign:.05,snake:.2,wasp:.3,hornet:.1,striped bass:.05,angelfish:.1,sergeant major:.05,hyena:.1,numbat:.05,bongo:.05,mouse:.05',
+        e54: 'shave:.5,make coffee:.5,check email:.3,put on makeup:.5/makeup,do hair:.3/brush hair,pack a bag:.1,take vitamins:.2,listen to music:.1,watch tv:.2,take the bus:.1,drop kids at school:.2,go for a run:.3/run,brush hair:.2,floss:.2,pee:.3,yawn:.2,feed the dog:.2,turn off alarm:.4/alarm,open the curtains:.1,make tea:.2,cuddle:.05',
+        e59: 'earbuds:.3,lips:.1,feet:.5,legs:.3,arms:.2,eyebrows:.1,knees:.1,elbows:.05,contact lenses:.1,flip flops:.2,sneakers:.2,mittens:.3,pliers:.05,tongs:.05,binoculars:.2,goggles:.05,shoelaces:.1,pillows:.05,bookends:.05,speakers:.2,candlesticks:.05,shoulders:.05,dumbbells:.1,skates:.1,crutches:.05',
+        e68: 'puma:3/mountain lion,black panther:2,white tiger:.5,bengal tiger:.3,siberian tiger:.3/amur tiger,tigon:.1,sabertooth:.2/saber tooth tiger/sabretooth,margay:.05,fishing cat:.05,sand cat:.05,pallas cat:.05/manul,african lion:.1,mountain lion:.3,kodkod:.05,jaguarundi:.05,eurasian lynx:.05,iberian lynx:.05',
+      },
+      new: [
+        ['e71', 'Name something you find in a school', 'desk:14,teacher:12,book:10/books,chair:6,pencil:6,whiteboard:5/board/chalkboard,students:5/kids,backpack:3,locker:4,computer:3,principal:2,ruler:2,eraser:2,paper:2,notebook:2,cafeteria:2,library:2,gym:2,bell:1,clock:1,map:.8,globe:.8,bus:.8,calculator:.8,scissors:.5,glue:.5,crayons:.5,flag:.5,janitor:.4,nurse:.3,lunch box:.3,homework:.5,trophy:.2,microscope:.3,water fountain:.3,stapler:.2,hall pass:.2,detention:.1,yearbook:.1,mascot:.1,skeleton:.05,fire drill:.05'],
+        ['e72', 'Name a type of bread', 'white bread:12/white,sourdough:12,whole wheat:8/wheat,rye:6,baguette:8,bagel:6,croissant:5,pita:4,naan:4,brioche:4,ciabatta:4,cornbread:3,banana bread:3,tortilla:2,focaccia:2,pumpernickel:2,multigrain:2,challah:1.5,english muffin:1/muffin,garlic bread:1.5,biscuit:1,flatbread:1,roll:1/dinner roll,pretzel:.8,soda bread:.6,monkey bread:.4,zucchini bread:.3,matzo:.3,lavash:.2,injera:.2,chapati:.2/roti,bao:.2/bun,pandesal:.1,arepa:.1,pan dulce:.1,brioche bun:.1,hokkaido milk bread:.05/milk bread,stollen:.05,panettone:.1'],
+        ['e73', 'Name something that makes noise', 'alarm clock:10/alarm,dog:8,car:6,baby:6,phone:6,drum:5/drums,thunder:5,siren:4,horn:3,doorbell:3,bell:3,music:3,whistle:3,train:3,guitar:2,vacuum:2/vacuum cleaner,blender:2,radio:2,tv:2,plane:2,firework:2/fireworks,motorcycle:1.5,rooster:1.5,smoke alarm:1/smoke detector,speaker:1,kids:1,microwave:1,lawn mower:1,dishwasher:.5,cat:.5,snoring:.5,hammer:.5,chainsaw:.5,jackhammer:.4,popcorn:.3,kettle:.3,birds:.3,printer:.2,washing machine:.2,toilet:.2,fridge:.1,wind chime:.1,squeaky door:.05'],
+        ['e74', 'Name a reason someone might cry', 'sad:16,pain:12/hurt,breakup:10/heartbreak,death:8/someone died,happy:6/happiness,movie:4/sad movie,onions:6/onion,stress:3,lost:2,tired:2,angry:2,missing someone:2,wedding:2,baby:2,fear:1.5,homesick:1,bad grade:1,lonely:1,fired:1/lost job,laughing:1,allergies:.8,pet died:1,stubbed toe:.6,birth:.5,rejection:.5,graduation:.5,music:.4,embarrassed:.4,proposal:.3,spicy food:.3,frustration:.3,a book:.2,smoke:.2,cutting hair:.1,taxes:.1,surprise party:.1,lego:.05'],
+        ['e75', 'Name a fruit that grows on a tree', 'apple:30,orange:14,banana:10,mango:6,peach:5,pear:5,cherry:4,lemon:4,coconut:3,plum:3,avocado:2,lime:2,fig:1.5,apricot:1.5,papaya:1,grapefruit:1,olive:1,pomegranate:1,durian:.5,jackfruit:.5,persimmon:.5,lychee:.5,nectarine:.5,kumquat:.3,guava:.3,date:.3,starfruit:.2,breadfruit:.2,longan:.2,mangosteen:.2,quince:.1,loquat:.1,tamarind:.1,soursop:.1,jabuticaba:.05,pawpaw:.05,ackee:.05,cacao:.1,acai:.05,carob:.05'],
+        ['e76', 'Name a famous wizard or witch', 'harry potter:25/harry,gandalf:16,merlin:12,dumbledore:10,hermione:8,voldemort:3,wicked witch of the west:3/wicked witch,elphaba:2,glinda:2,sabrina:2,snape:1.5,doctor strange:1.5,the wizard of oz:1/oz,saruman:1,ron weasley:1/ron,hagrid:.5,mickey mouse:.5,maleficent:.5,ursula:.5,jafar:.5,scarlet witch:.5/wanda,rincewind:.1,howl:.3,kiki:.3,mcgonagall:.4,baba yaga:.3,morgan le fay:.2,circe:.1,radagast:.1,the sanderson sisters:.2,winifred sanderson:.1,merlina:.05,madam mim:.1,yennefer:.1,geralt:.05,zatanna:.05,elminster:.05'],
+        ['e77', 'Name a dessert', 'cake:18,ice cream:16,pie:8/apple pie,brownie:6/brownies,cookie:6/cookies,cheesecake:5,pudding:3,tiramisu:3,cupcake:3,donut:2/doughnut,cobbler:1,creme brulee:1.5,mousse:1,flan:1,macaron:1,sundae:1,banana split:1,churros:1,gelato:1,jello:.8,cannoli:.6,eclair:.6,baklava:.5,pavlova:.3,trifle:.3,s\'mores:.4,fudge:.4,key lime pie:.4,mochi:.4,panna cotta:.3,lava cake:.3,souffle:.2,strudel:.2,rice pudding:.2,profiteroles:.1,tres leches:.2,bread pudding:.2,crepe:.3,affogato:.1,halo halo:.05,kheer:.05'],
+        ['e78', 'Name something you do on a rainy day', 'watch movies:14/watch a movie,read:12/read a book,sleep:8/nap,stay inside:6,play video games:6/video games,watch tv:5,board games:4,bake:3,drink hot chocolate:2/hot chocolate,jump in puddles:3/puddles,cuddle:2,clean:2,listen to music:2,drink tea:2/tea,use an umbrella:2/umbrella,puzzle:1.5,draw:1,cook:1,write:1,stay in bed:1,binge watch:1/binge,call a friend:.5,dance in the rain:.8,go to the mall:.5,knit:.3,meditate:.3,take a bath:.3,shopping online:.3,museum:.3,bowling:.2,make soup:.2,build a fort:.3,do homework:.2,wear rain boots:.2,paint:.2,yoga:.1,write letters:.05,origami:.05'],
+        ['e79', 'Name a part of a house', 'kitchen:14,bedroom:12,roof:10,door:8,bathroom:8,living room:6,window:6,garage:4,basement:3,attic:3,wall:3,floor:2,stairs:2,porch:2,chimney:2,hallway:1.5,closet:1,dining room:1,yard:1,ceiling:1,foundation:.8,patio:.6,deck:.6,fireplace:.5,laundry room:.5,balcony:.5,gutter:.4,driveway:.4,pantry:.3,mailbox:.3,doorbell:.3,office:.3,shed:.2,mudroom:.2,crawl space:.1,foyer:.2,skylight:.1,sunroom:.1,banister:.05,eaves:.05,dormer:.05'],
+        ['e80', 'Name a TV show', 'friends:16,the office:12,game of thrones:6,breaking bad:6,stranger things:6,the simpsons:5/simpsons,grey\'s anatomy:3,seinfeld:3,squid game:2,family guy:2,spongebob:2,the big bang theory:2/big bang theory,how i met your mother:2,wednesday:2,the walking dead:1.5,survivor:1,american idol:1,jeopardy:1,sesame street:1,law and order:1,modern family:1,south park:1,bluey:1,the crown:.8,succession:.6,the bear:.6,ted lasso:.6,the mandalorian:.6,parks and recreation:.6,brooklyn nine nine:.5,the last of us:.5,euphoria:.4,the sopranos:.4,lost:.4,house:.3,mad men:.3,cheers:.3,twin peaks:.1,fleabag:.1,arrested development:.1,community:.1,severance:.2,shogun:.1,avatar the last airbender:.2'],
+        ['e81', 'Name something people put in coffee', 'milk:30,sugar:28,cream:16,creamer:6,honey:3,cinnamon:2,vanilla:2,caramel:2,whipped cream:1.5,ice:1.5,oat milk:1.5,almond milk:1,chocolate:1,syrup:1,butter:.8,salt:.5,stevia:.5,sweetener:.5,whiskey:.4,baileys:.3,condensed milk:.4,coconut milk:.3,nutmeg:.2,egg:.2,pumpkin spice:.3,soy milk:.2,cardamom:.1,collagen:.1,mct oil:.05,cocoa:.1,ice cream:.1,marshmallow:.05,orange peel:.05,brandy:.05,cheese:.05'],
+        ['e82', 'Name a type of hat', 'baseball cap:28/cap,cowboy hat:12,beanie:10,top hat:8,fedora:5,sombrero:4,beret:4,bucket hat:3,sun hat:3,visor:2,hard hat:2,chef hat:1.5,party hat:1.5,crown:1,bowler hat:1/bowler,helmet:1,trucker hat:1,witch hat:.8,graduation cap:.8,santa hat:.6,straw hat:.6,panama hat:.4,pirate hat:.4,beanie with pom pom:.1,turban:.3,fez:.3,tiara:.2,newsboy cap:.2,deerstalker:.2,balaclava:.1,trilby:.1,pork pie hat:.1,conical hat:.1/non la,ushanka:.1,tam o shanter:.05,stetson:.1,bonnet:.1,kufi:.05'],
+        ['e83', 'Name something you find in a garden', 'flowers:20/flower,plants:8,grass:6,roses:5/rose,tomatoes:4,dirt:4/soil,shovel:3,hose:3,bees:3,butterflies:2,worms:3,gnome:2/garden gnome,weeds:2,watering can:2,birds:2,fence:2,bench:1.5,vegetables:2,trees:1.5,snails:1,rake:1,herbs:1,pond:1,fountain:1,birdbath:.8,scarecrow:.6,ladybug:.6,trowel:.5,sunflowers:.5,wheelbarrow:.5,compost:.4,mulch:.3,gloves:.3,trellis:.2,greenhouse:.3,sprinkler:.3,frog:.2,shed:.2,hedge:.2,statue:.1,hummingbird:.1,mole:.05'],
+        ['e84', 'Name a famous athlete', 'michael jordan:18/jordan,lebron james:10/lebron,serena williams:6,tom brady:6,messi:6/lionel messi,cristiano ronaldo:6/ronaldo,usain bolt:4,muhammad ali:4,tiger woods:3,simone biles:3,kobe bryant:3/kobe,babe ruth:2,michael phelps:2,stephen curry:1.5,wayne gretzky:1,pele:1.5,roger federer:1,shaquille o\'neal:1/shaq,novak djokovic:.8,patrick mahomes:.6,derek jeter:.5,venus williams:.4,rafael nadal:.4,mike tyson:.5,kevin durant:.3,shohei ohtani:.5,caitlin clark:.4,jackie robinson:.4,naomi osaka:.2,jesse owens:.3,carl lewis:.1,tony hawk:.3,lindsey vonn:.1,megan rapinoe:.1,neymar:.3,mbappe:.3,dennis rodman:.1,yao ming:.1,son heung min:.05,ichiro:.1,nadia comaneci:.05'],
+        ['e85', 'Name an insect', 'bee:16,ant:14,butterfly:10,fly:8,mosquito:7,ladybug:6,cockroach:5/roach,grasshopper:4,beetle:4,dragonfly:3,spider:3,wasp:2,moth:2,cricket:2,firefly:1.5,termite:1,praying mantis:1/mantis,flea:1,caterpillar:1,stick bug:.5/stick insect,gnat:.5,hornet:.5,cicada:.5,bed bug:.4,tick:.4,lice:.3/louse,silverfish:.2,earwig:.2,weevil:.1,locust:.3,katydid:.1,aphid:.1,hercules beetle:.05,dung beetle:.2,water strider:.05,lacewing:.05,stink bug:.2,horsefly:.1,mayfly:.05'],
+        ['e86', 'Name a car brand', 'toyota:14,ford:12,honda:10,chevrolet:8/chevy,bmw:6,tesla:6,mercedes:5/mercedes benz,nissan:4,jeep:3,hyundai:3,audi:3,kia:2,subaru:2,volkswagen:2/vw,ferrari:2,lamborghini:2,porsche:1.5,dodge:1.5,mazda:1,lexus:1,cadillac:1,volvo:.8,gmc:.6,buick:.4,chrysler:.4,ram:.4,mitsubishi:.4,land rover:.4,jaguar:.3,bentley:.3,rolls royce:.3,mini:.3,maserati:.2,fiat:.2,bugatti:.2,lincoln:.2,acura:.2,infiniti:.1,alfa romeo:.1,genesis:.1,mclaren:.1,rivian:.1,lotus:.05,vinfast:.05,koenigsegg:.05,pagani:.05'],
+        ['e87', 'Name something you find at the movies', 'popcorn:30,screen:10,seats:6/chairs,candy:6,soda:5,tickets:5/ticket,people:3,previews:2/trailers,3d glasses:2/glasses,nachos:2,hot dog:1.5,butter:1,projector:1,dark:1,couples:1,usher:.5,cup holder:.4,gum:.3,sticky floor:.3,exit sign:.3,crying baby:.2,speakers:.3,ticket booth:.3,posters:.3,arcade:.2,icee:.3/slushie,recliners:.2,curtain:.1,popcorn bucket:.1,cardboard cutout:.05,film reel:.05,phone light:.05'],
+        ['e88', 'Name a reason to call 911', 'fire:30,heart attack:10,car accident:12/accident,robbery:6/burglary,emergency:4,injury:4,someone is hurt:2,break in:3,choking:2,fight:2,overdose:1.5,stroke:1.5,shooting:1.5,drowning:1,missing child:1,fainting:1,gas leak:.8,allergic reaction:.6,seizure:.6,poisoning:.5,kidnapping:.5,flood:.4,stabbing:.3,animal attack:.2,bleeding:.3,cat in a tree:.1,assault:.3,bomb threat:.1,earthquake:.1,can\'t breathe:.2,downed power line:.05,carbon monoxide:.1'],
+        ['e89', 'Name something you can climb', 'tree:28,mountain:20,ladder:12,stairs:8,wall:5/rock wall,rope:4,hill:3,fence:3,rock:3,climbing wall:1,cliff:1,jungle gym:1,building:1,tower:.8,pole:.6,volcano:.4,monkey bars:.4,the corporate ladder:.3,mount everest:.4/everest,staircase:.3,roof:.3,boulder:.3,glacier:.1,lamp post:.1,pyramid:.1,cargo net:.1,ivy:.05,trellis:.05,statue:.05,sand dune:.1,bunk bed:.1'],
+        ['e90', 'Name something blue', 'sky:30,ocean:20/sea,water:6,blueberries:4/blueberry,jeans:4,eyes:3,smurf:2/smurfs,bluebird:2/blue jay,sapphire:1.5,whale:1/blue whale,police uniform:.8,cookie monster:.8,sonic:1,dory:.8,ink:.5,blue cheese:.5,veins:.5,flag:.5,stitch:.4,ice:.4,jay:.3,blue raspberry:.3,denim:.4,cornflower:.2,mailbox:.2,tarp:.1,bruise:.1,iris:.1,genie:.3,peacock:.2,lapis:.1,tiffany box:.05,poison dart frog:.05,ikea bag:.05,bluebonnet:.05'],
+        ['e91', 'Name a vegetable', 'carrot:16,broccoli:12,potato:8,lettuce:6,corn:5,tomato:5,onion:5,cucumber:4,spinach:4,celery:3,pepper:3/bell pepper,peas:3,green beans:2,cabbage:2,cauliflower:2,zucchini:2,asparagus:1.5,kale:1.5,eggplant:1.5,sweet potato:1,radish:1,mushroom:1,beet:.8,brussels sprouts:.8,squash:.6,pumpkin:.6,artichoke:.5,garlic:.5,leek:.4,turnip:.4,okra:.3,parsnip:.3,bok choy:.3,yam:.2,arugula:.2,fennel:.1,kohlrabi:.1,rutabaga:.1,jicama:.1,chard:.1,daikon:.05,watercress:.05,salsify:.05'],
+        ['e92', 'Name a famous singer', 'taylor swift:16,beyonce:8,michael jackson:8,elvis presley:5/elvis,adele:4,ariana grande:4,rihanna:3,justin bieber:3,lady gaga:3,ed sheeran:3,bruno mars:3,whitney houston:2,madonna:2,frank sinatra:2,billie eilish:2,drake:2,celine dion:1.5,dolly parton:1.5,mariah carey:1.5,freddie mercury:1.5,olivia rodrigo:1,sabrina carpenter:1,the weeknd:1,harry styles:1,katy perry:1,shakira:1,bad bunny:1,prince:.8,stevie wonder:.6,aretha franklin:.6,bob dylan:.4,john lennon:.5,elton john:.6,johnny cash:.4,dua lipa:.4,miley cyrus:.6,sza:.3,doja cat:.3,chappell roan:.3,bts:.4,jungkook:.2,blackpink:.2,lisa:.1,nat king cole:.1,nina simone:.1,ella fitzgerald:.1,bjork:.05'],
+        ['e93', 'Name something people do at a wedding', 'dance:20,kiss:10,eat:8,cry:6,drink:6,say i do:5/vows,cut the cake:4/eat cake,toast:4/give a toast,take pictures:3/photos,throw the bouquet:3/bouquet toss,walk down the aisle:2,exchange rings:2/rings,first dance:2,throw rice:1,give gifts:1,sign the license:.4,garter toss:.5,sing:.5,the cha cha slide:.3/cha cha slide,conga line:.3,speeches:.5,get drunk:.5,network:.1,flirt:.3,laugh:.3,hug:.3,object:.1,catch the bouquet:.3,jump the broom:.1,release doves:.1,sparkler exit:.1,photo booth:.2,play games:.1,the hora:.05,money dance:.1'],
+        ['e94', 'Name a job in a hospital', 'doctor:30,nurse:26,surgeon:10,janitor:3,receptionist:3,pharmacist:3,radiologist:2,anesthesiologist:2,paramedic:2,pediatrician:2,cardiologist:1.5,therapist:1,security guard:1,dentist:.5,cook:.5,chaplain:.5,lab technician:.5,midwife:.5,orderly:.4,social worker:.4,dietitian:.4,physical therapist:.4,neurologist:.4,oncologist:.3,phlebotomist:.3,psychiatrist:.3,intern:.3,resident:.3,administrator:.3,volunteer:.2,obstetrician:.2,respiratory therapist:.2,x ray tech:.2,clown:.1,coroner:.1,medical examiner:.1,coder:.05,porter:.05'],
+        ['e95', 'Name a type of music', 'rock:20,pop:18,rap:10/hip hop,jazz:8,country:8,classical:6,r&b:4/rnb,metal:3/heavy metal,blues:3,reggae:2,edm:2/electronic,techno:1.5,punk:1.5,k pop:2/kpop,gospel:1,folk:1,soul:1,disco:1,funk:.8,latin:.6,reggaeton:.6,salsa:.4,indie:.6,house:.5,opera:.5,dubstep:.4,grunge:.3,ska:.2,bluegrass:.3,lo fi:.2,trap:.3,afrobeats:.2,swing:.2,emo:.2,a cappella:.1,polka:.1,bossa nova:.1,flamenco:.1,mariachi:.1,shoegaze:.05,zydeco:.05'],
+        ['e96', 'Name something that melts', 'ice:30,ice cream:18,snow:12,chocolate:10,butter:6,cheese:5,candle:4/wax,ice cube:2,popsicle:2,crayon:1,metal:1,glaciers:1,plastic:.6,sugar:.6,heart:.5,lava:.3,snowman:.6,lip balm:.2,marshmallow:.4,gold:.3,glass:.2,iron:.1,lead:.1,solder:.1,frost:.1,butterscotch:.05,makeup:.1,gummy bears:.1,the witch:.1,permafrost:.05'],
+        ['e97', 'Name something with a tail', 'dog:28,cat:20,monkey:6,fish:4,horse:4,mouse:3,kite:3,comet:2,lizard:2,squirrel:2,airplane:1.5/plane,mermaid:1,dinosaur:1,fox:1,cow:1,pig:1,rat:1,tiger:.8,dragon:.6,lion:.6,kangaroo:.4,beaver:.4,peacock:.4,shark:.3,scorpion:.4,whale:.3,crocodile:.3,coat:.1/tailcoat,tuxedo:.1,coin:.1,rattlesnake:.1,skunk:.2,raccoon:.2,opossum:.1,dolphin:.1,tadpole:.1,devil:.2,pony:.1,ponytail:.1'],
+        ['e98', 'Name a popular video game', 'minecraft:18,fortnite:14,mario:10/super mario,call of duty:6,pokemon:6,tetris:4,grand theft auto:3/gta,zelda:3/legend of zelda,roblox:4,pac man:2,among us:2,league of legends:1.5,the sims:1.5,animal crossing:1.5,fifa:1.5/ea fc,madden:1,overwatch:1,halo:1,sonic:1,street fighter:.6,elden ring:.5,donkey kong:.5,mario kart:1,red dead redemption:.5,candy crush:.5,angry birds:.4,genshin impact:.4,world of warcraft:.4,skyrim:.4,valorant:.4,the last of us:.3,god of war:.3,stardew valley:.3,hollow knight:.2,portal:.2,undertale:.1,celeste:.1,dark souls:.1,doom:.2,space invaders:.1,galaga:.05,frogger:.05'],
+        ['e99', 'Name something that is hot', 'sun:28,fire:20,stove:6,coffee:6,oven:4,lava:4,soup:3,desert:2,summer:3,chili pepper:2/pepper,sauna:1,tea:1,iron:1,grill:1,hot sauce:1,candle:.8,radiator:.6,volcano:.6,bath:.5,curling iron:.4,toaster:.4,sand:.4,hot tub:.4,boiling water:.4,heater:.4,pizza:.3,car seat:.2,jalapeno:.3,fever:.2,laptop:.2,hair dryer:.2,dragon breath:.1,blacktop:.1,mercury:.05,the core:.05,kettle:.1'],
+        ['e100', 'Name a game played at recess', 'tag:28,kickball:10,four square:6,dodgeball:6,hide and seek:6,hopscotch:5,jump rope:4,basketball:4,soccer:4,tetherball:3,red rover:2,freeze tag:2,swings:2,monkey bars:1.5,duck duck goose:1.5,marbles:1,red light green light:1,wall ball:1,capture the flag:1,jacks:.5,cops and robbers:.5,simon says:.5,double dutch:.5,sharks and minnows:.4,chalk:.3,slide:.3,tag you\'re it:.1,mother may i:.2,handball:.3,steal the bacon:.1,mancala:.05,pokemon cards:.1,leapfrog:.2,sandbox:.1,butt ball:.05,british bulldog:.05'],
+        ['e101', 'Name something you find in a park', 'trees:20,bench:12,grass:8,swings:6,slide:5,playground:5,dogs:4,birds:3,ducks:3,squirrels:3,pond:2/lake,flowers:2,trash can:2,picnic table:2,path:1.5,fountain:1.5,kids:1.5,statue:1,joggers:1,bikes:1,frisbee:.8,ice cream truck:.6,water fountain:.5,gazebo:.5,basketball court:.5,tennis court:.4,bathroom:.4,pigeons:.5,geese:.4,kites:.3,bridge:.3,skate park:.3,sandbox:.3,parking lot:.2,ranger:.1,sundial:.05,carousel:.2,bandstand:.05,horse:.05'],
+        ['e102', 'Name something you do before bed', 'brush teeth:30,shower:10,read:8,pray:5,put on pajamas:4/pajamas,set alarm:4/alarm,watch tv:4,scroll phone:4/phone,wash face:3,skincare:2,drink water:2,take off makeup:2,lock the door:2,turn off lights:2,go to the bathroom:2/pee,kiss goodnight:1,stretch:1,meditate:1,charge phone:1,take medicine:.8,journal:.6,hug:.5,tea:.5,snack:.6,floss:.6,yawn:.3,check the kids:.3,plan tomorrow:.3,listen to music:.3,cuddle:.3,bedtime story:.3,count sheep:.2,turn on fan:.2,feed the cat:.1,lay out clothes:.2,brush hair:.2,mouthguard:.05,check under the bed:.05'],
+        ['e103', 'Name a fairy tale character', 'cinderella:16,snow white:12,little red riding hood:10/red riding hood,rapunzel:8,sleeping beauty:6/aurora,goldilocks:5,the big bad wolf:4/big bad wolf,prince charming:3,jack:3/jack and the beanstalk,hansel:2,gretel:2,pinocchio:3,the little mermaid:3/ariel,peter pan:2,beauty:1/belle,the beast:1,rumpelstiltskin:1.5,the three little pigs:1.5,tinker bell:1,the evil queen:1,fairy godmother:1,the frog prince:.8,shrek:.8,thumbelina:.6,puss in boots:.6,the ugly duckling:.6,the gingerbread man:.6,captain hook:.4,the princess and the pea:.4,the giant:.3,the snow queen:.3,mother goose:.3,the pied piper:.3,the tin soldier:.2,bluebeard:.1,the twelve dancing princesses:.1,the elves and the shoemaker:.05'],
+        ['e104', 'Name something you find in space', 'stars:24,planets:14,moon:10,sun:8,asteroid:6,comet:4,astronaut:4,satellite:3,black hole:3,galaxy:2,rocket:2,meteor:2,space station:2/iss,aliens:2,nebula:1,dust:.6,ufo:1,mars:1,dark matter:.5,space junk:.5,telescope:.4,radiation:.3,quasar:.2,supernova:.3,pulsar:.2,milky way:.3,wormhole:.2,rover:.2,dwarf planet:.1,cosmic rays:.1,space dog:.05,tesla roadster:.05,gas giant:.1,exoplanet:.1'],
+        ['e105', 'Name a type of flower', 'rose:30,tulip:10,daisy:8,sunflower:8,lily:6,orchid:4,daffodil:3,lavender:2,carnation:2,dandelion:2,violet:1.5,peony:1.5,hydrangea:1,lotus:1,marigold:1,poppy:1,iris:.8,chrysanthemum:.8,magnolia:.6,jasmine:.6,hibiscus:.6,cherry blossom:.6,petunia:.4,begonia:.3,gardenia:.3,lilac:.4,zinnia:.2,dahlia:.3,geranium:.3,snapdragon:.2,bluebell:.2,azalea:.2,camellia:.1,gerbera:.1,forget me not:.2,foxglove:.1,edelweiss:.1,bird of paradise:.1,protea:.05,corpse flower:.1,anemone:.05,ranunculus:.05'],
+        ['e106', 'Name something you can wear on your wrist', 'watch:50,bracelet:24,hair tie:4/scrunchie,smartwatch:3/apple watch,fitness tracker:2/fitbit,rubber band:2,wristband:2,cast:1,bangle:1,friendship bracelet:1,sweatband:.6,charm bracelet:.4,cuff:.4,hospital band:.4,tattoo:.3,corsage:.3,glove:.2,handcuffs:.3,wrist brace:.3,slap bracelet:.1,rosary:.1,mood ring:.05,lanyard:.05,stamp:.05'],
+        ['e107', 'Name a soup', 'chicken noodle:30/chicken noodle soup,tomato:16/tomato soup,clam chowder:6/chowder,minestrone:4,french onion:4/onion,pho:3,miso:3,lentil:2,split pea:2,vegetable:2,beef stew:1.5,potato leek:1,broccoli cheddar:1.5,gazpacho:1,matzo ball:1,ramen:1,chili:1,butternut squash:1,wonton:1,hot and sour:.6,egg drop:.6,gumbo:.6,borscht:.5,lobster bisque:.5/bisque,mulligatawny:.2,pozole:.3,tortilla soup:.4,menudo:.2,avgolemono:.1,vichyssoise:.1,caldo verde:.05,tom yum:.4,laksa:.1,bouillabaisse:.1,goulash:.2,oxtail:.1,callaloo:.05'],
+        ['e108', 'Name a famous horror movie', 'halloween:10,the exorcist:10,scream:8,it:8,friday the 13th:6,a nightmare on elm street:6/nightmare on elm street,the shining:6,saw:5,psycho:4,the conjuring:4,jaws:3,get out:2,the ring:2,annabelle:2,chucky:2/child\'s play,paranormal activity:1.5,the texas chainsaw massacre:1.5,hereditary:1,insidious:1,us:.8,the babadook:.5,the witch:.5,smile:.5,it follows:.4,poltergeist:.4,the omen:.4,carrie:.4,alien:.6,the thing:.3,midsommar:.3,the blair witch project:.4,a quiet place:.6,nope:.2,talk to me:.2,the descent:.1,rosemary\'s baby:.2,candyman:.2,terrifier:.3,m3gan:.3,the evil dead:.3,nosferatu:.2'],
+        ['e109', 'Name something that has buttons', 'shirt:16,remote:14/remote control,phone:8,keyboard:6,elevator:5,jacket:4/coat,calculator:4,microwave:3,controller:3/game controller,jeans:2,doorbell:2,computer:2,mouse:2,pants:1.5,car:1.5,vending machine:1,cardigan:1,piano:.8,atm:.8,teddy bear:.6,blender:.6,washing machine:.6,dress:.5,radio:.5,cushion:.3,clown:.3,accordion:.3,belly:.1,snowman:.3,camera:.4,mushroom:.05,panic room:.05,crosswalk:.2,arcade:.3,printer:.3,pillow:.1'],
+        ['e110', 'Name something you fill up', 'gas tank:20/car,glass:12/cup,water bottle:8/bottle,bathtub:6/tub,balloon:6,pool:4,tires:3,plate:3,bucket:2,ice cube tray:2,form:2,stomach:2,shopping cart:1.5,pen:1,piggy bank:1,pillow:.8,suitcase:.8,vase:.6,hole:.6,sink:.6,kettle:.6,watering can:.4,calendar:.4,pinata:.4,gaps:.2,crossword:.3,prescription:.3,stocking:.3,jar:.4,time:.2,a room:.2,cooler:.2,squirt gun:.2,hot water bottle:.1,piñata:.1,tank:.2,silence:.05'],
+        ['e111', 'Name an animal that hops', 'kangaroo:40,rabbit:24/bunny,frog:20,grasshopper:4,toad:2,cricket:1.5,wallaby:1.5,flea:1,kangaroo rat:.5,jerboa:.3,hare:.6,bird:.3,squirrel:.2,lemur:.2,sparrow:.2,springhare:.05,joey:.1,tree frog:.2,sifaka:.05,jumping spider:.2,mountain goat:.1,goat:.1,hopping mouse:.05'],
+        ['e112', 'Name something you put on a hot dog', 'ketchup:30,mustard:28,relish:12,onions:8,cheese:4,chili:4,sauerkraut:3,mayo:1,jalapenos:1,pickles:1,bacon:.6,tomato:.5,coleslaw:.4,hot sauce:.4,sport peppers:.3,celery salt:.2,bbq sauce:.2,avocado:.2,cream cheese:.1,peanut butter:.05,potato chips:.1,kimchi:.1,pineapple:.05,egg:.05,mac and cheese:.1,sriracha:.1'],
+        ['e113', 'Name something you see at the airport', 'planes:24,suitcases:10/luggage,security:8/tsa,passport:5,people:4,pilots:4,gate:4,tickets:3/boarding pass,flight attendants:3,baggage claim:2,runway:2,metal detector:2,escalator:1,coffee shop:1,duty free:1,control tower:1,departure board:1,lines:1,moving walkway:.8,customs:.6,shuttle:.5,taxi:.5,crying baby:.3,dog:.3,neck pillow:.3,wheelchair:.2,lost and found:.1,chapel:.05,jet bridge:.1,windsock:.1,carousel:.2,lounge:.2'],
+        ['e114', 'Name something that is sticky', 'glue:28,tape:16,honey:12,gum:8,syrup:6,candy:3,slime:2,peanut butter:2,jam:2/jelly,sap:2,caramel:1.5,sticker:1.5,cotton candy:1,post it note:1/sticky note,lollipop:1,marshmallow:.8,soda:.6,spider web:.5,rice:.4,velcro:.4,sweat:.3,band aid:.4,fly paper:.2,toddler hands:.2,glue stick:.2,mud:.2,lip gloss:.3,sticky rice:.2,movie theater floor:.1,taffy:.2,tar:.2,resin:.05,oil:.05,snail:.1'],
+        ['e115', 'Name a way to travel', 'car:30,plane:24,train:12,bus:8,boat:6,bike:6,walk:4,motorcycle:2,ship:2,taxi:2,subway:1,uber:1,helicopter:1,horse:.8,skateboard:.6,scooter:.6,hot air balloon:.5,cruise:.5,rv:.4,ferry:.4,hitchhike:.3,jet ski:.2,canoe:.2,cable car:.2,gondola:.2,rickshaw:.2,tram:.2,camel:.2,sled:.1,roller skates:.1,zip line:.1,hovercraft:.05,submarine:.1,rocket:.1,teleport:.1,magic carpet:.05,broomstick:.05'],
+        ['e116', 'Name a sweet food', 'candy:20,cake:16,chocolate:14,ice cream:10,cookie:6,donut:4,honey:2,pie:2,cupcake:2,fruit:2,brownie:1.5,cotton candy:1.5,marshmallow:1,pancakes:1,caramel:1,syrup:1,jelly beans:.8,lollipop:.8,fudge:.6,waffles:.6,gummy bears:.6,sugar:.6,mango:.4,dates:.3,cinnamon roll:.4,toffee:.2,baklava:.2,macaron:.2,churro:.2,jam:.2,sweet potato:.2,mochi:.2,halva:.05,nougat:.1,meringue:.1,turkish delight:.1,maple syrup:.2,licorice:.2,peeps:.1,candy corn:.1'],
+        ['e117', 'Name something you find in a toolbox', 'hammer:30,screwdriver:24,wrench:12,nails:6,pliers:6,tape measure:4,screws:4,drill:2,saw:2,level:1.5,duct tape:1.5,flashlight:1,utility knife:1/box cutter,allen wrench:.8,bolts:.6,glue:.4,sandpaper:.4,file:.3,clamp:.3,stud finder:.3,pencil:.3,chisel:.3,socket set:.3,wire cutters:.3,zip ties:.2,mallet:.2,crowbar:.2,vise grips:.1,goggles:.1,gloves:.1,washers:.1,putty knife:.1,hacksaw:.1,awl:.05,plumb bob:.05,soldering iron:.05'],
+        ['e118', 'Name an animal that is black and white', 'zebra:28,panda:22,penguin:14,skunk:10,cow:6,orca:4/killer whale,dalmatian:3,badger:1,border collie:1,magpie:1,puffin:.8,lemur:.4,malayan tapir:.3/tapir,cat:.5,dog:.3,dairy cow:.2,raccoon:.2,osprey:.1,colobus monkey:.1,indri:.05,avocet:.05,blackbuck:.05,polecat:.05,sea snake:.05,oreo cow:.05,storks:.1,frog:.05'],
+        ['e119', 'Name something that has a lid', 'pot:20,jar:14,box:8,trash can:8,toilet:6,cup:4,laptop:3,bottle:3,piano:2,coffin:2,eye:2/eyelid,washing machine:1.5,container:1.5,tupperware:1,cooler:1,pan:1,treasure chest:.8,kettle:.6,crockpot:.6,paint can:.6,suitcase:.4,lunchbox:.4,rice cooker:.4,shoebox:.3,teapot:.3,urn:.2,grill:.3,mailbox:.2,well:.1,hamper:.2,manhole:.2,pen:.1,piano bench:.05,cookie jar:.2,butter dish:.1,sugar bowl:.1,jack in the box:.05'],
+        ['e120', 'Name something a pirate has', 'parrot:24,ship:16,treasure:12,eye patch:10/eyepatch,sword:8/cutlass,hook:6,map:4/treasure map,peg leg:4,hat:3,flag:2/jolly roger,cannon:2,gold:2,beard:2,rum:1,telescope:1,crew:1,plank:.8,compass:.5,earring:.5,bandana:.5,boots:.3,bottle:.2,anchor:.3,scurvy:.2,monkey:.2,coat:.2,pistol:.2,chest:.2,tattoo:.1,doubloons:.1,bad teeth:.1,crow\'s nest:.1,shovel:.1,first mate:.1,accent:.05,cabin boy:.05'],
+      ],
+    };
     /* Dig Deep prompts, Vietnamese (Dec 2026): written for Vietnamese players (not translated from the English list).
        Same format as digdeep_prompts_en.js. Accents and đ don't matter when matching ("pho" = "phở"). */
     window.DIG_P = window.DIG_P || {};
@@ -15727,6 +16010,68 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
       ['v49', 'Kể tên một loại hạt', 'hạt điều:20/điều,đậu phộng:15/lạc,hạt dưa:10,hạt hướng dương:8,hạt sen:6,hạt mít:3,hạt bí:3,hạt dẻ:3,hạt óc chó:3/óc chó,hạnh nhân:3,hạt mắc ca:2/mắc ca,mè:2/vừng,hạt chia:2,đậu xanh:1.5,đậu đen:1,đậu đỏ:1,hạt tiêu:1/tiêu,hạt é:1,cà phê:1,gạo:.5,hạt dẻ cười:1/hồ trăn,hạt lanh:.3,hạt thông:.3,hạt điều màu:.2,hạt quinoa:.2/diêm mạch,hạt ươi:.2,hạt cau:.1'],
       ['v50', 'Kể tên một bộ phận trên khuôn mặt', 'mắt:30,mũi:20,miệng:15,tai:8,môi:6,lông mày:5,má:4,răng:3,cằm:2,trán:2,lông mi:2,lưỡi:1,má lúm đồng tiền:.5/lúm đồng tiền,tóc mái:.3,nhân trung:.3,thái dương:.3,gò má:.3,nốt ruồi:.3,râu:.5,mí mắt:.5,quai hàm:.3,tàn nhang:.1,lỗ mũi:.2,yết hầu:.1'],
     ];
+    /* Dig Deep, thêm câu hỏi tiếng Việt (Dec 8 2026, Inna: "more answers, more questions"). Same format as digdeep_prompts_vi.js.
+       add = extra (rare) answers for existing prompts; new = more prompts, written for Vietnamese players. Ours. */
+    window.DIG_P2 = window.DIG_P2 || {};
+    window.DIG_P2.vi = {
+      add: {
+        v02: 'bình phước:.05,phan rang:.1,hội an:.3,tam kỳ:.05,vinh:.3,đồng hới:.1,tuy hòa:.05,cam ranh:.05,hà tĩnh city:.05',
+        v04: 'mứt dừa:.5,mứt gừng:.3,hạt dưa:.5,củ kiệu:.5,dưa món:.3,giò thủ:.2,canh khổ qua:.3/canh mướp đắng,thịt đông:.3,nem rán:.3/chả giò,xôi gấc:.3,chè kho:.05,bánh tổ:.05,bánh in:.1,bánh phồng tôm:.1,lạp xưởng:.2,tôm khô:.1',
+        v11: 'cá chép giấy:.3,mũ ông công:.3/mũ,áo giấy:.2,hia:.2,vàng mã:.3,gà luộc:.3,xôi:.3,hoa quả:.3/trái cây,rượu:.1,trầu cau:.1,nhang:.2,nến:.1,chè:.05,bánh chưng:.05',
+        v12: 'ducati:.1,harley davidson:.1/harley,bmw:.1,kawasaki:.2,vinfast:.5,vespa:.5,peugeot:.05,triumph:.05,ktm:.05,sachs:.05,dat bike:.05,yadea:.2,pega:.05,detech:.05',
+        v32: 'xe lăn:.3,xe đẩy:.2,xe ba gác:.05,xe kéo:.1,xe trượt scooter:.1/xe scooter,xe đạp điện:.5,xe máy điện:.3,xe cân bằng:.2,xe vespa:.1,xe đạp đôi:.05,xe cút kít:.1,xe ngựa:.05',
+        v34: 'thẻ xe:.3,vé số:.3,hình người yêu:.3/ảnh người yêu,bao lì xì:.2,danh thiếp:.2/card visit,biên lai:.2,hóa đơn:.2,tiền xu:.1,thẻ thư viện:.05,bùa:.05,thẻ thành viên:.1,giấy note:.05,chìa khóa:.1',
+        v35: 'tin học:.5,công nghệ:.3,giáo dục công dân:.3/gdcd,thể dục:.5,âm nhạc:.3,mỹ thuật:.3,quốc phòng:.2,sinh hoạt lớp:.05,kinh tế pháp luật:.05,lịch sử địa lý:.1,tiếng nhật:.05,tiếng trung:.05,tiếng hàn:.05,khoa học tự nhiên:.1',
+        v36: 'rùa:.5,thỏ:.5,hamster:.5/chuột hamster,vẹt:.3,chim:.3,gà:.3,nhím:.1,sóc:.1,rắn:.05,thằn lằn:.05,cá vàng:.2,ếch:.05,heo:.1,bò sát:.05',
+        v38: 'múa lân:.5,trống:.3,đèn kéo quân:.3,mặt nạ:.3,chị hằng:.3,chú cuội:.3,cây đa:.1,thỏ ngọc:.2,bưởi:.3,hồng:.1,mâm ngũ quả:.2,phá cỗ:.2,rước đèn:.3,trà:.1,đèn cù:.05,bánh nướng:.3,bánh dẻo:.3',
+        v40: 'ống hút:.3,tay:.3,dao:.2,que:.05,bát:.3/chén,đĩa:.2/dĩa,lá chuối:.05,muôi:.1/vá,kẹp gắp:.05,tô:.1',
+        v43: 'nến:.3/đèn cầy,bánh kẹo:.3,rượu:.2,nước:.2,trầu cau:.2,hoa cúc:.2,hoa lay ơn:.2,bát hương:.3/lư hương,ảnh ông bà:.2,cành đào:.1,cành mai:.1,xôi:.2,gà luộc:.2,bánh tét:.1,bao lì xì:.05,dưa hấu:.1',
+        v44: 'nokia:.5,xiaomi:.5,vivo:.3,realme:.3,huawei:.3,vsmart:.1,bphone:.1,sony:.1,google pixel:.1/pixel,oneplus:.05,motorola:.05,lg:.05,asus:.05,honor:.05,masstel:.05,itel:.05',
+        v50: 'lông mày:.5,lông mi:.3,môi:.5,răng:.5,lưỡi:.3,má:.5,cằm:.3,trán:.3,tai:.5,mí mắt:.1,lúm đồng tiền:.05,nốt ruồi:.05,tàn nhang:.05,râu:.1,thái dương:.05,nhân trung:.05,con ngươi:.05',
+      },
+      new: [
+        ['v51', 'Kể tên một thứ có trong tủ lạnh', 'trứng:15,nước:12/nước lọc,sữa:10,rau:8,trái cây:6,thịt:6,đá:5/nước đá,bia:4,nước ngọt:3,cá:3,kem:3,sữa chua:3,thức ăn thừa:2/đồ ăn thừa,bơ:1,nước mắm:1,tương ớt:1,phô mai:1,xúc xích:1,chanh:1,hành:1,dưa hấu:.5,bánh flan:.5,cà chua:.5,kim chi:.3,mắm tôm:.2,chocolate:.3,thuốc:.1,mỹ phẩm:.1,nước ép:.3,giò lụa:.2,khử mùi:.05/than hoạt tính'],
+        ['v52', 'Kể tên một món ăn sáng', 'phở:25,bánh mì:22,xôi:10,bún bò:5,hủ tiếu:4,cơm tấm:5,bánh cuốn:4,cháo:4,mì gói:3,bún riêu:2,bánh bao:2,bột chiên:.5,bánh canh:1,trứng ốp la:1,bánh ướt:.5,bún chả:.5,bánh căn:.3,bánh bèo:.3,bánh khọt:.3,ngũ cốc:.3,sữa:.3,bánh giò:.5,bún mọc:.3,mì quảng:.5,bánh đúc:.1,cháo quẩy:.1,sandwich:.1,pizza:.05,bánh tráng nướng:.05,bánh mì chảo:.3,xôi gà:.3'],
+        ['v53', 'Kể tên một thứ có trong cặp sách', 'sách:20/sách giáo khoa,vở:20/tập,bút:15/viết,thước:5,hộp bút:5,gôm:4/tẩy,bút chì:4,máy tính:3/máy tính cầm tay,bình nước:3,tiền:2,đồ ăn vặt:2,khăn giấy:1,ô:1/dù,áo mưa:1,kéo:.5,keo dán:.5/hồ dán,bút xóa:1,compa:.5,thời khóa biểu:.3,giấy kiểm tra:.3,kẹo:.3,điện thoại:.5,tai nghe:.3,thư tình:.1,son:.1,gương:.1,lược:.1,bài kiểm tra điểm kém:.05'],
+        ['v54', 'Kể tên một loại cá', 'cá lóc:15/cá quả,cá rô:8,cá basa:8/basa,cá thu:7,cá chép:6,cá ngừ:5,cá hồi:5,cá trê:4,cá diêu hồng:4,cá kèo:3,cá rô phi:3,cá mập:3,cá voi:2,cá cơm:2,cá nục:2,cá bống:2,cá chim:1,cá vàng:1,cá tra:1.5,cá mòi:.5,cá đuối:.5,cá heo:1,cá linh:.5,cá chẽm:.3,cá mú:.3,cá trích:.3,cá kiếm:.2,cá thác lác:.3,cá ngát:.1,cá bông lau:.1,cá chạch:.1,cá hô:.05,cá lăng:.2,cá chình:.2,cá nóc:.2'],
+        ['v55', 'Kể tên một thành phố trên thế giới', 'paris:15,tokyo:10,new york:10,london:8,seoul:8,bắc kinh:4,bangkok:4,singapore:4,thượng hải:2,los angeles:2,sydney:2,hồng kông:2,dubai:2,rome:1.5,berlin:1,moscow:1,osaka:1,kuala lumpur:1,đài bắc:1,hà nội:2,thành phố hồ chí minh:1.5/sài gòn,venice:.5,amsterdam:.5,barcelona:.5,san francisco:.5,chicago:.5,las vegas:.5,toronto:.3,melbourne:.3,madrid:.3,phnom penh:.3,vientiane:.2/viêng chăn,cairo:.2,rio de janeiro:.2,istanbul:.2,prague:.2,vienna:.1,reykjavik:.05,timbuktu:.05'],
+        ['v56', 'Kể tên một thứ bạn làm khi rảnh', 'ngủ:20,xem phim:12,chơi game:12,lướt điện thoại:8/lướt mạng,nghe nhạc:6,đọc sách:5,đi chơi:4,ăn:3,đi cà phê:3/uống cà phê,nấu ăn:2,tập thể dục:2,dọn nhà:1.5,xem tiktok:2/tiktok,hát karaoke:1,đi dạo:1,vẽ:1,học:1,đi mua sắm:1,chơi với chó mèo:.5,trồng cây:.5,câu cá:.5,nhắn tin:.5,chụp ảnh:.3,đan len:.1,thiền:.2,tập yoga:.2,học tiếng anh:.2,gọi điện cho mẹ:.1,ngồi nhìn trần nhà:.05'],
+        ['v57', 'Kể tên một ứng dụng trên điện thoại', 'facebook:20,zalo:18,tiktok:15,youtube:10,messenger:6,instagram:5,shopee:4,grab:3,google maps:2,momo:2,netflix:1.5,spotify:1.5,lazada:1,telegram:1,gmail:1,chatgpt:1,google:1,twitter:.5/x,capcut:.5,be:.5,zing mp3:.5,discord:.3,threads:.3,duolingo:.5,tiki:.3,vnexpress:.2,banking:.3/ngân hàng,máy ảnh:.3,máy tính:.2,đồng hồ:.1,lịch:.1,canva:.2,pinterest:.2,snapchat:.1,whatsapp:.2,wechat:.1,line:.05'],
+        ['v58', 'Kể tên một món ăn có cơm', 'cơm tấm:25,cơm chiên:15/cơm rang,cơm gà:10,cơm sườn:6,cơm niêu:3,cơm cháy:3,cơm hến:2,cơm trộn:2,cơm lam:2,cơm bò lúc lắc:1,cơm cuộn:1/kimbap,cơm chay:1,cơm văn phòng:1,cơm bình dân:1,cơm cà ri:1,sushi:1,cơm âm phủ:.3,cơm dương châu:.5,cơm rượu:.3,cơm nắm:.5,cơm tay cầm:.2,cơm gà xối mỡ:.3,cơm chiên hải sản:.3,cơm thố:.2,cơm ghẹ:.05,cơm sen:.1,cơm gà hội an:.2,cơm bento:.1,cơm bò kho:.1'],
+        ['v59', 'Kể tên một thứ có trong phòng tắm', 'xà phòng:15/xà bông,dầu gội:12,bàn chải:10/bàn chải đánh răng,kem đánh răng:10,khăn tắm:8/khăn,gương:6,vòi sen:5,bồn cầu:5/toilet,giấy vệ sinh:4,sữa tắm:4,lược:2,bồn tắm:2,máy giặt:1,dao cạo:1,sữa rửa mặt:1,dầu xả:1,chậu:1/thau,máy sấy tóc:1,xô:.5,gáo:.5,nước hoa:.3,bông tắm:.5,chổi cọ:.3,thảm chùi chân:.3,vịt con cao su:.1,nhện:.05,điện thoại:.2'],
+        ['v60', 'Kể tên một loại trái cây có vị chua', 'chanh:25,me:15,cóc:12,xoài xanh:8/xoài,khế:6,cam:4,bưởi:2,ổi:2,dâu tây:3/dâu,mận:2,sấu:3,chùm ruột:2,thơm:1/khóm/dứa,táo xanh:1,quất:1/tắc,kiwi:1,bòn bon:.5,dâu tằm:.5,nho:.5,lựu:.3,trái giác:.1,me rừng:.1,sơ ri:.5,thanh trà:.1,bứa:.05,trứng cá:.1,cherry:.1,việt quất:.2,mơ:.3,chanh dây:1/chanh leo,dâu da:.05,ô mai:.1'],
+        ['v61', 'Kể tên một thứ có trong đám cưới', 'cô dâu:20,chú rể:15,áo dài:6,nhẫn:6,phong bì:6/tiền mừng,hoa:4,bánh kem:4/bánh cưới,mâm quả:3,rượu:3/bia,cổng hoa:2,ca sĩ:2/hát,thiệp cưới:2,váy cưới:2,MC:1,trầu cau:1.5,nhà bạt:1,ảnh cưới:1,khách mời:1,bàn tiệc:1,heo quay:1,xe hoa:1,họ hàng:.5,pháo giấy:.5,bông tai:.3,vòng vàng:.5,bia tươi:.2,nhạc sống:.3,karaoke:.3,bánh phu thê:.3,lợn quay:.2,chú bác hỏi lương:.05'],
+        ['v62', 'Kể tên một con vật sống trong rừng', 'hổ:20/cọp,khỉ:12,voi:10,gấu:8,hươu:5/nai,sư tử:4,rắn:4,báo:3,sóc:3,chim:2,heo rừng:2/lợn rừng,cáo:2,sói:2,vượn:1,tê giác:1,trăn:1,khỉ đột:.8,nhím:.5,cú:.5,công:.5,thỏ:.5,tê tê:.3,voọc:.3,gà rừng:.3,sơn dương:.2,mang:.2,bò tót:.2,gấu chó:.2,chồn:.2,cầy hương:.1,culi:.1,sao la:.1,rái cá:.1,vẹt:.2,dơi:.2,kỳ đà:.1'],
+        ['v63', 'Kể tên một món nhậu', 'lẩu:12,ốc:10,khô mực:8/mực,nem chua:6,gà nướng:5,đậu phộng:5/lạc,chân gà:5,bò lá lốt:3,dê:3/lẩu dê,lòng:3/lòng heo,sụn gà:2,cá khô:2,tôm nướng:2,mồi:1,khoai tây chiên:1.5,xoài lắc:1,khô bò:1.5,chả giò:1,gỏi:1,nghêu:1/ngao,cánh gà chiên nước mắm:1,ếch:1,vịt:1,hột vịt lộn:1/trứng vịt lộn,bò nhúng giấm:.5,đậu hũ:.5,heo quay:.5,cháo:.3,tiết canh:.3,dồi:.3,mực một nắng:.3,bạch tuộc:.5,da heo:.3,rắn:.1,chuột đồng:.1,dế chiên:.1,đuông dừa:.05'],
+        ['v64', 'Kể tên một đồ dùng trong nhà phải cắm điện', 'tivi:15,tủ lạnh:12,quạt:10,máy giặt:8,nồi cơm điện:8,máy lạnh:6/điều hòa,máy tính:4,lò vi sóng:4,ấm siêu tốc:3/ấm đun nước,đèn:3,bàn ủi:3/bàn là,máy sấy tóc:3,điện thoại:2/sạc,máy xay sinh tố:2,nồi chiên không dầu:2,bếp từ:2,máy lọc nước:1,wifi:1/router,máy hút bụi:1,loa:1,lò nướng:.5,máy pha cà phê:.5,máy nước nóng:.5,máy in:.3,robot hút bụi:.3,máy lọc không khí:.3,máy rửa chén:.2,bình nóng lạnh:.3,đồng hồ:.1,cây nước nóng lạnh:.2,máy massage:.1,đèn ngủ:.2'],
+        ['v65', 'Kể tên một thứ có trên bãi biển', 'cát:25,sóng:10,nước biển:8/biển,dù:6/ô,vỏ sò:6,ghế:4,người tắm:3/người,cua:3,áo phao:2,lâu đài cát:2,khăn:2,kem chống nắng:2,phao:2,dừa:2,thuyền:2,cây dừa:1.5,bóng chuyền:1,rác:1,đá:1,hải âu:.5,sứa:.5,cứu hộ:.5,ốc:.5,kính râm:.5,đồ hải sản:.3,bánh căn:.1,người bán vé số:.05,thúng chai:.2/thuyền thúng,rong biển:.3,dép:.3,xô xẻng:.3,mũ:.3'],
+        ['v66', 'Kể tên một thứ bạn mang theo khi đi du lịch', 'quần áo:20,điện thoại:12,tiền:10,vali:8,sạc dự phòng:6/sạc,căn cước:4/giấy tờ,hộ chiếu:4,máy ảnh:3,kem chống nắng:3,bàn chải:2,thuốc:2,kính râm:2,nón:2/mũ,dép:1.5,đồ ăn vặt:1.5,khăn:1,mỹ phẩm:1,gối cổ:.5,tai nghe:1,áo khoác:1,ô:.5,son:.5,dầu gió:.5,bình nước:.5,laptop:.5,sách:.3,thẻ ngân hàng:.5,khẩu trang:.5,túi ni lông:.2,mì gói:.3,người yêu:.2,gấu bông:.1,nồi cơm điện:.05,tương ớt:.1'],
+        ['v67', 'Kể tên một món chè', 'chè đậu xanh:15,chè ba màu:12,chè bưởi:8,chè thái:8,chè khúc bạch:5,chè trôi nước:5,chè đậu đỏ:5,chè chuối:4,chè bắp:4,chè đậu đen:4,chè sương sa hạt lựu:3,chè hạt sen:2,chè khoai môn:2,chè thập cẩm:2,chè bà ba:1,chè hạt é:1,chè bột lọc:1,chè trân châu:1,sâm bổ lượng:1,chè xoài:1,chè cốm:.5,chè con ong:.3,chè dừa dầm:.5,chè bánh lọt:.5/bánh lọt,chè mít:.3,chè đỗ đen:.5,chè thưng:.3,tàu hũ:.5/tào phớ,chè sắn:.3,chè kho:.1,chè hột gà trà:.05,chè trứng nướng:.05'],
+        ['v68', 'Kể tên một thứ có trong bệnh viện', 'bác sĩ:25,y tá:15,giường bệnh:8/giường,thuốc:8,kim tiêm:6/ống tiêm,bệnh nhân:6,xe cứu thương:4,khẩu trang:2,ống nghe:2,phòng mổ:2,máy đo huyết áp:1,xe lăn:1.5,băng gạc:1,nhiệt kế:1,cáng:1,máy x quang:1,dịch truyền:1/chai truyền,nhà thuốc:.5,căng tin:.5,hàng chờ:.5,găng tay:.5,dao mổ:.5,thẻ bảo hiểm:.5,mùi thuốc sát trùng:.3,hộ lý:.3,máy thở:.3,phòng cấp cứu:.5,bảo vệ:.2,ma:.1,hoa quả thăm bệnh:.2,máy siêu âm:.3'],
+        ['v69', 'Kể tên một loài côn trùng', 'muỗi:20,ruồi:15,kiến:12,gián:10,ong:8,bướm:6,chuồn chuồn:5,dế:4,châu chấu:3,bọ cánh cam:2,đom đóm:2,ve sầu:2,sâu:1.5,mối:1.5,bọ ngựa:1,cào cào:1,ve:.5,rệp:.5,chấy:.5,bọ xít:.5,ong bắp cày:.3,sâu róm:.3,bọ hung:.3,mọt:.3,cà cuống:.2,niềng niễng:.1,bọ que:.1,kiến ba khoang:.3,thiêu thân:.3,bù mắt:.05,bọ rùa:.5'],
+        ['v70', 'Kể tên một màu sắc', 'đỏ:25,xanh dương:12/xanh,vàng:12,đen:8,trắng:8,hồng:6,tím:5,xanh lá:5,cam:4,nâu:3,xám:2,xanh ngọc:1,be:1,bạc:.5,vàng kim:.5,đỏ đô:.5/đỏ rượu,xanh rêu:.5,tím than:.3,xanh lam:.3,xanh lơ:.2,hồng phấn:.3,màu da:.2,màu kem:.3,xanh mint:.3,cánh gián:.1,hổ phách:.05,lục bảo:.1,xanh cổ vịt:.1,màu khói:.05,đỏ đun:.05'],
+        ['v71', 'Kể tên một thứ luôn đi theo cặp', 'đũa:20,dép:12/giày,mắt:10,tai:6,tay:6,chân:6,găng tay:3,bông tai:3,tất:3/vớ,vợ chồng:2,áo đôi:1,găng:1,cánh:1,phanh:.3,loa:1,tai nghe:2,lông mày:1,khuyên tai:.5,quân bài đôi:.1,bánh phu thê:.3,câu đối:1,má:.3,phổi:.5,thận:.5,chim uyên ương:.3,song sinh:.5,mái chèo:.2,gối:.3,nhẫn cưới:.5,gà trống gà mái:.05'],
+        ['v72', 'Kể tên một món ăn Hà Nội', 'phở:25,bún chả:20,bún thang:5,chả cá lã vọng:5/chả cá,bún đậu mắm tôm:6/bún đậu,bánh cuốn:5,bánh tôm hồ tây:2/bánh tôm,cốm:3,bún ốc:3,phở cuốn:2,xôi xéo:2,bún riêu:2,nem rán:1.5,bánh mì pate:.5,lẩu riêu cua:.5,miến lươn:1,kem tràng tiền:1,cà phê trứng:1.5,chè bốn mùa:.3,ô mai:.5,bánh gối:.5,phở chiên phồng:.5,bún mọc:.5,bánh giò:.5,cháo sườn:.5,trà đá:.3,bánh đúc nóng:.3,bún bò nam bộ:.3,nộm bò khô:.3,ốc luộc:.3,bánh khúc:.2,chân gà nướng:.2'],
+        ['v73', 'Kể tên một thứ có trong quán cà phê', 'cà phê:20,bàn ghế:12/ghế,wifi:8,nhạc:6,ly:4/cốc,trà sữa:3,nhân viên:3,menu:3,nước ép:2,đá:2,sinh tố:2,bánh:2,máy pha cà phê:2,laptop:2,ổ cắm:1,cây xanh:1,khách:1,trà:1,hạt hướng dương:1,quầy:1,phin:1,ống hút:1,bạc xỉu:1,mèo:.3,sách:.3,đèn vàng:.3,tranh:.3,người yêu:.2,bàn cờ:.2,khăn lạnh:.3,trà đá miễn phí:.3,camera:.05'],
+        ['v74', 'Kể tên một siêu anh hùng', 'người nhện:20/spider man,siêu nhân:12/superman,người dơi:10/batman,iron man:10/người sắt,thor:4,captain america:4/đội trưởng mỹ,hulk:4/người khổng lồ xanh,wonder woman:3,black panther:2,doctor strange:1,thánh gióng:2,deadpool:1,aquaman:1,flash:1,black widow:1,ant man:1,siêu nhân điện quang:1/ultraman,siêu nhân gao:1,captain marvel:.5,wolverine:.5,scarlet witch:.3,green lantern:.3,hawkeye:.3,shazam:.2,vision:.2,cyclops:.1,storm:.1,venom:.3,groot:.2,loki:.3,goku:.3,saitama:.2,mũ rơm:.1,conan:.05'],
+        ['v75', 'Kể tên một thứ làm mẹ nổi giận', 'điểm kém:20,chơi game:12,về muộn:10,không dọn phòng:8/phòng bừa,cãi lời:6/cãi,xài điện thoại:5,lười học:4,nói dối:4,ngủ dậy trễ:3,làm vỡ đồ:3,không ăn cơm:2,tiêu tiền:2,đánh nhau:2,bố:2/ba,quên tắt điện:1,để quần áo bừa:1,con nhà người ta:1,thức khuya:1,có người yêu:1,trốn học:.5,ăn vặt:.5,không mặc áo khoác:.5,để chén bẩn:.5,không nghe máy:.5,nhuộm tóc:.3,xăm hình:.2,để tủ lạnh mở:.2,làm mất dép:.1,giẫm lên sàn mới lau:.3'],
+        ['v76', 'Kể tên một món hải sản', 'tôm:20,cua:15,mực:12,ghẹ:6,ốc:6,nghêu:4/ngao,hàu:4,sò điệp:3,tôm hùm:3,cá:3,bạch tuộc:2,sò huyết:2,ghẹ rang me:1,ốc hương:1,cua hoàng đế:1,sushi:1,lẩu hải sản:1.5,bào ngư:.5,nhum:.5/cầu gai,trai:.5,hến:.5,tôm tít:.5/bề bề,vẹm:.3,sứa:.3,ốc móng tay:.3,cù kỳ:.2,sá sùng:.1,hải sâm:.2,rong biển:.3,mắm:.2,ốc len:.2,tu hài:.2,cá ngừ đại dương:.1,cua đá:.05'],
+        ['v77', 'Kể tên một thứ có trên bàn học', 'sách:20,vở:12/tập,bút:12,đèn:10/đèn bàn,máy tính:6/laptop,hộp bút:4,điện thoại:3,thước:2,cốc nước:2,lịch:2,gôm:1,khung ảnh:1,cây cảnh:1,gấu bông:1,quạt:1,máy tính cầm tay:1,giấy nhớ:1/giấy note,đồng hồ:1,bánh kẹo:.5,kệ sách:.5,tai nghe:.5,kéo:.3,keo:.3,gương:.3,thời khóa biểu:.3,cục sạc:.3,mèo:.2,bụi:.2,đề cương:.2,bút dạ quang:.3,mô hình:.1'],
+        ['v78', 'Kể tên một ngày lễ trong năm', 'tết nguyên đán:25/tết,trung thu:12,quốc khánh:8/ngày quốc khánh,giáng sinh:8/noel,giải phóng miền nam:5/ba mươi tháng tư,quốc tế phụ nữ:4/mùng 8 tháng 3,valentine:4/lễ tình nhân,tết dương lịch:3,phụ nữ việt nam:3/hai mươi tháng mười,quốc tế thiếu nhi:2/tết thiếu nhi,ngày nhà giáo:3/nhà giáo việt nam,giỗ tổ hùng vương:3,quốc tế lao động:2,halloween:2,rằm tháng giêng:1,vu lan:1,tết đoan ngọ:1/mùng 5 tháng 5,ông công ông táo:1,ngày của mẹ:.5,ngày của cha:.3,lễ phục sinh:.3,thanh minh:.3,tết hàn thực:.2,cá tháng tư:.3,black friday:.2,ngày độc thân:.2,quốc tế đàn ông:.05'],
+        ['v79', 'Kể tên một thứ có trong sân trường', 'cây:15/cây phượng,ghế đá:12,cột cờ:8,trống:6,học sinh:6,sân bóng:4,căng tin:4,bảng tin:2,ve sầu:2,lá vàng:2,thầy giám thị:2/giám thị,bồn hoa:2,nhà xe:3,cổng trường:2,hàng rào:1,xích đu:1,rổ bóng rổ:1,tượng bác:1,loa:1,thùng rác:1,bàn bóng bàn:.5,quả cầu:.5,dây nhảy:.5,bạn thân:.3,mèo:.2,chim:.3,vũng nước:.2,bà bán xôi:.1,bóng:.5'],
+        ['v80', 'Kể tên một thứ người ta hay làm mất', 'chìa khóa:25,điện thoại:15,ví:12/bóp,dù:6/ô,bút:6,tiền:5,kính:3,tai nghe:3,dép:3,thẻ xe:2,giấy tờ:2,remote:2/điều khiển tivi,nón bảo hiểm:2/mũ bảo hiểm,bông tai:1,thời gian:1,sạc:1,người yêu:1,trí nhớ:.5,niềm tin:.5,tất:.5,gôm:.5,thun cột tóc:.5/dây buộc tóc,lý trí:.2,giấc ngủ:.2,mật khẩu:.3,áo khoác:.3,chìa khóa xe:.3,cục sạc:.2,tờ đề cương:.1'],
+        ['v81', 'Kể tên một loại nhạc cụ', 'đàn guitar:20/guitar/đàn ghi ta,piano:15/đàn piano,trống:10,violin:6/vĩ cầm,sáo:6,đàn tranh:5,đàn bầu:5,kèn:3,organ:2/đàn organ,ukulele:2,kèn saxophone:1/saxophone,đàn nguyệt:1,đàn nhị:1/đàn cò,kèn trumpet:1,đàn trưng:1,cello:.5,harmonica:.5/kèn harmonica,đàn đá:.5,phách:.3,mõ:.3,chiêng:.5,cồng chiêng:.5,đàn tỳ bà:.3,đàn hạc:.3,sáo mèo:.1,khèn:.3,kèn bầu:.1,song loan:.1,kalimba:.1,triangle:.05'],
+        ['v82', 'Kể tên một món ăn miền Tây', 'cá lóc nướng trui:10,lẩu mắm:10,hủ tiếu:8,bánh xèo:8,cá kho tộ:6,bún mắm:5,bánh khọt:4,bánh tét lá cẩm:3,lẩu cá linh bông điên điển:3/lẩu cá linh,canh chua:3,cháo cá lóc:2,ba khía:2,chuột đồng nướng:1,ốc gạo:1,bánh lọt:1,gỏi cá:1,cá rô kho:1,bánh bò thốt nốt:1,cơm tấm long xuyên:.5,bún nước lèo:2,bánh pía:2,kẹo dừa:1,bánh cống:.5,bánh ống lá dứa:.5,đuông dừa:.3,bò bảy món:.2,mắm cá linh:.5,rắn xào sả ớt:.2,hủ tiếu mỹ tho:1,cá thòi lòi:.1,bánh tằm bì:.5'],
+        ['v83', 'Kể tên một thứ có trong khu vườn', 'cây:20,hoa:15,cỏ:8,rau:6,đất:5,chim:4,giun:3,ong:3,bướm:3,vòi nước:2,xẻng:2,bình tưới:2,cây ăn trái:2,ếch:1,ốc sên:1,hàng rào:1,xích đu:1,ghế đá:1,chuồng gà:1,cái ao:1/ao,bù nhìn:.5,phân bón:.5,kéo cắt cành:.3,chậu:.5,lá khô:.5,nhà kho:.3,cái võng:.5,mèo:.2,rắn:.1,chậu bonsai:.2,giàn bầu:.2,giếng:.3'],
+        ['v84', 'Kể tên một loại gia vị', 'muối:20,tiêu:12,nước mắm:12,đường:8,bột ngọt:6/mì chính,ớt:6,tỏi:4,hành:3,sả:3,nước tương:2/xì dầu,hạt nêm:2,gừng:2,ngũ vị hương:1,quế:1,hồi:1,nghệ:1,giấm:1,dầu hào:1,riềng:.5,thảo quả:.5,mắm tôm:1,me:.3,bột cà ri:.5,lá chanh:.3,tiêu xanh:.3,mắm ruốc:.3,màu điều:.2,đinh hương:.2,muối tôm:.3,muối ớt xanh:.1,sa tế:.5,tương ớt:.5,wasabi:.1,nghệ tây:.05'],
+        ['v85', 'Kể tên một thứ làm bạn sợ', 'ma:25,gián:12,rắn:10,chuột:6,độ cao:5,bóng tối:5,chó dữ:3/chó,nhện:3,sấm sét:2,đi thi:2/thi cử,bác sĩ:1,tiêm:2,mẹ:2,sâu:2,điểm kém:1,cô đơn:1,chết:1,nước:.5,búp bê:1,thằn lằn:.5,máu:.5,cá mập:.5,phim kinh dị:1,cô giáo:.5,người yêu cũ:.3,ế:.3,hết tiền:.5,đi xe lúc nửa đêm:.1,hôn nhân:.1,ong:.3,chú hề:.3,thứ hai:.2'],
+        ['v86', 'Kể tên một trò chơi điện tử', 'liên quân:20/liên quân mobile,pubg:10,free fire:8,liên minh huyền thoại:8/lmht/league of legends,minecraft:6,fifa:4/fc online,genshin impact:3/genshin,roblox:3,candy crush:2,mario:2,tetris:2,valorant:2,among us:1.5,play together:1,võ lâm truyền kỳ:1,đột kích:1/crossfire,gunny:1,audition:1,dota:1,flappy bird:1,cờ tướng:.5,tiến lên:.5,clash of clans:1,pokemon:1,gta:1,call of duty:.5,plants vs zombies:1/hoa quả nổi giận,subway surfers:.5,angry birds:.3,fortnite:.5,the sims:.3,mu online:.3,ninja school:.3/ninja school online,zing speed:.3,boom online:.2,hollow knight:.05'],
+        ['v87', 'Kể tên một đội bóng đá', 'việt nam:15/đội tuyển việt nam,manchester united:10/mu/man utd,real madrid:10,barcelona:8,manchester city:6/man city,liverpool:6,arsenal:5,chelsea:5,hà nội fc:3/hà nội,hoàng anh gia lai:3/hagl,thể công:2/thể công viettel/viettel,psg:2,bayern munich:2,juventus:2,ac milan:1,inter milan:1,argentina:2,brazil:2,pháp:1,đức:1,bồ đào nha:1,công an hà nội:1,sông lam nghệ an:1/slna,hải phòng:.5,nam định:1,bình dương:.5,thanh hóa:.5,tottenham:.5,dortmund:.3,atletico madrid:.3,inter miami:.5,al nassr:.3,ajax:.2,napoli:.2,celtic:.05'],
+        ['v88', 'Kể tên một thứ có trong tiệc sinh nhật', 'bánh kem:30,nến:12,quà:10,bong bóng:8,bài hát chúc mừng sinh nhật:4/hát chúc mừng,nón sinh nhật:3,bạn bè:3,nước ngọt:2,thổi nến:2,ước:2/điều ước,pháo giấy:2,bánh kẹo:2,chụp ảnh:1,trái cây:1,gà rán:1,pizza:1,hoa:1,thiệp:1,banner:.5,bia:.5,karaoke:.5,đồ ăn vặt:.5,dao cắt bánh:.3,bôi kem lên mặt:.5,ruy băng:.3,trò chơi:.3,ảo thuật gia:.1,chú hề:.1,lì xì:.1'],
+        ['v89', 'Kể tên một thứ bạn thấy trên bầu trời', 'mặt trời:22,mây:18,mặt trăng:12/trăng,sao:10,chim:8,máy bay:8,cầu vồng:5,diều:3,sấm sét:2/tia chớp,mưa:2,sao băng:1.5,trực thăng:1,pháo hoa:1,khinh khí cầu:.5,flycam:.5/drone,vệ tinh:.3,ufo:.5/đĩa bay,khói:.3,dơi:.3,bong bóng:.3,dải ngân hà:.3,sao hôm:.2,máy bay giấy:.1,chuồn chuồn:.2,nhật thực:.1,cực quang:.1,sao chổi:.2,dù lượn:.2,sao bắc đẩu:.1'],
+        ['v90', 'Kể tên một con vật có sừng', 'trâu:25,bò:20,dê:15,tê giác:10,hươu:8/nai,cừu:4,linh dương:2,bò tót:2,bò rừng:1,tuần lộc:1,kỳ lân:2,bọ hung:.5,sơn dương:.5,ốc sên:.5,khủng long ba sừng:.5/triceratops,bò yak:.3,linh dương đầu bò:.3,hươu cao cổ:.5,trâu rừng:.3,sao la:.3,nai sừng tấm:.2,bọ cánh cứng:.2,quỷ:.1,dê núi:.2,tắc kè hoa:.05,cá bò:.05'],
+      ],
+    };
     /* =========================================================================
        DOMINOES: double-six, Draw or Block rules, you vs 1-3 bots, play to a target score
        ========================================================================= */
@@ -27711,7 +28056,9 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
         digdeep: { tag: '1-8 PLAYERS · RARE ANSWERS', goal: 'Give answers few other people think of, so your drill digs the deepest.', steps: [
           ['Read the prompt', 'Each prompt asks for one thing, like "Name a fruit that is red". You have about 25 seconds.'],
           ['Type one answer', 'Type ONE answer and press DIG. Spelling slips and missing accents are fine. If your answer is not on our list, try another one before the time runs out.'],
-          ['Go rare', 'The fewer players who gave your answer, the deeper you dig: "Apple" (30% of players) digs 144 m, "Rambutan" (0.3%) digs about 700 m. You see how many people gave each answer.'],
+          ['Go rare', 'The fewer players who gave your answer, the deeper you dig: "Apple" (30% of players) digs 144 m, "Rambutan" (0.3%) digs about 700 m. You only see how deep you went, never the other answers.'],
+          ['Hot drill', 'Two rare answers in a row (RARE or rarer) heat up your drill: x1.1, then x1.25, then x1.5. The last prompt is the FINAL DRILL and counts double.'],
+          ['Treasures', 'Treasures are buried in every earth layer. Dig past one to collect it in your Treasure Album (14 to find). Break into a new layer for a bigger title.'],
           ["Today's dig", 'Playing alone, Today\'s dig gives everyone the same 7 prompts, once a day. Keep a daily streak and copy your result to show friends. Practice lets you play as often as you like.'],
           ['With friends', 'At a table everyone answers the same prompt at once. If two of you give the same answer, you both dig only half, so think differently! The deepest digger wins.']],
           tip: 'Skip the first thing that pops into your head: everybody thinks of that. The second or third idea digs much deeper.', online: NET_TABLE },
@@ -28297,7 +28644,9 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
         digdeep: { goal: 'Đưa ra câu trả lời ít người nghĩ tới, để mũi khoan của bạn đào sâu nhất.', steps: [
           ['Đọc câu hỏi', 'Mỗi câu hỏi yêu cầu một thứ, ví dụ "Kể tên một món ăn có nước dùng". Bạn có khoảng 25 giây.'],
           ['Gõ một câu trả lời', 'Gõ MỘT câu trả lời rồi bấm ĐÀO. Sai chính tả chút hay không gõ dấu đều được. Nếu câu trả lời không có trong danh sách, thử câu khác trước khi hết giờ.'],
-          ['Chọn câu hiếm', 'Càng ít người trả lời giống bạn, bạn càng đào sâu: "Phở" (35% người chơi) đào 126 m, "Bánh canh ghẹ" (0,2%) đào 746 m. Bạn sẽ thấy bao nhiêu người chọn mỗi câu trả lời.'],
+          ['Chọn câu hiếm', 'Càng ít người trả lời giống bạn, bạn càng đào sâu: "Phở" (35% người chơi) đào 126 m, "Bánh canh ghẹ" (0,2%) đào 746 m. Bạn chỉ thấy mình đào sâu bao nhiêu, không thấy câu trả lời của người khác.'],
+          ['Mũi khoan nóng', 'Hai câu HIẾM liên tiếp (hoặc hiếm hơn) làm mũi khoan nóng lên: x1,1, rồi x1,25, rồi x1,5. Câu cuối là CÚ KHOAN CUỐI, được tính gấp đôi.'],
+          ['Kho báu', 'Mỗi tầng đất có kho báu chôn sẵn. Đào qua là nhặt được, cất vào Bộ sưu tập kho báu (14 món). Đào tới tầng mới để có danh hiệu lớn hơn.'],
           ['Lượt hôm nay', 'Chơi một mình, Lượt hôm nay cho mọi người cùng 7 câu, mỗi ngày một lần. Giữ chuỗi ngày và sao chép kết quả để khoe bạn bè. Luyện tập thì chơi bao nhiêu cũng được.'],
           ['Chơi cùng bạn bè', 'Trong bàn, mọi người trả lời cùng một câu cùng lúc. Nếu hai người trùng câu trả lời, cả hai chỉ đào được một nửa, nên hãy nghĩ khác đi! Ai đào sâu nhất thắng.']], online: ONT,
           tip: 'Bỏ qua ý đầu tiên bật ra trong đầu: ai cũng nghĩ tới nó. Ý thứ hai, thứ ba sẽ đào sâu hơn nhiều.' },
@@ -31011,6 +31360,19 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-08',
+        en: ['Dig Deep: more prompts, more answers, more digging fun',
+          'Many more prompts: 120 in English and 90 in Vietnamese, and lots of new rare answers to dig with.',
+          'Rare answers in a row heat up your drill (up to x1.5), and the last prompt is the FINAL DRILL, worth double.',
+          'Dig past buried treasures to fill your Treasure Album, break through earth layers and earn titles from Backyard Digger to Core Legend.',
+          'After each answer you now only see how deep you dug, not what everyone else said.',
+          'Profile: MATCHES now counts the games you played in every game (it only counted two games before).'],
+        vi: ['Đào Sâu: thêm câu hỏi, thêm câu trả lời, đào vui hơn',
+          'Thêm rất nhiều câu hỏi: 120 câu tiếng Anh và 90 câu tiếng Việt, cùng hàng loạt câu trả lời hiếm mới.',
+          'Trả lời hiếm liên tiếp làm mũi khoan nóng lên (tới x1,5), và câu cuối là CÚ KHOAN CUỐI, tính gấp đôi.',
+          'Đào qua kho báu chôn dưới đất để lấp đầy Bộ sưu tập, phá qua các tầng đất và nhận danh hiệu từ Thợ Đào Sân Sau tới Huyền Thoại Lõi Đất.',
+          'Sau mỗi câu, bạn chỉ thấy mình đào sâu bao nhiêu, không thấy người khác trả lời gì.',
+          'Hồ sơ: số TRẬN giờ tính tất cả các game bạn đã chơi (trước chỉ tính hai game).'] },
       { date: '2026-12-07', id: '2026-12-07g',
         en: ['Era Siege: Cave era sounds',
           'The first era now sounds like the Stone Age: wooden clubs knock, thrown stones crack, cavemen grunt and shout.',

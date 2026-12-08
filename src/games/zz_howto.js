@@ -104,7 +104,9 @@
         digdeep: { tag: '1-8 PLAYERS · RARE ANSWERS', goal: 'Give answers few other people think of, so your drill digs the deepest.', steps: [
           ['Read the prompt', 'Each prompt asks for one thing, like "Name a fruit that is red". You have about 25 seconds.'],
           ['Type one answer', 'Type ONE answer and press DIG. Spelling slips and missing accents are fine. If your answer is not on our list, try another one before the time runs out.'],
-          ['Go rare', 'The fewer players who gave your answer, the deeper you dig: "Apple" (30% of players) digs 144 m, "Rambutan" (0.3%) digs about 700 m. You see how many people gave each answer.'],
+          ['Go rare', 'The fewer players who gave your answer, the deeper you dig: "Apple" (30% of players) digs 144 m, "Rambutan" (0.3%) digs about 700 m. You only see how deep you went, never the other answers.'],
+          ['Hot drill', 'Two rare answers in a row (RARE or rarer) heat up your drill: x1.1, then x1.25, then x1.5. The last prompt is the FINAL DRILL and counts double.'],
+          ['Treasures', 'Treasures are buried in every earth layer. Dig past one to collect it in your Treasure Album (14 to find). Break into a new layer for a bigger title.'],
           ["Today's dig", 'Playing alone, Today\'s dig gives everyone the same 7 prompts, once a day. Keep a daily streak and copy your result to show friends. Practice lets you play as often as you like.'],
           ['With friends', 'At a table everyone answers the same prompt at once. If two of you give the same answer, you both dig only half, so think differently! The deepest digger wins.']],
           tip: 'Skip the first thing that pops into your head: everybody thinks of that. The second or third idea digs much deeper.', online: NET_TABLE },

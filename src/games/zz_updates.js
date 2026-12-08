@@ -5,6 +5,19 @@
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-08',
+        en: ['Dig Deep: more prompts, more answers, more digging fun',
+          'Many more prompts: 120 in English and 90 in Vietnamese, and lots of new rare answers to dig with.',
+          'Rare answers in a row heat up your drill (up to x1.5), and the last prompt is the FINAL DRILL, worth double.',
+          'Dig past buried treasures to fill your Treasure Album, break through earth layers and earn titles from Backyard Digger to Core Legend.',
+          'After each answer you now only see how deep you dug, not what everyone else said.',
+          'Profile: MATCHES now counts the games you played in every game (it only counted two games before).'],
+        vi: ['Đào Sâu: thêm câu hỏi, thêm câu trả lời, đào vui hơn',
+          'Thêm rất nhiều câu hỏi: 120 câu tiếng Anh và 90 câu tiếng Việt, cùng hàng loạt câu trả lời hiếm mới.',
+          'Trả lời hiếm liên tiếp làm mũi khoan nóng lên (tới x1,5), và câu cuối là CÚ KHOAN CUỐI, tính gấp đôi.',
+          'Đào qua kho báu chôn dưới đất để lấp đầy Bộ sưu tập, phá qua các tầng đất và nhận danh hiệu từ Thợ Đào Sân Sau tới Huyền Thoại Lõi Đất.',
+          'Sau mỗi câu, bạn chỉ thấy mình đào sâu bao nhiêu, không thấy người khác trả lời gì.',
+          'Hồ sơ: số TRẬN giờ tính tất cả các game bạn đã chơi (trước chỉ tính hai game).'] },
       { date: '2026-12-07', id: '2026-12-07g',
         en: ['Era Siege: Cave era sounds',
           'The first era now sounds like the Stone Age: wooden clubs knock, thrown stones crack, cavemen grunt and shout.',

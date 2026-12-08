@@ -19,11 +19,21 @@
       const CACHE = {};
       function prompts(lang) {
         if (CACHE[lang]) return CACHE[lang];
-        const raw = ((window.DIG_P || {})[lang]) || [];
-        return (CACHE[lang] = raw.map(([id, q, list]) => ({ id, q, a: list.split(',').map((x) => {
+        // the first lists (DIG_P) + the later files (DIG_P2: extra answers for old prompts, then new prompts)
+        const more = ((window.DIG_P2 || {})[lang]) || {}, add = more.add || {};
+        const raw = (((window.DIG_P || {})[lang]) || []).concat(more.new || []);
+        const parse = (list) => list.split(',').map((x) => {
           const i = x.lastIndexOf(':'), name = x.slice(0, i).trim(), rest = x.slice(i + 1).split('/');
           return { name, p: Math.max(0.01, parseFloat(rest[0]) || 0.01), alias: rest.slice(1).map((s) => s.trim()).filter(Boolean) };
-        }) })));
+        }).filter((e) => e.name);
+        return (CACHE[lang] = raw.map(([id, q, list]) => {
+          const a = parse(list);
+          if (add[id]) {
+            const have = new Set(); a.forEach((e) => [e.name].concat(e.alias).forEach((n) => have.add(norm(n))));
+            parse(add[id]).forEach((e) => { if (!have.has(norm(e.name))) { a.push(e); have.add(norm(e.name)); } });
+          }
+          return { id, q, a };
+        }));
       }
       const norm = (s) => String(s || '').toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
       function lev(a, b) {
@@ -81,12 +91,43 @@
         [3500, 'MAGMA ROCK', 'ĐÁ MAGMA', '#3A1E1E', '#2A1414', '#5A2A22', '#F5B041'],
         [5000, 'GEM CORE', 'LÕI ĐÁ QUÝ', '#1A1030', '#120A24', '#2A1C44', '#FB7185'],
       ];
+      const LAYER_END = 7000;
+      // what you are called by how deep you got (one per layer)
+      const TITLES = [['Backyard Digger', 'Thợ Đào Sân Sau'], ['Mud Explorer', 'Nhà Thám Hiểm Bùn'], ['Rock Breaker', 'Kẻ Phá Đá'], ['Cave Diver', 'Thợ Lặn Hang Động'], ['Lava Driller', 'Thợ Khoan Dung Nham'], ['Core Legend', 'Huyền Thoại Lõi Đất']];
+      // treasures buried along the way: dig past one to collect it (album in gstat('digdeep').tre)
+      const TRE = [
+        ['coin', 'OLD COIN', 'ĐỒNG XU CỔ', 0, ['..aaa..', '.abbba.', 'abbcbba', 'abbcbba', '.abbba.', '..aaa..'], { a: '#8A5A12', b: '#F5B041', c: '#FFF1B8' }],
+        ['bone', 'BIG BONE', 'KHÚC XƯƠNG', 0, ['a.....a', 'ab...ba', '.bbbbb.', 'ab...ba', 'a.....a'], { a: '#B5AFA3', b: '#F7F4EC' }],
+        ['key', 'RUSTY KEY', 'CHÌA KHÓA GỈ', 0, ['.aa....', 'a..aaaa', 'a..a.a.', '.aa....'], { a: '#C97B3A' }],
+        ['pot', 'CLAY POT', 'HŨ ĐẤT CỔ', 1, ['..aaa..', '.abbba.', 'abbbbba', 'accccca', 'abbbbba', '.aaaaa.'], { a: '#5E3A1E', b: '#C9763F', c: '#F5B041' }],
+        ['arrow', 'STONE ARROWHEAD', 'MŨI TÊN ĐÁ', 1, ['...a...', '..aba..', '.abbba.', '.abbba.', '..aca..', '..aca..'], { a: '#2A2A30', b: '#7A8090', c: '#7A4B26' }],
+        ['shell', 'FOSSIL SHELL', 'HÓA THẠCH ỐC', 2, ['.aaaa..', 'a.bbba.', 'a.b..ba', 'a.b.a.a', 'a..bb.a', '.aaaaa.'], { a: '#E3CFA0', b: '#8A7A5A' }],
+        ['skull', 'DINO SKULL', 'SỌ KHỦNG LONG', 2, ['.aaaaa.', 'abbbbba', 'abcbcba', 'abbbbba', '.babab.'], { a: '#B5AFA3', b: '#F7F4EC', c: '#050E18' }],
+        ['crystal', 'CAVE CRYSTAL', 'PHA LÊ HANG', 3, ['...a...', '..aba..', '.abcba.', '.abcba.', '.abbba.', '..aaa..'], { a: '#1F9D8A', b: '#2DD4BF', c: '#C9FFF5' }],
+        ['geode', 'GEODE', 'HỐC THẠCH ANH', 3, ['.aaaaa.', 'abbbbba', 'abcdcba', 'abdcdba', 'abbbbba', '.aaaaa.'], { a: '#6E6E78', b: '#3A4868', c: '#FB7185', d: '#FFC2CC' }],
+        ['obsid', 'OBSIDIAN', 'ĐÁ VỎ CHAI', 4, ['..aa...', '.abba..', 'abbcba.', '.abbbba', '..abba.', '...aa..'], { a: '#050E18', b: '#2A2A3A', c: '#9DB4CC' }],
+        ['opal', 'FIRE OPAL', 'NGỌC LỬA', 4, ['..aaa..', '.abcba.', 'abcdcba', '.abcba.', '..aaa..'], { a: '#7E2A12', b: '#F5B041', c: '#FB7185', d: '#FFF1B8' }],
+        ['ruby', 'RUBY', 'HỒNG NGỌC', 5, ['.aaaaa.', 'abbcbba', '.abbba.', '..aba..', '...a...'], { a: '#6E1020', b: '#FB7185', c: '#FFC2CC' }],
+        ['diamond', 'DIAMOND', 'KIM CƯƠNG', 5, ['.aaaaa.', 'abcbcba', '.abbba.', '..aba..', '...a...'], { a: '#9DB4CC', b: '#F7F4EC', c: '#C9FFF5' }],
+        ['star', 'STAR GEM', 'NGỌC SAO', 5, ['...a...', '..aba..', 'aabcbaa', '.abbba.', '.ab.ba.', 'a.....a'], { a: '#8A5A12', b: '#F5B041', c: '#FFF1B8' }],
+      ];
+      const treName = (t) => T(t[1], t[2]);
+      function treSVG(t, off) {
+        let r = '';
+        t[4].forEach((row, y) => { for (let x = 0; x < row.length; x++) { const c = t[5][row[x]]; if (c) r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${off ? '#24425F' : c}"/>`; } });
+        return `<svg viewBox="-1 -1 9 8" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
+      }
+      // deep answers (uncommon or rarer) in a row multiply the depth; the last prompt digs double
+      const DEEP = 10, hotMult = (h) => (h >= 4 ? 1.5 : h === 3 ? 1.25 : h === 2 ? 1.1 : 1);
       const layerAt = (m) => { let L = LAYERS[0]; for (const l of LAYERS) if (m >= l[0]) L = l; return L; };
       const layerName = (m) => { const L = layerAt(m); return T(L[1], L[2]); };
+      const layerIdx = (m) => LAYERS.indexOf(layerAt(m));
+      const titleOf = (m) => { const t = TITLES[layerIdx(m)]; return T(t[0], t[1]); };
       const u32 = (h) => { const n = parseInt(h.slice(1), 16); return (0xFF << 24 | (n & 255) << 16 | (n >> 8 & 255) << 8 | n >> 16) >>> 0; };
       const PAL = LAYERS.map((l) => l.slice(3).map(u32));
       const C = { sky: u32('#3B6EA8'), sky2: u32('#6FA3D8'), grass: u32('#34D399'), grass2: u32('#1F9D55'), ink: u32('#050E18'), hole: u32('#0A0F18'), wall: u32('#1A2230'), mark: u32('#8D9BAA'),
-        body: u32('#F5B041'), hi: u32('#FFD27A'), glass: u32('#2DD4BF'), white: u32('#F7F4EC'), steel: u32('#7A8BA0'), steel2: u32('#C9D6E3'), other: u32('#9DB4CC'), other2: u32('#C9D6E3') };
+        body: u32('#F5B041'), hi: u32('#FFD27A'), glass: u32('#2DD4BF'), white: u32('#F7F4EC'), steel: u32('#7A8BA0'), steel2: u32('#C9D6E3'), other: u32('#9DB4CC'), other2: u32('#C9D6E3'), fever: u32('#FB7185'), best: u32('#F5B041'), glint: u32('#FFFFFF') };
+      const TRE32 = TRE.map((t) => { const o = {}; for (const k in t[5]) o[k] = u32(t[5][k]); return o; });
       const PX = 4, PPM = 0.06;   // screen pixels per canvas pixel; canvas pixels per metre
       const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
       function fit() {
@@ -111,19 +152,31 @@
         const rect = (x, y, w, h, c) => { x |= 0; y |= 0; const x0 = Math.max(0, x), x1 = Math.min(W, x + w), y0 = Math.max(0, y), y1 = Math.min(H, y + h); for (let yy = y0; yy < y1; yy++) b.fill(c, yy * W + x0, yy * W + x1); };
         for (const l of LAYERS) { const y = Math.round(l[0] * PPM) - top; if (l[0] > 0 && y >= 0 && y < H - 1) for (let x = 0; x < W; x += 2) rect(x, y + (hash(x, l[0]) < 0.5 ? 0 : 1), 2, 1, C.ink); }
         for (let m = 500; m < 12000; m += 500) { const y = Math.round(m * PPM) - top; if (y > 0 && y < H) rect(W - 6, y, 6, 1, C.mark); }
+        // your best depth ever: a dashed gold line
+        if (G.best > 0) { const y = Math.round(G.best * PPM) - top; if (y > 0 && y < H) for (let x = 0; x < W; x += 6) rect(x, y, 3, 1, C.best); }
+        // treasures still buried in your path (a glint now and then)
+        const mx = G.colX(G.me, W);
+        G.tre.forEach((tr, k) => {
+          if (tr.got) return;
+          const t0 = TRE[tr.k], P32 = TRE32[tr.k], y = Math.round(tr.m * PPM) - top - 3, x = mx - 3 + tr.dx;
+          if (y < -8 || y > H) return;
+          t0[4].forEach((row, yy) => { for (let xx = 0; xx < row.length; xx++) { const c = P32[row[xx]]; if (c) rect(x + xx, y + yy, 1, 1, c); } });
+          if (((t / 120 + k * 7) | 0) % 9 === 0) { rect(x + 1, y + 1, 1, 1, C.glint); rect(x - 1, y - 1, 1, 1, C.glint); }
+        });
         // one tunnel + drill per player (yours in the middle)
         G.dig.forEach((d, i) => {
           const cx = G.colX(i, W), mine = i === G.me, yb = Math.round(d.shown * PPM) - top, ty = Math.max(0, -top);
           if (yb > ty) { rect(cx - 5, ty, 10, yb - ty, C.hole); rect(cx - 5, ty, 1, yb - ty, C.wall); rect(cx + 4, ty, 1, yb - ty, C.wall); }
-          const moving = d.goal - d.shown > 1, j = moving ? ((t / 50) | 0) % 2 : 0, y0 = yb - 14 + j;
+          const moving = d.goal - d.shown > 1 || (mine && t - (G.rev || 0) < 140), j = moving ? ((t / 50) | 0) % 2 : 0, y0 = yb - 14 + j;
           const D = (x, y, w, h, c) => rect(cx + x, y0 + y, w, h, c);
-          D(-7, 0, 14, 9, C.ink); D(-6, 1, 12, 7, mine ? C.body : C.other); D(-6, 1, 12, 2, mine ? C.hi : C.other2); D(-3, 2, 6, 3, C.glass); D(-2, 2, 2, 1, C.white);
+          D(-7, 0, 14, 9, C.ink); D(-6, 1, 12, 7, mine ? (d.hot >= 3 && ((t / 90) | 0) % 2 ? C.fever : C.body) : C.other); D(-6, 1, 12, 2, mine ? C.hi : C.other2); D(-3, 2, 6, 3, C.glass); D(-2, 2, 2, 1, C.white);
           D(-5, 9, 10, 2, C.ink); D(-4, 9, 8, 1, C.steel);
           const sp = moving ? ((t / 40) | 0) % 3 : 0;
           for (let k = 0; k < 5; k++) { const w = 9 - k * 2; D(-Math.ceil(w / 2), 11 + k, w, 1, (k + sp) % 2 ? C.steel2 : C.steel); }
           D(0, 16, 1, 1, C.steel2);
-          if (moving && Math.random() < 0.6) G.dust.push({ x: cx + (Math.random() - 0.5) * 14, y: d.shown * PPM + 3, vx: (Math.random() - 0.5) * 0.8, vy: -Math.random() * 0.8, t: 30, c: PAL[LAYERS.indexOf(layerAt(d.shown))][3] });
+          if (moving && Math.random() < (d.goal - d.shown > 1 ? (layerIdx(d.shown) >= 2 ? 1 : 0.6) : 0.15)) G.dust.push({ x: cx + (Math.random() - 0.5) * 14, y: d.shown * PPM + 3, vx: (Math.random() - 0.5) * 0.8, vy: -Math.random() * 0.8, t: 30, c: PAL[LAYERS.indexOf(layerAt(d.shown))][3] });
         });
+        if (G.sparks) { G.sparks.forEach((p) => { p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.t--; rect(Math.round(p.x), Math.round(p.y - top), 1, 1, p.c); }); G.sparks = G.sparks.filter((p) => p.t > 0); }
         G.dust.forEach((p) => { p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.t--; rect(Math.round(p.x), Math.round(p.y - top), 1, 1, p.c); });
         G.dust = G.dust.filter((p) => p.t > 0);
         G.ctx.putImageData(G.img, 0, 0);
@@ -136,8 +189,9 @@
           let moving = false;
           G.dig.forEach((d) => { if (d.shown < d.goal) { d.shown = Math.min(d.goal, d.shown + Math.max(1.2, (d.goal - d.shown) * 0.05) * dt / 16.7); moving = true; } });
           fit();
-          if (G.img && (moving || G.dust.length || G.dirty)) { G.dirty = false; draw(t); }
+          if (G.img && (moving || G.dust.length || (G.sparks && G.sparks.length) || G.dirty || G.tre.some((x) => !x.got))) { G.dirty = false; draw(t); }
           const me = G.dig[G.me], dep = $('dd-dep'), lay = $('dd-layer');
+          passEvents(me);
           if (dep) dep.textContent = Math.round(me.shown).toLocaleString('en-US') + ' m';
           if (lay) lay.textContent = me.shown < 2 ? T('GRASS', 'MẶT ĐẤT') : layerName(me.shown);
           if (moving && t - (G.lastRumble || 0) > 140) { G.lastRumble = t; SFX.play('ddDrill'); }
@@ -145,7 +199,65 @@
         };
         gRaf(step);
       }
+      /* ---------- moments while your drill goes down ---------- */
+      const fx = () => !(typeof NP !== 'undefined' && NP.catchup);
+      function wrapFx(cls) { const w = document.querySelector('.dd-wrap'); if (!w || !fx()) return; w.classList.remove(cls); void w.offsetWidth; w.classList.add(cls); }
+      function banner(txt, sub, kind) {
+        const w = document.querySelector('.dd-wrap'); if (!w || !fx()) return;
+        const old = w.querySelector('.dd-banner'); if (old) old.remove();
+        const b = document.createElement('div'); b.className = 'dd-banner ' + (kind || ''); b.innerHTML = `<b class="pix">${txt}</b>${sub ? `<small>${sub}</small>` : ''}`;
+        w.appendChild(b); gTimeout(() => b.remove(), 2300);
+      }
+      function drillXY() {
+        const cv = $('dd-earth'); if (!cv || !G.img) return null;
+        const k = cv.clientWidth / cv.width; return { x: G.colX(G.me, cv.width) * k, y: Math.round(cv.height * 0.36) * k };
+      }
+      function passEvents(me) {
+        if (!G.img) return;
+        // treasures
+        G.tre.forEach((tr) => {
+          if (tr.got || me.shown < tr.m) return;
+          tr.got = true; const t0 = TRE[tr.k], st = gstat('digdeep'); st.tre = st.tre || {};
+          const isNew = !st.tre[t0[0]]; st.tre[t0[0]] = (st.tre[t0[0]] || 0) + 1; G.found.push(tr.k);
+          const p = drillXY(), w = document.querySelector('.dd-wrap');
+          if (p && w && fx()) {
+            const el = document.createElement('div'); el.className = 'dd-pop' + (isNew ? ' new' : '');
+            el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
+            el.innerHTML = `${treSVG(t0)}<span><b class="pix">${treName(t0)}</b>${isNew ? `<em class="pix">${T('NEW!', 'MỚI!')}</em>` : ''}</span>`;
+            w.appendChild(el); gTimeout(() => el.remove(), 1900);
+          }
+          for (let i = 0; i < 18; i++) G.sparks.push({ x: G.colX(G.me, G.img.width) + (Math.random() - 0.5) * 6, y: tr.m * PPM, vx: (Math.random() - 0.5) * 2.4, vy: -Math.random() * 2.2, t: 34, c: TRE32[tr.k][Object.keys(TRE32[tr.k])[1] || 'a'] });
+          if (fx()) SFX.play(isNew ? 'ddTreNew' : 'ddTre');
+        });
+        // breaking into a new layer
+        const li = layerIdx(me.shown);
+        if (li > G.li) {
+          G.li = li;
+          banner(T('BROKE INTO THE ', 'ĐÃ TỚI ') + layerName(me.shown) + '!', titleOf(me.shown).toUpperCase(), 'layer');
+          wrapFx('dd-shake'); wrapFx('dd-flashy'); if (fx()) SFX.play('ddLayer');
+        }
+        // a new personal best
+        if (!G.recordDone && G.best >= 300 && me.shown > G.best) { G.recordDone = true; banner(T('NEW RECORD!', 'KỶ LỤC MỚI!'), T('deeper than ever before', 'sâu hơn mọi lần trước'), 'rec'); if (fx()) SFX.play('ddRecord'); }
+        // the "+N m" counter of this prompt
+        if (G.gain) { const el = $('dd-gain'); if (el) el.textContent = '+' + Math.max(0, Math.min(G.gain.m, Math.round(me.shown - G.gain.from))).toLocaleString('en-US') + ' m'; }
+        // how far to the next treasure
+        const nx = G.tre.filter((x) => !x.got).sort((a, b) => a.m - b.m)[0], el = $('dd-nextfind');
+        if (el) { const v = nx ? T('NEXT TREASURE ', 'KHO BÁU TIẾP ') + Math.max(0, Math.round(nx.m - me.shown)).toLocaleString('en-US') + ' m' : T('ALL TREASURES FOUND!', 'ĐÃ ĐÀO HẾT KHO BÁU!'); if (el.textContent !== v) el.textContent = v; }
+      }
+      function rareSnd(k) {   // 0 common ... 4 legendary
+        const n = [[440], [523, 784], [523, 659, 988], [523, 659, 784, 1175], [523, 659, 784, 1046, 1318, 1568]][k];
+        n.forEach((f, i) => SFX.tone({ type: 'square', f1: f, t: i * 0.07, d: 0.16, v: 0.1 }));
+        if (k >= 3) SFX.tone({ type: 'triangle', f1: n[n.length - 1] * 2, t: n.length * 0.07, d: 0.5, v: 0.08, r: 0.3 });
+        if (k >= 2) SFX.noise({ type: 'highpass', f1: 4000, t: 0.02, d: 0.25, v: 0.12 });
+      }
       if (typeof SFX !== 'undefined' && SFX.def) {
+        SFX.def('ddKey', () => { SFX.tone({ type: 'square', f1: 120 + Math.random() * 30, f2: 90, d: 0.04, v: 0.04 }); });
+        SFX.def('ddRoll', () => { SFX.tone({ type: 'square', f1: 900, d: 0.025, v: 0.05 }); });
+        SFX.def('ddTre', () => { [1318, 1760].forEach((f, i) => SFX.tone({ type: 'square', f1: f, t: i * 0.06, d: 0.1, v: 0.09 })); });
+        SFX.def('ddTreNew', () => { [1046, 1318, 1568, 2093].forEach((f, i) => SFX.tone({ type: 'square', f1: f, t: i * 0.06, d: 0.12, v: 0.1 })); SFX.tone({ type: 'triangle', f1: 2637, t: 0.26, d: 0.4, v: 0.06, r: 0.3 }); });
+        SFX.def('ddLayer', () => { SFX.noise({ type: 'lowpass', f1: 700, f2: 80, d: 0.5, v: 0.5 }); SFX.tone({ type: 'sine', f1: 90, f2: 40, d: 0.45, v: 0.3 }); [392, 523, 659].forEach((f, i) => SFX.tone({ type: 'square', f1: f, t: 0.15 + i * 0.08, d: 0.14, v: 0.08 })); });
+        SFX.def('ddRecord', () => { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => SFX.tone({ type: 'square', f1: f, t: i * 0.09, d: 0.16, v: 0.1 })); });
+        SFX.def('ddBoom', () => { SFX.noise({ type: 'lowpass', f1: 400, f2: 60, d: 0.3, v: 0.5 }); SFX.tone({ type: 'sine', f1: 70, f2: 35, d: 0.3, v: 0.3 }); });
         SFX.def('ddDrill', () => { SFX.noise({ type: 'lowpass', f1: 500, f2: 200, d: 0.12, v: 0.12 }); SFX.tone({ type: 'sawtooth', f1: 95, f2: 70, d: 0.1, v: 0.05 }); });
         SFX.def('ddFind', () => { SFX.tone({ type: 'square', f1: 660, f2: 1320, d: 0.18, v: 0.12 }); SFX.tone({ type: 'square', f1: 990, f2: 1980, d: 0.16, v: 0.08, t: 0.08 }); });
         SFX.def('ddMiss', () => { SFX.tone({ type: 'square', f1: 300, f2: 100, d: 0.35, v: 0.12 }); });
@@ -176,7 +288,16 @@
         const st = gstat('digdeep'); st.daily = st.daily || {};
         G = { S, sel, lang, solo, daily, day: daily ? day : 0, me: S.online ? S.me : 0, secs: +sel.secs || 25, lvl: S.online ? (+sel.lvl || 2) : (+sel.lvl || 2), tok: ++GT.cur, dust: [], live: null, res: [], qi: -1 };
         G.list = daily ? dailySet(lang, day) : S.rng.shuffle(prompts(lang)).slice(0, Math.min(10, +sel.pn || 7));
-        G.dig = S.seats.map((x, i) => ({ seat: i, name: x.name, av: x.avatar, total: 0, shown: 0, goal: 0, finds: [] }));
+        G.dig = S.seats.map((x, i) => ({ seat: i, name: x.name, av: x.avatar, total: 0, shown: 0, goal: 0, finds: [], hot: 0 }));
+        G.best = st.deepest || 0; G.li = 0; G.found = []; G.sparks = [];
+        // treasures for this game: 2-3 per layer at random depths (my path only; they don't change the score)
+        const tr = seeded((S.seed || 7) ^ (day * 2654435761) ^ (lang === 'vi' ? 99 : 0) ^ (daily ? 0 : Date.now() & 0xffff));
+        G.tre = [];
+        LAYERS.forEach((L, li) => {
+          const from = L[0] + 90, to = (LAYERS[li + 1] ? LAYERS[li + 1][0] : LAYER_END) - 90, pool = TRE.map((t, k) => k).filter((k) => TRE[k][3] === li);
+          const n = li === 0 ? 3 : li >= 4 ? 2 : 2;
+          for (let i = 0; i < n; i++) G.tre.push({ m: Math.round(from + (to - from) * (i + tr.random() * 0.8) / n), k: pool[tr.rnd(pool.length)], dx: tr.rnd(3) - 1 });
+        });
         const n = G.dig.length;
         G.colX = (i, W) => { if (n === 1) return Math.round(W / 2); const order = G.dig.map((_, k) => k).filter((k) => k !== G.me); order.splice(Math.floor(order.length / 2), 0, G.me); const pos = order.indexOf(i); return Math.round(W * (pos + 1) / (n + 1)); };
         body.innerHTML = `<div class="dd-wrap" ${lang === 'vi' ? 'lang="vi"' : ''}>
@@ -187,6 +308,8 @@
             <div class="dd-chip"><small>${T('PROMPTS', 'CÂU HỎI')}</small><div class="dd-dots" id="dd-dots"></div></div>
           </div>
           <div class="dd-layer pix" id="dd-layer"></div>
+          <div class="dd-nextfind pix" id="dd-nextfind"></div>
+          ${G.best > 0 ? `<div class="dd-best pix">${T('YOUR BEST', 'KỶ LỤC')} ${G.best.toLocaleString('en-US')} m</div>` : ''}
           <div class="dd-tags" id="dd-tags"></div>
           <div class="dd-panel" id="dd-panel"></div>
         </div>`;
@@ -232,6 +355,8 @@
             <p class="dd-p">${G.daily ? T(`${G.list.length} prompts, ${G.secs} seconds each. Everyone gets the same ones today.`, `${G.list.length} câu, mỗi câu ${G.secs} giây. Hôm nay ai cũng nhận cùng các câu này.`) : T(`${G.list.length} prompts, ${G.secs} seconds each.`, `${G.list.length} câu, mỗi câu ${G.secs} giây.`)}</p>
             <div class="dd-how"><div><em>?</em>${T('Type ONE answer to each prompt. Spelling slips are fine.', 'Gõ MỘT câu trả lời cho mỗi câu. Sai chính tả chút không sao, không cần dấu.')}</div>
             <div><em>★</em>${T('The fewer people who think of your answer, the deeper you dig.', 'Càng ít người nghĩ ra câu trả lời của bạn, bạn càng đào sâu.')}</div>
+            <div><em>🔥</em>${T('Deep answers in a row make your drill faster (up to x1.5). The last prompt digs DOUBLE.', 'Trả lời hiếm liên tiếp làm mũi khoan nhanh hơn (tới x1.5). Câu cuối đào GẤP ĐÔI.')}</div>
+            <div><em>💎</em>${T(`${TRE.length} treasures are buried down there. Dig past them to collect them all.`, `Có ${TRE.length} loại kho báu chôn dưới lòng đất. Đào qua để sưu tầm đủ bộ.`)}</div>
             <div><em>m</em>${T(`"${ex[0]}" digs ${meters(ex[1])} m. "${ex[2]}" digs ${meters(ex[3])} m.`, `"${ex[0]}" đào ${meters(ex[1])} m. "${ex[2]}" đào ${meters(ex[3])} m.`)}</div></div>
             <button class="dd-btn wide pix" id="dd-go">${T('START DIGGING', 'BẮT ĐẦU ĐÀO')}</button>`;
           dots(); tags();
@@ -243,11 +368,16 @@
         const S = G.S, t = G.tok, key = 'p' + G.qi, me = G.dig[G.me];
         G.got = {}; G.showing = false; G.mineAns = undefined;
         dots(); tags();
-        $('dd-panel').innerHTML = `<div class="dd-qn">${T('PROMPT', 'CÂU')} ${G.qi + 1} / ${G.list.length}</div><div class="dd-q">${esc(pr.q)}</div>
+        const fin = G.qi === G.list.length - 1 && G.list.length > 1, nextMult = hotMult(me.hot + 1);
+        $('dd-panel').innerHTML = `<div class="dd-qn">${T('PROMPT', 'CÂU')} ${G.qi + 1} / ${G.list.length}</div>
+          ${fin || me.hot ? `<div class="dd-tagrow">${fin ? `<span class="dd-x fin pix">${T('FINAL DRILL · DOUBLE DEPTH', 'MŨI KHOAN CUỐI · GẤP ĐÔI')}</span>` : ''}${me.hot ? `<span class="dd-x hot pix">🔥 ${T(`${me.hot} DEEP IN A ROW`, `${me.hot} CÂU HIẾM LIÊN TIẾP`)}${nextMult > 1 ? ` · ${T('NEXT', 'TIẾP')} x${nextMult}` : ''}</span>` : ''}</div>` : ''}
+          <div class="dd-q">${esc(pr.q)}</div>
           <div class="dd-timer" id="dd-tm"><i id="dd-tmi" style="width:100%"></i></div>
           <form class="dd-row" id="dd-f"><input id="dd-in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" placeholder="${T('Your answer...', 'Câu trả lời của bạn...')}"><button class="dd-btn pix" type="submit">${T('DIG', 'ĐÀO')}</button></form>
           <div class="dd-msg" id="dd-msg"></div>`;
-        const inp = $('dd-in'); gTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60);
+        const inp = $('dd-in');
+        inp.addEventListener('input', () => { if (!G) return; G.rev = performance.now(); G.dirty = true; if (performance.now() - (G.lastKey || 0) > 70) { G.lastKey = performance.now(); SFX.play('ddKey'); } });
+        gTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60);
         $('dd-f').onsubmit = (e) => {
           e.preventDefault();
           if (G.mineAns !== undefined || !S.mine(me.seat)) return;
@@ -273,30 +403,59 @@
         // score: meters by rarity; an answer two players both gave digs half
         const count = {};
         seats.forEach((s) => { const a = got[s] && got[s].a; if (a) count[a] = (count[a] || 0) + 1; });
-        G.showing = true;
-        const gains = {};
+        G.showing = true; G.gain = null;
         G.dig.forEach((d) => {
           const a = got[d.seat] && got[d.seat].a, e = a ? pr.a.find((x) => x.name === a) : null;
-          if (!e) { gains[d.seat] = 0; d.finds.push(null); return; }
-          const p = sh[pr.a.indexOf(e)], shared = count[a] > 1, m = Math.round(meters(p) / (shared ? 2 : 1));
-          d.total += m; d.goal = d.total; gains[d.seat] = m; d.finds.push({ name: e.name, p, m, shared });
-          if (p < 0.1) funMoment('dd-seat-' + d.seat, { key: 'legend', icon: '💎', label: T('LEGEND', 'HUYỀN THOẠI'), burst: T('LEGENDARY!', 'HUYỀN THOẠI!'), sub: `${d.name}: ${cap(e.name)}`, mine: d.seat === G.me });
+          if (!e) { d.hot = 0; d.finds.push(null); return; }
+          const p = sh[pr.a.indexOf(e)], shared = count[a] > 1;
+          d.hot = p < DEEP ? d.hot + 1 : 0;
+          const mult = hotMult(d.hot) * (fin ? 2 : 1), m = Math.round(meters(p) / (shared ? 2 : 1) * mult);
+          d.total += m; d.finds.push({ name: e.name, p, m, shared, hot: hotMult(d.hot), fin });
         });
         G.res.push({ id: pr.id, a: (me.finds[G.qi] || {}).name || '' });
-        dots(); tags();
+        dots();
         const f = me.finds[G.qi];
-        SFX.play(f ? 'ddFind' : 'ddMiss');
-        const top = pr.a.map((e, i) => ({ e, p: sh[i] })).sort((a, b) => b.p - a.p).slice(0, 5);
-        if (f && !top.some((x) => x.e.name === f.name)) top.push({ e: pr.a.find((x) => x.name === f.name), p: f.p });
-        const r = f ? rare(f.p) : null, others = G.dig.length > 1 ? G.dig.filter((d) => d.seat !== G.me) : [];
+        const r = f ? rare(f.p) : null, rk = f ? RARE.indexOf(r) : -1, others = G.dig.length > 1 ? G.dig.filter((d) => d.seat !== G.me) : [];
+        const chips = f ? [f.shared ? `<span class="dd-rare pix shared">${T('SHARED · HALF', 'TRÙNG · CHIA ĐÔI')}</span>` : '', f.hot > 1 ? `<span class="dd-x hot pix">🔥 x${f.hot}</span>` : '', f.fin ? `<span class="dd-x fin pix">${T('FINAL x2', 'CÂU CUỐI x2')}</span>` : ''].join('') : '';
         $('dd-panel').innerHTML = `<div class="dd-qn">${T('PROMPT', 'CÂU')} ${G.qi + 1} / ${G.list.length} · ${esc(pr.q.toUpperCase())}</div>
-          <div class="dd-res"><div>${f ? `<div class="dd-q" style="margin:6px 0 2px">${esc(cap(f.name))}</div><span class="dd-rare pix" style="background:${r[3]}">${T(r[1], r[2])}</span>${f.shared ? `<span class="dd-rare pix shared">${T('SHARED · HALF', 'TRÙNG · CHIA ĐÔI')}</span>` : ''}`
+          <div class="dd-res"><div>${f ? `<div class="dd-q" style="margin:6px 0 2px">${esc(cap(f.name))}</div>
+              <div class="dd-sus" id="dd-sus"><small>${T('PLAYERS WHO SAID IT', 'SỐ NGƯỜI TRẢ LỜI GIỐNG')}</small><b class="pix" id="dd-pct">100%</b></div>
+              <div class="dd-stamps"><span class="dd-rare pix dd-hide" id="dd-stamp" style="background:${r[3]}">${T(r[1], r[2])}</span>${chips ? `<span class="dd-hide" id="dd-chips">${chips}</span>` : ''}</div>`
             : `<div class="dd-q" style="margin:6px 0 2px;color:#FB7185">${T("Time's up!", 'Hết giờ!')}</div><p class="dd-p">${T('No answer, no digging.', 'Không trả lời thì không đào được.')}</p>`}</div>
-            <div class="dd-gain pix">+${f ? f.m : 0} m</div></div>
-          ${f ? `<p class="dd-p">${T(`${pctTxt(f.p)} of players said this.`, `${pctTxt(f.p)} người chơi trả lời giống bạn.`)}</p>` : ''}
+            <div class="dd-gain pix" id="dd-gain">+0 m</div></div>
+          <div class="dd-hide" id="dd-more">
           ${others.length ? `<div class="dd-others">${others.map((d) => { const x = d.finds[G.qi]; return `<span>${d.av} ${esc(d.name)}: <b>${x ? esc(cap(x.name)) : '—'}</b> +${x ? x.m : 0} m</span>`; }).join('')}</div>` : ''}
-          <div class="dd-bars">${top.map((x) => `<div class="dd-bar${f && x.e.name === f.name ? ' me' : ''}"><i style="width:${Math.min(100, x.p * 2.6)}%"></i><span>${esc(cap(x.e.name))}</span><em>${pctTxt(x.p)}</em></div>`).join('')}</div>
-          ${G.solo ? `<button class="dd-btn wide pix" id="dd-nx">${G.qi + 1 < G.list.length ? T('NEXT PROMPT', 'CÂU TIẾP') : T('SEE MY DIG', 'XEM KẾT QUẢ')}</button>` : `<p class="dd-p dd-next" id="dd-nx-t"></p>`}`;
+          ${G.solo ? `<button class="dd-btn wide pix" id="dd-nx">${G.qi + 1 < G.list.length ? T('NEXT PROMPT', 'CÂU TIẾP') : T('SEE MY DIG', 'XEM KẾT QUẢ')}</button>` : `<p class="dd-p dd-next" id="dd-nx-t"></p>`}
+          </div>`;
+        // the suspense: how many people said it? counts down from 100 %
+        if (f) {
+          const slow = !window.__fast && fx(), steps = slow ? 22 : 0, el = $('dd-pct');
+          for (let i = 1; i <= steps; i++) {
+            const k = 1 - Math.pow(1 - i / steps, 3), v = 100 - (100 - f.p) * k;
+            if (el) el.textContent = pctTxt(v);
+            if (i % 2) SFX.tone({ type: 'square', f1: 500 + i * 40, d: 0.025, v: 0.05 });
+            await W(i > steps - 5 ? 110 : 50);
+          }
+          if (el) el.textContent = pctTxt(f.p);
+          const sEl = $('dd-stamp'); if (sEl) { sEl.classList.remove('dd-hide'); sEl.classList.add('stamp'); }
+          const cEl = $('dd-chips'); if (cEl) cEl.classList.remove('dd-hide');
+          if (fx()) {
+            rareSnd(rk); SFX.play('ddBoom');
+            if (rk >= 2) wrapFx('dd-shake');
+            if (rk >= 3) wrapFx('dd-flashy');
+            if (rk >= 2 && window.JUICE && JUICE.good) try { JUICE.good(sEl, T(r[1], r[2])); } catch (e) {}
+          }
+        } else if (fx()) { SFX.play('ddMiss'); if (window.JUICE && JUICE.miss) try { JUICE.miss(); } catch (e) {} }
+        // now the drills go down
+        G.gain = f ? { from: me.total - f.m, m: f.m } : null;
+        G.dig.forEach((d) => {
+          d.goal = d.total; const x = d.finds[G.qi];
+          if (x && x.p < 0.1) funMoment('dd-seat-' + d.seat, { key: 'legend', icon: '💎', label: T('LEGEND', 'HUYỀN THOẠI'), burst: T('LEGENDARY!', 'HUYỀN THOẠI!'), sub: `${d.name}: ${cap(x.name)}`, mine: d.seat === G.me });
+        });
+        tags();
+        if (f && fx() && me.hot >= 3 && me.hot !== G.lastHot) { G.lastHot = me.hot; banner(me.hot >= 4 ? T('DRILL FEVER!', 'KHOAN CUỒNG NHIỆT!') : T('HOT DRILL!', 'MŨI KHOAN NÓNG!'), T(`${me.hot} deep answers in a row · x${hotMult(me.hot)}`, `${me.hot} câu hiếm liên tiếp · x${hotMult(me.hot)}`), 'hot'); }
+        await W(f ? 350 : 0);
+        const mo = $('dd-more'); if (mo) mo.classList.remove('dd-hide');
         if (G.solo) {
           await new Promise((res) => { $('dd-nx').onclick = res; if (window.__fast) res(); G.nextKey = res; });
           G.nextKey = null;
@@ -316,13 +475,20 @@
       }
       function shareText() {
         const me = G.dig[G.me];
-        return `Dig Deep${G.daily ? ' #' + G.day : ''} ${G.lang === 'vi' ? '🇻🇳' : '🇺🇸'}: ${me.total.toLocaleString('en-US')} m (${layerName(me.total)})\n` + me.finds.map((f) => (f ? rare(f.p)[4] : '⬛')).join('') + '\ngamehub.us.com';
+        return `Dig Deep${G.daily ? ' #' + G.day : ''} ${G.lang === 'vi' ? '🇻🇳' : '🇺🇸'}: ${me.total.toLocaleString('en-US')} m (${layerName(me.total)})\n` + me.finds.map((f) => (f ? rare(f.p)[4] : '⬛')).join('') + (G.found.length ? ` 💎${G.found.length}` : '') + `\n${titleOf(me.total)}\ngamehub.us.com`;
       }
       function summary(me, extra) {
         const best = me.finds.filter(Boolean).sort((a, b) => b.m - a.m)[0];
-        return `<h2 class="dd-h pix">${me.total.toLocaleString('en-US')} M ${T('DEEP', 'SÂU')}</h2>
+        return `<h2 class="dd-h pix"><span id="dd-cnt">${me.total.toLocaleString('en-US')}</span> M ${T('DEEP', 'SÂU')}</h2>
+          <div class="dd-title pix">${titleOf(me.total).toUpperCase()}${G.best > 0 && me.total > G.best ? ` <i>${T('NEW RECORD', 'KỶ LỤC MỚI')}</i>` : ''}</div>
           <p class="dd-p">${T(`You reached the <b class="amb">${layerName(me.total)}</b>.`, `Bạn đã tới <b class="amb">${layerName(me.total)}</b>.`)}${best ? ' ' + T(`Your rarest find: <b>${esc(cap(best.name))}</b> (${pctTxt(best.p)}).`, `Câu hiếm nhất: <b>${esc(cap(best.name))}</b> (${pctTxt(best.p)}).`) : ''}</p>
-          <div class="dd-sum">${G.list.map((pr, i) => { const f = me.finds[i]; return `<div><div><b>${f ? esc(cap(f.name)) : '—'}</b><span>${esc(pr.q)}</span></div><em class="pix">+${f ? f.m : 0} m</em></div>`; }).join('')}</div>${extra || ''}`;
+          <div class="dd-sum">${G.list.map((pr, i) => { const f = me.finds[i]; return `<div><div><b>${f ? esc(cap(f.name)) : '—'}</b><span>${esc(pr.q)}</span></div><em class="pix">+${f ? f.m : 0} m</em></div>`; }).join('')}</div>${album(G.found)}${extra || ''}`;
+      }
+      // the treasure album: everything you have ever dug up (lit), this game's finds marked
+      function album(now) {
+        const st = gstat('digdeep'), have = st.tre || {}, n = TRE.filter((t) => have[t[0]]).length;
+        return `<div class="dd-album"><div class="dd-alh pix">${T('TREASURE ALBUM', 'BỘ SƯU TẬP KHO BÁU')} <b>${n} / ${TRE.length}</b>${now && now.length ? ` · ${T('THIS DIG', 'LẦN NÀY')} +${now.length}` : ''}</div>
+          <div class="dd-alg">${TRE.map((t, k) => `<span class="${have[t[0]] ? 'on' : ''}${now && now.includes(k) ? ' now' : ''}" title="${have[t[0]] ? esc(treName(t)) : '?'}">${treSVG(t, !have[t[0]])}</span>`).join('')}</div></div>`;
       }
       async function finish() {
         const S = G.S, me = G.dig[G.me], tok = G.tok;
@@ -344,6 +510,7 @@
         const streak = G.daily ? `<p class="dd-p">🔥 ${T(`Daily streak: <b>${st.streak}</b> ${st.streak === 1 ? 'day' : 'days'}. A new dig comes at midnight.`, `Chuỗi ngày: <b>${st.streak}</b> ngày. Lượt mới lúc nửa đêm.`)}</p>` : '';
         $('dd-panel').innerHTML = summary(me, streak + `<div class="dd-row"><button class="dd-btn alt pix" id="dd-sh" style="flex:1">${T('COPY RESULT', 'SAO CHÉP KẾT QUẢ')}</button><button class="dd-btn pix" id="dd-ag" style="flex:1">${solo ? T('PRACTICE', 'LUYỆN TẬP') : T('RESULTS', 'KẾT QUẢ')}</button></div>`);
         $('dd-sh').onclick = () => copyResult(shareText());
+        if (fx() && !window.__fast) { const c = $('dd-cnt'), t0 = performance.now(), tk = G.tok; const up = (t) => { if (!G || G.tok !== tk || !c) return; const k = Math.min(1, (t - t0) / 1200); c.textContent = Math.round(me.total * (1 - Math.pow(1 - k, 3))).toLocaleString('en-US'); if (k < 1) gRaf(up); }; gRaf(up); }
         if (solo) {
           $('dd-ag').onclick = () => { setupSave && setupSave(mod.id, Object.assign({}, G.sel, { mode: 'practice' })); open($('game-root')); };
           if (me.total >= 2000) celebrate && celebrate();
@@ -371,7 +538,7 @@
         G.dig[G.me].goal = G.dig[G.me].total = d.total || 0;
         $('dd-panel').innerHTML = `<h2 class="dd-h pix">${T('DUG TODAY', 'HÔM NAY ĐÃ ĐÀO')}</h2>
           <p class="dd-p">${T(`You dug <b class="amb">${(d.total || 0).toLocaleString('en-US')} m</b> in today's dig. A new one comes in <b>${left}</b>.`, `Hôm nay bạn đã đào <b class="amb">${(d.total || 0).toLocaleString('en-US')} m</b>. Lượt mới sau <b>${left}</b>.`)}${st.streak ? ' 🔥 ' + T(`Streak: ${st.streak}`, `Chuỗi: ${st.streak}`) : ''}</p>
-          <div class="dd-row"><button class="dd-btn alt pix" id="dd-sh" style="flex:1">${T('COPY RESULT', 'SAO CHÉP KẾT QUẢ')}</button><button class="dd-btn pix" id="dd-ag" style="flex:1">${T('PRACTICE', 'LUYỆN TẬP')}</button></div>`;
+          <div class="dd-row"><button class="dd-btn alt pix" id="dd-sh" style="flex:1">${T('COPY RESULT', 'SAO CHÉP KẾT QUẢ')}</button><button class="dd-btn pix" id="dd-ag" style="flex:1">${T('PRACTICE', 'LUYỆN TẬP')}</button></div>${album(null)}`;
         $('dd-sh').onclick = () => copyResult(d.text || '');
         $('dd-ag').onclick = () => { setupSave && setupSave(mod.id, Object.assign({}, G.sel, { mode: 'practice' })); open($('game-root')); };
         GT.started = false;
@@ -388,10 +555,12 @@
           '<strong class="text-bone">One answer:</strong> each prompt ("Name a fruit that is red") gets ONE typed answer. Spelling slips are fine.',
           '<strong class="text-bone">Go rare:</strong> the fewer players who give your answer, the deeper you dig. "Apple" digs 144 m; "Rambutan" digs about 700 m.',
           "<strong class=\"text-bone\">Today's dig:</strong> the same 7 prompts for everyone, once a day. Keep your streak going and compare with friends.",
+          '<strong class="text-bone">Hot drill:</strong> deep answers (uncommon or rarer) in a row make you dig faster, up to x1.5. The last prompt digs double.',
+          '<strong class="text-bone">Treasures:</strong> 14 treasures are buried on the way down. Dig past them to fill your album.',
           '<strong class="text-bone">With friends:</strong> everyone answers at once. If two of you give the same answer, you both dig half.',
         ], tip: "Skip the first thing that comes to mind: everybody thinks of that. Go for the second or third idea." },
-        profileTiles: (s) => [['DIGS', s.digs || 0, 'text-bone'], ['DEEPEST', (s.deepest || 0).toLocaleString('en-US') + ' m', 'text-amber'], ['DAILY STREAK', s.streak || 0, 'text-coral'], ['LEGENDARY FINDS', s.legend || 0, 'text-emerald']],
-        engine: { prompts, find, norm, meters, rare, dayNo, dailySet, botPick: (pr) => botPick(pr), get G() { return G; } }, open, close() { G = null; },
+        profileTiles: (s) => [['DIGS', s.digs || 0, 'text-bone'], ['DEEPEST', (s.deepest || 0).toLocaleString('en-US') + ' m', 'text-amber'], ['DAILY STREAK', s.streak || 0, 'text-coral'], ['LEGENDARY FINDS', s.legend || 0, 'text-emerald'], ['TREASURES', Object.keys(s.tre || {}).length + ' / 14', 'text-teal']],
+        engine: { prompts, find, norm, meters, rare, dayNo, dailySet, hotMult, TRE, titleOf, botPick: (pr) => botPick(pr), get G() { return G; } }, open, close() { G = null; },
         online: { seats: (sel) => Math.max(2, +sel.n || 4), min: 2, ranked: false, start: (body, sel, S) => start(body, sel, S) },
       };
       registerGame(mod);

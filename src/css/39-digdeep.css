@@ -64,3 +64,44 @@
       .dd-tags .tg-tag { transform: scale(.85); transform-origin: right top; }
       .dd-panel { bottom: 56px; padding: 12px; width: calc(100% - 16px); max-height: calc(100% - 130px); }
     }
+    /* Dec 2026 v2: treasures, banners, suspense, streaks */
+    .dd-hide { display: none !important; }
+    .dd-nextfind { position: absolute; left: 12px; top: 104px; z-index: 3; font-size: 15px; line-height: 1; letter-spacing: .05em; color: #2DD4BF; background: rgba(5, 14, 24, .72); border: 2px solid var(--ink); padding: 3px 7px 2px; }
+    .dd-nextfind:empty { display: none; }
+    .dd-best { position: absolute; left: 12px; top: 128px; z-index: 3; font-size: 14px; line-height: 1; color: #F5B041; background: rgba(5, 14, 24, .72); border: 2px solid var(--ink); padding: 3px 7px 2px; }
+    .dd-tagrow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .dd-x { display: inline-block; font-size: 16px; line-height: 1; letter-spacing: .05em; padding: 4px 8px 3px; border: 2px solid var(--ink); margin: 4px 6px 0 0; }
+    .dd-x.fin { background: #FB7185; color: #050E18; }
+    .dd-x.hot { background: #12304C; color: #F5B041; }
+    .dd-sus { display: flex; align-items: baseline; gap: 8px; margin: 2px 0; }
+    .dd-sus small { font: 800 11px/1 Outfit, sans-serif; color: #9DB4CC; letter-spacing: .07em; }
+    .dd-sus b { font-size: 30px; line-height: 1; color: #F7F4EC; font-weight: 400; min-width: 70px; }
+    .dd-stamps { min-height: 30px; }
+    .dd-rare.stamp { animation: dd-stamp .38s cubic-bezier(.2, 1.6, .4, 1) both; }
+    @keyframes dd-stamp { from { transform: scale(2.6) rotate(-12deg); opacity: 0; } to { transform: scale(1) rotate(-3deg); opacity: 1; } }
+    .dd-title { display: inline-block; font-size: 20px; line-height: 1; letter-spacing: .06em; color: #050E18; background: #2DD4BF; border: 2px solid var(--ink); padding: 4px 8px 3px; margin: 2px 0 4px; }
+    .dd-title i { font-style: normal; background: #F5B041; padding: 0 4px; margin-left: 6px; }
+    .dd-banner { position: absolute; left: 50%; top: 28%; z-index: 6; transform: translate(-50%, -50%); text-align: center; pointer-events: none; background: #0B1B2E; border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 10px 18px 8px; animation: dd-ban 2.2s ease both; white-space: nowrap; max-width: calc(100% - 24px); }
+    .dd-banner b { display: block; font-size: 34px; line-height: 1; letter-spacing: .05em; color: #F5B041; font-weight: 400; white-space: normal; }
+    .dd-banner small { display: block; font: 800 12px/1.3 Outfit, sans-serif; color: #9DB4CC; letter-spacing: .07em; margin-top: 4px; text-transform: uppercase; }
+    .dd-banner.layer b { color: #2DD4BF; } .dd-banner.hot b { color: #FB7185; } .dd-banner.rec { background: #F5B041; } .dd-banner.rec b { color: #050E18; } .dd-banner.rec small { color: #3A2A10; }
+    @keyframes dd-ban { 0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; } 12% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; } 20%, 80% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -80%) scale(1); opacity: 0; } }
+    .dd-pop { position: absolute; z-index: 5; pointer-events: none; display: flex; align-items: center; gap: 6px; transform: translate(-50%, -50%); animation: dd-pop 1.8s ease-out both; background: rgba(5, 14, 24, .85); border: 2px solid var(--ink); padding: 4px 8px 3px 4px; white-space: nowrap; }
+    .dd-pop svg { width: 34px; height: 30px; }
+    .dd-pop b { display: block; font-size: 18px; line-height: 1; color: #F7F4EC; font-weight: 400; }
+    .dd-pop em { display: block; font-style: normal; font-size: 13px; line-height: 1; color: #050E18; background: #F5B041; padding: 1px 4px 0; margin-top: 2px; width: max-content; }
+    .dd-pop.new { border-color: #F5B041; }
+    @keyframes dd-pop { 0% { transform: translate(-50%, -50%) scale(.4); opacity: 0; } 15% { transform: translate(-50%, -110%) scale(1.15); opacity: 1; } 75% { transform: translate(-50%, -160%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -210%) scale(1); opacity: 0; } }
+    .dd-wrap.dd-shake { animation: dd-quake .42s linear; }
+    @keyframes dd-quake { 20% { transform: translate(-4px, 2px); } 40% { transform: translate(4px, -2px); } 60% { transform: translate(-3px, -1px); } 80% { transform: translate(2px, 2px); } }
+    .dd-wrap::after { content: ''; position: absolute; inset: 0; background: #F7F4EC; opacity: 0; pointer-events: none; z-index: 7; }
+    .dd-wrap.dd-flashy::after { animation: dd-fl .45s ease-out; }
+    @keyframes dd-fl { from { opacity: .55; } to { opacity: 0; } }
+    .dd-album { margin: 12px 0 4px; background: var(--ink); padding: 8px; }
+    .dd-alh { font-size: 16px; line-height: 1; letter-spacing: .06em; color: #9DB4CC; margin-bottom: 6px; } .dd-alh b { color: #F5B041; font-weight: 400; }
+    .dd-alg { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .dd-alg span { aspect-ratio: 1; background: #0B1B2E; border: 2px solid #12304C; display: grid; place-items: center; padding: 3px; }
+    .dd-alg span svg { width: 100%; height: 100%; }
+    .dd-alg span.on { border-color: #24425F; } .dd-alg span.now { border-color: #F5B041; background: #2A2410; }
+    @media (max-width: 640px) { .dd-nextfind { top: 90px; left: 8px; font-size: 13px; } .dd-best { top: 112px; left: 8px; font-size: 12px; } .dd-banner b { font-size: 24px; } }
+    @media (prefers-reduced-motion: reduce) { .dd-wrap.dd-shake, .dd-banner, .dd-pop, .dd-rare.stamp { animation-duration: .01s; } }

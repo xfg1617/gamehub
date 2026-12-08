@@ -88,7 +88,9 @@
         digdeep: { goal: 'Đưa ra câu trả lời ít người nghĩ tới, để mũi khoan của bạn đào sâu nhất.', steps: [
           ['Đọc câu hỏi', 'Mỗi câu hỏi yêu cầu một thứ, ví dụ "Kể tên một món ăn có nước dùng". Bạn có khoảng 25 giây.'],
           ['Gõ một câu trả lời', 'Gõ MỘT câu trả lời rồi bấm ĐÀO. Sai chính tả chút hay không gõ dấu đều được. Nếu câu trả lời không có trong danh sách, thử câu khác trước khi hết giờ.'],
-          ['Chọn câu hiếm', 'Càng ít người trả lời giống bạn, bạn càng đào sâu: "Phở" (35% người chơi) đào 126 m, "Bánh canh ghẹ" (0,2%) đào 746 m. Bạn sẽ thấy bao nhiêu người chọn mỗi câu trả lời.'],
+          ['Chọn câu hiếm', 'Càng ít người trả lời giống bạn, bạn càng đào sâu: "Phở" (35% người chơi) đào 126 m, "Bánh canh ghẹ" (0,2%) đào 746 m. Bạn chỉ thấy mình đào sâu bao nhiêu, không thấy câu trả lời của người khác.'],
+          ['Mũi khoan nóng', 'Hai câu HIẾM liên tiếp (hoặc hiếm hơn) làm mũi khoan nóng lên: x1,1, rồi x1,25, rồi x1,5. Câu cuối là CÚ KHOAN CUỐI, được tính gấp đôi.'],
+          ['Kho báu', 'Mỗi tầng đất có kho báu chôn sẵn. Đào qua là nhặt được, cất vào Bộ sưu tập kho báu (14 món). Đào tới tầng mới để có danh hiệu lớn hơn.'],
           ['Lượt hôm nay', 'Chơi một mình, Lượt hôm nay cho mọi người cùng 7 câu, mỗi ngày một lần. Giữ chuỗi ngày và sao chép kết quả để khoe bạn bè. Luyện tập thì chơi bao nhiêu cũng được.'],
           ['Chơi cùng bạn bè', 'Trong bàn, mọi người trả lời cùng một câu cùng lúc. Nếu hai người trùng câu trả lời, cả hai chỉ đào được một nửa, nên hãy nghĩ khác đi! Ai đào sâu nhất thắng.']], online: ONT,
           tip: 'Bỏ qua ý đầu tiên bật ra trong đầu: ai cũng nghĩ tới nó. Ý thứ hai, thứ ba sẽ đào sâu hơn nhiều.' },

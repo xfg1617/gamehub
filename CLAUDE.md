@@ -1670,6 +1670,14 @@ folder that was handed over, so they do not exist here.)
   daily counted once per player per day). Only solo games use the live counts (blended with the built-in share, K = 40), so
   a table's screens always agree. Without the SQL the game uses the built-in shares.
 * Tests: `test/t_digdeep.py`, `test/t_np_digdeep.py`. What's new `2026-12-07`.
+* **Dec 8 2026 (Inna: "more fun, more effects", "only show how deep", "more answers, more questions")**: after an answer you see
+  only your depth (rarity stamp after a suspense count-up), never the list of other answers. Hot drill (`hotMult`: 2 RARE+
+  in a row x1.1, 3 x1.25, 4+ x1.5), last prompt = FINAL DRILL x2, 14 buried treasures (`TRE`, seeded per layer, Treasure
+  Album n/14 in `gstat('digdeep').tre`), layer break banners + shake, titles per layer (`TITLES`), best-depth line, NEW RECORD.
+  More prompts: `digdeep_prompts_en2.js` / `_vi2.js` = `window.DIG_P2[lang] = {add: {id: 'extra answers'}, new: [...]}`;
+  `prompts()` merges them (extra answers skip names already on the list). Now 120 EN (avg 37 answers) / 90 VI (avg 32).
+  Inside the single-quoted strings, write apostrophes as \' and never use / or , inside an answer (they split).
+* **Profile MATCHES** (base page) now adds up every game's played count (it used to be Sea Battle + Four-in-a-Row only).
 
 ## 5be. Rewards everywhere (Dec 7 2026, Inna approved `prototypes/round16/rewards-showcase.html`)
 

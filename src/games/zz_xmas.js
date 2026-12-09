@@ -34,7 +34,7 @@
     }
     const hi = document.querySelector('.xm-hi'); if (hi) hi.textContent = vi() ? 'GIÁNG SINH VUI VẺ' : 'HAPPY HOLIDAYS';
     const logo = document.querySelector('.side-logo');
-    if (logo && !logo.querySelector('.xm-hat')) logo.insertAdjacentHTML('afterbegin', `<svg class="xm-hat xm-only" style="left:16px;top:12px" viewBox="0 0 15 10" ${P} aria-hidden="true"><path d="M1 8h11V5h-1V3H9V2H6v1H4v2H2v1H1z" fill="#E0404F" stroke="#050E18" stroke-width=".8"/><rect x="0" y="7" width="13" height="3" fill="#EEF5FB" stroke="#050E18" stroke-width=".8"/><rect x="12" y="4" width="3" height="3" fill="#EEF5FB" stroke="#050E18" stroke-width=".8"/></svg>`);
+    if (logo && !logo.querySelector('.xm-hat')) logo.insertAdjacentHTML('afterbegin', `<svg class="xm-hat xm-only" viewBox="0 0 16 11" ${P} aria-hidden="true"><path d="M2 8V6h1V4h1V3h2V2h3V1h3v1h1v2h-1V3H9v1H8v1h2v1h2v2z" fill="#E0404F" stroke="#050E18" stroke-width=".7" stroke-linejoin="miter"/><path d="M9 3h1v1H9z" fill="#FF8A95"/><rect x="1" y="8" width="13" height="2.6" fill="#EEF5FB" stroke="#050E18" stroke-width=".7"/><rect x="12.6" y="3.4" width="2.6" height="2.6" fill="#EEF5FB" stroke="#050E18" stroke-width=".7"/></svg>`);
     const strip = document.getElementById('jr-home') || document.getElementById('friends-banner');
     if (strip && !document.querySelector('.xm-garland')) strip.insertAdjacentHTML('afterend', '<div class="xm-garland xm-only" aria-hidden="true"></div>');
     else if (strip && strip.nextElementSibling && !strip.nextElementSibling.classList.contains('xm-garland')) {

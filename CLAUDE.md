@@ -1883,3 +1883,17 @@ folder that was handed over, so they do not exist here.)
 * Leaderboard (`pointsBoard` in core.js): `.pb2` = dark scoreboard `.pb2-board` (tabs + rows in pixel amber) | `.pb2-side`
   (your points + cream note `.pb2-note` with how points work). Profile: the player card has `.pf-id` = cream ID card on a
   clip with a barcode; overview numbers are cream tickets; badges stand on a wooden shelf. Not a town theme (Inna).
+
+## 5bn. Christmas touch (Dec 9 2026, Inna approved `prototypes/round20/gamehub-christmas.html`)
+
+* `src/games/zz_xmas.js` + `src/css/9n-xmas.css`. On only Dec 1 - Jan 6 (switches itself off; next year it comes back on
+  Dec 1 by itself). Override: `window.__xmas` or localStorage `ps_xmas` = 'on' / 'off'. Menu pages only (`body.xmas`, hidden
+  while `in-game`).
+* Snow caps (`.xm-cap`) on the Play-with-friends sign, the code booth, the streak strip and the scoreboard; never on game
+  tiles (Inna). Christmas lights round the sign (twinkle), HAPPY HOLIDAYS / GIÁNG SINH VUI VẺ line, holly, Santa hat on the
+  logo, a light garland under the streak strip, red highlights (active menu link, chosen category, tile sign on hover),
+  candy-cane profile lanyard.
+* `#xm-bg` (z -1, 1/3 resolution): stars, moon, shooting stars, Santa's sleigh every 9-16 s, swaying ornaments, snowy hills
+  with lit trees, a cabin with chimney smoke, light snowfall (~0.4 ms a frame, 30 fps, 20 on phones; paused when hidden or in a
+  game). One still frame under webdriver (`window.__xmasFx` = motion) or reduce motion. `XMAS.frame(t, sleighX)` for screenshots.
+

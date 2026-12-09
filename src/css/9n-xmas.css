@@ -1,0 +1,64 @@
+    /* =========================================================================
+       CHRISTMAS TOUCH (Dec 9 2026, Inna approved prototypes/round20/gamehub-christmas.html)
+       Only while body.xmas (zz_xmas.js: Dec 1 - Jan 6) and only on menu pages (not in games).
+       Snow on the big panels (never on game tiles), Christmas lights on the sign, holly, Santa hat on the logo,
+       a garland, red highlights, candy-cane lanyard, and #xm-bg: a moving night scene behind the page.
+       ========================================================================= */
+    #xm-bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; image-rendering: pixelated; display: none; }
+    body.xmas:not(.in-game) #xm-bg { display: block; }
+    body.xmas.in-game .xm-only { display: none !important; }
+
+    /* pixel snow drift on top of a panel */
+    .xm-cap { display: none; position: absolute; left: -6px; right: -6px; top: -13px; height: 16px; pointer-events: none; z-index: 3;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 16V9h4V6h8V4h10v2h6v3h6V5h4V3h10v3h6v2h6v3h4v5z' fill='%23EEF5FB' stroke='%23050E18' stroke-width='2'/%3E%3Crect x='10' y='7' width='4' height='2' fill='%23fff'/%3E%3Crect x='40' y='6' width='4' height='2' fill='%23fff'/%3E%3C/svg%3E") repeat-x 0 0 / 64px 16px; }
+    body.xmas:not(.in-game) .xm-cap { display: block; }
+    body.xmas :is(#friends-banner .nh-l, #friends-banner .nh-r, #jr-home, .pb2-board, .pb2-side .pb-me .stat) { position: relative; }
+
+    /* the sign's bulbs become Christmas lights (red / green / gold), twinkling slowly */
+    body.xmas:not(.in-game) #friends-banner .nh-l::before { opacity: 1;
+      background: radial-gradient(circle, #FF6B78 0 2.6px, #7A1A24 3px, transparent 3.5px) 0 0 / 48px 16px,
+                  radial-gradient(circle, #5BE38F 0 2.6px, #14522E 3px, transparent 3.5px) 16px 0 / 48px 16px,
+                  radial-gradient(circle, #FFD873 0 2.6px, #7A5A12 3px, transparent 3.5px) 32px 0 / 48px 16px; }
+    body.xmas.xm-tw:not(.in-game) #friends-banner .nh-l::before { animation: xmTw 2.6s steps(1) infinite; }
+    @keyframes xmTw { 50% { filter: brightness(.55) saturate(.7); } }
+    .xm-hi { display: none; font-family: 'Arcade Pixel', monospace; font-size: 17px; letter-spacing: 2px; color: #FFD873; margin-bottom: 2px; }
+    body.xmas:not(.in-game) .xm-hi { display: block; }
+    .xm-holly { display: none; position: absolute; right: 22px; top: 20px; width: 78px; height: 52px; image-rendering: pixelated; z-index: 2; pointer-events: none; }
+    body.xmas:not(.in-game) .xm-holly { display: block; }
+    .xm-hat { display: none; position: absolute; left: -4px; top: -12px; width: 30px; height: 20px; image-rendering: pixelated; pointer-events: none; }
+    body.xmas:not(.in-game) .xm-hat { display: block; }
+    body.xmas .side-logo > svg:first-child { overflow: visible; }
+    body.xmas .side-logo { position: relative; }
+
+    /* garland under the streak strip */
+    .xm-garland { display: none; height: 18px; margin: 6px 0 4px; pointer-events: none; background:
+      radial-gradient(circle, #FF6B78 0 3.5px, #050E18 4px, transparent 5px) 6px 9px / 42px 18px repeat-x,
+      radial-gradient(circle, #FFD873 0 3.5px, #050E18 4px, transparent 5px) 20px 9px / 42px 18px repeat-x,
+      radial-gradient(circle, #5BE38F 0 3.5px, #050E18 4px, transparent 5px) 34px 9px / 42px 18px repeat-x,
+      linear-gradient(#2A6B44, #2A6B44) 0 4px / 100% 3px no-repeat; }
+    body.xmas:not(.in-game) .xm-garland { display: block; }
+    body.xmas.xm-tw .xm-garland { animation: xmTw 2.6s steps(1) infinite .9s; }
+
+    /* festive red: active menu link, chosen category, game tile sign on hover */
+    @media (min-width: 1024px) {
+      body.xmas aside.side .side-link.is-active { background: #E0404F; color: #F7F4EC; }
+      body.xmas aside.side .side-link.is-active svg { color: #F7F4EC; }
+      body.xmas aside.side .side-link.is-active svg .cut { fill: #E0404F; }
+    }
+    body.xmas:not(.in-game) #view-play .hp-tabs button.on { background: #E0404F; color: #F7F4EC; }
+    body.xmas:not(.in-game) #view-play .hp-tabs .hp-all::after { content: ' ❄'; color: #EEF5FB; font-size: 16px; }
+    body.xmas .cab:hover .gname { background: #E0404F; color: #F7F4EC !important; }
+    body.xmas .cab:hover .gbx { border-left-color: #E0404F; border-right-color: #E0404F; }
+    body.xmas .cab .flag { z-index: 5; }
+
+    /* leaderboard + profile */
+    body.xmas .pb2-board .rp-tab.on { background: #E0404F; color: #F7F4EC; }
+    body.xmas .pf-id::before { background: repeating-linear-gradient(180deg, #E0404F 0 6px, #F7F4EC 6px 12px); }
+
+    @media (max-width: 760px) {
+      .xm-holly { width: 40px; height: 28px; right: 12px; top: 12px; }
+      .xm-hi { font-size: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body.xmas .xm-garland, body.xmas #friends-banner .nh-l::before { animation: none !important; }
+    }

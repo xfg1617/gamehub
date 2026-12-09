@@ -5,6 +5,15 @@
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-09', id: '2026-12-09f',
+        en: ['Christmas has arrived on GameHub',
+          'Snow on the menus, Christmas lights round the Play with friends sign and a Santa hat on the logo.',
+          'Behind the pages: falling snow, twinkling stars, swaying ornaments, lit-up trees, and now and then Santa\'s sleigh flying past.',
+          'The decorations stay until January 6. Games look the same as always.'],
+        vi: ['Giáng Sinh đã về trên GameHub',
+          'Tuyết phủ trên các trang, đèn nháy quanh bảng Chơi cùng bạn bè và chiếc mũ ông già Noel trên logo.',
+          'Phía sau trang: tuyết rơi, sao lấp lánh, quả châu đung đưa, cây thông sáng đèn, và thỉnh thoảng xe tuần lộc của ông già Noel bay ngang qua.',
+          'Trang trí sẽ ở lại đến ngày 6 tháng 1. Các trò chơi vẫn như cũ.'] },
       { date: '2026-12-09', id: '2026-12-09e',
         en: ['A calmer new look for the menus',
           'The home page, Friends, Leaderboard and Profile have a new look on a plain dark blue background.',

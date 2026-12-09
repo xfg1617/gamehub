@@ -236,7 +236,6 @@ function drawWater(B, t) {
       const q = v > 1.3 ? 3 : v > .45 ? 2 : v > -.6 ? 1 : 0;
       const k = q * .2;
       let R = deep[0] + (lite[0] - deep[0]) * k, Gc = deep[1] + (lite[1] - deep[1]) * k, Bc = deep[2] + (lite[2] - deep[2]) * k;
-      if (q === 3 && ((x * 7 + y * 13 + tick) % 17 === 0)) { R = 190; Gc = 225; Bc = 240; }
       if (x % 16 === 0 || y % 16 === 0) { R += 16; Gc += 20; Bc += 24; }
       const i = (y * BP + x) * 4; d[i] = R; d[i + 1] = Gc; d[i + 2] = Bc; d[i + 3] = 255;
     }
@@ -441,7 +440,7 @@ function drawBg(t) {
       if (v > .78) { R += 22; Gc += 30; Bc += 34; } else if (v < -.86) { R -= 10; Gc -= 12; Bc -= 12; }
       const dx = Math.abs(x - sunX);
       if (dx < refW && v > -.2 + dx / refW * 1.1) { const k = (1 - f * .7); R += (247 - R) * k; Gc += (196 - Gc) * k; Bc += (110 - Bc) * k; }
-      if (v > .97 && ((x * 13 + y * 7 + tk) % 23 === 0)) { R = 220; Gc = 236; Bc = 240; }
+      if (v > .99 && ((x * 13 + y * 7 + tk) % 97 === 0)) { R += 30; Gc += 34; Bc += 34; }
       const i = (y * bw + x) * 4; d[i] = R; d[i + 1] = Gc; d[i + 2] = Bc; d[i + 3] = 255;
     }
   }

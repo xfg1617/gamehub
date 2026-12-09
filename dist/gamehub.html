@@ -1682,6 +1682,23 @@
     /* Pool on an upright phone: the table stands up and fills the height that is left */
     #pl-cv.pl-up { width: auto !important; height: calc(100vh - 360px); max-width: 100%; margin: 0 auto; }
     .pl-up-wrap { display: flex; justify-content: center; }
+    /* Word Connect on short laptop screens (≤ 820 px tall): the buttons stay on one row and the wheel is a bit smaller,
+       so nothing scrolls and CHAT never covers a button (Dec 9 2026) */
+    @media (min-width: 1024px) and (max-height: 820px) {
+      body.in-game[data-game="wordconnect"] .wc-wheel { transform: scale(.76); transform-origin: top center; margin-bottom: -70px; }
+      body.in-game[data-game="wordconnect"] #wc-shuf ~ * , body.in-game[data-game="wordconnect"] #wc-shuf { padding-left: 10px !important; padding-right: 10px !important; }
+      body.in-game[data-game="wordconnect"] div:has(> #wc-shuf) { flex-wrap: nowrap !important; }
+      /* Finish round moves up under the clock, away from the CHAT button in the bottom corner */
+      body.in-game[data-game="wordconnect"] div:has(> #wc-end) { display: flex; flex-direction: column; gap: 12px; }
+      body.in-game[data-game="wordconnect"] div:has(> #wc-end) > * { margin-top: 0 !important; }
+      body.in-game[data-game="wordconnect"] div:has(> #wc-end) > :first-child { order: -2; }
+      body.in-game[data-game="wordconnect"] #wc-end { order: -1; }
+    }
+    /* Sea Battle's fleet setup fits short laptop screens without scrolling (Dec 9 2026) */
+    @media (min-width: 1024px) { body.in-game #ng-setup-view { max-width: min(520px, calc(100vh - 266px)); } }
+    /* Bowling on short laptop screens: the Give up / New game row is hidden like Pool's (← Lobby still leaves) (Dec 9 2026) */
+    @media (min-width: 1024px) and (max-height: 820px) { body.in-game[data-game="bowling"] div:has(> #bw-quit) { display: none !important; } }
+    @media (min-width: 1024px) and (max-height: 820px) { body.in-game #ng-battle-view div:has(> #ng-enemy-grid), body.in-game #ng-battle-view div:has(> #ng-player-grid) { max-width: min(400px, calc(100vh - 340px)); } }
     /* ---------- home page top (Nov 2026): one slim bar to create / join a room, two slim links ---------- */
     .nh { min-width: 0; max-width: 100%; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); border: 4px solid #050E18; box-shadow: 0 6px 0 #050E18; margin-bottom: 14px; }
     .nh-l { background: #F5B041; padding: 16px 24px; display: flex; flex-direction: column; justify-content: center; gap: 8px; min-width: 0; }
@@ -2780,7 +2797,7 @@ body.sc-on.in-game[data-game="tunnel"] .tt-cell { background-color: rgba(59, 42,
     }
     @media (max-width: 767px) { .cr-how { display: none; } }
     /* Case Files (Nov 2026): co-op detective */
-    .cf-wrap { --paper: #F1E7CF; padding-bottom: 84px; }
+    .cf-wrap { --paper: #F1E7CF; padding-bottom: 72px; }
     .cf-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
     .cf-case { font-size: 20px; background: #E9C46A; color: #050E18; border: 3px solid #050E18; box-shadow: 0 4px 0 #050E18; padding: 0 12px 2px; }
     .cf-who { display: flex; border: 3px solid #050E18; box-shadow: 0 4px 0 #050E18; }
@@ -4069,6 +4086,8 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
     html body.in-game[data-game="poker"] #gs-body .tg-seat:has(.tg-tag.me) .tg-cards { margin-top: calc(var(--cw) * -.44 * var(--cr)); position: relative; z-index: 2; }
     @media (max-width: 1023px) { html body.in-game[data-game="poker"] #gs-body .tg-seat:has(.tg-tag.me) .tg-cards { margin-top: calc(var(--cw) * -.28 * var(--cr)); } }
     @media (max-width: 1023px) { html body.in-game[data-game="poker"] #gs-body .tg-seat:has(.tg-tag.me) .pcard.sm { width: calc(var(--cw) * 1.1) !important; height: calc(var(--cw) * 1.1 * var(--cr)) !important; --k: calc(var(--cw) * 1.1); } }
+    /* overlapped hands (zz_fithand.js): the card under the pointer comes to the front */
+    @media (min-width: 1024px) { #kk-hand > *:hover, #cc-hand > *:hover { z-index: 5; } }
     /* ---------- Pool: pull-back power bar ---------- */
     .pl-bar { position: relative; height: 58px; background: #0A1624; border: 3px solid var(--ink); box-shadow: inset 0 3px 0 rgba(0,0,0,.4); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; overflow: hidden; }
     .pl-bar.dragging { cursor: grabbing; }
@@ -13796,7 +13815,7 @@ window.CASE_VI = {"gallery":{"40-50":"40-50","Seabright Art Museum":"Bảo tàng
           <div class="cf-roles"><div class="cf-role a"><b>${T('Detective A · the scene', 'Thám tử A · hiện trường')}</b><p>${C.TOOLS ? T('Searches the rooms with a tool belt (flashlight, UV light, magnifier, evidence bags) and talks to the suspects.', 'Lục soát các phòng với thắt lưng dụng cụ (đèn pin, đèn UV, kính lúp, túi chứng cứ) và thẩm vấn nghi phạm.') : T('Walks the hotel, searches rooms and talks to the suspects. Sees what is physically there.', 'Đi khắp khách sạn, lục soát các phòng và thẩm vấn nghi phạm. Thấy những gì có thật ở hiện trường.')}</p></div>
             <div class="cf-role b"><b>${C.desk === 'control' ? T('Detective B · the control room', 'Thám tử B · phòng điều khiển') : T('Detective B · the records', 'Thám tử B · hồ sơ')}</b><p>${C.desk === 'control' ? T('Watches the security cameras, digs through the party photos, runs lab tests on what A sends, and reads the files.', 'Xem camera an ninh, lục ảnh buổi tiệc, làm xét nghiệm những gì A gửi, và đọc hồ sơ.') : T('Has the paperwork: door logs, receipts, the power company, phone records, written statements.', 'Giữ giấy tờ: nhật ký cửa, hóa đơn, công ty điện, dữ liệu điện thoại, lời khai.')}</p></div>
             <div class="cf-panel"><div class="cf-ph">${T('HOW TO PLAY', 'CÁCH CHƠI')}</div><div class="cf-pb cf-how">
-              1. ${T('Each detective digs through their own half.', 'Mỗi thám tử điều tra nửa của mình.')}<br>2. ${T('<b>Pin</b> anything useful to the shared evidence board, so your partner sees it.', '<b>Ghim</b> manh mối hữu ích lên bảng chứng cứ chung để cộng sự thấy.')}<br>3. ${T('Talk it through: a record can prove someone is lying.', 'Bàn bạc: một hồ sơ có thể chứng minh ai đó nói dối.')}<br>4. ${T('Use the board\'s clues to <b>confront</b> suspects.', 'Dùng manh mối trên bảng để <b>chất vấn</b> nghi phạm.')}<br>5. ${T('Accuse: who, how and why, with your ${EVN()} best pieces of evidence. Your partner has to agree.', 'Buộc tội: ai, bằng cách nào, vì sao, kèm ${EVN()} bằng chứng tốt nhất. Cộng sự phải đồng ý.')}<br><br>
+              1. ${T('Each detective digs through their own half.', 'Mỗi thám tử điều tra nửa của mình.')}<br>2. ${T('<b>Pin</b> anything useful to the shared evidence board, so your partner sees it.', '<b>Ghim</b> manh mối hữu ích lên bảng chứng cứ chung để cộng sự thấy.')}<br>3. ${T('Talk it through: a record can prove someone is lying.', 'Bàn bạc: một hồ sơ có thể chứng minh ai đó nói dối.')}<br>4. ${T('Use the board\'s clues to <b>confront</b> suspects.', 'Dùng manh mối trên bảng để <b>chất vấn</b> nghi phạm.')}<br>5. ${T(`Accuse: who, how and why, with your ${EVN()} best pieces of evidence. Your partner has to agree.`, `Buộc tội: ai, bằng cách nào, vì sao, kèm ${EVN()} bằng chứng tốt nhất. Cộng sự phải đồng ý.`)}<br><br>
               ${T('Stuck?', 'Bí?')} <button class="btn-game btn-amber py-1 px-3 text-xs" data-hint ${G.hints >= HINTN() ? 'disabled' : ''}>${T('Get a hint', 'Xem gợi ý')}</button> <span class="text-muted">${T('(each hint costs a star)', '(mỗi gợi ý trừ một sao)')}</span>
               ${G.C.HINTS.slice(0, G.hints).map((h, i) => `<div class="cf-hint"><b>${T('Hint', 'Gợi ý')} ${i + 1}:</b> ${h}</div>`).join('')}</div></div></div></div>`;
       }
@@ -29849,6 +29868,30 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
       setInterval(syncFab, 500);
       window.EMOTE = { send, show, target, list: EMOTES.map((e) => e.id), chars: AVS, charFor, sync: syncFab };
     })();
+    // ---------- Hands that always fit on one row (Dec 9 2026, Inna: "make sure I don't have to scroll in games") ----------
+    // Computers only: when your cards would wrap onto a second row (8+ cards in Kaboom Cats / Uno), they overlap a little
+    // instead, like a hand of real cards. Hovering a card lifts it (existing CSS), so every card can still be read and tapped.
+    (function () {
+      const HANDS = ['#kk-hand', '#cc-hand'];
+      function fit(h) {
+        const cs = [...h.children].filter((c) => c.offsetWidth); if (!cs.length) return;
+        for (const c of cs) c.style.marginLeft = '';
+        if (innerWidth < 1024) { h.style.flexWrap = ''; return; }
+        const gap = parseFloat(getComputedStyle(h).columnGap) || 0, avail = h.clientWidth - 8;
+        const tot = cs.reduce((s, c) => s + c.offsetWidth, 0) + gap * (cs.length - 1);
+        if (tot <= avail) { h.style.flexWrap = ''; return; }
+        h.style.flexWrap = 'nowrap';
+        const ov = (tot - avail) / (cs.length - 1);
+        cs.forEach((c, i) => { if (i) c.style.marginLeft = -Math.ceil(ov) + 'px'; c.style.position = c.style.position || 'relative'; });
+      }
+      let q = 0;
+      const run = () => { q = 0; for (const s of HANDS) { const h = document.querySelector(s); if (h) fit(h); } };
+      const later = () => { if (!q) q = requestAnimationFrame(run); };
+      new MutationObserver((ms) => { if (ms.some((m) => m.target.closest && m.target.closest(HANDS.join(',')) || [...m.addedNodes].some((n) => n.querySelector && n.querySelector(HANDS.join(','))))) later(); })
+        .observe(document.body, { childList: true, subtree: true });
+      addEventListener('resize', later);
+      window.fitHands = run;
+    })();
     /* =========================================================================
        FRIENDS (Nov 2026, Inna): look up players, player cards, friend requests, a friends list with who is
        online, 1-to-1 friend chat, and inviting friends to your room. Needs the online service
@@ -34304,13 +34347,15 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
           'Small things move all the time: lamps sway, boats sail, birds fly, rain falls, dust drifts in the light.',
           'On computers the edges of the scene move a little with your mouse, and big moments (a win, an all-in, a great shot) make the room react.',
           'Quiet background sounds for each place, on the Sound effects slider.',
-          'Poker: your own two cards are bigger.'],
+          'Poker: your own two cards are bigger.',
+          'No more scrolling on laptops: Kaboom Cats and Uno hands stay on one row, and Word Connect, Sea Battle, Bowling, Case Files and Mine Saboteurs fit the screen.'],
         vi: ['Mỗi trò chơi giờ có một khung cảnh sống động riêng',
           'Trò chơi bài được chơi ở một chiếc bàn tròn dưới ánh đèn trong phòng chơi bài ấm cúng; cờ bàn đặt trong công viên; Bi-a ở một phòng bi-a tối; Khai Hoang Đảo nổi giữa biển với sóng vỗ quanh đảo; Phá Hoại Hầm Mỏ nằm sâu trong hầm mỏ thắp đèn, và nhiều nữa.',
           'Những chi tiết nhỏ luôn chuyển động: đèn đung đưa, thuyền trôi, chim bay, mưa rơi, bụi bay trong ánh đèn.',
           'Trên máy tính, viền khung cảnh khẽ chuyển theo chuột, và những khoảnh khắc lớn (thắng, tất tay, cú đánh đẹp) khiến cả căn phòng phản ứng.',
           'Âm thanh nền nhẹ nhàng cho từng nơi, chỉnh bằng thanh Hiệu ứng âm thanh.',
-          'Poker: hai lá bài của bạn to hơn.'] },
+          'Poker: hai lá bài của bạn to hơn.',
+          'Không cần cuộn trang trên laptop nữa: bài trên tay trong Mèo Nổ và Uno luôn nằm một hàng; Nối Chữ, Hải Chiến, Bowling, Hồ Sơ Vụ Án và Phá Hoại Hầm Mỏ vừa khít màn hình.'] },
       { date: '2026-12-08', id: '2026-12-08c',
         en: ['Dig Deep: a real trip underground + 1,000 prompts',
           'The whole screen is now the dig: your drill lights up the dark, worms and moles scurry away, lava glows and crystals sparkle, with rumbling drill sounds.',

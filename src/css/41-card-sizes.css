@@ -69,3 +69,5 @@
     html body.in-game[data-game="poker"] #gs-body .tg-seat:has(.tg-tag.me) .tg-cards { margin-top: calc(var(--cw) * -.44 * var(--cr)); position: relative; z-index: 2; }
     @media (max-width: 1023px) { html body.in-game[data-game="poker"] #gs-body .tg-seat:has(.tg-tag.me) .tg-cards { margin-top: calc(var(--cw) * -.28 * var(--cr)); } }
     @media (max-width: 1023px) { html body.in-game[data-game="poker"] #gs-body .tg-seat:has(.tg-tag.me) .pcard.sm { width: calc(var(--cw) * 1.1) !important; height: calc(var(--cw) * 1.1 * var(--cr)) !important; --k: calc(var(--cw) * 1.1); } }
+    /* overlapped hands (zz_fithand.js): the card under the pointer comes to the front */
+    @media (min-width: 1024px) { #kk-hand > *:hover, #cc-hand > *:hover { z-index: 5; } }

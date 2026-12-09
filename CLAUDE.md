@@ -1804,3 +1804,15 @@ folder that was handed over, so they do not exist here.)
   scrolls (Inna, Dec 9 2026).
 * `test/t_scenes.py` (right scene per game, no errors, foreground never over the top bar, off on the home page).
   `prototypes/round17/scenes-moving.mp4` = a recording with motion on.
+
+## 5bj. No scrolling in games on computers (Dec 9 2026, Inna: "make sure I don't have to scroll in games")
+
+* Checked every game you can start alone at 1280x720, 1366x768, 1440x900, 1536x864, 1690x903 and 1920x1080: the page never
+  scrolls. Re-check after layout changes with a script that opens each game and compares `scrollHeight` with the window.
+* `src/games/zz_fithand.js` (`fitHands()`): on computers, when your Kaboom Cats / Uno hand would wrap onto a second row,
+  the cards overlap (negative left margins) so they stay on one row; the hovered card comes to the front (41-card-sizes.css).
+* Short screens (≤ 820 px tall, computers), 25-fullscreen.css: Word Connect = smaller wheel, buttons on one row, Finish
+  round moved under the clock (CHAT used to cover it); Bowling hides its Give up / New game row (like Pool); Sea Battle's
+  setup (`#ng-setup-view`) and battle boards are sized from the height. Case Files bottom padding 72 px.
+* Fixed: Case Files' How to play showed "${EVN()}" (single quotes instead of backticks).
+* Phones (390 px) still scroll in about 17 games (board and panels stacked); not changed yet.

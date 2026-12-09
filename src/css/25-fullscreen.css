@@ -406,3 +406,20 @@
     /* Pool on an upright phone: the table stands up and fills the height that is left */
     #pl-cv.pl-up { width: auto !important; height: calc(100vh - 360px); max-width: 100%; margin: 0 auto; }
     .pl-up-wrap { display: flex; justify-content: center; }
+    /* Word Connect on short laptop screens (≤ 820 px tall): the buttons stay on one row and the wheel is a bit smaller,
+       so nothing scrolls and CHAT never covers a button (Dec 9 2026) */
+    @media (min-width: 1024px) and (max-height: 820px) {
+      body.in-game[data-game="wordconnect"] .wc-wheel { transform: scale(.76); transform-origin: top center; margin-bottom: -70px; }
+      body.in-game[data-game="wordconnect"] #wc-shuf ~ * , body.in-game[data-game="wordconnect"] #wc-shuf { padding-left: 10px !important; padding-right: 10px !important; }
+      body.in-game[data-game="wordconnect"] div:has(> #wc-shuf) { flex-wrap: nowrap !important; }
+      /* Finish round moves up under the clock, away from the CHAT button in the bottom corner */
+      body.in-game[data-game="wordconnect"] div:has(> #wc-end) { display: flex; flex-direction: column; gap: 12px; }
+      body.in-game[data-game="wordconnect"] div:has(> #wc-end) > * { margin-top: 0 !important; }
+      body.in-game[data-game="wordconnect"] div:has(> #wc-end) > :first-child { order: -2; }
+      body.in-game[data-game="wordconnect"] #wc-end { order: -1; }
+    }
+    /* Sea Battle's fleet setup fits short laptop screens without scrolling (Dec 9 2026) */
+    @media (min-width: 1024px) { body.in-game #ng-setup-view { max-width: min(520px, calc(100vh - 266px)); } }
+    /* Bowling on short laptop screens: the Give up / New game row is hidden like Pool's (← Lobby still leaves) (Dec 9 2026) */
+    @media (min-width: 1024px) and (max-height: 820px) { body.in-game[data-game="bowling"] div:has(> #bw-quit) { display: none !important; } }
+    @media (min-width: 1024px) and (max-height: 820px) { body.in-game #ng-battle-view div:has(> #ng-enemy-grid), body.in-game #ng-battle-view div:has(> #ng-player-grid) { max-width: min(400px, calc(100vh - 340px)); } }

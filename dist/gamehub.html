@@ -2584,8 +2584,32 @@ body.ngx-on #ng-setup-view .panel { background-color: rgba(12, 27, 44, .88) !imp
 body.ngx-on #ng-battle-view .pix { text-shadow: 2px 2px 0 #050E18; }
 body.ngx-on #ng-battle-view .font-mono { color: #C9D8E6; text-shadow: 1px 1px 0 #050E18; }
 /* computers: the boards stay above the deck rail */
+/* the fleet under each name tag: small pixel warships + "4 of 5 ships afloat" */
+.ng-fleet { display: flex; align-items: flex-end; gap: 3px; margin: 3px 0 1px; }
+.ng-fleet svg { display: block; height: 12px; shape-rendering: crispEdges; }
+.ng-fleet-n { display: block; font-weight: 800; color: #F7F4EC; }
+.ng-fleet-n b { display: inline !important; color: #FB7185; }
+.tg-tag.me .ng-fleet-n b { color: #2DD4BF; }
+
+/* computers (Inna chose Layout 1, Dec 2026): your fleet | the turn panel with both name tags | the enemy sea, close together */
 @media (min-width: 1024px) {
-  body.ngx-on.in-game #ng-battle-view div:has(> #ng-enemy-grid), body.ngx-on.in-game #ng-battle-view div:has(> #ng-player-grid) { max-width: min(440px, calc(100vh - 430px)) !important; }
+  body.ngx-on.in-game #ng-battle-view:not(.hidden) { --ngb: min(480px, calc(100vh - 290px), calc((100vw - 400px) / 2));
+    display: grid; grid-template-columns: auto 250px auto; grid-template-areas: "mine mid foe"; justify-content: center; align-items: center; column-gap: 18px; min-height: calc(100vh - 170px); }
+  body.ngx-on.in-game #ng-battle-view > * { margin: 0 !important; }
+  body.ngx-on.in-game #ng-battle-view > .grid { display: contents; }
+  body.ngx-on.in-game #ng-battle-view > .grid > .panel:has(#ng-enemy-grid) { grid-area: foe; padding: 0 !important; }
+  body.ngx-on.in-game #ng-battle-view > .grid > .panel:has(#ng-player-grid) { grid-area: mine; padding: 0 !important; }
+  body.ngx-on.in-game #ng-battle-view div:has(> #ng-enemy-grid), body.ngx-on.in-game #ng-battle-view div:has(> #ng-player-grid) { width: var(--ngb); max-width: none !important; }
+  body.ngx-on.in-game #ng-battle-view > .panel:first-child { grid-area: mid; padding: 14px 12px 16px !important; border: 2px solid #050E18; box-shadow: 0 6px 0 #050E18; }
+  body.ngx-on.in-game #ng-battle-view > .panel:first-child > .flex { flex-direction: column; align-items: center; text-align: center; gap: 6px; }
+  body.ngx-on.in-game #ng-battle-view > .panel:first-child > .flex > .flex:first-child { flex-direction: column; align-items: center; gap: 6px; }
+  body.ngx-on.in-game #ng-banner-icon { display: none; }
+  body.ngx-on.in-game #ng-banner-line1 { font-size: 20px; color: #F5B041; line-height: 1.15; }
+  body.ngx-on.in-game #ng-banner-line2 { font-size: 13px; }
+  body.ngx-on.in-game #ng-battle-view .stat { display: none; }
+  body.ngx-on.in-game #ng-battle-view .ng-tags { flex-direction: column; align-items: stretch; gap: 8px; padding-top: 10px; }
+  body.ngx-on.in-game #ng-battle-view .ng-tags .ng-vs { text-align: center; }
+  body.ngx-on.in-game #ng-battle-view .ng-tags .tg-tag { width: 100%; }
 }
 /* phones: the enemy sea first and big, your fleet smaller under it; the ship counts are on the name tags already */
 @media (max-width: 1023px) {
@@ -6439,10 +6463,23 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
       const tg = document.getElementById('ng-tags');
       if (tg && typeof nameTag === 'function') {
         const mine = ng.phase === 'battle' && ng.playerTurn, theirs = ng.phase === 'battle' && !ng.playerTurn && !ng.pendingShot;
-        const ms = ng.mySeat || 0, h = `<div id="ng-seat-${ms}">${nameTag({ av: profile.avatar, name: profile.username, sub: `${pAlive} ships left`, turn: mine, me: true })}</div><span class="pix text-xs text-muted">VS</span><div id="ng-seat-${1 - ms}">${nameTag({ av: ng.opponentAv || '🤖', name: ng.opponentName, sub: `${eAlive} ships left`, turn: theirs })}</div>`;
+        const ms = ng.mySeat || 0, h = `<div id="ng-seat-${ms}">${nameTag({ av: profile.avatar, name: profile.username, sub: ngFleetSub(ng.playerShips, pAlive), turn: mine, me: true })}</div><span class="pix text-xs text-muted ng-vs">VS</span><div id="ng-seat-${1 - ms}">${nameTag({ av: ng.opponentAv || '🤖', name: ng.opponentName, sub: ngFleetSub(ng.enemyShips, eAlive), turn: theirs })}</div>`;
         if (tg.innerHTML !== h) tg.innerHTML = h;
       }
       updateAim();
+    }
+
+    // under each name: one small pixel warship per ship (longer ship = longer picture), a sunk one dark with a red cross,
+    // then "4 of 5 ships afloat" (Inna, Dec 2026: the old dashes were hard to read)
+    function ngShipIcon(len, dead) {
+      const w = len * 4 + 4, h = 12;
+      if (dead) return `<svg class="dead" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><rect x="0" y="9" width="${w}" height="3" fill="#1d4f75"/><polygon points="2,9 ${w - 4},6 ${w - 1},9 3,11" fill="#3a4654"/><path d="M${w / 2 - 4} 1 l8 8 M${w / 2 + 4} 1 l-8 8" stroke="#FB7185" stroke-width="2.4"/></svg>`;
+      const tw = Math.max(4, len + 2), tx = Math.round(w / 2 - tw / 2);
+      return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><rect x="${tx}" y="1" width="${tw}" height="4" fill="#D8E3EE"/><rect x="${tx + 1}" y="2" width="2" height="2" fill="#050E18"/><rect x="${w - 7}" y="3" width="1" height="3" fill="#D8E3EE"/><polygon points="0,5 ${w},5 ${w - 3},10 2,10" fill="#9DB4CC"/><rect x="1" y="5" width="${w - 2}" height="1" fill="#F7F4EC"/><rect x="2" y="9" width="${w - 5}" height="1" fill="#5c7186"/></svg>`;
+    }
+    function ngFleetSub(ships, alive) {
+      const icons = SHIPS_DEF.map((d) => { const s = (ships || []).find((x) => x.id === d.id); return ngShipIcon(d.size, !!(s && s.sunk)); }).join('');
+      return `<span class="ng-fleet">${icons}</span><span class="ng-fleet-n"><b>${alive}</b> of 5 ships afloat</span>`;
     }
 
     /* ---------- aiming (two clicks) and the 20 second turn clock ---------- */
@@ -34865,7 +34902,8 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
           'Your ships are real warships with guns and a wake behind them; the enemy sea is hidden in drifting fog.',
           'Every shot flies across the screen with a whistle, then lands with a splash or an explosion. Hit ships keep burning and smoking, sunk ships go dark and leak oil.',
           'Shots are timed to the moment: the gun fires, the whistle falls for exactly as long as the shell flies, and the hit lands as it touches the water.',
-          'The turn timer runs round the name tag again, for your turn and for your opponent\'s.'],
+          'The turn timer runs round the name tag again, for your turn and for your opponent\'s.',
+          'On computers both seas sit side by side with the scoreboard between them, and each name tag shows little ship pictures: sunk ships turn dark with a red cross.'],
         vi: ['Hải Chiến lúc hoàng hôn',
           'Trận đánh giờ diễn ra giữa biển lúc chiều tà: mặt trời lặn, sóng vỗ, hải âu bay và tàu chiến bắn nhau xa xa nơi chân trời. Trên máy tính, bạn đứng sau lan can tàu.',
           'Tàu của bạn là tàu chiến thật sự với pháo và vệt sóng phía sau; vùng biển của đối thủ chìm trong sương mù.',
@@ -34879,7 +34917,8 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
           'On computers the edges of the scene move a little with your mouse, and big moments (a win, an all-in, a great shot) make the room react.',
           'Quiet background sounds for each place, on the Sound effects slider.',
           'Poker: your own two cards are bigger.',
-          'No more scrolling on laptops: Kaboom Cats and Uno hands stay on one row, and Word Connect, Sea Battle, Bowling, Case Files and Mine Saboteurs fit the screen.'],
+          'No more scrolling on laptops: Kaboom Cats and Uno hands stay on one row, and Word Connect, Sea Battle, Bowling, Case Files and Mine Saboteurs fit the screen.',
+          'Trên máy tính, hai vùng biển nằm cạnh nhau, bảng điểm ở giữa, và mỗi bảng tên có hình những con tàu nhỏ: tàu bị đánh chìm chuyển tối với dấu X đỏ.'],
         vi: ['Mỗi trò chơi giờ có một khung cảnh sống động riêng',
           'Trò chơi bài được chơi ở một chiếc bàn tròn dưới ánh đèn trong phòng chơi bài ấm cúng; cờ bàn đặt trong công viên; Bi-a ở một phòng bi-a tối; Khai Hoang Đảo nổi giữa biển với sóng vỗ quanh đảo; Phá Hoại Hầm Mỏ nằm sâu trong hầm mỏ thắp đèn, và nhiều nữa.',
           'Những chi tiết nhỏ luôn chuyển động: đèn đung đưa, thuyền trôi, chim bay, mưa rơi, bụi bay trong ánh đèn.',

@@ -2895,10 +2895,23 @@
       const tg = document.getElementById('ng-tags');
       if (tg && typeof nameTag === 'function') {
         const mine = ng.phase === 'battle' && ng.playerTurn, theirs = ng.phase === 'battle' && !ng.playerTurn && !ng.pendingShot;
-        const ms = ng.mySeat || 0, h = `<div id="ng-seat-${ms}">${nameTag({ av: profile.avatar, name: profile.username, sub: `${pAlive} ships left`, turn: mine, me: true })}</div><span class="pix text-xs text-muted">VS</span><div id="ng-seat-${1 - ms}">${nameTag({ av: ng.opponentAv || '🤖', name: ng.opponentName, sub: `${eAlive} ships left`, turn: theirs })}</div>`;
+        const ms = ng.mySeat || 0, h = `<div id="ng-seat-${ms}">${nameTag({ av: profile.avatar, name: profile.username, sub: ngFleetSub(ng.playerShips, pAlive), turn: mine, me: true })}</div><span class="pix text-xs text-muted ng-vs">VS</span><div id="ng-seat-${1 - ms}">${nameTag({ av: ng.opponentAv || '🤖', name: ng.opponentName, sub: ngFleetSub(ng.enemyShips, eAlive), turn: theirs })}</div>`;
         if (tg.innerHTML !== h) tg.innerHTML = h;
       }
       updateAim();
+    }
+
+    // under each name: one small pixel warship per ship (longer ship = longer picture), a sunk one dark with a red cross,
+    // then "4 of 5 ships afloat" (Inna, Dec 2026: the old dashes were hard to read)
+    function ngShipIcon(len, dead) {
+      const w = len * 4 + 4, h = 12;
+      if (dead) return `<svg class="dead" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><rect x="0" y="9" width="${w}" height="3" fill="#1d4f75"/><polygon points="2,9 ${w - 4},6 ${w - 1},9 3,11" fill="#3a4654"/><path d="M${w / 2 - 4} 1 l8 8 M${w / 2 + 4} 1 l-8 8" stroke="#FB7185" stroke-width="2.4"/></svg>`;
+      const tw = Math.max(4, len + 2), tx = Math.round(w / 2 - tw / 2);
+      return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><rect x="${tx}" y="1" width="${tw}" height="4" fill="#D8E3EE"/><rect x="${tx + 1}" y="2" width="2" height="2" fill="#050E18"/><rect x="${w - 7}" y="3" width="1" height="3" fill="#D8E3EE"/><polygon points="0,5 ${w},5 ${w - 3},10 2,10" fill="#9DB4CC"/><rect x="1" y="5" width="${w - 2}" height="1" fill="#F7F4EC"/><rect x="2" y="9" width="${w - 5}" height="1" fill="#5c7186"/></svg>`;
+    }
+    function ngFleetSub(ships, alive) {
+      const icons = SHIPS_DEF.map((d) => { const s = (ships || []).find((x) => x.id === d.id); return ngShipIcon(d.size, !!(s && s.sunk)); }).join('');
+      return `<span class="ng-fleet">${icons}</span><span class="ng-fleet-n"><b>${alive}</b> of 5 ships afloat</span>`;
     }
 
     /* ---------- aiming (two clicks) and the 20 second turn clock ---------- */

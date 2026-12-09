@@ -1839,5 +1839,16 @@ folder that was handed over, so they do not exist here.)
 * Turn ring (Inna: "timer isn't running"): `startNgTimer` / `stopNgTimer` call `smTurnRing`; during the other side's turn
   `showEnemyTurnClock` runs a display-only clock (kind 'enemy', no tick sound, does nothing when it runs out) so their tag's
   ring counts down too. Waiting for the opponent to deploy shows no ring.
-* Layout sample `prototypes/round18/sea-battle-v2.html` (boards close together with the info panel between them, or a big
-  enemy board + small fleet): waiting for Inna's choice; the site layout is unchanged until then.
+* **Layout 1 is live** (Inna chose it from `prototypes/round18/sea-battle-v2.html`): on computers `#ng-battle-view` is a
+  3-column grid (your sea | middle panel with banner + both name tags | enemy sea), boards `--ngb` = min(480px, 100vh-290px,
+  (100vw-400px)/2) (35-naval.css). Name tags show the fleet as pixel ship icons (`ngShipIcon`, `ngFleetSub` in the base page:
+  sunk = dark hull + red X) + "N of 5 ships afloat" (the old dashes are gone).
+
+## 5bl. Samples waiting for Inna (Dec 9 2026)
+
+* **Music styles** `prototypes/round19/music-panel.html`: MUSIC STYLE chips (Auto / Arcade / Lo-fi / Café / Piano / Adventure /
+  Vietnamese / Funk / Shuffle). 6 full songs made by `tools/music_full/make.py` (instruments from tools/music_samples/make.py)
+  are already in `assets/site/music/*.mp3` (2-3 MB each) but zz_music.js does not use them yet.
+* **Phones** `prototypes/round19/phone/` (`phone-fit.css` + before/after pictures): every game's bottom gap 150 → 64 px
+  (left over from the removed tab bar), Chess / Checkers / Wall Maze / Word Connect fit 390x844. Still scrolling after that:
+  Case Files, Whodunit, Island Settlers, Mine Saboteurs, Landlord, Pool, Castles & Kings, Era Siege, Word Duel, Poker.

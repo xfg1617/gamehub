@@ -1,0 +1,67 @@
+/* SAMPLE: phone layouts that fit one screen (only applied in the sample screenshots) */
+@media (max-width: 640px) {
+  /* Chess + Checkers: board on top, one slim status strip, small Resign / New game row */
+  body.in-game[data-game="chess"] .win:has(> #ch-moves) { display: none; }
+  body.in-game:is([data-game="chess"],[data-game="checkers"]) #gs-body .grid.grid-cols-1 { gap: 10px; }
+  body.in-game:is([data-game="chess"],[data-game="checkers"]) #gs-body .space-y-4 > * + * { margin-top: 8px; }
+  body.in-game:is([data-game="chess"],[data-game="checkers"]) .winbar { padding: 4px 10px; }
+  body.in-game:is([data-game="chess"],[data-game="checkers"]) .win .p-4 { padding: 8px 10px; }
+  body.in-game:is([data-game="chess"],[data-game="checkers"]) .win .p-4 > * + * { margin-top: 6px; }
+  body.in-game:is([data-game="chess"],[data-game="checkers"]) :is(#ch-msg,#ck-msg):empty { display: none; }
+  body.in-game[data-game="checkers"] .win .grid-cols-2 { display: flex; gap: 8px; }
+  body.in-game[data-game="checkers"] .win .grid-cols-2 .stat { flex: 1; padding: 4px 8px; display: flex; align-items: center; justify-content: space-between; }
+  body.in-game[data-game="checkers"] .win .grid-cols-2 .stat .val { font-size: 18px; }
+  body.in-game[data-game="checkers"] #gs-body .tip { display: none; }
+  body.in-game[data-game="checkers"] #ck-board + #ck-bot, body.in-game[data-game="checkers"] #ck-top { min-height: 0; }
+  body.in-game:is([data-game="chess"],[data-game="checkers"]) :is(#ch-resign,#ch-new,#ck-resign,#ck-new) { padding-top: 6px; padding-bottom: 6px; }
+
+  /* Wall Maze: the two-line instructions become one short line under the board */
+  body.in-game[data-game="hedge"] .hr-wrap { gap: 8px; }
+  body.in-game[data-game="hedge"] .hr-wrap .space-y-3 > * + * { margin-top: 8px; }
+  body.in-game[data-game="hedge"] .hr-wrap .win.p-3 { padding: 6px 10px; }
+  body.in-game[data-game="hedge"] .hr-wrap .win.p-3 .pix { display: none; }
+  body.in-game[data-game="hedge"] .hr-wrap .win.p-3 .text-sm.text-bone { font-size: 12px; }
+  body.in-game[data-game="hedge"] .hr-wrap .win.p-3 .text-sm.text-bone br { display: none; }
+  body.in-game[data-game="hedge"] #hr-msg:empty { display: none; }
+  body.in-game[data-game="hedge"] #hr-players { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px; }
+  body.in-game[data-game="hedge"] #hr-players > * { margin: 0 !important; padding: 4px 8px !important; }
+  body.in-game[data-game="hedge"] #hr-players .text-xs, body.in-game[data-game="hedge"] #hr-players small { white-space: nowrap; }
+  body.in-game[data-game="hedge"] .hr-wrap .win.p-3 > .text-sm.text-muted:not(#hr-msg) { display: none; }
+  body.in-game[data-game="hedge"] :is(#hr-quit,#hr-new) { padding-top: 6px; padding-bottom: 6px; }
+
+  /* Word Connect: words to find on top (small), the wheel and buttons under them */
+  body.in-game[data-game="wordconnect"] #gs-body .grid.grid-cols-1 { display: flex; flex-direction: column; gap: 8px; }
+  body.in-game[data-game="wordconnect"] #gs-body .grid.grid-cols-1 > .win { order: -1; }
+  body.in-game[data-game="wordconnect"] #gs-body .grid.grid-cols-1 > .space-y-4 > * + * { margin-top: 6px; }
+  body.in-game[data-game="wordconnect"] #wc-grid { padding: 6px 8px; }
+  body.in-game[data-game="wordconnect"] #wc-grid > * + * { margin-top: 4px; }
+  body.in-game[data-game="wordconnect"] .winbar { padding: 4px 10px; }
+  body.in-game[data-game="wordconnect"] .stat { padding: 3px 8px; }
+  body.in-game[data-game="wordconnect"] .stat .val { font-size: 16px; }
+  body.in-game[data-game="wordconnect"] #wc-msg:empty { min-height: 0; }
+  body.in-game[data-game="wordconnect"] #wc-end { padding-top: 6px; padding-bottom: 6px; }
+  body.in-game[data-game="wordconnect"] .wc-wheel { transform: scale(.68); transform-origin: top center; margin-bottom: -92px; }
+  body.in-game[data-game="wordconnect"] #wc-clock .clock-box, body.in-game[data-game="wordconnect"] #wc-clock > div { padding-top: 2px; padding-bottom: 2px; }
+  body.in-game[data-game="wordconnect"] .space-y-4 .flex.gap-2 button { padding: 5px 10px; }
+  body.in-game[data-game="wordconnect"] .space-y-4 .flex.gap-2 { flex-wrap: nowrap; gap: 6px; }
+  body.in-game[data-game="wordconnect"] #wc-grid .flex, body.in-game[data-game="wordconnect"] #wc-grid > div > div:last-child { gap: 3px; }
+  /* shared: a compact turn clock */
+  body.in-game:is([data-game="chess"],[data-game="checkers"],[data-game="wordconnect"]) .clock-wrap, body.in-game:is([data-game="chess"],[data-game="checkers"]) :is(#ch-clock,#ck-clock) > div { min-height: 0; }
+}
+@media (max-width: 640px) {
+  /* the turn clock: one slim line instead of a tall box */
+  body.in-game:is([data-game="chess"],[data-game="checkers"],[data-game="wordconnect"]) .clk-box { padding: 2px 10px; display: flex; align-items: baseline; gap: 8px; }
+  body.in-game:is([data-game="chess"],[data-game="checkers"],[data-game="wordconnect"]) .clk-box .clk-val { font-size: 20px; line-height: 1.1; }
+}
+@media (max-width: 640px) {
+  /* every game: the old 150 px gap at the bottom (from the removed tab bar) becomes room for the small CHAT / emote icons only */
+  body.in-game main.flex-1 { padding-bottom: 64px !important; }
+  body.in-game[data-game="wordconnect"] #wc-cur:empty { min-height: 34px; height: 34px; }
+  body.in-game[data-game="wordconnect"] .space-y-4 > .grid-cols-3 { gap: 6px; }
+}
+@media (max-width: 640px) {
+  /* Word Connect: score / words / stars as one thin line */
+  body.in-game[data-game="wordconnect"] .space-y-4 > .grid-cols-3 .stat { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 2px 6px; }
+  body.in-game[data-game="wordconnect"] .space-y-4 > .grid-cols-3 .stat .val { font-size: 14px; }
+  body.in-game[data-game="wordconnect"] #wc-cur:empty { min-height: 26px; height: 26px; }
+}

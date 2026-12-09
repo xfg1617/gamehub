@@ -49,9 +49,11 @@ body.lay-b .mid{min-width:0;overflow:hidden}body.lay-b .vs .tag{min-width:0}
 .tag .nm{font:800 15px Outfit,sans-serif;line-height:1.1}
 .tag.me .nm{color:var(--teal)}
 .tag .sub{font:600 11px 'Plus Jakarta Sans';color:var(--muted)}
-.fleet{display:flex;gap:4px;margin-top:4px}
-.fleet i{display:block;height:7px;background:var(--muted);border:1px solid var(--ink)}
-.fleet i.dead{background:var(--coral);opacity:.5}
+.fleet{display:flex;align-items:flex-end;gap:3px;margin-top:3px}
+.fleet svg{display:block;height:12px;shape-rendering:crispEdges}
+.fleet svg.dead{opacity:.85}
+.fleet-n{font:800 11px Outfit,sans-serif;color:var(--bone);margin-top:2px;letter-spacing:.02em}
+.fleet-n b{color:var(--teal)}.tag:not(.me) .fleet-n b{color:var(--coral)}
 .bwrap{display:grid;grid-template-columns:18px 1fr;grid-template-rows:18px 1fr;width:var(--bs)}
 .cols{grid-column:2;display:grid;grid-template-columns:repeat(10,1fr);font:400 16px 'Jersey 15',monospace;color:var(--muted);text-align:center;line-height:18px}
 .rows{display:grid;grid-template-rows:repeat(10,1fr);font:400 16px 'Jersey 15',monospace;color:var(--muted);text-align:center;align-items:center;padding-top:3px}
@@ -88,6 +90,7 @@ body.lay-b .mid{min-width:0;overflow:hidden}body.lay-b .vs .tag{min-width:0}
   .side.mine,body.lay-b .side.mine{--bs:min(50vw,280px);justify-self:center}
   .lay{display:none}
   .tag .av{width:30px;height:30px;font-size:18px}
+  .fleet-n{display:none}
   #log{display:none}.pop{font-size:30px}#sink{font-size:26px;padding:5px 14px}
 }
 </style>
@@ -110,9 +113,9 @@ body.lay-b .mid{min-width:0;overflow:hidden}body.lay-b .vs .tag{min-width:0}
     <div id="banner" class="pix wait">PRESS START</div>
     <div id="bsub">Pick a square in the enemy sea</div>
     <div class="vs">
-      <div class="tag me" id="tagMe"><div class="av">🦊</div><div><div class="nm">You</div><div class="fleet" id="fleetMe"></div></div></div>
+      <div class="tag me" id="tagMe"><div class="av">🦊</div><div><div class="nm">You</div><div id="fleetMe"></div></div></div>
       <div class="vsx pix">VS</div>
-      <div class="tag" id="tagFoe"><div class="av">🦈</div><div><div class="nm">Admiral Grim</div><div class="fleet" id="fleetFoe"></div></div></div>
+      <div class="tag" id="tagFoe"><div class="av">🦈</div><div><div class="nm">Admiral Grim</div><div id="fleetFoe"></div></div></div>
     </div>
   </div>
   <div class="side mine">
@@ -621,7 +624,14 @@ function drawFx(dt) {
 }
 
 /* ---------------- HUD ---------------- */
-function fleetHTML(B) { return B.ships.map(s => `<i class="${s.sunk ? 'dead' : ''}" style="width:${s.len * 6}px"></i>`).join(''); }
+// a tiny pixel warship per ship (longer ship = longer picture); a sunk one is dark, tilted under water with a red cross
+function shipIcon(len, dead) {
+  const w = len * 4 + 4, h = 12;
+  if (dead) return `<svg class="dead" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><rect x="0" y="9" width="${w}" height="3" fill="#1d4f75"/><polygon points="2,9 ${w - 4},6 ${w - 1},9 3,11" fill="#3a4654"/><path d="M${w / 2 - 4} 1 l8 8 M${w / 2 + 4} 1 l-8 8" stroke="#FB7185" stroke-width="2.4"/></svg>`;
+  const tw = Math.max(4, len + 2), tx = Math.round(w / 2 - tw / 2);
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><rect x="${tx}" y="1" width="${tw}" height="4" fill="#D8E3EE"/><rect x="${tx + 1}" y="2" width="2" height="2" fill="#050E18"/><rect x="${w - 7}" y="3" width="1" height="3" fill="#D8E3EE"/><polygon points="0,5 ${w},5 ${w - 3},10 2,10" fill="#9DB4CC"/><rect x="1" y="5" width="${w - 2}" height="1" fill="#F7F4EC"/><rect x="2" y="9" width="${w - 5}" height="1" fill="#5c7186"/></svg>`;
+}
+function fleetHTML(B) { const up = B.ships.filter(s => !s.sunk).length; return `<div class="fleet">${B.ships.map(s => shipIcon(s.len, s.sunk)).join('')}</div><div class="fleet-n"><b>${up}</b> of ${B.ships.length} ships afloat</div>`; }
 function hud() {
   $('#fleetMe').innerHTML = fleetHTML(me); $('#fleetFoe').innerHTML = fleetHTML(foe);
   $('#tagMe').classList.toggle('turn', G.turn === 'me');

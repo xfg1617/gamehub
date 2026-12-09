@@ -27,8 +27,32 @@ body.ngx-on #ng-setup-view .panel { background-color: rgba(12, 27, 44, .88) !imp
 body.ngx-on #ng-battle-view .pix { text-shadow: 2px 2px 0 #050E18; }
 body.ngx-on #ng-battle-view .font-mono { color: #C9D8E6; text-shadow: 1px 1px 0 #050E18; }
 /* computers: the boards stay above the deck rail */
+/* the fleet under each name tag: small pixel warships + "4 of 5 ships afloat" */
+.ng-fleet { display: flex; align-items: flex-end; gap: 3px; margin: 3px 0 1px; }
+.ng-fleet svg { display: block; height: 12px; shape-rendering: crispEdges; }
+.ng-fleet-n { display: block; font-weight: 800; color: #F7F4EC; }
+.ng-fleet-n b { display: inline !important; color: #FB7185; }
+.tg-tag.me .ng-fleet-n b { color: #2DD4BF; }
+
+/* computers (Inna chose Layout 1, Dec 2026): your fleet | the turn panel with both name tags | the enemy sea, close together */
 @media (min-width: 1024px) {
-  body.ngx-on.in-game #ng-battle-view div:has(> #ng-enemy-grid), body.ngx-on.in-game #ng-battle-view div:has(> #ng-player-grid) { max-width: min(440px, calc(100vh - 430px)) !important; }
+  body.ngx-on.in-game #ng-battle-view:not(.hidden) { --ngb: min(480px, calc(100vh - 290px), calc((100vw - 400px) / 2));
+    display: grid; grid-template-columns: auto 250px auto; grid-template-areas: "mine mid foe"; justify-content: center; align-items: center; column-gap: 18px; min-height: calc(100vh - 170px); }
+  body.ngx-on.in-game #ng-battle-view > * { margin: 0 !important; }
+  body.ngx-on.in-game #ng-battle-view > .grid { display: contents; }
+  body.ngx-on.in-game #ng-battle-view > .grid > .panel:has(#ng-enemy-grid) { grid-area: foe; padding: 0 !important; }
+  body.ngx-on.in-game #ng-battle-view > .grid > .panel:has(#ng-player-grid) { grid-area: mine; padding: 0 !important; }
+  body.ngx-on.in-game #ng-battle-view div:has(> #ng-enemy-grid), body.ngx-on.in-game #ng-battle-view div:has(> #ng-player-grid) { width: var(--ngb); max-width: none !important; }
+  body.ngx-on.in-game #ng-battle-view > .panel:first-child { grid-area: mid; padding: 14px 12px 16px !important; border: 2px solid #050E18; box-shadow: 0 6px 0 #050E18; }
+  body.ngx-on.in-game #ng-battle-view > .panel:first-child > .flex { flex-direction: column; align-items: center; text-align: center; gap: 6px; }
+  body.ngx-on.in-game #ng-battle-view > .panel:first-child > .flex > .flex:first-child { flex-direction: column; align-items: center; gap: 6px; }
+  body.ngx-on.in-game #ng-banner-icon { display: none; }
+  body.ngx-on.in-game #ng-banner-line1 { font-size: 20px; color: #F5B041; line-height: 1.15; }
+  body.ngx-on.in-game #ng-banner-line2 { font-size: 13px; }
+  body.ngx-on.in-game #ng-battle-view .stat { display: none; }
+  body.ngx-on.in-game #ng-battle-view .ng-tags { flex-direction: column; align-items: stretch; gap: 8px; padding-top: 10px; }
+  body.ngx-on.in-game #ng-battle-view .ng-tags .ng-vs { text-align: center; }
+  body.ngx-on.in-game #ng-battle-view .ng-tags .tg-tag { width: 100%; }
 }
 /* phones: the enemy sea first and big, your fleet smaller under it; the ship counts are on the name tags already */
 @media (max-width: 1023px) {

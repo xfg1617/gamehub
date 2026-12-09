@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music Styles Sample</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700&family=Jersey+15&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#050E18;--bone:#F7F4EC;--muted:#9DB4CC;--amber:#F5B041;--teal:#2DD4BF;--coral:#FB7185;--emerald:#34D399;--card:#0F2A44;--well:#12304D}
+*{box-sizing:border-box;margin:0}
+body{background:#0A1C30;color:var(--bone);font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;padding:24px 16px 60px}
+.pix{font-family:'Jersey 15',monospace;letter-spacing:1px}
+h1{font:800 26px Outfit,sans-serif}
+.lead{color:var(--muted);margin:6px 0 20px;max-width:720px;line-height:1.5}
+.wrap{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+/* the panel: same size and look as today's Sound & Music panel */
+.mu-pop{width:330px;max-width:100%;background:var(--card);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink)}
+.mu-hd{background:var(--teal);color:var(--ink);font:17px 'Jersey 15',monospace;padding:4px 10px;display:flex;justify-content:space-between;align-items:center}
+.mu-bd{padding:12px;display:flex;flex-direction:column;gap:12px}
+.mu-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;font-weight:700}
+.mu-row small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.mu-pct{font:700 14px Outfit,sans-serif;color:var(--amber)}
+.mu-range{width:100%;accent-color:var(--amber)}
+.mu-lab{font:14px 'Jersey 15',monospace;color:var(--muted);letter-spacing:1px;margin-bottom:6px}
+/* NEW: style chips instead of a long list of songs */
+.st-chips{display:flex;flex-wrap:wrap;gap:6px}
+.st-chip{display:flex;align-items:center;gap:6px;border:2px solid var(--ink);background:var(--well);box-shadow:0 3px 0 var(--ink);padding:5px 9px 5px 6px;font:700 13px Outfit,sans-serif;color:var(--bone);cursor:pointer;transition:transform .08s}
+.st-chip:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
+.st-chip svg{width:16px;height:16px;shape-rendering:crispEdges;flex-shrink:0}
+.st-chip.sel{background:var(--amber);color:var(--ink)}
+.st-info{background:rgba(5,14,24,.5);border:2px solid rgba(247,244,236,.08);padding:8px 10px;font-size:12px;color:var(--muted);line-height:1.45}
+.st-info b{color:var(--bone)}
+.mu-now{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);border-top:2px dashed rgba(247,244,236,.15);padding-top:10px}
+.mu-now b{color:var(--bone)}
+.mu-now .sp{flex:1}
+.nx{border:2px solid var(--ink);background:var(--well);box-shadow:0 3px 0 var(--ink);color:var(--bone);font:700 12px Outfit;padding:4px 8px;cursor:pointer}
+.nx:active{transform:translateY(3px);box-shadow:none}
+.eq{display:flex;gap:2px;align-items:flex-end;height:14px}
+.eq i{width:4px;background:var(--teal);animation:eq .8s steps(3) infinite}
+.eq i:nth-child(2){animation-delay:-.2s}.eq i:nth-child(3){animation-delay:-.5s}.eq i:nth-child(4){animation-delay:-.35s}
+.eq.off i{animation:none;height:3px}
+@keyframes eq{0%{height:3px}50%{height:14px}100%{height:6px}}
+.mu-sw{width:52px;height:28px;border:3px solid var(--ink);background:#3A4F66;position:relative;flex-shrink:0;cursor:pointer}
+.mu-sw i{position:absolute;left:2px;top:2px;width:18px;height:18px;background:var(--bone);border:2px solid var(--ink)}
+.mu-sw.on{background:var(--emerald)}.mu-sw.on i{left:auto;right:2px}
+/* notes beside the sample */
+.notes{flex:1;min-width:260px;max-width:520px;display:flex;flex-direction:column;gap:14px}
+.note{background:var(--card);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);padding:14px 16px}
+.note h3{font:800 16px Outfit;color:var(--amber);margin-bottom:6px}
+.note p,.note li{color:#C9D8E6;font-size:14px;line-height:1.5}
+.note ul{padding-left:18px}
+.songs{display:grid;gap:8px}
+.song{display:flex;align-items:center;gap:10px;background:var(--well);border:2px solid var(--ink);padding:8px 10px}
+.song .t{flex:1;font:700 14px Outfit}.song .t small{display:block;font:400 12px 'Plus Jakarta Sans';color:var(--muted)}
+.play{border:2px solid var(--ink);background:var(--teal);color:var(--ink);box-shadow:0 3px 0 var(--ink);font:800 13px Outfit;padding:5px 10px;cursor:pointer;min-width:66px}
+.play.on{background:var(--coral)}
+.play:active{transform:translateY(3px);box-shadow:none}
+@media (max-width:420px){body{padding:16px 16px 40px}.mu-pop{width:100%}}
+</style>
+</head>
+<body>
+<h1>Music styles · sample</h1>
+<p class="lead">The Sound &amp; Music panel stays the same size. Instead of a long list of songs, you pick a <b>style</b>. Each style can hold several songs, and the panel never gets longer when we add more. Tap a style to hear it.</p>
+
+<div class="wrap">
+  <div class="mu-pop" id="pop">
+    <div class="mu-hd"><span>♪ SOUND &amp; MUSIC</span><span>✕</span></div>
+    <div class="mu-bd">
+      <div><div class="mu-row"><span>Sound effects<small>Clicks, dice, cards, wins...</small></span><b class="mu-pct">80%</b></div><input class="mu-range" type="range" value="80"></div>
+      <div><div class="mu-row"><span>Music<small>Background tunes</small></span><b class="mu-pct" id="mv">35%</b></div><input class="mu-range" id="vol" type="range" value="35"></div>
+      <div>
+        <div class="mu-lab">MUSIC STYLE</div>
+        <div class="st-chips" id="chips"></div>
+      </div>
+      <div class="st-info" id="info"></div>
+      <div class="mu-row"><span>Music during games<small>Off = only on the menus</small></span><button class="mu-sw on" onclick="this.classList.toggle('on')"><i></i></button></div>
+      <div class="mu-now"><span class="eq off" id="eq"><i></i><i></i><i></i><i></i></span><span class="sp" id="now">Pick a style to start</span><button class="nx" id="next" title="Next song">Next ⏭</button></div>
+    </div>
+  </div>
+
+  <div class="notes">
+    <div class="note">
+      <h3>How it works</h3>
+      <ul>
+        <li><b>Auto</b> (the default) picks a style that fits the game: Café for card games, Adventure for Era Siege and Castles &amp; Kings, Lo-fi for word games, Vietnamese for Cờ Caro and Tiến Lên...</li>
+        <li><b>A style</b> plays its songs one after another, then starts again.</li>
+        <li><b>Shuffle</b> mixes every style.</li>
+        <li><b>Next ⏭</b> skips to another song in the same style.</li>
+        <li>New songs just join a style, so the panel stays short.</li>
+      </ul>
+    </div>
+    <div class="note">
+      <h3>The six new full songs</h3>
+      <p style="margin-bottom:10px">Made from scratch for GameHub, so there's no licence to worry about. Each is about 2 minutes long and has an intro, a main tune, a second tune and an ending.</p>
+      <div class="songs" id="songs"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PX = {
+  auto: ['#2DD4BF', '0000011111100000|0001100000011000|0010011111100100|0100110000110010|0101100110011010|1011000110001101|1010001111000101|1010001111000101|1011000110001101|0101100000011010|0100110000110010|0010011111100100|0001100000011000|0000011111100000'],
+  arcade: ['#FB7185', '0000000000000000|0011111111111100|0100000000000010|0101100000011010|0111110000111110|0101100000110110|0100000000000010|0100000000000010|0011111111111100|0000000000000000'],
+  lofi: ['#9DB4CC', '0000011111100000|0001100000011000|0010000000000100|0100000000000010|0100000000000010|1111100000011111|1111100000011111|1111100000011111|1111100000011111|0111000000001110'],
+  cafe: ['#F5B041', '0000100100100000|0001001001000000|0000100100100000|0000000000000000|1111111111111000|1000000000001110|1000000000001010|1000000000001110|0100000000010000|0011111111100000'],
+  piano: ['#F7F4EC', '1111111111111111|1011011011011011|1011011011011011|1011011011011011|1111111111111111|1111111111111111|1111111111111111'],
+  epic: ['#F5B041', '0000000110000000|0000001111000000|0000001111000000|0000001111000000|0000001111000000|0000001111000000|0000001111000000|0001111111111000|0000000110000000|0000000110000000|0000001111000000'],
+  viet: ['#34D399', '0000000110000000|0000001111000000|0000011111100000|0000111111110000|0001111111111000|0111111111111110|0000000000000000'],
+  funk: ['#FB7185', '0000000000110000|0000000000111000|0000000000101100|0000000000100100|0000000000100000|0000000000100000|0000011111100000|0000111111100000|0000011111000000'],
+  shuffle: ['#2DD4BF', '0000000000001000|1110000000011100|0001000000101000|0000100001000000|0000010010000000|0000001100000000|0000010010000000|0000100001000000|0001000000101000|1110000000011100|0000000000001000'],
+};
+function icon(k) {
+  const [c, rows] = PX[k], R = rows.split('|'), h = R.length, w = 16;
+  let s = `<svg viewBox="0 0 ${w} ${Math.max(h, 10)}">`;
+  R.forEach((r, y) => [...r].forEach((b, x) => { if (b === '1') s += `<rect x="${x}" y="${y + Math.floor((Math.max(h,10) - h) / 2)}" width="1" height="1" fill="${c}"/>`; }));
+  return s + '</svg>';
+}
+const STYLES = [
+  ['auto', 'Auto', 'Changes with the game you are playing.', []],
+  ['arcade', 'Arcade', 'The four retro tunes you have today.', [['Harbor Lights', null], ['Arcade Morning', null], ['Card Room', null], ['Island Breeze', null]]],
+  ['lofi', 'Lo-fi', 'Slow, warm beats with a little record crackle.', [['Rainy Window', 'full/lofi.mp3']]],
+  ['cafe', 'Café', 'Soft bossa nova guitar and flute.', [['Corner Café', 'full/bossa.mp3']]],
+  ['piano', 'Piano', 'Gentle solo piano.', [['Quiet Evening', 'full/cozy.mp3']]],
+  ['epic', 'Adventure', 'Strings, brass and big drums.', [['Over the Ridge', 'full/epic.mp3']]],
+  ['viet', 'Vietnamese', 'Zither (đàn tranh) and bamboo flute (sáo trúc).', [['Sông Quê', 'full/viet.mp3']]],
+  ['funk', 'Funk', 'Slap bass, guitar and horns.', [['Saturday Groove', 'full/funk.mp3']]],
+  ['shuffle', 'Shuffle', 'Every style, mixed.', []],
+];
+const AUTO_ORDER = ['cafe', 'lofi', 'epic', 'viet', 'piano', 'funk'];
+const aud = new Audio(); aud.volume = .35;
+let sel = null, idx = 0, playing = null;
+function songsOf(k) {
+  if (k === 'auto' || k === 'shuffle') return STYLES.filter(s => !['auto', 'shuffle', 'arcade'].includes(s[0])).flatMap(s => s[3].map(x => [...x, s[1]]));
+  const s = STYLES.find(s => s[0] === k); return s[3].map(x => [...x, s[1]]);
+}
+function play(file, name, style) {
+  playing = file;
+  if (!file) { aud.pause(); now(`<b>${name}</b> · made live by the site, not shown in this sample`, false); return; }
+  aud.src = file; aud.currentTime = 0; aud.play().catch(() => {});
+  now(`Now playing: <b>${name}</b>${style ? ' · ' + style : ''}`, true); paintSongs();
+}
+function now(h, on) { document.getElementById('now').innerHTML = h; document.getElementById('eq').classList.toggle('off', !on); }
+function pick(k) {
+  sel = k; idx = 0;
+  const s = STYLES.find(x => x[0] === k), list = songsOf(k);
+  document.getElementById('info').innerHTML = `<b>${s[1]}</b> · ${s[2]}` + (k === 'auto' ? '<br>In this sample Auto plays the Café style (as if you were at a card table).' : list.length ? `<br>${list.length} song${list.length > 1 ? 's' : ''}: ${list.map(x => x[0]).join(', ')}` : '');
+  paintChips();
+  if (k === 'shuffle') { const all = songsOf(k); idx = Math.floor(Math.random() * all.length); const x = all[idx]; play(x[1], x[0], x[2]); }
+  else if (k === 'auto') { const x = songsOf('cafe')[0]; play(x[1], x[0], 'Auto → Café'); }
+  else { const x = list[0]; play(x[1], x[0], s[1]); }
+}
+function next() {
+  if (!sel) return pick('auto');
+  const list = sel === 'auto' ? songsOf('shuffle') : songsOf(sel); if (!list.length) return;
+  idx = (idx + 1) % list.length; const x = list[idx]; play(x[1], x[0], x[2]);
+}
+function paintChips() {
+  document.getElementById('chips').innerHTML = STYLES.map(([k, n]) => `<button class="st-chip ${sel === k ? 'sel' : ''}" data-k="${k}">${icon(k)}${n}</button>`).join('');
+  document.querySelectorAll('.st-chip').forEach(b => b.onclick = () => pick(b.dataset.k));
+}
+function paintSongs() {
+  const all = STYLES.filter(s => s[3].some(x => x[1])).map(s => [s[1], ...s[3][0]]);
+  document.getElementById('songs').innerHTML = all.map(([st, n, f]) => `<div class="song"><span class="t">${n}<small>${st}</small></span><button class="play ${playing === f && !aud.paused ? 'on' : ''}" data-f="${f}" data-n="${n}" data-s="${st}">${playing === f && !aud.paused ? '■ Stop' : '▶ Play'}</button></div>`).join('');
+  document.querySelectorAll('.play').forEach(b => b.onclick = () => { if (playing === b.dataset.f && !aud.paused) { aud.pause(); now('Paused', false); paintSongs(); } else play(b.dataset.f, b.dataset.n, b.dataset.s); });
+}
+aud.onended = next; aud.onpause = paintSongs; aud.onplay = paintSongs;
+document.getElementById('next').onclick = next;
+document.getElementById('vol').oninput = (e) => { aud.volume = e.target.value / 100; document.getElementById('mv').textContent = e.target.value + '%'; };
+paintChips(); paintSongs();
+document.getElementById('info').innerHTML = '<b>Tap a style</b> to hear it. The chip you pick turns amber.';
+</script>
+</body>
+</html>

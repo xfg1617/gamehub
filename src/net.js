@@ -205,6 +205,14 @@
               games_total: ps.reduce((t, o) => t + (o.played || 0), 0), days, games: Object.values(games).sort((x, y) => y.n - x.n) };
           },
           async playerStats(id) { return (db().pstats || {})[id] || null; },
+          // stand-in for the Problems list (backend/error-log.sql)
+          async reportErrors(list) { const d = db(); d.errs = d.errs || []; list.forEach((e) => { const o = d.errs.find((x) => x.uid === uid && x.m === e.m && x.g === e.g && x.d === e.d); if (o) { o.n += e.n; o.last = new Date().toISOString(); } else d.errs.push(Object.assign({ uid, last: new Date().toISOString() }, e)); }); save(d, { k: 'er' }); },
+          async ownerErrors() {
+            if (!(await this.isOwner())) throw new Error('This page is private.');
+            const g = {}; (db().errs || []).forEach((e) => { const k = e.g + '|' + e.m, o = g[k] = g[k] || { m: e.m, g: e.g, p: new Set(), n: 0, d: new Set(), last: e.last }; o.p.add(e.uid); o.n += e.n; o.d.add(e.d); if (e.last > o.last) o.last = e.last; });
+            const list = Object.values(g).map((o) => Object.assign(o, { p: o.p.size, d: [...o.d] })).sort((a, b) => b.p - a.p || b.n - a.n);
+            return { total: list.reduce((t, o) => t + o.n, 0), players: new Set((db().errs || []).map((e) => e.uid)).size, list };
+          },
           async friends() {
             const d = db(), fr = d.friends || [], pr = (id) => ({ id, name: (d.profiles[id] || {}).name || 'Player', avatar: (d.profiles[id] || {}).avatar || '🙂' });
             return { friends: fr.filter((f) => f.status === 'accepted' && (f.from === uid || f.to === uid)).map((f) => pr(f.from === uid ? f.to : f.from)),
@@ -418,6 +426,9 @@
             catch (e) { if (!/function|schema cache|argument/i.test(String(e && e.message))) throw e; const r = ok(await rpc('owner_stats')); if (r) r.utc = true; return r; }
           },
           async playerStats(id) { try { return ok(await rpc('player_stats', { p_id: id })); } catch (e) { return null; } },
+          /* page errors for the owner's Problems list (backend/error-log.sql) */
+          async reportErrors(list) { ok(await rpc('report_errors', { p: list })); },
+          async ownerErrors(days) { return ok(await rpc('owner_errors', { days: days || 7 })); },
           async friends() {
             const rows = ok(await sb.from('friend_requests').select('from_id,to_id,status')) || [];
             const pr = async (id) => Object.assign({ id }, await B.profileOf(id));
@@ -524,6 +535,8 @@
       NET.playerStats = (id) => B.playerStats(id);
       NET.isOwner = () => B.isOwner();
       NET.ownerStats = (tz) => B.ownerStats(tz);
+      NET.reportErrors = (list) => B.reportErrors(list);
+      NET.ownerErrors = (days) => B.ownerErrors(days);
       NET.friends = () => B.friends();
       // Only players with an account can add friends and chat (Inna, Nov 2026). Guests can still read chat. The server
       // checks the same thing (backend/accounts-only.sql), so this can't be skipped.

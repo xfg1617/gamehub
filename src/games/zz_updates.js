@@ -5,6 +5,13 @@
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-09', id: '2026-12-09g',
+        en: ['GameHub opens faster',
+          'The site now loads about half as much before you can start: question lists, word lists, detective cases and sounds arrive quietly in the background while you look around.',
+          'On a slow connection, Trivia Rush, Dig Deep, Case Files, Doodle Guess and Say What!? may show a short LOADING box the first time you open them.'],
+        vi: ['GameHub mở nhanh hơn',
+          'Trang giờ chỉ cần tải khoảng một nửa trước khi bạn bắt đầu: bộ câu hỏi, danh sách từ, hồ sơ vụ án và âm thanh được tải lặng lẽ phía sau trong lúc bạn xem.',
+          'Nếu mạng chậm, Đố Vui Nhanh, Đào Sâu, Hồ Sơ Vụ Án, Vẽ & Đoán và Say What!? có thể hiện chữ ĐANG TẢI một lát ở lần mở đầu.'] },
       { date: '2026-12-09', id: '2026-12-09f',
         en: ['Christmas has arrived on GameHub',
           'Snow on the menus, Christmas lights round the Play with friends sign and a Santa hat on the logo.',

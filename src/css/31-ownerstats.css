@@ -68,3 +68,11 @@
     .ow-dim { margin-left: auto; color: #9DB4CC; font-size: 12px; }
     .ow-big { font-size: 16px; color: #F5B041; }
     .ow-acts { display: flex; gap: 8px; margin-top: 8px; } .ow-acts .ow-go { flex: 1; padding: 8px 6px; font-size: 14px; }
+    /* Problems list (Dec 9 2026): page errors from players' screens */
+    .os-probs { display: flex; flex-direction: column; gap: 8px; }
+    .os-pr { border: 2px solid #050E18; background: #0B1A2B; padding: 8px 10px; box-shadow: 3px 3px 0 #050E18; }
+    .os-pr-top { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+    .os-pr-top b { color: #F5B041; } .os-pr-top span { color: #9DB4CC; font-size: .8rem; margin-left: auto; }
+    .os-pr code { display: block; margin: 5px 0 3px; color: #FB7185; font-size: .8rem; white-space: pre-wrap; word-break: break-word; user-select: text; }
+    .os-pr small { color: #9DB4CC; font-size: .74rem; }
+    .os-ok { color: #34D399; font-weight: 700; }

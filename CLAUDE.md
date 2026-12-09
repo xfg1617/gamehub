@@ -1897,3 +1897,22 @@ folder that was handed over, so they do not exist here.)
   with lit trees, a cabin with chimney smoke, light snowfall (~0.4 ms a frame, 30 fps, 20 on phones; paused when hidden or in a
   game). One still frame under webdriver (`window.__xmasFx` = motion) or reduce motion. `XMAS.frame(t, sleighX)` for screenshots.
 
+
+## 5bo. Faster opening + Problems list (Dec 9 2026, Inna: "do 1, 2, 3" of the improvement list)
+
+* **Background data** (build.py `LAZY`, `lazy()`, `split_lazy()`): the big data files (trivia_q*, digdeep prompts, case_*,
+  doodle_words, funny_prompts, zz_howto_scripts and the recorded sounds `SFX_FILES`) are wrapped in `/*@LAZY*/` markers.
+  `dist/gamehub.html` keeps them inside (tests unchanged); the LIVE copy cuts them out into `dist/site/d/<hash>.js`
+  (terser, no mangling) and the page loads it right after it shows (`PS_DATA` in core.js, 5 tries; `PS_LAZY_URL` is the
+  `__PS_LAZY__` placeholder build.py fills in). Live page 4.7 MB → 2.7 MB (0.9 MB compressed).
+  Games that need the data (`LAZY_GAMES`: trivia, digdeep, casefiles, doodle, funny) show LOADING... until it arrives;
+  `gameOpened()` = promise that the last asked game is open (netJoin, netplay start/rejoin and Random Game wait on it
+  before pressing Start); `playHowTo` waits too. **A new big data file: add its name to `LAZY` and its game to
+  `LAZY_GAMES`; never read lazy data at page start.** The build keeps the data file of the last commit too, so a tab
+  opened before an update still loads. `test/t_lazy.py` serves dist/site (normal and slow data file).
+* **Problems list** (`src/games/zz_errlog.js`, `backend/error-log.sql`): page errors on players' screens (game or menu,
+  device "Phone · iOS Safari", error text + code place, times) are sent every 30 s / when the page hides
+  (`NET.reportErrors` → `report_errors`, max 10 per note, 40 a day per browser, kept 30 days); connection noise is skipped.
+  The owner's Site stats page has PROBLEMS · LAST 7 DAYS (`owner_errors`, owner only, worst first). Live code is minified,
+  so places read `index.html:LINE:COL`. **Supabase: run `backend/error-log.sql` once.** Tested on PostgreSQL 16 (twice,
+  merging, junk, non-owner and anon refused). `test/t_errlog.py`.

@@ -117,6 +117,7 @@
         deviceVoice();
       }
       function playHowTo(id) {
+        if (window.PS_DATA && !PS_DATA.ready) { PS_DATA.wait.then(() => playHowTo(id)); return; }
         id = { navalnet: 'naval', wordduel: HOWTO.wordduel ? 'wordduel' : 'daily' }[id] || id;
         stop();
         if (web() && !SHOTS && !playHowTo._waiting) { playHowTo._waiting = true; return loadShots().then(() => { playHowTo._waiting = false; playHowTo(id); }); }

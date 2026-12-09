@@ -26,6 +26,21 @@ def read(p):
         return f.read()
 
 
+# Big data the live site loads in the background after the page shows (Dec 9 2026, Inna: "make the site open faster").
+# dist/gamehub.html keeps everything inside; dist/site/index.html gets them as one extra file /d/<hash>.js.
+LAZY = re.compile(r'^(trivia_q\d+|digdeep_p3_\w+|digdeep_prompts_\w+|case_\w+|doodle_words|funny_prompts|zz_howto_scripts)\.js$')
+LZ_A, LZ_B = '\n/*@LAZY*/\n', '\n/*@LAZYEND*/\n'
+def lazy(code): return LZ_A + code + LZ_B
+
+
+def split_lazy(page):
+    """Take the marked pieces out of the page; returns (page, data code)."""
+    parts = []
+    def cut(m): parts.append(m.group(1)); return '\n'
+    page = re.sub(re.escape(LZ_A) + r'(.*?)' + re.escape(LZ_B), cut, page, flags=re.S)
+    return page, '\n;\n'.join(parts)
+
+
 def sfx_js():
     """Real recorded sounds (src/sfx/*.mp3, Kenney CC0 packs): window.SFX_FILES = {name: [base64 mp3, ...]}.
     File names are <sound>_<variant>.mp3; the game picks a variant at random each time."""
@@ -34,7 +49,7 @@ def sfx_js():
     for f in sorted(glob.glob(os.path.join(SRC, 'sfx', '*.mp3'))):
         name = re.sub(r'_[^_]*$', '', os.path.splitext(os.path.basename(f))[0])
         files.setdefault(name, []).append(base64.b64encode(open(f, 'rb').read()).decode('ascii'))
-    return f"    window.SFX_FILES = {json.dumps(files)};\n" if files else ''
+    return lazy(f"    window.SFX_FILES = {json.dumps(files)};\n") if files else ''
 
 
 def dict_js():
@@ -70,7 +85,7 @@ def build(game_order=None):
         online = {k: v for k, v in json.load(open(os.path.join(SRC, 'online.json'), encoding='utf-8')).items() if k in ('url', 'key', 'turnstile') and v}
     js = (f"    window.PS_ONLINE = {json.dumps(online)};\n" + sfx_js() + read(os.path.join(SRC, 'core.js')) +
           ''.join(read(os.path.join(SRC, f)) for f in ('net.js', 'netplay.js') if os.path.exists(os.path.join(SRC, f))) +
-          read(os.path.join(SRC, 'icons.js')) + dict_js() + '\n' + ''.join(read(f) for f in games))
+          read(os.path.join(SRC, 'icons.js')) + dict_js() + '\n' + ''.join(lazy(read(f)) if LAZY.match(os.path.basename(f)) else read(f) for f in games))
     page = page.replace(CSS_MARK, css + CSS_MARK).replace(JS_MARK, js + JS_MARK)
     i = page.index('</head>')
     page = page[:i] + '  <script>\n' + more_words_js() + '  </script>\n' + page[i:]
@@ -256,6 +271,15 @@ def protect(page):
         print('note: terser not found (cd tools/tailwind && npm install) - the live copy keeps readable code')
     return page[:big.start(2)] + code + page[big.end(2):]
 
+def minify(code):
+    terser = os.path.join(TW_DIR, 'node_modules', '.bin', 'terser')
+    if not os.path.exists(terser): return code
+    with tempfile.TemporaryDirectory() as tmp:
+        src, out = os.path.join(tmp, 'in.js'), os.path.join(tmp, 'out.js')
+        with open(src, 'w', encoding='utf-8') as fh: fh.write(code)
+        r = subprocess.run([terser, src, '-c', 'passes=1', '--ecma', '2020', '--format', 'ascii_only=false', '-o', out], capture_output=True, text=True)
+        return open(out, encoding='utf-8').read() if r.returncode == 0 else code
+
 if __name__ == '__main__':
     order = json.loads(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[1] == '--order' else None
     page = build(order)
@@ -267,7 +291,22 @@ if __name__ == '__main__':
         f.write(page)
     if not order:
         online = json.load(open(os.path.join(SRC, 'online.json'), encoding='utf-8')) if os.path.exists(os.path.join(SRC, 'online.json')) else {}
-        write_site(page if '--readable' in sys.argv else protect(page), online)
+        site, data = split_lazy(page)
+        name = 'd/' + __import__('hashlib').sha1(data.encode('utf-8')).hexdigest()[:10] + '.js'
+        site = site.replace('__PS_LAZY__', '/' + name)
+        write_site(site if '--readable' in sys.argv else protect(site), online)
+        os.makedirs(os.path.join(SITE_DIR, 'd'), exist_ok=True)
+        # keep the data file of the version that is live now (the last commit), so a tab opened before this update goes live
+        # can still load it; older ones are dropped
+        try:
+            import subprocess
+            live = subprocess.run(['git', 'ls-tree', '--name-only', 'HEAD', 'dist/site/d/'], cwd=ROOT, capture_output=True, text=True).stdout.split()
+            for f in live:
+                dst = os.path.join(ROOT, f)
+                if not os.path.exists(dst):
+                    with open(dst, 'wb') as o: o.write(subprocess.run(['git', 'show', 'HEAD:' + f], cwd=ROOT, capture_output=True).stdout)
+        except Exception as e: print('(could not keep the live data file:', e, ')')
+        with open(os.path.join(SITE_DIR, name), 'w', encoding='utf-8') as f: f.write(data if '--readable' in sys.argv else minify(data))
     # the big script block, for a syntax check:  node --check dist/_check.js
     sc = re.findall(r'<script(?![^>]*src)[^>]*>(.*?)</script>', page, re.S)
     with open(os.path.join(ROOT, 'dist', '_check.js'), 'w', encoding='utf-8') as f:

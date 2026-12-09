@@ -230,7 +230,7 @@
       if (!GAME_MODS[game]) return showToast('That game is not online yet.', 'error');
       SETUP_PRESET = { id: game, sel: { net: kind === 'online' || kind === 'friend' ? 'room' : (kind || 'room'), room: code }, code };
       openGame(game);
-      const go = document.querySelector('#game-root #su-go'); if (go) go.click();
+      gameOpened().then(() => { const go = document.querySelector('#game-root #su-go'); if (go) go.click(); });
     }
     // the online leaderboard: one tab per ranked game (2-player quick matches change Elo)
     let lbGame = 'chess';
@@ -498,9 +498,41 @@
       const gm = document.getElementById('g-modal'); if (gm) gm.classList.add('hidden');
     }
 
+    /* BACKGROUND DATA (Dec 9 2026, Inna: "make the site open faster"). On the live site the big word / question / case lists
+       and the recorded sounds are one extra file (build.py: LAZY, /d/<hash>.js) fetched right after the page shows, so the
+       page itself is much smaller. A game that needs them (LAZY_GAMES) waits for them when opened: openGame shows a small
+       LOADING box, then opens it. gameOpened() = a promise for "the game asked for last is open" (callers that press its
+       Start button right away use it). In dist/gamehub.html everything is inside, so nothing waits. */
+    const PS_LAZY_URL = '__PS_LAZY__';
+    const LAZY_GAMES = { trivia: 1, digdeep: 1, casefiles: 1, doodle: 1, funny: 1, random: 0 };
+    const PS_DATA = window.PS_DATA = { ready: PS_LAZY_URL.indexOf('__') === 0, wait: null };
+    PS_DATA.wait = PS_DATA.ready ? Promise.resolve(true) : new Promise((res) => {
+      let tries = 0;
+      const go = () => {
+        const sc = document.createElement('script'); sc.src = PS_LAZY_URL; sc.async = true;
+        sc.onload = () => { if (!window.SFX_FILES && !window.TRIVIA_Q) return sc.onerror(); PS_DATA.ready = true; res(true); setTimeout(() => { try { realLoad(); } catch (e) {} }, 50); };
+        sc.onerror = () => { sc.remove(); if (++tries < 5) setTimeout(go, 1200 * tries); else res(false); };
+        document.head.appendChild(sc);
+      };
+      go();
+    });
+    let OPENING = null;
+    window.gameOpened = () => OPENING || Promise.resolve();
     function openGame(id, opts) {
       const m = GAME_MODS[id];
       if (!m) { showToast('Coming soon!'); return; }
+      if (!PS_DATA.ready && LAZY_GAMES[id]) {
+        closeActiveGame(); navigateTo('game'); activeGame = id; document.body.dataset.game = id;
+        const root = document.getElementById('game-root');
+        root.innerHTML = '<div class="win max-w-sm mx-auto my-16 p-6 text-center"><div class="pix text-2xl text-amber">LOADING...</div><div class="text-sm text-muted mt-1">Getting ' + esc(m.name) + ' ready</div></div>';
+        const p = OPENING = PS_DATA.wait.then((ok) => {
+          if (OPENING === p) OPENING = null;
+          if (activeGame !== id) return;
+          if (!ok) { root.innerHTML = '<div class="win max-w-sm mx-auto my-16 p-6 text-center"><div class="pix text-xl text-coral">COULD NOT LOAD</div><div class="text-sm text-muted mt-1">Check your internet and refresh the page.</div></div>'; return; }
+          openGame(id, opts);
+        });
+        return;
+      }
       closeActiveGame();
       navigateTo('game');
       activeGame = id; document.body.dataset.game = id;

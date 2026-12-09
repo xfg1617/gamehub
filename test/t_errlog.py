@@ -1,0 +1,33 @@
+"""Problem notes (Dec 9 2026): a page error on a player's screen is sent (game, device, text, times) and shows in the
+owner's Problems list on the Site stats page; noise (lost connections) is skipped. Server side: backend/error-log.sql
+(tested on PostgreSQL 16)."""
+import sys; sys.path.insert(0, 'test')
+from nplib import *
+with sync_playwright() as p:
+    A, B = players(p, 2)
+    A.evaluate("sessionStorage.setItem('ps_owner_test', '1')")
+    B.evaluate("openGame('tictactoe')"); B.wait_for_timeout(600)
+    B.evaluate("document.body.classList.add('in-game')")
+    for i in range(3): B.evaluate("setTimeout(() => { throw new TypeError('boom ' + 'test') }, 0)")
+    B.evaluate("setTimeout(() => { throw new Error('Failed to fetch') }, 0)")
+    B.evaluate("void Promise.reject(new Error('lost in a promise'))")
+    B.wait_for_timeout(400)
+    pend = B.evaluate("ERRLOG.pending()")
+    print('   ', pend)
+    check(any('boom test' in e['m'] and e['g'] == 'tictactoe' and e['n'] == 3 for e in pend), 'the error is noted 3 times for Tic-Tac-Toe')
+    check(not any('Failed to fetch' in e['m'] for e in pend), 'connection noise is skipped')
+    check(any('(promise) lost in a promise' in e['m'] for e in pend), 'promise errors are noted too')
+    check(all(e['d'].startswith('Computer') for e in pend), 'device type is noted: ' + pend[0]['d'])
+    B.evaluate("ERRLOG.flush()"); B.wait_for_timeout(600)
+    check(B.evaluate("ERRLOG.pending().length") == 0, 'sent')
+    B.errs.clear()
+    A.reload(); A.wait_for_function("NET.on && NET.account", timeout=20000)
+    A.evaluate("openOwnerStats()"); A.wait_for_selector('.os-pr', timeout=10000)
+    txt = A.inner_text('#os-probs')
+    print('   ', txt.replace('\n', ' | ')[:300])
+    check('Tic-Tac-Toe' in txt and 'boom test' in txt and '3 times' in txt, 'the owner sees it in Problems')
+    check(B.evaluate("NET.ownerErrors().then(() => 'open', (e) => e.message)") == 'This page is private.', 'another player cannot read the list')
+    A.set_viewport_size({'width': 1366, 'height': 900}); A.evaluate("document.getElementById('os-probs').scrollIntoView()"); A.wait_for_timeout(300)
+    A.screenshot(path='test/shots/errlog.png')
+    check(not A.errs, 'no page errors on the stats page ' + str(A.errs[:2]))
+done()

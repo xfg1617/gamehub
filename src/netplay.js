@@ -573,7 +573,7 @@
       if (typeof GT !== 'undefined') { GT.started = false; GT.over = true; }
       showToast(d.session ? `Game ${d.session.k} of ${d.session.n}: ${npGameName(d.game)}!` : `Next game: ${npGameName(d.game)}. Setting up the table...`, 'success');
       SETUP_PRESET = { id: d.game, sel: Object.assign({}, d.sel, { room: d.code, session: d.session || undefined }), code: d.code, host: leader };
-      const start = () => { openGame(d.game); const g = document.querySelector('#game-root #su-go'); if (g) g.click(); };
+      const start = () => { openGame(d.game); gameOpened().then(() => { const g = document.querySelector('#game-root #su-go'); if (g) g.click(); }); };
       if (leader) return start();
       let k = 0; const tryJoin = () => NET.getRoom(d.code).then((r) => { if (r) start(); else if (++k < 24) setTimeout(tryJoin, 500); else showToast('The next room did not open.', 'error'); }).catch(() => setTimeout(tryJoin, 800));
       setTimeout(tryJoin, 400);
@@ -712,7 +712,7 @@
       if (sv && sv.net === 'room') npMarkPrivate(sv.code);
       const m = GAME_MODS[sv.game]; if (!m || !m.online || !NET.on) return;
       document.getElementById('np-rj') && document.getElementById('np-rj').remove();
-      openGame(sv.game); await new Promise((r) => setTimeout(r, 350));
+      openGame(sv.game); await gameOpened(); await new Promise((r) => setTimeout(r, 350));
       const body = document.getElementById('gs-body'); if (!body) return;
       body.innerHTML = '<div class="win max-w-md mx-auto my-10 p-6 text-center space-y-2"><div class="pix text-xl text-amber">REJOINING...</div><div class="text-sm text-muted">Getting the moves you missed from the other players.</div></div>';
       const ch = NET.channel(sv.code, { name: NET.me.name, avatar: NET.me.avatar, at: Date.now() });

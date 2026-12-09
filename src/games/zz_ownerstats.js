@@ -77,7 +77,9 @@
             <div class="os-chart" id="os-chart">${bars}<div class="os-tip hidden" id="os-tip"></div></div>
             <details class="os-tbl"><summary class="pix">SHOW AS A TABLE</summary><table><thead><tr><th>Day</th><th>New visitors</th><th>Played</th><th>Signed up</th><th>Rooms opened</th><th>Chat messages</th></tr></thead><tbody>${rows}</tbody></table></details>
           </div></div>
-          <div class="win os-card"><div class="winbar"><span>MOST PLAYED GAMES · ALL TIME</span></div><div class="p-4">${glist || '<p class="text-muted text-sm">No games played yet.</p>'}</div></div>`);
+          <div class="win os-card"><div class="winbar"><span>MOST PLAYED GAMES · ALL TIME</span></div><div class="p-4">${glist || '<p class="text-muted text-sm">No games played yet.</p>'}</div></div>
+          <div class="win os-card" id="os-probs"><div class="winbar coral"><span>PROBLEMS · LAST 7 DAYS</span></div><div class="p-4"><p class="text-muted text-sm">Loading…</p></div></div>`);
+        problems();
         // hover / tap on a day: the exact numbers for it
         const chart = el.querySelector('#os-chart'), tip = el.querySelector('#os-tip');
         const show = (col) => {
@@ -91,6 +93,26 @@
         };
         chart.querySelectorAll('.os-col').forEach((col) => { col.onmouseenter = col.onfocus = col.onclick = () => show(col); });
         chart.onmouseleave = () => { tip.classList.add('hidden'); chart.querySelectorAll('.os-col').forEach((k) => k.classList.remove('on')); };
+      }
+
+      // PROBLEMS (backend/error-log.sql): page errors players' screens reported, worst first (most players affected)
+      const ago = (t) => { const m = Math.max(0, (Date.now() - Date.parse(t)) / 60000); return m < 1 ? 'just now' : m < 60 ? Math.round(m) + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
+      const placeName = (g) => /^menu:/.test(g) ? 'Menus (' + g.slice(5).replace('play', 'home') + ')' : nameOf(g);
+      async function problems() {
+        const box = el && el.querySelector('#os-probs .p-4'); if (!box) return;
+        let r;
+        try { r = await NET.ownerErrors(7); } catch (e) {
+          const m = String((e && e.message) || e);
+          box.innerHTML = /does not exist|could not find|schema cache/i.test(m)
+            ? '<p class="text-sm">Not switched on yet: run <b>backend/error-log.sql</b> in Supabase (SQL Editor → New query → paste → Run). After that, problems players run into show up here.</p>'
+            : '<p class="text-sm text-muted">Could not load the problems list: ' + esc(m) + '</p>';
+          return;
+        }
+        const list = (r && r.list) || [];
+        if (!list.length) { box.innerHTML = '<p class="os-ok">✓ No problems reported in the last 7 days.</p>'; return; }
+        box.innerHTML = `<p class="os-intro" style="margin:0 0 10px">${Number(r.total || 0).toLocaleString('en-US')} errors on ${r.players || 0} ${r.players === 1 ? 'player\'s screen' : 'players\' screens'}. The worst ones are at the top. To get one fixed, copy its text into your next Claude session.</p>
+          <div class="os-probs">${list.map((x) => `<div class="os-pr"><div class="os-pr-top"><b>${esc(placeName(x.g))}</b><span>${x.p} ${x.p === 1 ? 'player' : 'players'} · ${Number(x.n).toLocaleString('en-US')} ${x.n === 1 ? 'time' : 'times'} · ${ago(x.last)}</span></div>
+            <code>${esc(x.m)}</code><small>${(x.d || []).map(esc).join(' · ')}</small></div>`).join('')}</div>`;
       }
 
       function openOwnerStats() {

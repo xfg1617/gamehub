@@ -44,7 +44,7 @@
         SETUP_PRESET = { id, sel, code: generateRoomCode() };
         showToast(`Game ${s.k} of ${s.n}: ${npGameName(game)}!`, 'success');
         openGame(id);
-        setTimeout(() => { const g = document.querySelector('#game-root #su-go'); if (g) g.click(); }, 150);
+        gameOpened().then(() => setTimeout(() => { const g = document.querySelector('#game-root #su-go'); if (g) g.click(); }, 150));
       }
       // the result screen of a game in a session on this device: standings + next game / final score
       window.randomLocalSlot = (slot) => {

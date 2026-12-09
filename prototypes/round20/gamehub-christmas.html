@@ -653,7 +653,6 @@ body.twinkle .garland{animation:xtw 2.6s steps(1) infinite .9s}
   // snow caps
   document.querySelectorAll('.marquee, .booth, .today, .chalk, .talk, .board, .shelf').forEach((el) => el.insertAdjacentHTML('afterbegin', '<i class="snowcap"></i>'));
   const capCabs = () => document.querySelectorAll('.cab .bx').forEach((el) => { if (!el.querySelector('.snowcap')) el.insertAdjacentHTML('afterbegin', '<i class="snowcap"></i>'); });
-  capCabs(); new MutationObserver(capCabs).observe(document.getElementById('grid'), { childList: true });
   // holly + santa hat (pixel SVG)
   document.querySelector('.marquee').insertAdjacentHTML('beforeend', `<svg class="holly" viewBox="0 0 18 12" ${P}><path d="M1 4h2V2h2v2h2V3h2v3H8v2H6v1H4V7H2V6H1z" fill="#2FA866" stroke="#050E18" stroke-width=".7"/><path d="M17 4h-2V2h-2v2h-2V3H9v3h1v2h2v1h2V7h2V6h1z" fill="#2FA866" stroke="#050E18" stroke-width=".7"/><rect x="7" y="7" width="2" height="2" fill="#E0404F" stroke="#050E18" stroke-width=".5"/><rect x="9" y="8" width="2" height="2" fill="#E0404F" stroke="#050E18" stroke-width=".5"/><rect x="8" y="9.5" width="2" height="2" fill="#E0404F" stroke="#050E18" stroke-width=".5"/></svg>`);
   const lg = document.querySelector('.side .logo i');

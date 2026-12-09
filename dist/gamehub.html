@@ -5832,6 +5832,7 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
       if (ngTimer) clearInterval(ngTimer.id);
       ngTimer = null;
       document.body.classList.remove('clk-on', 'clk-low');
+      if (window.smTurnRing) smTurnRing(null);
     }
 
     function startNgTimer(seconds, kind) {
@@ -5839,6 +5840,7 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
       ngTimer = { kind, total: seconds * 1000, deadline: Date.now() + seconds * 1000, id: null };
       ngTick();
       ngTimer.id = setInterval(ngTick, 200);
+      if (kind !== 'setup' && window.smTurnRing) smTurnRing(ngTimer.deadline, ngTimer.total);   // the ring runs round the tag every frame
     }
 
     function fmtClock(sec) {
@@ -5850,7 +5852,7 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
       const left = Math.max(0, ngTimer.deadline - Date.now());
       const sec = Math.ceil(left / 1000);
       const low = sec <= (ngTimer.kind === 'setup' ? 10 : 5);
-      if (low && sec > 0 && sec !== ngTimer.lastSec) SFX.play('tick');
+      if (low && sec > 0 && sec !== ngTimer.lastSec && ngTimer.kind !== 'enemy') SFX.play('tick');
       ngTimer.lastSec = sec;
       const pre = ngTimer.kind === 'setup' ? 'ng-setup' : 'ng-turn';
       document.getElementById(`${pre}-timer`).textContent = fmtClock(sec);
@@ -5861,6 +5863,7 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
       if (left <= 0) {
         const kind = ngTimer.kind;
         stopNgTimer();
+        if (kind === 'enemy') return;   // only a display: the other side's own clock decides
         if (kind === 'setup') {
           showToast("Time's up! Launching with your current fleet.", 'default');
           startNavalBattle();
@@ -6404,7 +6407,7 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
       };
       if (ngNet) {
         setBattleBanner('⚓', 'Fleet ready!', `Waiting for ${ng.opponentName} to place their ships...`);
-        renderNavalBattle(); showEnemyTurnClock();
+        renderNavalBattle(); showEnemyTurnClock(); stopNgTimer();
         document.getElementById('ng-turn-timer-lab').textContent = 'Waiting';
         ngNet.ready();
         return;
@@ -6482,6 +6485,7 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
       document.getElementById('ng-turn-timer-box').classList.remove('low');
       document.getElementById('ng-turn-bar-wrap').classList.remove('low');
       document.getElementById('ng-turn-bar').style.width = '0%';
+      if (ng.phase === 'battle') { startNgTimer(NG_TURN_SECS, 'enemy'); document.getElementById('ng-turn-timer-lab').textContent = 'Enemy turn'; }   // their tag's ring counts down too
     }
 
     function turnTimeout() {
@@ -6507,8 +6511,9 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
       showEnemyTurnClock();
       renderNavalBattle();
       setBattleBanner('🚀', 'Missile away!', 'Waiting for the splash...');
-      SFX.play('whoosh');
-      const fly = (window.NGX && NGX.fire('me', r, c)) || 320; // the shell flies across the screen (zz_naval_fx.js)
+      const shell = window.NGX ? NGX.fire('me', r, c) : 0; // the shell flies across the screen (zz_naval_fx.js), with its own gun + whistle
+      if (!shell) SFX.play('whoosh');
+      const fly = shell || 320; // the shell flies across the screen (zz_naval_fx.js)
       if (ngNet) { ng.playerShots[r][c] = 'pend'; renderNavalBattle(); return ngNet.fire(r, c); }
       setTimeout(() => resolvePlayerShot(r, c), fly);
     }
@@ -6617,6 +6622,7 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
     // Smart AI: Checkerboard hunt -> adjacent target-sinking
     function runNavalAI() {
       if (ng.phase !== 'battle') return;
+      if (window.NGX && NGX.anim) return runNavalAIShot();   // the shell itself is the wait (fired inside runNavalAIShot)
       SFX.play('whoosh');
       setTimeout(runNavalAIShot, 320);
     }
@@ -32969,7 +32975,6 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
       const T = (o) => { try { SFX.tone(o); } catch (e) {} }, Nz = (o) => { try { SFX.noise(o); } catch (e) {} };
       try {
         SFX.def('ngxGun', () => { Nz({ type: 'lowpass', f1: 2200, f2: 200, d: .32, v: .5 }); T({ f1: 120, f2: 45, d: .3, v: .4 }); });
-        SFX.def('ngxWhistle', () => { T({ f1: 1500, f2: 420, d: .75, v: .05 }); T({ f1: 1530, f2: 430, d: .75, v: .025 }); });
         SFX.def('ngxFar', () => { Nz({ type: 'lowpass', f1: 300, f2: 50, d: 1.4, v: .2 }); T({ f1: 55, f2: 30, d: 1.1, v: .16 }); });
         SFX.def('ngxGull', () => { [0, .2].forEach((w) => { T({ type: 'triangle', f1: 1650, f2: 1150, t: w, d: .15, v: .03 }); T({ type: 'triangle', f1: 1250, f2: 1600, t: w + .15, d: .09, v: .02 }); }); });
       } catch (e) {}
@@ -33109,7 +33114,8 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
           const tgt = cellPt(B, i), from = side === 'me' ? gunPt('foe') : gunPt('me');
           if (!tgt || !from) { B.shown[i] = want; land(B, i, want, side, sunkNow); continue; }
           B.fly[i] = 1;
-          launch(from, tgt, () => { B.fly[i] = 0; B.landed[i] = performance.now(); });
+          const d = launch(from, tgt, () => { B.fly[i] = 0; B.landed[i] = performance.now(); });
+          B.fly[i] = { t0: performance.now(), dur: d };
         }
         sunkNow.forEach((i, k) => setTimeout(() => { const p = cellPt(B, i); if (p) { explode(p, true); shake = Math.max(shake, 8); } }, 200 + k * 170));
       }
@@ -33174,6 +33180,9 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
         // shells on their way + online shots waiting for an answer: closing corners
         for (let i = 0; i < N * N; i++) {
           if (!(B.fly[i] || sh[i] === 'pend' || (B.lock && B.lock[i]))) continue;
+          // a flying shell: the corners close in step with the flight and blink just before impact; waiting online: they pulse
+          const f = B.fly[i];
+          if (f && f.dur) { const a = Math.min(1, (performance.now() - f.t0) / f.dur); if (a > .8 && Math.sin(t * 40) < 0) continue; const o = Math.round(7 * (1 - a)); corners(ctx, (i % N) * CS, Math.floor(i / N) * CS, o - 1, enemy ? '#F5B041' : '#FB7185'); continue; }
           const o = Math.round(6 * (.5 + .5 * Math.sin(t * 9)));
           corners(ctx, (i % N) * CS, Math.floor(i / N) * CS, o - 1, enemy ? '#F5B041' : '#FB7185');
         }
@@ -33293,8 +33302,11 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
       }
       function launch(from, to, done) {
         const dist = Math.hypot(to.x - from.x, to.y - from.y), dur = Math.min(1.15, .6 + dist / 1500);
-        shells.push({ from, to, t0: now, dur: dur * 1000, h: 60 + dist * .28, done });
-        snd('ngxGun'); setTimeout(() => snd('ngxWhistle'), 100);
+        shells.push({ from, to, t0: performance.now(), dur: dur * 1000, h: 60 + dist * .28, done });
+        // gun at once; the whistle falls for exactly the flight and stops on impact (the hit / splash sound comes from the game)
+        snd('ngxGun');
+        if (!TEST()) T({ f1: 1500, f2: 380, t: .06, a: Math.max(.1, dur - .1), d: .04, v: .045 });
+        shake = Math.max(shake, 2.5);
         for (let i = 0; i < 14; i++) part({ x: from.x, y: from.y, vx: rnd(-90, 90), vy: rnd(-160, -20), life: rnd(.15, .35), col: ['#FFF3B0', '#F5B041', '#E8572A'][i % 3], sz: 2 });
         for (let i = 0; i < 8; i++) part({ x: from.x, y: from.y, vx: rnd(-30, 30), vy: rnd(-50, -15), life: rnd(.8, 1.4), col: 'smoke', sz: 2, grow: 4, drag: 1 });
         return dur * 1000;
@@ -33332,8 +33344,10 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
       function drawFx(dt) {
         fc.clearRect(0, 0, fx.width, fx.height);
         shells = shells.filter((s) => {
-          const k = Math.min(1, (now - s.t0) / s.dur);
+          const k = Math.min(1, (performance.now() - s.t0) / s.dur);
           const x = s.from.x + (s.to.x - s.from.x) * k, y = s.from.y + (s.to.y - s.from.y) * k - s.h * 4 * k * (1 - k);
+          const gx = s.from.x + (s.to.x - s.from.x) * k, gy = s.from.y + (s.to.y - s.from.y) * k;
+          fc.fillStyle = 'rgba(5,14,24,' + (.15 + .35 * k).toFixed(2) + ')'; fc.fillRect(Math.round(gx / FS) - 1, Math.round(gy / FS), 3, 1);
           part({ x, y, vx: rnd(-6, 6), vy: rnd(-10, 0), life: .5, col: 'trail', sz: 1, grow: 2 });
           fc.fillStyle = '#050E18'; fc.fillRect(Math.round(x / FS) - 1, Math.round(y / FS) - 1, 3, 3);
           fc.fillStyle = '#FFE7A0'; fc.fillRect(Math.round(x / FS), Math.round(y / FS) - 1, 1, 1);
@@ -33369,8 +33383,8 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
         const el = host(side === 'me' ? 'foe' : 'me'); const B = el && el._ngx;
         const from = gunPt(side), i = r * N + c, to = B && cellPt(B, i);
         if (!B || !from || !to) return 0;
-        B.fly[i] = 1;
         const d = launch(from, to, () => { B.fly[i] = 0; B.landed[i] = performance.now(); });
+        B.fly[i] = { t0: performance.now(), dur: d };
         return Math.round(d);
       }
 
@@ -33404,7 +33418,7 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
         drawFx(dt);
       }
       addEventListener('resize', () => { if (on) resize(); });
-      window.NGX = { fire, get on() { return on; } };
+      window.NGX = { fire, get on() { return on; }, get anim() { return on && !CALM(); } };
       requestAnimationFrame(loop);
     })();
     /* =========================================================================
@@ -34849,11 +34863,15 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
         en: ['Sea Battle at sunset',
           'The battle now happens out at sea at dusk: a setting sun, moving waves, gulls, and warships firing far away on the horizon. On computers you stand behind the ship\'s railing.',
           'Your ships are real warships with guns and a wake behind them; the enemy sea is hidden in drifting fog.',
-          'Every shot flies across the screen with a whistle, then lands with a splash or an explosion. Hit ships keep burning and smoking, sunk ships go dark and leak oil.'],
+          'Every shot flies across the screen with a whistle, then lands with a splash or an explosion. Hit ships keep burning and smoking, sunk ships go dark and leak oil.',
+          'Shots are timed to the moment: the gun fires, the whistle falls for exactly as long as the shell flies, and the hit lands as it touches the water.',
+          'The turn timer runs round the name tag again, for your turn and for your opponent\'s.'],
         vi: ['Hải Chiến lúc hoàng hôn',
           'Trận đánh giờ diễn ra giữa biển lúc chiều tà: mặt trời lặn, sóng vỗ, hải âu bay và tàu chiến bắn nhau xa xa nơi chân trời. Trên máy tính, bạn đứng sau lan can tàu.',
           'Tàu của bạn là tàu chiến thật sự với pháo và vệt sóng phía sau; vùng biển của đối thủ chìm trong sương mù.',
-          'Mỗi phát bắn bay ngang màn hình với tiếng rít, rồi rơi xuống tóe nước hoặc nổ tung. Tàu trúng đạn cháy và bốc khói, tàu chìm thì đen lại và loang dầu.'] },
+          'Mỗi phát bắn bay ngang màn hình với tiếng rít, rồi rơi xuống tóe nước hoặc nổ tung. Tàu trúng đạn cháy và bốc khói, tàu chìm thì đen lại và loang dầu.',
+          'Phát bắn khớp từng khoảnh khắc: pháo nổ, tiếng rít kéo dài đúng bằng lúc đạn bay, và trúng đích ngay khi đạn chạm mặt nước.',
+          'Đồng hồ lượt lại chạy quanh thẻ tên, cả lượt của bạn lẫn lượt đối thủ.'] },
       { date: '2026-12-09',
         en: ['Every game now has its own living place',
           'Card games are played at a round, lamp-lit table in a cosy card room; board games sit in a park; Pool is in a dark pool hall; Island Settlers floats in the sea with surf around the island; Mine Saboteurs is deep in a lantern-lit mine, and more.',

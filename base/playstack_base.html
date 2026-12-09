@@ -2288,6 +2288,7 @@
       if (ngTimer) clearInterval(ngTimer.id);
       ngTimer = null;
       document.body.classList.remove('clk-on', 'clk-low');
+      if (window.smTurnRing) smTurnRing(null);
     }
 
     function startNgTimer(seconds, kind) {
@@ -2295,6 +2296,7 @@
       ngTimer = { kind, total: seconds * 1000, deadline: Date.now() + seconds * 1000, id: null };
       ngTick();
       ngTimer.id = setInterval(ngTick, 200);
+      if (kind !== 'setup' && window.smTurnRing) smTurnRing(ngTimer.deadline, ngTimer.total);   // the ring runs round the tag every frame
     }
 
     function fmtClock(sec) {
@@ -2306,7 +2308,7 @@
       const left = Math.max(0, ngTimer.deadline - Date.now());
       const sec = Math.ceil(left / 1000);
       const low = sec <= (ngTimer.kind === 'setup' ? 10 : 5);
-      if (low && sec > 0 && sec !== ngTimer.lastSec) SFX.play('tick');
+      if (low && sec > 0 && sec !== ngTimer.lastSec && ngTimer.kind !== 'enemy') SFX.play('tick');
       ngTimer.lastSec = sec;
       const pre = ngTimer.kind === 'setup' ? 'ng-setup' : 'ng-turn';
       document.getElementById(`${pre}-timer`).textContent = fmtClock(sec);
@@ -2317,6 +2319,7 @@
       if (left <= 0) {
         const kind = ngTimer.kind;
         stopNgTimer();
+        if (kind === 'enemy') return;   // only a display: the other side's own clock decides
         if (kind === 'setup') {
           showToast("Time's up! Launching with your current fleet.", 'default');
           startNavalBattle();
@@ -2860,7 +2863,7 @@
       };
       if (ngNet) {
         setBattleBanner('⚓', 'Fleet ready!', `Waiting for ${ng.opponentName} to place their ships...`);
-        renderNavalBattle(); showEnemyTurnClock();
+        renderNavalBattle(); showEnemyTurnClock(); stopNgTimer();
         document.getElementById('ng-turn-timer-lab').textContent = 'Waiting';
         ngNet.ready();
         return;
@@ -2938,6 +2941,7 @@
       document.getElementById('ng-turn-timer-box').classList.remove('low');
       document.getElementById('ng-turn-bar-wrap').classList.remove('low');
       document.getElementById('ng-turn-bar').style.width = '0%';
+      if (ng.phase === 'battle') { startNgTimer(NG_TURN_SECS, 'enemy'); document.getElementById('ng-turn-timer-lab').textContent = 'Enemy turn'; }   // their tag's ring counts down too
     }
 
     function turnTimeout() {
@@ -2963,8 +2967,9 @@
       showEnemyTurnClock();
       renderNavalBattle();
       setBattleBanner('🚀', 'Missile away!', 'Waiting for the splash...');
-      SFX.play('whoosh');
-      const fly = (window.NGX && NGX.fire('me', r, c)) || 320; // the shell flies across the screen (zz_naval_fx.js)
+      const shell = window.NGX ? NGX.fire('me', r, c) : 0; // the shell flies across the screen (zz_naval_fx.js), with its own gun + whistle
+      if (!shell) SFX.play('whoosh');
+      const fly = shell || 320; // the shell flies across the screen (zz_naval_fx.js)
       if (ngNet) { ng.playerShots[r][c] = 'pend'; renderNavalBattle(); return ngNet.fire(r, c); }
       setTimeout(() => resolvePlayerShot(r, c), fly);
     }
@@ -3073,6 +3078,7 @@
     // Smart AI: Checkerboard hunt -> adjacent target-sinking
     function runNavalAI() {
       if (ng.phase !== 'battle') return;
+      if (window.NGX && NGX.anim) return runNavalAIShot();   // the shell itself is the wait (fired inside runNavalAIShot)
       SFX.play('whoosh');
       setTimeout(runNavalAIShot, 320);
     }

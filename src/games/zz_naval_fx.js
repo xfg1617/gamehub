@@ -22,7 +22,6 @@
       const T = (o) => { try { SFX.tone(o); } catch (e) {} }, Nz = (o) => { try { SFX.noise(o); } catch (e) {} };
       try {
         SFX.def('ngxGun', () => { Nz({ type: 'lowpass', f1: 2200, f2: 200, d: .32, v: .5 }); T({ f1: 120, f2: 45, d: .3, v: .4 }); });
-        SFX.def('ngxWhistle', () => { T({ f1: 1500, f2: 420, d: .75, v: .05 }); T({ f1: 1530, f2: 430, d: .75, v: .025 }); });
         SFX.def('ngxFar', () => { Nz({ type: 'lowpass', f1: 300, f2: 50, d: 1.4, v: .2 }); T({ f1: 55, f2: 30, d: 1.1, v: .16 }); });
         SFX.def('ngxGull', () => { [0, .2].forEach((w) => { T({ type: 'triangle', f1: 1650, f2: 1150, t: w, d: .15, v: .03 }); T({ type: 'triangle', f1: 1250, f2: 1600, t: w + .15, d: .09, v: .02 }); }); });
       } catch (e) {}
@@ -162,7 +161,8 @@
           const tgt = cellPt(B, i), from = side === 'me' ? gunPt('foe') : gunPt('me');
           if (!tgt || !from) { B.shown[i] = want; land(B, i, want, side, sunkNow); continue; }
           B.fly[i] = 1;
-          launch(from, tgt, () => { B.fly[i] = 0; B.landed[i] = performance.now(); });
+          const d = launch(from, tgt, () => { B.fly[i] = 0; B.landed[i] = performance.now(); });
+          B.fly[i] = { t0: performance.now(), dur: d };
         }
         sunkNow.forEach((i, k) => setTimeout(() => { const p = cellPt(B, i); if (p) { explode(p, true); shake = Math.max(shake, 8); } }, 200 + k * 170));
       }
@@ -227,6 +227,9 @@
         // shells on their way + online shots waiting for an answer: closing corners
         for (let i = 0; i < N * N; i++) {
           if (!(B.fly[i] || sh[i] === 'pend' || (B.lock && B.lock[i]))) continue;
+          // a flying shell: the corners close in step with the flight and blink just before impact; waiting online: they pulse
+          const f = B.fly[i];
+          if (f && f.dur) { const a = Math.min(1, (performance.now() - f.t0) / f.dur); if (a > .8 && Math.sin(t * 40) < 0) continue; const o = Math.round(7 * (1 - a)); corners(ctx, (i % N) * CS, Math.floor(i / N) * CS, o - 1, enemy ? '#F5B041' : '#FB7185'); continue; }
           const o = Math.round(6 * (.5 + .5 * Math.sin(t * 9)));
           corners(ctx, (i % N) * CS, Math.floor(i / N) * CS, o - 1, enemy ? '#F5B041' : '#FB7185');
         }
@@ -346,8 +349,11 @@
       }
       function launch(from, to, done) {
         const dist = Math.hypot(to.x - from.x, to.y - from.y), dur = Math.min(1.15, .6 + dist / 1500);
-        shells.push({ from, to, t0: now, dur: dur * 1000, h: 60 + dist * .28, done });
-        snd('ngxGun'); setTimeout(() => snd('ngxWhistle'), 100);
+        shells.push({ from, to, t0: performance.now(), dur: dur * 1000, h: 60 + dist * .28, done });
+        // gun at once; the whistle falls for exactly the flight and stops on impact (the hit / splash sound comes from the game)
+        snd('ngxGun');
+        if (!TEST()) T({ f1: 1500, f2: 380, t: .06, a: Math.max(.1, dur - .1), d: .04, v: .045 });
+        shake = Math.max(shake, 2.5);
         for (let i = 0; i < 14; i++) part({ x: from.x, y: from.y, vx: rnd(-90, 90), vy: rnd(-160, -20), life: rnd(.15, .35), col: ['#FFF3B0', '#F5B041', '#E8572A'][i % 3], sz: 2 });
         for (let i = 0; i < 8; i++) part({ x: from.x, y: from.y, vx: rnd(-30, 30), vy: rnd(-50, -15), life: rnd(.8, 1.4), col: 'smoke', sz: 2, grow: 4, drag: 1 });
         return dur * 1000;
@@ -385,8 +391,10 @@
       function drawFx(dt) {
         fc.clearRect(0, 0, fx.width, fx.height);
         shells = shells.filter((s) => {
-          const k = Math.min(1, (now - s.t0) / s.dur);
+          const k = Math.min(1, (performance.now() - s.t0) / s.dur);
           const x = s.from.x + (s.to.x - s.from.x) * k, y = s.from.y + (s.to.y - s.from.y) * k - s.h * 4 * k * (1 - k);
+          const gx = s.from.x + (s.to.x - s.from.x) * k, gy = s.from.y + (s.to.y - s.from.y) * k;
+          fc.fillStyle = 'rgba(5,14,24,' + (.15 + .35 * k).toFixed(2) + ')'; fc.fillRect(Math.round(gx / FS) - 1, Math.round(gy / FS), 3, 1);
           part({ x, y, vx: rnd(-6, 6), vy: rnd(-10, 0), life: .5, col: 'trail', sz: 1, grow: 2 });
           fc.fillStyle = '#050E18'; fc.fillRect(Math.round(x / FS) - 1, Math.round(y / FS) - 1, 3, 3);
           fc.fillStyle = '#FFE7A0'; fc.fillRect(Math.round(x / FS), Math.round(y / FS) - 1, 1, 1);
@@ -422,8 +430,8 @@
         const el = host(side === 'me' ? 'foe' : 'me'); const B = el && el._ngx;
         const from = gunPt(side), i = r * N + c, to = B && cellPt(B, i);
         if (!B || !from || !to) return 0;
-        B.fly[i] = 1;
         const d = launch(from, to, () => { B.fly[i] = 0; B.landed[i] = performance.now(); });
+        B.fly[i] = { t0: performance.now(), dur: d };
         return Math.round(d);
       }
 
@@ -457,6 +465,6 @@
         drawFx(dt);
       }
       addEventListener('resize', () => { if (on) resize(); });
-      window.NGX = { fire, get on() { return on; } };
+      window.NGX = { fire, get on() { return on; }, get anim() { return on && !CALM(); } };
       requestAnimationFrame(loop);
     })();

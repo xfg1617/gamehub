@@ -1832,3 +1832,12 @@ folder that was handed over, so they do not exist here.)
   show at once. Under webdriver it draws ~2 still frames a second and no shells (`window.__scenesFx` = full show).
 * The scene engine only plays the sea sound for Sea Battle now (`SCENE_OF` naval / navalnet = 'quiet').
 * Laptops: boards are `min(440px, 100vh - 430px)` so they stay above the rail (no scrolling at 1280x720).
+* Shot timing (Dec 9 2026, Inna: "fire, travel, land timing perfect"): `launch` plays the gun at once and a whistle that falls
+  for exactly the flight (`SFX.tone` with `a` = flight) and stops on impact; the shell's start uses `performance.now()` (same
+  clock as the base page's wait); `B.fly[i] = {t0, dur}` closes the target corners in step with the flight (blink at the end);
+  a shadow runs under the shell. The base page skips its old whoosh / 320 ms wait when `NGX.fire` / `NGX.anim` animate.
+* Turn ring (Inna: "timer isn't running"): `startNgTimer` / `stopNgTimer` call `smTurnRing`; during the other side's turn
+  `showEnemyTurnClock` runs a display-only clock (kind 'enemy', no tick sound, does nothing when it runs out) so their tag's
+  ring counts down too. Waiting for the opponent to deploy shows no ring.
+* Layout sample `prototypes/round18/sea-battle-v2.html` (boards close together with the info panel between them, or a big
+  enemy board + small fleet): waiting for Inna's choice; the site layout is unchanged until then.

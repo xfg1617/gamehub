@@ -634,6 +634,8 @@ body.twinkle .garland{animation:xtw 2.6s steps(1) infinite .9s}
 .row.top1 .rk{color:#FFD873}
 .idc::before{background:repeating-linear-gradient(180deg,var(--xred) 0 6px,var(--bone) 6px 12px)!important}
 .idc .top span:first-child::after{content:' ✦ HAPPY HOLIDAYS';color:var(--xgreen)}
+/* moving background decorations */
+#xbg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;image-rendering:pixelated}
 /* light snowfall */
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;image-rendering:pixelated}
 /* switch for the sample */
@@ -643,8 +645,8 @@ body.twinkle .garland{animation:xtw 2.6s steps(1) infinite .9s}
 .xbar button.on{background:var(--xred);color:var(--bone)}
 @media (max-width:760px){.idc .top span:first-child::after{content:''}.holly{width:40px;height:28px;right:12px;top:12px}.garland{margin:-4px 0 10px}}
 </style>
-<canvas id="snow"></canvas>
-<div class="xbar"><span>SAMPLE</span><button id="b-snow" class="on">Snowfall</button><button id="b-tw" class="on">Twinkle</button></div>
+<canvas id="xbg"></canvas><canvas id="snow"></canvas>
+<div class="xbar"><span>SAMPLE</span><button id="b-snow" class="on">Snowfall</button><button id="b-tw" class="on">Twinkle</button><button id="b-deco" class="on">Decorations</button></div>
 <script>
 (function () {
   const P = 'shape-rendering="crispEdges"';
@@ -683,6 +685,93 @@ body.twinkle .garland{animation:xtw 2.6s steps(1) infinite .9s}
   if (q.get('still')) { on = false; document.body.classList.remove('twinkle'); }
 })();
 </script>
+<script>
+/* ===== moving background decorations: stars, moon, sleigh, hills with lit trees, swaying baubles ===== */
+(function () {
+  const cv = document.getElementById('xbg'), c = cv.getContext('2d'), S = 3;
+  let W, H, stars = [], trees = [], baubles = [], on = true, still = new URLSearchParams(location.search).get('still');
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function build() {
+    W = cv.width = Math.ceil(innerWidth / S); H = cv.height = Math.ceil(innerHeight / S);
+    const phone = innerWidth < 760;
+    stars = Array.from({ length: phone ? 40 : 110 }, () => ({ x: rnd(0, W), y: rnd(0, H * .6), p: rnd(0, 6.28), v: rnd(.6, 1.8), b: Math.random() < .15 }));
+    trees = []; for (let x = rnd(-6, 4); x < W + 10; x += rnd(14, 30)) trees.push({ x, h: rnd(8, 15) | 0, k: Math.random() });
+    const cols = ['#E0404F', '#FFD873', '#5BE38F', '#6FB6FF'];
+    baubles = []; const left = phone ? 0 : 226 / S;
+    for (let x = left + 10; x < W - 56; x += rnd(26, 52)) baubles.push({ x, l: rnd(6, 22) | 0, c: cols[(Math.random() * 4) | 0], p: rnd(0, 6.28) });
+  }
+  build(); addEventListener('resize', build);
+  const hill = (x, t) => H - 9 - Math.sin(x * .021) * 3 - Math.sin(x * .053 + 1) * 2;
+  // sleigh: reindeer x3 + sleigh, flies across now and then
+  let sl = { x: -80, y: 30, next: 1500, fly: false };
+  function deer(x, y, f) {
+    c.fillStyle = '#8A5A34'; c.fillRect(x, y, 6, 3); c.fillRect(x + 5, y - 2, 2, 2);             // body, head
+    c.fillStyle = '#D9B98A'; c.fillRect(x + 5, y - 4, 1, 2); c.fillRect(x + 7, y - 4, 1, 2);        // antlers
+    c.fillStyle = '#5A3A20'; const k = f ? 1 : 0; c.fillRect(x + k, y + 3, 1, 2); c.fillRect(x + 4 - k, y + 3, 1, 2);
+  }
+  function sleigh(x, y, t) {
+    const f = ((t / 140) | 0) % 2;
+    c.fillStyle = 'rgba(255,216,115,.6)';
+    for (let i = 0; i < 14; i++) if ((i * 7 + ((t / 90) | 0)) % 3 === 0) c.fillRect(x - 4 - i * 3, y + 3 + Math.sin(i + t / 300) * 1.5, 1, 1);  // glitter trail
+    c.fillStyle = '#C9A24A'; c.fillRect(x + 6, y + 2, 32, 1);                                     // reins
+    c.fillStyle = '#E0404F'; c.fillRect(x, y, 9, 4); c.fillRect(x - 1, y - 2, 2, 2);               // sleigh
+    c.fillStyle = '#FFD873'; c.fillRect(x - 1, y + 4, 11, 1); c.fillRect(x + 9, y + 3, 1, 1);      // runner
+    c.fillStyle = '#E0404F'; c.fillRect(x + 3, y - 4, 4, 4); c.fillStyle = '#F7F4EC'; c.fillRect(x + 4, y - 2, 2, 2); c.fillRect(x + 3, y - 5, 4, 1); // santa
+    c.fillStyle = '#6B4428'; c.fillRect(x + 1, y - 3, 2, 3);                                        // sack
+    for (let i = 0; i < 3; i++) deer(x + 13 + i * 10, y + ((i + f) % 2), (f + i) % 2);
+    c.fillStyle = (t / 250 | 0) % 2 ? '#FF3B4F' : '#B3202E'; c.fillRect(x + 40, y - 2, 1, 1);       // the red nose
+  }
+  let shoot = null;
+  function frame(t) {
+    c.clearRect(0, 0, W, H);
+    if (!on) return;
+    // moon
+    const mx = W - 34, my = 18; c.fillStyle = 'rgba(255,240,200,.08)'; c.beginPath(); c.arc(mx, my, 13, 0, 7); c.fill();
+    c.fillStyle = '#F4E9C8'; c.beginPath(); c.arc(mx, my, 7, 0, 7); c.fill(); c.fillStyle = '#0B1A2C'; c.beginPath(); c.arc(mx + 3, my - 2, 6, 0, 7); c.fill();
+    // stars twinkle
+    stars.forEach((s) => { const a = .25 + .75 * Math.max(0, Math.sin(s.p + t / 1000 * s.v)); c.fillStyle = `rgba(238,245,251,${a.toFixed(2)})`; c.fillRect(s.x | 0, s.y | 0, 1, 1);
+      if (s.b && a > .85) { c.fillStyle = 'rgba(238,245,251,.35)'; c.fillRect((s.x | 0) - 1, s.y | 0, 3, 1); c.fillRect(s.x | 0, (s.y | 0) - 1, 1, 3); } });
+    // shooting star now and then
+    if (!shoot && Math.random() < .002) shoot = { x: rnd(W * .3, W), y: rnd(4, H * .3), t: 0 };
+    if (shoot) { shoot.t++; for (let i = 0; i < 10; i++) { c.fillStyle = `rgba(255,255,255,${(1 - i / 10) * .8})`; c.fillRect((shoot.x - shoot.t * 2.4 + i * 2) | 0, (shoot.y + shoot.t * 1.2 - i) | 0, 1, 1); } if (shoot.t > 40) shoot = null; }
+    // sleigh crossing
+    if (!sl.fly && t > sl.next) { sl.fly = true; sl.x = -60; sl.y = rnd(14, H * .35); sl.t0 = t; }
+    if (sl.fly) { sl.x += .55; sleigh(sl.x | 0, (sl.y + Math.sin((t - sl.t0) / 700) * 4) | 0, t); if (sl.x > W + 10) { sl.fly = false; sl.next = t + rnd(9000, 16000); } }
+    // swaying baubles on strings from the top
+    baubles.forEach((b) => { const sw = Math.sin(t / 900 + b.p) * 2.2, bx = (b.x + sw) | 0, by = b.l;
+      c.fillStyle = 'rgba(201,214,226,.35)'; for (let y = 0; y < by; y++) c.fillRect((b.x + sw * y / by) | 0, y, 1, 1);
+      c.fillStyle = '#9DB4CC'; c.fillRect(bx - 1, by, 3, 1);
+      c.fillStyle = b.c; c.fillRect(bx - 2, by + 1, 5, 4); c.fillRect(bx - 1, by + 5, 3, 1);
+      c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(bx - 1, by + 2, 1, 1); });
+    // snowy hills
+    c.fillStyle = '#122840'; for (let x = 0; x < W; x++) { const y = hill(x * .7 + 40, t) - 6 | 0; c.fillRect(x, y, 1, H - y); }
+    // trees with blinking lights
+    trees.forEach((tr, i) => { const y0 = hill(tr.x, t) | 0, x = tr.x | 0, h = tr.h;
+      c.fillStyle = '#4A2E1A'; c.fillRect(x - 1, y0 - 3, 2, 3);
+      for (let r = 0; r < h; r++) { const w = Math.round((r / h) * h * .42) + 1; c.fillStyle = r % 4 === 0 ? '#2F7D50' : '#1F5E3A'; c.fillRect(x - w, y0 - 3 - h + r, w * 2, 1);
+        if (r % 4 === 0 && r > 1) { c.fillStyle = '#B9CCDD'; c.fillRect(x - w, y0 - 3 - h + r, 2, 1); c.fillRect(x + w - 2, y0 - 3 - h + r, 2, 1); } }
+      for (let k = 1; k < 5; k++) { const r = (h * k / 5) | 0, w = Math.round((r / h) * h * .42), lx = x + ((k % 2) ? -w + 1 : w - 2), on2 = ((t / 600 | 0) + k + i) % 3 !== 0;
+        c.fillStyle = on2 ? ['#FF6B78', '#FFD873', '#5BE38F', '#6FB6FF'][(k + i) % 4] : '#24486E'; c.fillRect(lx, y0 - 3 - h + r, 1, 1); }
+      c.fillStyle = ((t / 700 | 0) + i) % 2 ? '#FFD873' : '#F5B041'; c.fillRect(x - 1, y0 - 4 - h, 2, 2); c.fillRect(x, y0 - 5 - h, 1, 4); });
+    c.fillStyle = '#2E4C6C'; for (let x = 0; x < W; x++) { const y = hill(x, t) | 0; c.fillRect(x, y, 1, H - y); }
+    c.fillStyle = '#6F8EAD'; for (let x = 0; x < W; x++) { const y = hill(x, t) | 0; c.fillRect(x, y, 1, 1); }
+    c.fillStyle = '#4A6A8A'; for (let x = 0; x < W; x += 2) { const y = hill(x, t) | 0; c.fillRect(x, y + 3, 1, 1); }
+    // a little cabin with a glowing window and chimney smoke
+    const cx0 = (W * .82) | 0, cy = hill(cx0, t) | 0;
+    c.fillStyle = '#5A3A22'; c.fillRect(cx0, cy - 9, 16, 9); c.fillStyle = '#9DB4CC'; for (let i = 0; i < 6; i++) c.fillRect(cx0 - 2 + i, cy - 10 - i, 20 - i * 2, 1);
+    c.fillStyle = '#4A2E1A'; c.fillRect(cx0 + 12, cy - 17, 3, 5);
+    c.fillStyle = (t / 1300 | 0) % 5 ? '#FFD873' : '#F5B041'; c.fillRect(cx0 + 3, cy - 6, 4, 3); c.fillStyle = '#2A1A0E'; c.fillRect(cx0 + 10, cy - 6, 3, 6);
+    for (let i = 0; i < 5; i++) { const k = ((t / 60 + i * 22) % 110) / 110; c.fillStyle = `rgba(201,214,226,${(.5 * (1 - k)).toFixed(2)})`; c.fillRect((cx0 + 13 + Math.sin(k * 6 + i) * 2 + k * 6) | 0, (cy - 18 - k * 22) | 0, 2, 2); }
+  }
+  let last = 0;
+  function loop(t) { requestAnimationFrame(loop); if (t - last < 33) return; last = t; frame(t); }
+  if (still) frame(3000); else requestAnimationFrame(loop);
+  const bd = document.getElementById('b-deco');
+  bd.onclick = () => { on = !on; bd.classList.toggle('on', on); if (!on) c.clearRect(0, 0, W, H); };
+  window.__decoFrame = (t, x) => { if (x != null) { sl.fly = true; sl.x = x; sl.y = 24; sl.t0 = 0; sl.next = 1e12; } frame(t); };
+})();
+</script>
+
 
 </body>
 </html>

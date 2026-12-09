@@ -4088,7 +4088,7 @@
       const isAcct = !!p.account;
 
       const card = `
-        <div class="win overflow-hidden">
+        <div class="win overflow-hidden pf-id">
           <div class="winbar amber"><span>PLAYER CARD</span><span class="tag-acct ${isAcct ? 'bg-emerald text-[#062015]' : 'bg-elevated text-bone'}">${isAcct ? 'ACCOUNT' : 'GUEST'}</span></div>
           <div class="p-6 text-center space-y-4">
             <div class="avatar-tile w-28 h-28 text-6xl mx-auto">${p.avatar}</div>
@@ -4195,7 +4195,7 @@
 
       root.innerHTML = `
         <div class="space-y-6">
-          <div>
+          <div class="pf-head">
             <p class="pix text-xs tracking-[0.2em] text-amber">PLAYER SELECT</p>
             <h1 class="hero-title text-bone" style="font-size:clamp(1.9rem,4vw,2.6rem)">My Profile</h1>
           </div>

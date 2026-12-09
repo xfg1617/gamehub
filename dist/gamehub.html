@@ -4590,6 +4590,149 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
   body.ph-trayed[data-game="tycoon"] .win:has(#ty-clock) { display: none; }
   body.ph-trayed[data-game="tunnel"] .tt-role { padding: 6px 10px; font-size: 12px; }
 }
+    /* =========================================================================
+       MENU PAGES REDESIGN (Dec 9 2026, Inna approved prototypes/round20/gamehub-simple.html: "just simple background")
+       Plain dark blue with a soft light in the middle, nothing moving. The side menu floats as an ink-outlined panel,
+       the home banner is a sign with still bulbs + a code booth, games are arcade machines, page titles are ink chips,
+       the leaderboard is a dark scoreboard with a paper note, the profile card is a cream ID card on a clip.
+       Only pages outside games (body:not(.in-game)); games keep their own looks.
+       ========================================================================= */
+    body:not(.in-game) { background: radial-gradient(ellipse at 55% 30%, #11273F 0%, #0A1828 55%, #060F1A 100%) fixed #0A1828; }
+
+    /* ---------- side menu: a floating panel ---------- */
+    @media (min-width: 1024px) {
+      aside.side { left: 14px; top: 14px; height: calc(100vh - 28px); width: 208px; background: rgba(11, 26, 44, .94); border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); }
+      aside.side .side-logo { height: 68px; background: transparent; border-bottom: 2px solid #1C3A58; }
+      aside.side nav { padding: 10px 8px 0; }
+      aside.side .side-link { padding: .62rem .8rem; border-left: 0; font-size: .94rem; color: #C9D6E2; }
+      aside.side .side-link svg .cut { fill: #0B1A2C; }
+      aside.side .side-link:hover { background: rgba(245, 176, 65, .08); }
+      aside.side .side-link:hover svg .cut { fill: #0B1A2C; }
+      aside.side .side-link.is-active { background: #F5B041; color: #050E18; box-shadow: 3px 3px 0 var(--ink); }
+      aside.side .side-link.is-active svg { color: #050E18; }
+      aside.side .side-link.is-active svg .cut { fill: #F5B041; }
+      aside.side .side-me { margin: 8px; background: rgba(5, 14, 24, .5); border: 2px solid #24486E; }
+      aside.side .side-me-btn { padding: .6rem .7rem; }
+    }
+
+    /* ---------- page titles: amber pixel words on an ink chip ---------- */
+    body:not(.in-game) :is(#view-leaderboard, #view-friends, #view-rules) > div:first-child h1.hero-title,
+    body:not(.in-game) .pf-head h1.hero-title {
+      display: inline-flex; align-items: center; gap: 10px; background: var(--ink); color: #F5B041 !important; padding: 6px 16px 2px;
+      font-size: clamp(1.9rem, 3.6vw, 2.6rem) !important; text-shadow: 3px 3px 0 #000; box-shadow: 5px 5px 0 rgba(5, 14, 24, .6);
+    }
+    body:not(.in-game) :is(#view-leaderboard, #view-friends, #view-rules) > div:first-child p { display: table; margin-top: 10px; padding: 4px 10px; background: rgba(5, 14, 24, .7); color: #DCE7F2; font-weight: 600; }
+    .pf-head p.pix { margin-bottom: 6px; }
+
+    /* ---------- home: the sign + the code booth ---------- */
+    #friends-banner.nh { gap: 32px; border: 0; box-shadow: none; grid-template-columns: minmax(0, 1.3fr) minmax(0, .85fr); }
+    #friends-banner .nh-l { position: relative; background: #0F2238; border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 22px 28px 20px; }
+    #friends-banner .nh-l::before { content: ''; position: absolute; inset: 5px; pointer-events: none; opacity: .55;
+      background: radial-gradient(circle, #FFE6A8 0 2px, #3A4A5A 2.5px, transparent 3px) 0 0 / 16px 16px;
+      -webkit-mask: linear-gradient(#000 0 0) top / 100% 10px no-repeat, linear-gradient(#000 0 0) bottom / 100% 10px no-repeat, linear-gradient(#000 0 0) left / 10px 100% no-repeat, linear-gradient(#000 0 0) right / 10px 100% no-repeat;
+      mask: linear-gradient(#000 0 0) top / 100% 10px no-repeat, linear-gradient(#000 0 0) bottom / 100% 10px no-repeat, linear-gradient(#000 0 0) left / 10px 100% no-repeat, linear-gradient(#000 0 0) right / 10px 100% no-repeat; }
+    #friends-banner .nh-l h1 { font-family: 'Arcade Pixel', 'Outfit', sans-serif; font-weight: 400; font-size: 46px; color: #F5B041; text-shadow: 3px 3px 0 var(--ink); }
+    #friends-banner .nh-l p { color: #C9D6E2; font-weight: 600; }
+    #friends-banner .nh-create { position: relative; z-index: 1; background: #F5B041; color: var(--ink); border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 16px; letter-spacing: 0; padding: 9px 18px; }
+    #friends-banner .nh-create:hover { background: #F8C266; }
+    #friends-banner .nh-create:active { transform: translateY(4px); box-shadow: none; }
+    #friends-banner .nh-r { background: #0F2238; border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 16px 18px 18px; }
+    #friends-banner .nh-r .lab { color: #F5B041; letter-spacing: 1px; }
+    #friends-banner .nh-code input { background: #071422; border: 3px solid var(--ink); box-shadow: inset 0 4px 0 rgba(0, 0, 0, .4); color: #F5B041; }
+    #friends-banner .nh-code input:focus { box-shadow: inset 0 0 0 3px #F5B041; }
+    #friends-banner .nh-code button { background: #F5B041; border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); }
+    #friends-banner .nh-code button:hover { background: #F8C266; }
+    #jr-home { background: rgba(11, 26, 44, .9); box-shadow: 4px 4px 0 var(--ink); margin-top: 18px; }
+    #view-play .hp-tabs .hp-all { font-size: 22px; color: #F7F4EC; text-shadow: 2px 2px 0 var(--ink); margin-right: 6px; }
+    #view-play .hp-tabs button { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 12px; padding: 5px 12px; border: 3px solid var(--ink); background: #0F2238; color: #C9D6E2; box-shadow: 0 3px 0 var(--ink); }
+    #view-play .hp-tabs button.on { background: #F5B041; color: var(--ink); }
+
+    /* ---------- games as arcade machines ---------- */
+    #shelves .hp-grid { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 30px 22px; padding-top: 10px; align-items: start; }
+    .hp-grid .gtile.cab { display: block; position: relative; width: 100% !important; padding: 0; text-align: center; transition: transform .18s cubic-bezier(.2, .8, .2, 1); }
+    .cab .gbx { display: block; position: relative; background: #142840; border: 3px solid var(--ink); border-left: 6px solid #24486E; border-right: 6px solid #24486E;
+      box-shadow: 5px 5px 0 var(--ink), inset 3px 0 0 rgba(255, 255, 255, .06); padding: 0 6px 8px; transition: border-color .2s; }
+    .cab .gbx::before { content: ''; position: absolute; inset: -3px -6px; border: 3px solid var(--ink); pointer-events: none; }
+    .cab .gname { margin: 0 -6px; padding: 5px 4px 4px; background: #0B1A2C; color: #E9DCC4 !important; font-size: 13px !important; line-height: 1.1 !important;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 3px solid var(--ink); transition: background-color .2s, color .2s; }
+    .hp-grid .cab .gart { display: grid !important; place-items: center; width: auto !important; height: auto !important; margin-top: 8px; aspect-ratio: 4 / 3;
+      background: #06111D; border: 3px solid var(--ink); box-shadow: 0 0 0 3px #0C1B2C !important; overflow: hidden; transform: none !important; filter: brightness(.72) saturate(.85); transition: filter .2s; }
+    .hp-grid .cab .gart svg { width: 58% !important; height: auto !important; image-rendering: pixelated; }
+    .cab .gart::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, .25) 2px 3px); pointer-events: none; }
+    .cab .gdeck { display: block; position: relative; height: 13px; margin: 8px -2px 0; background: #0C1B2C; border: 2px solid var(--ink); }
+    .cab .gdeck::before { content: ''; position: absolute; left: 12px; top: -4px; width: 6px; height: 9px; background: var(--ink); box-shadow: 0 -3px 0 1px #9DB4CC; }
+    .cab .gdeck::after { content: ''; position: absolute; right: 10px; top: 1px; width: 6px; height: 6px; background: #F5B041; border: 1px solid var(--ink); box-shadow: -10px 0 0 #5E7690, -10px 0 0 1px var(--ink); }
+    .cab .gsub { margin-top: 10px !important; font-family: 'Outfit', sans-serif !important; font-weight: 700; font-size: 11px !important; color: #9DB4CC; text-shadow: 1px 1px 0 var(--ink); }
+    .cab .flag { top: -11px; right: -10px; transform: rotate(6deg); }
+    .hp-grid .gtile.cab:hover { transform: translateY(-5px); }
+    .hp-grid .gtile.cab:active { transform: translateY(1px); }
+    .cab:hover .gart { filter: none; }
+    .cab:hover .gart svg { transform: none !important; }
+    .cab:hover .gname { background: #F5B041; color: var(--ink) !important; }
+    .cab:hover .gbx { border-left-color: #F5B041; border-right-color: #F5B041; }
+    .gtile.cab.soon .gname { color: #7E98B3 !important; }
+
+    /* ---------- panels on menu pages: calm navy, hard ink shadow ---------- */
+    body:not(.in-game) :is(#view-play, #view-friends, #view-leaderboard, #view-profile, #view-rules) .win { background: rgba(11, 26, 44, .92); box-shadow: 5px 5px 0 var(--ink); }
+
+    /* ---------- leaderboard: scoreboard + paper note ---------- */
+    .pb2 { display: grid; grid-template-columns: minmax(0, 760px) minmax(0, 1fr); gap: 22px; align-items: start; }
+    .pb2-board { padding: 20px; background: #0A0F14; border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); outline: 6px solid #3B2717; outline-offset: -10px; min-height: 200px; }
+    .pb2-board .rp-tabs { display: flex; gap: 0; margin: 0 0 14px !important; }
+    .pb2-board .rp-tab { flex: 1; padding: 7px; font-family: 'Arcade Pixel', monospace; font-size: 17px; letter-spacing: 1px; background: #16202A; color: #7A8796; border: 3px solid var(--ink); }
+    .pb2-board .rp-tab.on { background: #F5B041; color: var(--ink); }
+    .pb2-board .text-muted { color: #C9B27A !important; }
+    .pb2-board .pb-list { gap: 0; }
+    .pb2-board .pb-row { background: radial-gradient(circle, rgba(255, 200, 97, .07) 0 1px, transparent 1.5px) 0 0 / 5px 5px; border: 0; border-bottom: 2px solid #18222C; color: #FFC861; padding: 7px 10px; }
+    .pb2-board .pb-row:hover { background-color: rgba(245, 176, 65, .08); }
+    .pb2-board .pb-row .rk { color: #FFE6A8; font-size: 1.4rem; }
+    .pb2-board .pb-row .nm { font-family: 'Arcade Pixel', 'Outfit', sans-serif; font-weight: 400; font-size: 1.35rem; letter-spacing: .5px; }
+    .pb2-board .pb-row .pt { font-family: 'Arcade Pixel', 'Outfit', sans-serif; font-weight: 400; font-size: 1.35rem; color: #FFC861; }
+    .pb2-board .pb-row .gm { color: #8C7B57; }
+    .pb2-board .pb-row.g1 { background-color: rgba(245, 176, 65, .12); color: #FFE6A8; }
+    .pb2-board .pb-row.me { outline: 2px dashed #F7F4EC; outline-offset: -2px; color: #F7F4EC; }
+    .pb2-side { display: grid; gap: 18px; }
+    .pb2-side .pb-me .stat { background: rgba(11, 26, 44, .92); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+    .pb2-note { padding: 14px 16px; background: #F1E6CF; color: #2B1A0F; border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); transform: rotate(1.2deg); font-weight: 600; }
+    .pb2-note > .pix { margin: 0 0 6px !important; font-size: 22px !important; color: #9A3B1E !important; }
+    .pb2-note .pb-how div { background: #FFF9EC; border: 2px solid #2B1A0F; color: #2B1A0F; font-family: 'Arcade Pixel', 'Outfit', sans-serif; font-weight: 400; font-size: 26px; line-height: 1; padding: 5px 4px; }
+    .pb2-note .pb-how small { color: #5B4630; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 11px; }
+    .pb2-note .text-muted { color: #5B4630 !important; }
+    @media (max-width: 1100px) { .pb2 { grid-template-columns: minmax(0, 1fr); } .pb2-note { transform: none; } }
+
+    /* ---------- profile: cream ID card on a clip, ticket numbers ---------- */
+    .pf-id.win { position: relative; overflow: visible !important; margin-top: 34px; background: #F7F4EC !important; color: #050E18; border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink) !important; }
+    .pf-id::before { content: ''; position: absolute; left: 50%; top: -38px; width: 16px; height: 38px; margin-left: -8px; background: #F5B041; border: 3px solid var(--ink); border-bottom: 0; }
+    .pf-id::after { content: ''; position: absolute; left: 50%; top: -6px; width: 40px; height: 10px; margin-left: -20px; background: #B8C3CF; border: 3px solid var(--ink); }
+    .pf-id .winbar { background: transparent !important; color: #9A3B1E !important; border-bottom: 2px dashed rgba(5, 14, 24, .25); }
+    .pf-id .avatar-tile { background: #1C3A59; }
+    .pf-id .winbar .tag-acct.bg-elevated { color: #F7F4EC !important; }
+    .pf-id .hero-title { color: #050E18 !important; text-shadow: none !important; font-family: 'Outfit', sans-serif; font-weight: 800; }
+    .pf-id .text-muted, .pf-id .srow .k { color: #5B6B7C !important; }
+    .pf-id .srow { border-color: rgba(5, 14, 24, .15) !important; }
+    .pf-id .srow .v, .pf-id .text-bone:not(.tag-acct) { color: #050E18 !important; }
+    @media (min-width: 1024px) { .pf-id + div { margin-top: 34px; } }
+    .pf-id .xp-track { background: #D8D0BE; }
+    .pf-id .pix.text-amber { color: #9A5B1E !important; }
+    .pf-id > div:last-child::after { content: ''; display: block; height: 22px; margin-top: 16px; background: repeating-linear-gradient(90deg, #050E18 0 2px, transparent 2px 4px, #050E18 4px 5px, transparent 5px 8px); }
+    #view-profile .bigstat { background: #F7F4EC; color: #050E18; border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); text-align: center;
+      -webkit-mask: radial-gradient(circle 7px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 7px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+      mask: radial-gradient(circle 7px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 7px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat; }
+    #view-profile .bigstat .lab { color: #5B6B7C; font-family: 'Outfit', sans-serif; font-weight: 800; }
+    #view-profile .bigstat .val { color: #050E18 !important; }
+    #view-profile .badge-tile { background: transparent; border: 0; box-shadow: 0 10px 0 #6B4428, 0 14px 0 #3A2414; padding-bottom: 12px; margin-bottom: 14px; }
+    #view-profile .badge-tile .text-bone { color: #E9DCC4 !important; }
+
+    /* ---------- phones ---------- */
+    @media (max-width: 700px) {
+      #friends-banner.nh { gap: 10px; grid-template-columns: minmax(0, 1fr); }
+      #friends-banner .nh-l { padding: 14px 16px; } #friends-banner .nh-l h1 { font-size: 32px; } #friends-banner .nh-l p { display: none; }
+      #friends-banner .nh-r { border-top: 4px solid var(--ink); padding: 10px 12px; }
+      #shelves .hp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 12px; }
+      .cab .gname { font-size: 11px !important; }
+      .cab .gsub { font-size: 10px !important; }
+      body:not(.in-game) :is(#view-leaderboard, #view-friends, #view-rules) > div:first-child h1.hero-title, body:not(.in-game) .pf-head h1.hero-title { font-size: 1.8rem !important; }
+    }
   </style>
   <script>
     /* bigger word lists: SCOWL (c) Kevin Atkinson, used under its permissive licence (src/WORDS-LICENSE.txt) */
@@ -7811,7 +7954,7 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
       const isAcct = !!p.account;
 
       const card = `
-        <div class="win overflow-hidden">
+        <div class="win overflow-hidden pf-id">
           <div class="winbar amber"><span>PLAYER CARD</span><span class="tag-acct ${isAcct ? 'bg-emerald text-[#062015]' : 'bg-elevated text-bone'}">${isAcct ? 'ACCOUNT' : 'GUEST'}</span></div>
           <div class="p-6 text-center space-y-4">
             <div class="avatar-tile w-28 h-28 text-6xl mx-auto">${p.avatar}</div>
@@ -7918,7 +8061,7 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
 
       root.innerHTML = `
         <div class="space-y-6">
-          <div>
+          <div class="pf-head">
             <p class="pix text-xs tracking-[0.2em] text-amber">PLAYER SELECT</p>
             <h1 class="hero-title text-bone" style="font-size:clamp(1.9rem,4vw,2.6rem)">My Profile</h1>
           </div>
@@ -8238,7 +8381,8 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
       const mine = `<div class="pb-me"><div class="stat"><div class="lab">THIS WEEK</div><div class="val text-amber">${(profile.ptsWeek && profile.ptsWeek.w === weekKey() ? profile.ptsWeek.p : 0)}</div></div><div class="stat"><div class="lab">ALL TIME</div><div class="val text-bone">${profile.points || 0}</div></div></div>`;
       const head = `<div class="winbar amber"><span>LEADERBOARD · POINTS</span><span class="pix text-xs">${online ? 'RESETS MONDAY' : 'OFFLINE'}</span></div>`;
       const tabsH = tabs.length ? `<div class="rp-tabs mb-3" style="flex-wrap:wrap;overflow:visible">${tabs.map(([k, t]) => `<button class="rp-tab ${k === pbScope ? 'on' : ''}" data-pb="${k}">${t}</button>`).join('')}</div>` : '';
-      const paint = (list) => { box.innerHTML = `<div class="win overflow-hidden">${head}<div class="p-4">${tabsH}${mine}<div class="mt-3">${list}</div>${how}</div></div>`;
+      // scoreboard on the left, your points + how points work on a note to the right (Dec 2026 menu redesign)
+      const paint = (list) => { box.innerHTML = `<div class="pb2"><div class="pb2-board">${tabsH}<div>${list}</div></div><div class="pb2-side">${mine}<div class="pb2-note">${how}</div></div></div>`;
         box.querySelectorAll('[data-pb]').forEach((b) => { b.onclick = () => { pbScope = b.dataset.pb; SFX.play('click'); pointsBoard(); }; }); };
       if (!online) return paint('<div class="text-sm text-muted">The leaderboard needs the online service. Your points are saved on this device.</div>');
       paint('<div class="text-sm text-muted">Loading...</div>');
@@ -9205,9 +9349,10 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
             if (c.badgeId) seenBadge = true;
             if (c.flag) flag = `<span${idAttr} class="flag ${c.flag === 'HOT' ? 'flag-hot' : ''}">${c.flag}</span>`;
           }
-          return `<button class="gtile ${c.live ? '' : 'soon'}" onclick="${c.open}">
-            <span class="gart">${flag}${GICONS[c.icon]}</span>
-            <span><span class="gname block">${c.name}</span><span class="gsub block">${c.sub}</span></span></button>`;
+          // arcade machine tile (Dec 2026 menu redesign, prototypes/round20/gamehub-simple.html): name on the top sign, icon on the screen
+          return `<button class="gtile cab ${c.live ? '' : 'soon'}" onclick="${c.open}">
+            <span class="gbx">${flag}<span class="gname block">${c.name}</span><span class="gart">${GICONS[c.icon]}</span><span class="gdeck"></span></span>
+            <span class="gsub block">${c.sub}</span></button>`;
         }).join('')}</div>`;
       host.querySelectorAll('[data-cat]').forEach((b) => { b.onclick = () => { shelfCat = b.dataset.cat; renderShelves(); }; });
     }
@@ -35229,6 +35374,17 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-09', id: '2026-12-09e',
+        en: ['A calmer new look for the menus',
+          'The home page, Friends, Leaderboard and Profile have a new look on a plain dark blue background.',
+          'Every game on the home page is now a little arcade machine: its name on the sign at the top, its picture on the screen.',
+          'The leaderboard is a scoreboard, with how points work on a note beside it.',
+          'Your player card is now an ID card on a clip, with your numbers on tickets.'],
+        vi: ['Giao diện menu mới, nhẹ nhàng hơn',
+          'Trang chủ, Bạn bè, Bảng xếp hạng và Hồ sơ có giao diện mới trên nền xanh đậm đơn giản.',
+          'Mỗi trò trên trang chủ giờ là một máy chơi game nhỏ: tên trò trên bảng hiệu, hình trò trên màn hình.',
+          'Bảng xếp hạng giờ là một bảng điểm, bên cạnh có tờ giấy ghi cách tính điểm.',
+          'Thẻ người chơi của bạn giờ là thẻ tên có kẹp, các con số nằm trên những tấm vé.'] },
       { date: '2026-12-09', id: '2026-12-09d',
         en: ['Phones: bigger pool table, everything on one screen',
           'Pool on phones: the table now fills most of the screen. The players are one slim line at the top and the controls (hit point, fine aim, power) sit in one bar at the bottom.',

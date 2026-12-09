@@ -1871,3 +1871,15 @@ folder that was handed over, so they do not exist here.)
 * **Music keeps playing in other tabs / apps** (Inna): the tab being hidden no longer suspends the music; the synth schedules
   2.2 s ahead while hidden (timers slow down in background tabs); Media Session shows the song on the lock screen with
   Next / Play / Pause. Phones may still stop it when the screen locks (their rule).
+
+## 5bm. Menu pages redesign (Dec 9 2026, Inna approved `prototypes/round20/gamehub-simple.html`)
+
+* `src/css/9m-menus.css` (named so it loads after every other style file). Only pages outside games (`body:not(.in-game)`):
+  plain dark blue with a soft light in the middle (no moving background: Inna found the scenes too busy), the side menu
+  floats as an ink-outlined panel (active link = amber fill), page titles are amber pixel words on an ink chip.
+* Home: "Play with friends" is a sign with still bulbs round the edge, the code box a separate booth. Game tiles are arcade
+  machines (`renderShelves` in core.js: `.gtile.cab` > `.gbx` (flag, `.gname` on the top sign, `.gart` screen, `.gdeck`) +
+  `.gsub` below; the screen is dimmed until hover).
+* Leaderboard (`pointsBoard` in core.js): `.pb2` = dark scoreboard `.pb2-board` (tabs + rows in pixel amber) | `.pb2-side`
+  (your points + cream note `.pb2-note` with how points work). Profile: the player card has `.pf-id` = cream ID card on a
+  clip with a barcode; overview numbers are cream tickets; badges stand on a wooden shelf. Not a town theme (Inna).

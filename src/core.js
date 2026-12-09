@@ -303,7 +303,8 @@
       const mine = `<div class="pb-me"><div class="stat"><div class="lab">THIS WEEK</div><div class="val text-amber">${(profile.ptsWeek && profile.ptsWeek.w === weekKey() ? profile.ptsWeek.p : 0)}</div></div><div class="stat"><div class="lab">ALL TIME</div><div class="val text-bone">${profile.points || 0}</div></div></div>`;
       const head = `<div class="winbar amber"><span>LEADERBOARD · POINTS</span><span class="pix text-xs">${online ? 'RESETS MONDAY' : 'OFFLINE'}</span></div>`;
       const tabsH = tabs.length ? `<div class="rp-tabs mb-3" style="flex-wrap:wrap;overflow:visible">${tabs.map(([k, t]) => `<button class="rp-tab ${k === pbScope ? 'on' : ''}" data-pb="${k}">${t}</button>`).join('')}</div>` : '';
-      const paint = (list) => { box.innerHTML = `<div class="win overflow-hidden">${head}<div class="p-4">${tabsH}${mine}<div class="mt-3">${list}</div>${how}</div></div>`;
+      // scoreboard on the left, your points + how points work on a note to the right (Dec 2026 menu redesign)
+      const paint = (list) => { box.innerHTML = `<div class="pb2"><div class="pb2-board">${tabsH}<div>${list}</div></div><div class="pb2-side">${mine}<div class="pb2-note">${how}</div></div></div>`;
         box.querySelectorAll('[data-pb]').forEach((b) => { b.onclick = () => { pbScope = b.dataset.pb; SFX.play('click'); pointsBoard(); }; }); };
       if (!online) return paint('<div class="text-sm text-muted">The leaderboard needs the online service. Your points are saved on this device.</div>');
       paint('<div class="text-sm text-muted">Loading...</div>');
@@ -1270,9 +1271,10 @@
             if (c.badgeId) seenBadge = true;
             if (c.flag) flag = `<span${idAttr} class="flag ${c.flag === 'HOT' ? 'flag-hot' : ''}">${c.flag}</span>`;
           }
-          return `<button class="gtile ${c.live ? '' : 'soon'}" onclick="${c.open}">
-            <span class="gart">${flag}${GICONS[c.icon]}</span>
-            <span><span class="gname block">${c.name}</span><span class="gsub block">${c.sub}</span></span></button>`;
+          // arcade machine tile (Dec 2026 menu redesign, prototypes/round20/gamehub-simple.html): name on the top sign, icon on the screen
+          return `<button class="gtile cab ${c.live ? '' : 'soon'}" onclick="${c.open}">
+            <span class="gbx">${flag}<span class="gname block">${c.name}</span><span class="gart">${GICONS[c.icon]}</span><span class="gdeck"></span></span>
+            <span class="gsub block">${c.sub}</span></button>`;
         }).join('')}</div>`;
       host.querySelectorAll('[data-cat]').forEach((b) => { b.onclick = () => { shelfCat = b.dataset.cat; renderShelves(); }; });
     }

@@ -5,6 +5,17 @@
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-09', id: '2026-12-09e',
+        en: ['A calmer new look for the menus',
+          'The home page, Friends, Leaderboard and Profile have a new look on a plain dark blue background.',
+          'Every game on the home page is now a little arcade machine: its name on the sign at the top, its picture on the screen.',
+          'The leaderboard is a scoreboard, with how points work on a note beside it.',
+          'Your player card is now an ID card on a clip, with your numbers on tickets.'],
+        vi: ['Giao diện menu mới, nhẹ nhàng hơn',
+          'Trang chủ, Bạn bè, Bảng xếp hạng và Hồ sơ có giao diện mới trên nền xanh đậm đơn giản.',
+          'Mỗi trò trên trang chủ giờ là một máy chơi game nhỏ: tên trò trên bảng hiệu, hình trò trên màn hình.',
+          'Bảng xếp hạng giờ là một bảng điểm, bên cạnh có tờ giấy ghi cách tính điểm.',
+          'Thẻ người chơi của bạn giờ là thẻ tên có kẹp, các con số nằm trên những tấm vé.'] },
       { date: '2026-12-09', id: '2026-12-09d',
         en: ['Phones: bigger pool table, everything on one screen',
           'Pool on phones: the table now fills most of the screen. The players are one slim line at the top and the controls (hit point, fine aim, power) sit in one bar at the bottom.',

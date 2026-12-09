@@ -1844,11 +1844,19 @@ folder that was handed over, so they do not exist here.)
   (100vw-400px)/2) (35-naval.css). Name tags show the fleet as pixel ship icons (`ngShipIcon`, `ngFleetSub` in the base page:
   sunk = dark hull + red X) + "N of 5 ships afloat" (the old dashes are gone).
 
-## 5bl. Samples waiting for Inna (Dec 9 2026)
+## 5bl. Music styles + phone fit (Dec 9 2026, Inna approved `prototypes/round19/`)
 
-* **Music styles** `prototypes/round19/music-panel.html`: MUSIC STYLE chips (Auto / Arcade / Lo-fi / Café / Piano / Adventure /
-  Vietnamese / Funk / Shuffle). 6 full songs made by `tools/music_full/make.py` (instruments from tools/music_samples/make.py)
-  are already in `assets/site/music/*.mp3` (2-3 MB each) but zz_music.js does not use them yet.
-* **Phones** `prototypes/round19/phone/` (`phone-fit.css` + before/after pictures): every game's bottom gap 150 → 64 px
-  (left over from the removed tab bar), Chess / Checkers / Wall Maze / Word Connect fit 390x844. Still scrolling after that:
-  Case Files, Whodunit, Island Settlers, Mine Saboteurs, Landlord, Pool, Castles & Kings, Era Siege, Word Duel, Poker.
+* **Music styles** (zz_music.js `STYLES`, chips `.mu-chip` + `.mu-info` + Next ⏭ `.mu-nx` in 24-music-emotes.css): Auto / Arcade
+  (the 4 synth tunes) / Lo-fi / Café / Piano / Adventure / Vietnamese / Funk / Party (Nonstop Remix) / Shuffle. `st.pick` = a
+  style id (old single-tune picks are mapped: harbor/card/island → arcade, nonstop → party). Six full songs
+  (`tools/music_full/make.py`, ours) at `assets/site/music/{lofi,bossa,cozy,epic,viet,funk}.mp3`, tracks `m_*`; file styles
+  only on http(s). A style plays its songs one after another (`advance`); Next on a one-song style plays another style's
+  song (`held` keeps it until the style changes). Auto = `AUTO_STY` per game (menus Lo-fi; on file:// the Arcade tunes by
+  `AUTO`). Panel text is EN/VI through `T()` (`data-no-tr`). **New song = add a TRACKS entry + its id in a style's list.**
+  `test/t_music_file.py`, `test/t_emotes_music.py`.
+* **Phones** `src/css/98-phone-fit.css` (from `prototypes/round19/phone/phone-fit.css`): every game's bottom gap 150 → 64 px;
+  Chess / Checkers / Wall Maze / Word Connect fit 390x844 (Chess moves box and Checkers rules note hidden, slim clocks).
+* **Sample waiting for Inna**: `prototypes/round19/phone/sheets.css` + `sheets.js` + `tray-before-after.png` = a bottom tray
+  on phones (Whodunit: Notebook / Players; Landlord: Players; Island Settlers: Players / Cards / Trade; Mine Saboteurs:
+  Players) whose buttons slide those panels up; the turn clock chip moves above the tray. All four fit 390x844 with it.
+  Still scrolling on phones after that: Case Files, Pool, Castles & Kings, Era Siege, Word Duel, Poker.

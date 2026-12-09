@@ -27,21 +27,71 @@
       };
       // recorded tracks (Nov 29 2026, Inna: free to use): an mp3 on the live site (assets/site/music), streamed only when picked
       TRACKS.nonstop = { name: 'Nonstop Remix', mood: 'Party', file: 'music/nonstop.mp3' };
-      const ORDER = ['harbor', 'arcade', 'card', 'island'], FILES = ['nonstop'];
+      // full songs made for GameHub (Dec 9 2026, tools/music_full/make.py, ~2 min each)
+      TRACKS.m_lofi = { name: 'Rainy Window', file: 'music/lofi.mp3' };
+      TRACKS.m_cafe = { name: 'Corner Café', file: 'music/bossa.mp3' };
+      TRACKS.m_piano = { name: 'Quiet Evening', file: 'music/cozy.mp3' };
+      TRACKS.m_epic = { name: 'Over the Ridge', file: 'music/epic.mp3' };
+      TRACKS.m_viet = { name: 'Sông Quê', file: 'music/viet.mp3' };
+      TRACKS.m_funk = { name: 'Saturday Groove', file: 'music/funk.mp3' };
+      const ORDER = ['harbor', 'arcade', 'card', 'island'];
+      /* MUSIC STYLES (Dec 9 2026, Inna approved prototypes/round19/music-panel.html): the panel shows one chip per style,
+         a style holds any number of songs (new songs just join a style). [id, English, Vietnamese, about EN, about VI, tracks] */
+      const T = (en, vi) => (window.LANG && LANG.code === 'vi' ? vi : en);
+      const STYLES = [
+        ['arcade', 'Arcade', 'Arcade', 'The four retro tunes made by the site.', 'Bốn giai điệu điện tử cổ điển.', ORDER],
+        ['lofi', 'Lo-fi', 'Lo-fi', 'Slow, warm beats with a little record crackle.', 'Nhịp chậm, ấm áp, có tiếng lạo xạo của đĩa than.', ['m_lofi']],
+        ['cafe', 'Café', 'Cà phê', 'Soft bossa nova guitar and flute.', 'Guitar bossa nova nhẹ nhàng và sáo.', ['m_cafe']],
+        ['piano', 'Piano', 'Piano', 'Gentle solo piano.', 'Piano độc tấu nhẹ nhàng.', ['m_piano']],
+        ['epic', 'Adventure', 'Phiêu lưu', 'Strings, brass and big drums.', 'Dàn dây, kèn đồng và trống lớn.', ['m_epic']],
+        ['viet', 'Vietnamese', 'Nhạc Việt', 'Zither (đàn tranh) and bamboo flute (sáo trúc).', 'Đàn tranh và sáo trúc.', ['m_viet']],
+        ['funk', 'Funk', 'Funk', 'Slap bass, guitar and horns.', 'Bass slap, guitar và kèn.', ['m_funk']],
+        ['party', 'Party', 'Party', 'Nonstop Remix, 45 minutes of party music.', 'Nonstop Remix, 45 phút nhạc sôi động.', ['nonstop']],
+      ];
+      const STY = {}; STYLES.forEach((x) => { STY[x[0]] = x; });
+      const styleOk = (id) => !!STY[id] && (id === 'arcade' || audOk());
+      const PX = {
+        party: ['#F5B041', '0000000110000000|0000000110000000|0000011111100000|0001111111111000|0000011111100000|0000110000110000|0001100000011000|0011000000001100|0000000000000000|0000000000000000'],
+        auto: ['#2DD4BF', '0000011111100000|0001100000011000|0010011111100100|0100110000110010|0101100110011010|1011000110001101|1010001111000101|1010001111000101|1011000110001101|0101100000011010|0100110000110010|0010011111100100|0001100000011000|0000011111100000'],
+        arcade: ['#FB7185', '0000000000000000|0011111111111100|0100000000000010|0101100000011010|0111110000111110|0101100000110110|0100000000000010|0100000000000010|0011111111111100|0000000000000000'],
+        lofi: ['#9DB4CC', '0000011111100000|0001100000011000|0010000000000100|0100000000000010|0100000000000010|1111100000011111|1111100000011111|1111100000011111|1111100000011111|0111000000001110'],
+        cafe: ['#F5B041', '0000100100100000|0001001001000000|0000100100100000|0000000000000000|1111111111111000|1000000000001110|1000000000001010|1000000000001110|0100000000010000|0011111111100000'],
+        piano: ['#F7F4EC', '1111111111111111|1011011011011011|1011011011011011|1011011011011011|1111111111111111|1111111111111111|1111111111111111'],
+        epic: ['#F5B041', '0000000110000000|0000001111000000|0000001111000000|0000001111000000|0000001111000000|0000001111000000|0000001111000000|0001111111111000|0000000110000000|0000000110000000|0000001111000000'],
+        viet: ['#34D399', '0000000110000000|0000001111000000|0000011111100000|0000111111110000|0001111111111000|0111111111111110|0000000000000000'],
+        funk: ['#FB7185', '0000000000110000|0000000000111000|0000000000101100|0000000000100100|0000000000100000|0000000000100000|0000011111100000|0000111111100000|0000011111000000'],
+        shuffle: ['#2DD4BF', '0000000000001000|1110000000011100|0001000000101000|0000100001000000|0000010010000000|0000001100000000|0000010010000000|0000100001000000|0001000000101000|1110000000011100|0000000000001000'],
+};
+      function icon(k) {
+        const [c, rows] = PX[k] || PX.shuffle, R = rows.split('|'), h = R.length, H = Math.max(h, 10), top = Math.floor((H - h) / 2);
+        let out = `<svg viewBox="0 0 16 ${H}" aria-hidden="true">`;
+        R.forEach((r, y) => [...r].forEach((b, x) => { if (b === '1') out += `<rect x="${x}" y="${y + top}" width="1" height="1" fill="${c}"/>`; }));
+        return out + '</svg>';
+      }
       let aud = null;
       const audOk = () => /^https?:$/.test(location.protocol);
       function audPlay(id) {
-        if (!aud) { aud = new Audio(); aud.loop = true; aud.preload = 'none'; }
+        if (!aud) { aud = new Audio(); aud.preload = 'none'; aud.onended = () => { if (cur && TRACKS[cur].file) advance(false); }; }
+        aud.loop = id === 'nonstop';
         const src = new URL(TRACKS[id].file, location.origin + '/').href;
         if (aud.src !== src) aud.src = src;
+        else if (aud.ended) aud.currentTime = 0;
         aud.volume = Math.min(1, st.vol * 0.9);
         const p = aud.play(); if (p && p.catch) p.catch(() => {});
       }
       function audStop() { if (aud) try { aud.pause(); } catch (e) {} }
       // Auto: what plays where
+      // Auto with the full songs (live site): the style that fits the game; menus = Lo-fi; games not listed = Arcade
+      const AUTO_STY = { poker: 'cafe', blackjack: 'cafe', kittens: 'cafe', colorclash: 'cafe', fibber: 'cafe', dominoes: 'cafe',
+        erasiege: 'epic', guild: 'epic', bumpoff: 'epic', tunnel: 'epic', werewolf: 'epic', naval: 'epic', navalnet: 'epic',
+        wordconnect: 'lofi', wordduel: 'lofi', daily: 'lofi', trivia: 'lofi', digdeep: 'lofi', casefiles: 'lofi', geo: 'lofi',
+        caro: 'viet', thirteen: 'viet', chess: 'piano', checkers: 'piano', hedge: 'piano', manor: 'piano',
+        tycoon: 'funk', isles: 'funk', pool: 'funk', bowling: 'funk', funny: 'funk' };
       const AUTO = { poker: 'card', blackjack: 'card', kittens: 'card', colorclash: 'card', isles: 'island', pool: 'island', bowling: 'island', tycoon: 'island',
         impostor: 'arcade', doodle: 'arcade', dominoes: 'arcade', tictactoe: 'arcade', c4: 'arcade' };
       const st = Object.assign({ on: !navigator.webdriver, vol: 0.35, pick: 'auto', inGames: true }, (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } })());
+      // a single tune picked before styles existed: Harbor Lights / Card Room / Island Breeze = the Arcade style, Nonstop Remix = Party
+      if (['harbor', 'card', 'island'].includes(st.pick)) st.pick = 'arcade'; else if (st.pick === 'nonstop') st.pick = 'party';
       const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
       let ac = null, master = null, noiseBuf = null, timer = null, step = 0, nextT = 0, cur = null, shuffleAt = 0, unlocked = false;
       const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
@@ -88,17 +138,42 @@
         const tr = TRACKS[cur], sd = 60 / tr.bpm / 2;
         if (nextT < ac.currentTime) nextT = ac.currentTime + 0.05;   // after a pause, carry on instead of rushing to catch up
         while (nextT < ac.currentTime + 0.15) { playStep(tr, step, nextT); step++; nextT += sd; }
-        if (st.pick === 'shuffle' && step >= shuffleAt) { const k = ORDER.indexOf(cur); start(ORDER[(k + 1) % ORDER.length]); }
+        if ((st.pick === 'shuffle' || st.pick === 'arcade' || held) && step >= shuffleAt) advance(false);   // a style plays its songs one after another
       }
       const inGame = () => (typeof activeGame !== 'undefined' && activeGame) || null;
       function wanted() {
         if (!st.on || !unlocked) return null;
         const g = inGame();
         if (g && !st.inGames) return null;
-        if (st.pick === 'shuffle') return cur || ORDER[Math.floor(Math.random() * ORDER.length)];
-        if (TRACKS[st.pick] && (!TRACKS[st.pick].file || audOk())) return st.pick;
-        return (g && AUTO[g]) || 'harbor';
+        const s = styleNow();
+        if (held && held.s === s) return held.id;
+        held = null;
+        if (s === 'shuffle') return cur && allSongs().includes(cur) ? cur : pickOf(allSongs());
+        if (s === 'arcade' && st.pick === 'auto') return (g && AUTO[g]) || 'harbor';   // the retro tunes still follow the game
+        if (cur && STY[s][5].includes(cur)) return cur;   // keep the song playing while the style stays the same
+        if (s === 'arcade') return st.pick === 'auto' ? ((g && AUTO[g]) || 'harbor') : 'harbor';
+        return STY[s][5][0];
       }
+      // which style should play now
+      function styleNow() {
+        if (st.pick === 'shuffle') return 'shuffle';
+        if (st.pick === 'auto') { const g = inGame(), a = g ? AUTO_STY[g] : 'lofi'; return a && styleOk(a) ? a : 'arcade'; }
+        return styleOk(st.pick) ? st.pick : 'arcade';
+      }
+      const allSongs = () => STYLES.filter((x) => x[0] !== 'party' && styleOk(x[0])).flatMap((x) => x[5]);
+      const pickOf = (list) => { const l = list.filter((x) => x !== cur); return (l.length ? l : list)[Math.floor(Math.random() * (l.length || list.length))]; };
+      // the next song: in the same style (Shuffle: any style); Next ⏭ on a one-song style plays a song from another style
+      let held = null;
+      function advance(manual) {
+        const s = styleNow();
+        let list = s === 'shuffle' ? allSongs() : STY[s][5];
+        if (manual && list.length < 2) list = allSongs();
+        const id = s === 'shuffle' || list !== STY[s]?.[5] ? pickOf(list) : list[(list.indexOf(cur) + 1) % list.length];
+        held = { s, id };
+        if (id === cur && TRACKS[id].file) { if (aud) { aud.currentTime = 0; audPlay(id); } return; }
+        start(id);
+      }
+      window.musicNext = () => { unlock(); advance(true); };
       function start(id) {
         if (!setup()) return;
         if (TRACKS[id].file) {   // a recording: the synth goes quiet, the file plays (and carries on from where it paused)
@@ -125,10 +200,11 @@
         if (w !== cur) start(w);
       }
       function set(k, v) {
+        if (k === 'pick') v = ['harbor', 'card', 'island'].includes(v) ? 'arcade' : v === 'nonstop' ? 'party' : v;
         st[k] = v; save();
         if (k === 'vol' && aud) aud.volume = Math.min(1, st.vol * 0.9);
         if (k === 'vol' && ac && master && cur) { master.gain.cancelScheduledValues(ac.currentTime); master.gain.setValueAtTime(st.vol * 0.6, ac.currentTime); }
-        if (k === 'pick') { cur = null; if (timer) { clearInterval(timer); timer = null; } }   // switch tune at once
+        if (k === 'pick') { held = null; const keep = cur; cur = null; if (timer) { clearInterval(timer); timer = null; } if (keep && TRACKS[keep].file) audStop(); }   // switch at once
         sync(); paint();
       }
 
@@ -163,18 +239,28 @@
         <input id="mu-${k}" class="mu-range" type="range" min="0" max="100" value="${v}" aria-label="${name} volume"></div>`;
       function panelHTML() {
         const sw = (k) => `<button class="mu-sw ${st[k] ? 'on' : ''}" data-mu="${k}" role="switch" aria-checked="${st[k] ? 'true' : 'false'}"><i></i></button>`;
-        const choice = (id, name, mood) => `<button class="mu-ch ${st.pick === id ? 'sel' : ''}" data-pick="${id}">${name}<small>${mood}</small></button>`;
+        const chip = (id, name) => `<button class="mu-chip ${st.pick === id ? 'sel' : ''}" data-pick="${id}">${icon(id)}${name}</button>`;
+        const chips = chip('auto', T('Auto', 'Tự động')) + STYLES.filter((x) => styleOk(x[0])).map((x) => chip(x[0], T(x[1], x[2]))).join('') + chip('shuffle', T('Shuffle', 'Trộn bài'));
         const sfx = typeof SFX !== 'undefined' && SFX.isOn();
         return `<div class="mu-hd"><span>♪ SOUND & MUSIC</span><button data-mu="close" aria-label="Close">✕</button></div>
           <div class="mu-bd">
             ${slider('sfx', 'Sound effects', 'Clicks, dice, cards, wins...', sfx ? Math.round(sfxVol() * 100) : 0)}
             ${slider('mus', 'Music', 'Background tunes', st.on ? Math.round(st.vol * 100) : 0)}
             ${slider('vc', 'Voice chat', 'Your friends\' voices in private rooms', Math.round(vcVol() * 100))}
-            <div><div class="mu-lab">WHICH MUSIC</div><div class="mu-grid">${choice('auto', 'Auto', 'Changes with the game')}${ORDER.concat(audOk() ? FILES : []).map((k) => choice(k, TRACKS[k].name, TRACKS[k].mood)).join('')}${choice('shuffle', 'Shuffle', 'All of them')}</div></div>
+            <div><div class="mu-lab">MUSIC STYLE</div><div class="mu-chips" data-no-tr>${chips}</div></div>
+            <div class="mu-info" id="mu-info" data-no-tr>${infoHTML()}</div>
             <div class="mu-row"><span>Music during games<small>Off = only on the menus</small></span>${sw('inGames')}</div>
-            <div class="mu-now" id="mu-now"></div>
+            <div class="mu-now" data-no-tr><span id="mu-now"></span><button class="mu-nx" data-mu="next" title="${T('Next song', 'Bài tiếp theo')}">${T('Next', 'Tiếp')} ⏭</button></div>
           </div>`;
       }
+      function infoHTML() {
+        if (st.pick === 'auto') return `<b>${T('Auto', 'Tự động')}</b> · ${T('Picks a style that fits the game you are playing.', 'Chọn phong cách hợp với trò bạn đang chơi.')}`;
+        if (st.pick === 'shuffle') return `<b>${T('Shuffle', 'Trộn bài')}</b> · ${T('Every style, mixed.', 'Trộn tất cả phong cách.')}`;
+        const x = STY[st.pick]; if (!x) return '';
+        const songs = x[5].map((k) => TRACKS[k].name).join(', ');
+        return `<b>${T(x[1], x[2])}</b> · ${T(x[3], x[4])}<br>${T(x[5].length > 1 ? 'Songs' : 'Song', 'Bài')}: ${songs}`;
+      }
+      const styleName = (id) => { const x = STY[id]; return x ? T(x[1], x[2]) : ''; };
       function toggle(anchor) {
         let p = document.getElementById('mu-pop');
         if (p) { p.remove(); return; }
@@ -188,6 +274,7 @@
           e.stopPropagation();
           const b = e.target.closest('[data-mu],[data-pick]'); if (!b) return;
           if (b.dataset.mu === 'close') return p.remove();
+          if (b.dataset.mu === 'next') { advance(true); paint(); return; }
           if (b.dataset.mu === 'sfx') { if (typeof toggleSound === 'function') toggleSound(); p.innerHTML = panelHTML(); wire(p); paint(); }
           else if (b.dataset.mu) { set(b.dataset.mu, !st[b.dataset.mu]); p.innerHTML = panelHTML(); wire(p); }
           else { set('pick', b.dataset.pick); p.innerHTML = panelHTML(); wire(p); }
@@ -209,7 +296,9 @@
         const lab = document.getElementById('mu-label'); if (lab) lab.innerHTML = `Sound & Music <small class="mu-state">${sfx ? 'ON' : 'OFF'} · ${st.on ? 'ON' : 'OFF'}</small>`;
         const m = document.getElementById('mu-btn-m'); if (m) { m.textContent = '♪ SOUND'; m.style.color = sfx || st.on ? '#2DD4BF' : ''; }
         const now = document.getElementById('mu-now');
-        if (now) now.innerHTML = cur ? `<span class="mu-eq"><i></i><i></i><i></i><i></i></span>Now playing: <b>${TRACKS[cur].name}</b>` : (st.on ? (unlocked ? 'Quiet here (music during games is off)' : 'Starts when you tap anywhere') : 'Music is off');
+        const sOf = cur && STYLES.find((x) => x[5].includes(cur));
+        if (now) now.innerHTML = cur ? `<span class="mu-eq"><i></i><i></i><i></i><i></i></span>${T('Now playing', 'Đang phát')}: <b>${TRACKS[cur].name}</b>${sOf ? ' · ' + styleName(sOf[0]) : ''}` : (st.on ? (unlocked ? T('Quiet here (music during games is off)', 'Ở đây không có nhạc (nhạc khi chơi đang tắt)') : T('Starts when you tap anywhere', 'Bắt đầu khi bạn chạm vào màn hình')) : T('Music is off', 'Nhạc đang tắt'));
+        const nx = document.querySelector('#mu-pop .mu-nx'); if (nx) nx.style.visibility = cur ? '' : 'hidden';
       }
       function unlock() { if (unlocked) return; unlocked = true; setTimeout(applySfx, 0); setup(); if (ac && ac.state === 'suspended') ac.resume(); sync(); }
       document.addEventListener('pointerdown', unlock, { capture: true });
@@ -221,6 +310,6 @@
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buttons); else buttons();
       // the ♪ button in game headers (the side menu is hidden while playing) opens the same panel
       window.openSoundPanel = (anchor) => toggle(anchor);
-      return { set, state: () => Object.assign({ playing: cur }, st), tracks: TRACKS, sync, _unlock: unlock, _aud: () => aud };
+      return { set, state: () => Object.assign({ playing: cur, style: styleNow() }, st), tracks: TRACKS, styles: STYLES, next: () => advance(true), sync, _unlock: unlock, _aud: () => aud };
     })();
     window.MUSIC = MUSIC;

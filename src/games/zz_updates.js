@@ -5,6 +5,15 @@
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-09', id: '2026-12-09c',
+        en: ['Music styles and phones',
+          'Sound & Music now has style buttons: Auto, Arcade, Lo-fi, Café, Piano, Adventure, Vietnamese, Funk, Party and Shuffle. Six brand-new full songs, made just for GameHub.',
+          'Auto picks a style that fits your game: Café at card tables, Adventure for Era Siege, Lo-fi for word games, Vietnamese for Cờ Caro and Tiến Lên. Next ⏭ skips to another song.',
+          'On phones, Chess, Checkers, Wall Maze and Word Connect now fit on one screen without scrolling, and every game has more room at the bottom.'],
+        vi: ['Phong cách nhạc và điện thoại',
+          'Âm thanh & Nhạc giờ có các nút phong cách: Tự động, Arcade, Lo-fi, Cà phê, Piano, Phiêu lưu, Nhạc Việt, Funk, Party và Trộn bài. Sáu bài nhạc hoàn toàn mới, làm riêng cho GameHub.',
+          'Tự động chọn phong cách hợp với trò bạn chơi: Cà phê ở bàn bài, Phiêu lưu cho Công Thành, Lo-fi cho trò chơi chữ, Nhạc Việt cho Cờ Caro và Tiến Lên. Nút Tiếp ⏭ chuyển sang bài khác.',
+          'Trên điện thoại, Cờ Vua, Cờ Đam, Mê Cung Tường và Nối Chữ giờ vừa một màn hình, không cần cuộn, và mọi trò đều rộng chỗ hơn ở phía dưới.'] },
       { date: '2026-12-09', id: '2026-12-09b',
         en: ['Sea Battle at sunset',
           'The battle now happens out at sea at dusk: a setting sun, moving waves, gulls, and warships firing far away on the horizon. On computers you stand behind the ship\'s railing.',

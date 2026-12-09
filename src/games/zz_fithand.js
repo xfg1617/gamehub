@@ -22,3 +22,24 @@
       addEventListener('resize', later);
       window.fitHands = run;
     })();
+
+    // ---------- Poker on phones (Dec 9 2026): the whole table (seats, shared cards, your cards) is scaled down to the
+    // space between the top bar and the betting bar, so short phones never scroll and the bar never covers your cards ----------
+    (function () {
+      let q = 0;
+      function fit() {
+        q = 0;
+        const t = document.getElementById('pk-table'), ring = t && t.querySelector('.ring4'); if (!ring) return;
+        if (innerWidth > 640 || document.body.dataset.game !== 'poker') { ring.style.transform = ''; return; }
+        const pad = parseFloat(getComputedStyle(t).paddingBottom) || 0;
+        const avail = t.getBoundingClientRect().bottom - pad - (ring.getBoundingClientRect().top), need = ring.offsetHeight;
+        const k = need > 0 ? Math.min(1, avail / need) : 1;
+        ring.style.transformOrigin = 'top center';
+        ring.style.transform = k < 0.995 ? `scale(${k.toFixed(3)})` : '';
+      }
+      const later = () => { if (!q) q = requestAnimationFrame(fit); };
+      new MutationObserver((ms) => { if (document.body.dataset.game === 'poker' && innerWidth <= 640 && ms.some((m) => m.target.closest && m.target.closest('#pk-table, #game-root'))) later(); })
+        .observe(document.body, { childList: true, subtree: true });
+      addEventListener('resize', later);
+      window.fitPokerPhone = fit;
+    })();

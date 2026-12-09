@@ -116,3 +116,35 @@
   html body.in-game[data-game="fibber"] #gs-body .fb-hand { --hw: 43px; }
   html body.in-game[data-game="fibber"] #gs-body .fb-hand > div:last-child { gap: 5px !important; }
 }
+
+/* Poker on phones (Dec 9 2026): the betting bar (with typed bets) sits just above the CHAT / Table strip, compact, and
+   the table is sized so nothing scrolls */
+@media (max-width: 640px) {
+  body.in-game[data-game="poker"] #pk-table { min-height: 0 !important; height: calc(100dvh - 248px) !important; padding-bottom: 6px !important; overflow: visible; }
+  body.in-game[data-game="poker"] #pk-ctl { position: fixed; left: 8px; right: 8px; bottom: 60px; z-index: 61; }
+  body.in-game[data-game="poker"] #pk-ctl:empty { display: none; }
+  body.in-game[data-game="poker"] #pk-ctl .win { padding: 6px 6px 10px !important; }
+  body.in-game[data-game="poker"] #pk-ctl .win > * + * { margin-top: 6px !important; }
+  body.in-game[data-game="poker"] #pk-ctl .win > div { flex-wrap: nowrap !important; gap: 5px !important; }
+  body.in-game[data-game="poker"] #pk-ctl .win > div:first-child > button { flex: 1; padding: 7px 4px !important; font-size: 14px; white-space: nowrap; }
+  body.in-game[data-game="poker"] #pk-ctl .win > div:last-child > button { flex: 0 0 auto; padding: 4px 6px !important; font-size: 11px; }
+  body.in-game[data-game="poker"] #pk-ctl .bet-input { width: 0; flex: 1 1 52px; min-width: 52px; height: 30px; padding: 0 4px; }
+}
+
+/* Daily Word on phones (Dec 9 2026): board, keyboard and CHAT all on one screen, no scrolling */
+@media (max-width: 640px) {
+  body:has(#view-daily:not(.hidden)) footer { display: none !important; }
+  body:has(#view-daily:not(.hidden)) main { padding-bottom: 0 !important; padding-top: 12px !important; }
+  #view-daily:not(.hidden) { padding-bottom: 58px; }
+  #view-daily > * + * { margin-top: 8px !important; }
+  #view-daily > .panel:first-child { padding: 6px 8px !important; gap: 6px !important; flex-wrap: nowrap !important; }
+  #view-daily > .panel:first-child > div:first-child { gap: 8px !important; }
+  #view-daily > .panel:first-child h2 { display: none; }
+  #view-daily > .panel:first-child .btn-game { white-space: nowrap; }
+  #view-daily > .panel:first-child .seg-btn { font-size: 11px !important; }
+  #view-daily > .panel:first-child .btn-game, #view-daily > .panel:first-child .seg-btn { padding: 5px 9px !important; }
+  #view-daily > .panel:nth-child(2) { padding: 10px !important; }
+  #view-daily > .panel:nth-child(2) > * + * { margin-top: 8px !important; }
+  #dw-grid { max-width: min(320px, calc((100dvh - 465px) * .83)) !important; gap: 6px !important; }
+  #dw-keyboard > * + * { margin-top: 6px !important; }
+}

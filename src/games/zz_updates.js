@@ -5,6 +5,13 @@
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-09', id: '2026-12-09h',
+        en: ['Poker and Daily Word fit your phone',
+          'Poker: the Fold / Call / Raise bar no longer hides under the chat buttons or covers your cards; on small phones the whole table shrinks to fit.',
+          'Daily Word: the board and the keyboard now fit on one screen, with no scrolling.'],
+        vi: ['Poker và Từ Mỗi Ngày vừa màn hình điện thoại',
+          'Poker: thanh Bỏ / Theo / Tố không còn bị nút trò chuyện che, cũng không che bài của bạn; trên điện thoại nhỏ cả bàn chơi tự thu nhỏ cho vừa.',
+          'Từ Mỗi Ngày: bảng chữ và bàn phím nằm gọn trên một màn hình, không cần cuộn.'] },
       { date: '2026-12-09', id: '2026-12-09g',
         en: ['GameHub opens faster',
           'The site now loads about half as much before you can start: question lists, word lists, detective cases and sounds arrive quietly in the background while you look around.',

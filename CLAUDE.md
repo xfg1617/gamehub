@@ -1916,3 +1916,9 @@ folder that was handed over, so they do not exist here.)
   The owner's Site stats page has PROBLEMS · LAST 7 DAYS (`owner_errors`, owner only, worst first). Live code is minified,
   so places read `index.html:LINE:COL`. **Supabase: run `backend/error-log.sql` once.** Tested on PostgreSQL 16 (twice,
   merging, junk, non-owner and anon refused). `test/t_errlog.py`.
+* **Phone fit check (Dec 9 2026)**: every game you can start alone was measured at 390x844: only Poker and Daily Word still
+  scrolled (Case Files' reading pages and the people-only setup screens of Doodle / Say What!? / Werewolf scroll on purpose).
+  Poker (98-phone-fit.css + `fitPokerPhone` in zz_fithand.js): the betting bar is fixed just above the CHAT / Table strip;
+  the table is `100dvh - 248px` and its `.ring4` is scaled down (transform, top centre) to fit, so short phones never scroll
+  and the bar never covers your cards. Daily Word: no footer, smaller board (`#dw-grid` from the height), one-row header,
+  keyboard above CHAT. `test/t_phone_fit2.py` (4 phone sizes).

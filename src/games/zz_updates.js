@@ -5,6 +5,15 @@
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-09', id: '2026-12-09b',
+        en: ['Sea Battle at sunset',
+          'The battle now happens out at sea at dusk: a setting sun, moving waves, gulls, and warships firing far away on the horizon. On computers you stand behind the ship\'s railing.',
+          'Your ships are real warships with guns and a wake behind them; the enemy sea is hidden in drifting fog.',
+          'Every shot flies across the screen with a whistle, then lands with a splash or an explosion. Hit ships keep burning and smoking, sunk ships go dark and leak oil.'],
+        vi: ['Hải Chiến lúc hoàng hôn',
+          'Trận đánh giờ diễn ra giữa biển lúc chiều tà: mặt trời lặn, sóng vỗ, hải âu bay và tàu chiến bắn nhau xa xa nơi chân trời. Trên máy tính, bạn đứng sau lan can tàu.',
+          'Tàu của bạn là tàu chiến thật sự với pháo và vệt sóng phía sau; vùng biển của đối thủ chìm trong sương mù.',
+          'Mỗi phát bắn bay ngang màn hình với tiếng rít, rồi rơi xuống tóe nước hoặc nổ tung. Tàu trúng đạn cháy và bốc khói, tàu chìm thì đen lại và loang dầu.'] },
       { date: '2026-12-09',
         en: ['Every game now has its own living place',
           'Card games are played at a round, lamp-lit table in a cosy card room; board games sit in a park; Pool is in a dark pool hall; Island Settlers floats in the sea with surf around the island; Mine Saboteurs is deep in a lantern-lit mine, and more.',

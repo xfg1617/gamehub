@@ -1816,3 +1816,19 @@ folder that was handed over, so they do not exist here.)
   setup (`#ng-setup-view`) and battle boards are sized from the height. Case Files bottom padding 72 px.
 * Fixed: Case Files' How to play showed "${EVN()}" (single quotes instead of backticks).
 * Phones (390 px) still scroll in about 17 games (board and panels stacked); not changed yet.
+
+## 5bk. Sea Battle at dusk (Dec 9 2026, Inna approved `prototypes/round18/sea-battle.html`)
+
+* `src/games/zz_naval_fx.js` + `src/css/35-naval.css` (`window.NGX`), on top of the base page's Sea Battle (offline and
+  Sea Battle Online, which borrows the same views). On while `#ng-setup-view` / `#ng-battle-view` is on screen (`body.ngx-on`).
+  `#ngx-bg` = dusk sky, sun + its glitter, moving sea, warships firing on the horizon (faint boom), gulls; `#ngx-rail` = deck
+  rail in front (computers, 96 px, clear of the CHAT corner); a 160x160 pixel canvas `.ngx-cv` inside every `.ocean-board`
+  (moving water, pixel warships with wakes, fire, scorch, buoys for misses, oil under sunk ships, fog on the enemy sea);
+  `#ngx-fx` = shells, explosions, splashes, smoke rising off burning ships, shake, red flash when you are hit.
+  In battle the old ship sprites / effect layers are hidden (setup keeps the draggable sprites).
+* Timing: `fireAtEnemy` and `runNavalAIShot` (base page) call `NGX.fire(side, r, c)`, which launches the shell and returns
+  its flight time; the base page waits that long so the result lands with the shell (0 = no animation: tests, reduce
+  motion). Shots nobody announced (the other player online) get their own shell and appear when it lands; rejoin replays
+  show at once. Under webdriver it draws ~2 still frames a second and no shells (`window.__scenesFx` = full show).
+* The scene engine only plays the sea sound for Sea Battle now (`SCENE_OF` naval / navalnet = 'quiet').
+* Laptops: boards are `min(440px, 100vh - 430px)` so they stay above the rail (no scrolling at 1280x720).

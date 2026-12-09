@@ -2964,8 +2964,9 @@
       renderNavalBattle();
       setBattleBanner('🚀', 'Missile away!', 'Waiting for the splash...');
       SFX.play('whoosh');
+      const fly = (window.NGX && NGX.fire('me', r, c)) || 320; // the shell flies across the screen (zz_naval_fx.js)
       if (ngNet) { ng.playerShots[r][c] = 'pend'; renderNavalBattle(); return ngNet.fire(r, c); }
-      setTimeout(() => resolvePlayerShot(r, c), 320);
+      setTimeout(() => resolvePlayerShot(r, c), fly);
     }
 
     // fun moment: three hits in a row (Nov 2026)
@@ -3078,8 +3079,9 @@
 
     function runNavalAIShot() {
       if (ng.phase !== 'battle') return;
-      let target = null;
-      if (ng.aiLevel === 'easy') ng.aiQueue = []; // the rookie never follows up on a hit
+      let target = ng.aiAim || null; // chosen before the shell flew (zz_naval_fx.js)
+      ng.aiAim = null;
+      if (!target && ng.aiLevel === 'easy') ng.aiQueue = []; // the rookie never follows up on a hit
 
       while (ng.aiQueue.length > 0 && !target) {
         const cand = ng.aiQueue.shift();
@@ -3101,6 +3103,8 @@
       }
 
       const { r, c } = target;
+      if (window.NGX && !ng.aiShell) { const d = NGX.fire('foe', r, c); if (d) { ng.aiShell = true; ng.aiAim = target; return setTimeout(runNavalAIShot, d); } }
+      ng.aiShell = false;
       const coord = `${COLS[c]}${r + 1}`;
       const hitId = ng.playerBoard[r][c];
 

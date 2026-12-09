@@ -1,0 +1,38 @@
+/* =========================================================================
+   SEA BATTLE AT DUSK (zz_naval_fx.js): sky and sea behind the page, a deck rail in front (computers),
+   a moving pixel sea inside each board, shells and explosions on #ngx-fx.
+   ========================================================================= */
+#ngx-bg, #ngx-rail, #ngx-fx, #ngx-red { display: none; position: fixed; pointer-events: none; image-rendering: pixelated; }
+body.ngx-on #ngx-bg { display: block; inset: 0; width: 100vw; height: 100vh; z-index: -1; }
+body.ngx-on #ngx-fx { display: block; inset: 0; width: 100vw; height: 100vh; z-index: 45; }
+body.ngx-on #ngx-red { display: block; inset: 0; z-index: 44; background: #FB7185; opacity: 0; }
+@media (min-width: 1024px) { body.ngx-on #ngx-rail { display: block; left: 0; bottom: 0; width: 100vw; height: 96px; z-index: 3; } }
+html:has(body.ngx-on) { background: #050E18; }
+html body.ngx-on.in-game { background: transparent !important; }
+
+/* the boards: the canvas is the sea; the old water picture, sprites and effects are hidden in battle */
+.ngx-cv { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
+body.ngx-on .ocean-board { background: #0d3a5c !important; border-radius: 0; }
+body.ngx-on .ocean-board::before { display: none; }
+body.ngx-on .ocean-board::after { border-radius: 0; }
+body.ngx-on #ng-battle-view .ocean-layer:not(.ocean-hit) { display: none; }
+body.ngx-on #ng-battle-view .ocean-board { box-shadow: 0 8px 0 rgba(5, 14, 24, .85); }
+body.ngx-on .ocean-board.can-fire .icell:not([data-shot="1"]):hover { background: rgba(245, 176, 65, .18); }
+body.ngx-on #ng-battle-view .icell[data-shot="1"] { background: transparent; }
+
+/* the panels around the boards become see-through so the sea shows; labels stay readable */
+body.ngx-on #ng-battle-view > .grid > .panel { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+body.ngx-on #ng-battle-view > .panel:first-child { background: rgba(5, 14, 24, .82) !important; }
+body.ngx-on #ng-setup-view .panel { background-color: rgba(12, 27, 44, .88) !important; }
+body.ngx-on #ng-battle-view .pix { text-shadow: 2px 2px 0 #050E18; }
+body.ngx-on #ng-battle-view .font-mono { color: #C9D8E6; text-shadow: 1px 1px 0 #050E18; }
+/* computers: the boards stay above the deck rail */
+@media (min-width: 1024px) {
+  body.ngx-on.in-game #ng-battle-view div:has(> #ng-enemy-grid), body.ngx-on.in-game #ng-battle-view div:has(> #ng-player-grid) { max-width: min(440px, calc(100vh - 430px)) !important; }
+}
+/* phones: the enemy sea first and big, your fleet smaller under it; the ship counts are on the name tags already */
+@media (max-width: 1023px) {
+  body.ngx-on #ng-battle-view .stat { display: none; }
+  body.ngx-on #ng-battle-view div:has(> #ng-player-grid) { max-width: 62% !important; }
+  body.ngx-on #ng-battle-view > .grid { gap: 8px; }
+}

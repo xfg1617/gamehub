@@ -12,7 +12,7 @@
       const SCENE_OF = {
         poker: 'room', blackjack: 'room', kittens: 'room', colorclash: 'room', fibber: 'room', thirteen: 'room', dominoes: 'room',
         chess: 'park', checkers: 'park', caro: 'park', tictactoe: 'park', c4: 'park', hedge: 'park',
-        pool: 'hall', isles: 'sea', navalnet: 'sea', naval: 'sea', tunnel: 'mine', werewolf: 'village', guild: 'castle',
+        pool: 'hall', isles: 'sea', navalnet: 'quiet', naval: 'quiet', tunnel: 'mine', werewolf: 'village', guild: 'castle',
         manor: 'mansion', tycoon: 'city', trivia: 'stage', funny: 'stage', impostor: 'stage', doodle: 'studio',
         wordconnect: 'library', wordduel: 'library',
         bowling: 'quiet', bumpoff: 'quiet',                    // their own worlds: background sound only

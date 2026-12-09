@@ -52,7 +52,8 @@
       const LISTS = { play: '.hp-grid .gtile', friends: '.fr-row', leaderboard: '.pb-row', rules: '#view-rules button, #view-rules .hw-card', profile: '#view-profile .stat, #view-profile .badge-tile' };
       function cascade(sel, root) {
         if (calm()) return;
-        [...(root || document).querySelectorAll(sel)].filter((x) => x.offsetParent).slice(0, 28).forEach((el, i) => { el.style.setProperty('--sm-i', i); once(el, 'sm-in', 450 + i * 40 + 60); });
+        [...(root || document).querySelectorAll(sel)].filter((x) => x.offsetParent).forEach((el, i) => {   // every item (it stopped at 28, so the last home tiles just sat there)
+          const d = Math.min(i, 48); el.style.setProperty('--sm-i', d); once(el, 'sm-in', 450 + d * 40 + 60); });
       }
       window.smCascade = cascade;
       if (typeof window.navigateTo === 'function') {

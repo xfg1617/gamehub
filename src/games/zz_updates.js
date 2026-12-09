@@ -5,6 +5,17 @@
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-09', id: '2026-12-09d',
+        en: ['Phones: bigger pool table, everything on one screen',
+          'Pool on phones: the table now fills most of the screen. The players are one slim line at the top and the controls (hit point, fine aim, power) sit in one bar at the bottom.',
+          'Whodunit, Landlord, Island Settlers, Mine Saboteurs, Castles & Kings and Poker have a small bar at the bottom on phones: tap Players, Notebook, Cards, Trade or Characters and that panel slides up. Tap outside to close it.',
+          'Word Duel, Era Siege, Bowling, Word Connect and Dig Deep also fit on one phone screen now, no scrolling.',
+          'Music keeps playing when you switch to another tab or app, and your phone\'s lock screen shows the song with a Next button.'],
+        vi: ['Điện thoại: bàn bi-a to hơn, mọi thứ vừa một màn hình',
+          'Bi-a trên điện thoại: bàn giờ chiếm gần hết màn hình. Người chơi gọn trong một dòng ở trên, còn các nút (điểm chạm bi, chỉnh hướng, lực) nằm chung một thanh ở dưới.',
+          'Ai Là Thủ Phạm?, Cờ Tỷ Phú, Khai Hoang Đảo, Phá Hoại Hầm Mỏ, Lâu Đài & Vua và Poker có một thanh nhỏ ở dưới trên điện thoại: chạm Người chơi, Sổ tay, Thẻ bài, Đổi bài hoặc Nhân vật là bảng đó trượt lên. Chạm ra ngoài để đóng.',
+          'Đấu Chữ, Công Thành, Bowling, Nối Chữ và Đào Sâu giờ cũng vừa một màn hình điện thoại, không cần cuộn.',
+          'Nhạc vẫn chạy khi bạn chuyển sang tab hoặc ứng dụng khác, và màn hình khóa điện thoại hiện tên bài kèm nút Bài tiếp.'] },
       { date: '2026-12-09', id: '2026-12-09c',
         en: ['Music styles and phones',
           'Sound & Music now has style buttons: Auto, Arcade, Lo-fi, Café, Piano, Adventure, Vietnamese, Funk, Party and Shuffle. Six brand-new full songs, made just for GameHub.',

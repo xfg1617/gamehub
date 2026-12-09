@@ -137,7 +137,9 @@
         if (!cur || !ac) return;
         const tr = TRACKS[cur], sd = 60 / tr.bpm / 2;
         if (nextT < ac.currentTime) nextT = ac.currentTime + 0.05;   // after a pause, carry on instead of rushing to catch up
-        while (nextT < ac.currentTime + 0.15) { playStep(tr, step, nextT); step++; nextT += sd; }
+        media();
+        const ahead = document.hidden ? 2.2 : 0.15;
+        while (nextT < ac.currentTime + ahead) { playStep(tr, step, nextT); step++; nextT += sd; }
         if ((st.pick === 'shuffle' || st.pick === 'arcade' || held) && step >= shuffleAt) advance(false);   // a style plays its songs one after another
       }
       const inGame = () => (typeof activeGame !== 'undefined' && activeGame) || null;
@@ -179,13 +181,25 @@
         if (TRACKS[id].file) {   // a recording: the synth goes quiet, the file plays (and carries on from where it paused)
           if (timer) { clearInterval(timer); timer = null; }
           master.gain.cancelScheduledValues(ac.currentTime); master.gain.setValueAtTime(0, ac.currentTime);
-          cur = id; audPlay(id); paint(); return;
+          cur = id; audPlay(id); media(); paint(); return;
         }
         audStop();
         cur = id; step = 0; nextT = ac.currentTime + 0.1; shuffleAt = TRACKS[id].mel.length * 4;
         if (!timer) timer = setInterval(tick, 25);
         master.gain.cancelScheduledValues(ac.currentTime); master.gain.setValueAtTime(0, ac.currentTime); master.gain.linearRampToValueAtTime(st.vol * 0.6, ac.currentTime + 0.8);
         paint();
+      }
+      let mediaFor = null;
+      function media() {
+        const ms = navigator.mediaSession; if (!ms || !cur || mediaFor === cur) return;
+        mediaFor = cur;
+        try {
+          const sOf = STYLES.find((x) => x[5].includes(cur));
+          ms.metadata = new MediaMetadata({ title: TRACKS[cur].name, artist: 'GameHub', album: sOf ? sOf[1] : 'Music' });
+          ms.setActionHandler('nexttrack', () => advance(true));
+          ms.setActionHandler('pause', () => { set('on', false); });
+          ms.setActionHandler('play', () => { set('on', true); });
+        } catch (e) {}
       }
       function stopAll() {
         if (timer) { clearInterval(timer); timer = null; }
@@ -305,7 +319,9 @@
       document.addEventListener('keydown', unlock, { capture: true });
       document.addEventListener('click', (e) => { const p = document.getElementById('mu-pop'); if (p && !p.contains(e.target) && !e.target.closest('.gs-snd, #mu-btn, #mu-btn-m')) p.remove(); });
       // switching tabs pauses the music where it is and carries on from the same spot when you come back
-      document.addEventListener('visibilitychange', () => { if (aud && cur && TRACKS[cur].file) { if (document.hidden) audStop(); else audPlay(cur); } if (!ac) return; if (document.hidden) { try { ac.suspend(); } catch (e) {} } else { try { ac.resume(); } catch (e) {} sync(); } });
+      // the music keeps playing in another tab or app (Inna, Dec 9 2026; it used to pause). Hidden tabs run timers only about
+      // once a second, so the made-by-the-browser tunes are planned further ahead then (see tick).
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (ac && ac.state === 'suspended') try { ac.resume(); } catch (e) {} if (aud && cur && TRACKS[cur].file && aud.paused) audPlay(cur); sync(); } });
       setInterval(sync, 600);
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buttons); else buttons();
       // the ♪ button in game headers (the side menu is hidden while playing) opens the same panel

@@ -588,7 +588,7 @@ One shared way to run a game table, used on this device AND online, so a game ha
 
 ## 5n. Nov 24 2026 big update, part 1 (Inna's list)
 
-* **Music** pauses on tab switch and continues from the same spot (`ac.suspend/resume`, no restart).
+* **Music** keeps playing on tab switch since Dec 9 2026 (see 5bl).
 * **Chess move list** shows again (`#ch-moves` is excluded from the hidden move logs).
 * **Copyright**: footer "© 2026 GameHub. All rights reserved."; Terms §5 "Our content and copyright" (all rights, original
   games not affiliated with others, contact for claims).
@@ -1856,7 +1856,18 @@ folder that was handed over, so they do not exist here.)
   `test/t_music_file.py`, `test/t_emotes_music.py`.
 * **Phones** `src/css/98-phone-fit.css` (from `prototypes/round19/phone/phone-fit.css`): every game's bottom gap 150 → 64 px;
   Chess / Checkers / Wall Maze / Word Connect fit 390x844 (Chess moves box and Checkers rules note hidden, slim clocks).
-* **Sample waiting for Inna**: `prototypes/round19/phone/sheets.css` + `sheets.js` + `tray-before-after.png` = a bottom tray
-  on phones (Whodunit: Notebook / Players; Landlord: Players; Island Settlers: Players / Cards / Trade; Mine Saboteurs:
-  Players) whose buttons slide those panels up; the turn clock chip moves above the tray. All four fit 390x844 with it.
-  Still scrolling on phones after that: Case Files, Pool, Castles & Kings, Era Siege, Word Duel, Poker.
+* **Phone tray is live** (Dec 9 2026, Inna said yes): `src/games/zz_phtray.js` + `src/css/99-phtray.css`. On phones (<= 640 px) in
+  a game listed in `CFG` (manor: Notebook / Players; tycoon: Players; isles: Players / Cards / Trade; tunnel: Players; guild:
+  Characters / Players; poker: Table) those panels get `.ph-sheet` (fixed, off screen; `.open` slides it up) and a bar `#ph-tray`
+  sits between the emote button and the turn clock chip (the chip shrinks to 76 px). Nothing is moved in the page, so games
+  redraw as usual; a MutationObserver re-marks replaced panels. Labels EN/VI. **New game that scrolls on phones: add its
+  side panels to `CFG`.** `test/t_phtray.py`.
+* **Pool on phones** (Inna: "most of the screen should be the pool table"): players one slim line each, the upright table
+  `calc(100dvh - 236px)` tall (~85 % of the width), `.pl-ctl` = one fixed bar bottom-right of CHAT (hit point 42 px, ◀ ▶,
+  power %, clock only while a timer runs), `#pl-msg` floats over the table's bottom edge.
+* 98-phone-fit.css round 2: Word Duel (smaller squares), Era Siege (shorter field, upgrades in one row), Bowling (End game /
+  New game hidden), Word Connect, Dig Deep (no bottom gap). Every game you can start alone fits 390x844 except Bullshit
+  (~30 px with 13 cards) and Case Files (reading pages: records, interviews, accuse scroll on purpose).
+* **Music keeps playing in other tabs / apps** (Inna): the tab being hidden no longer suspends the music; the synth schedules
+  2.2 s ahead while hidden (timers slow down in background tabs); Media Session shows the song on the lock screen with
+  Next / Play / Pause. Phones may still stop it when the screen locks (their rule).

@@ -4489,7 +4489,7 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
   body.in-game[data-game="wordconnect"] .stat .val { font-size: 16px; }
   body.in-game[data-game="wordconnect"] #wc-msg:empty { min-height: 0; }
   body.in-game[data-game="wordconnect"] #wc-end { padding-top: 6px; padding-bottom: 6px; }
-  body.in-game[data-game="wordconnect"] .wc-wheel { transform: scale(.68); transform-origin: top center; margin-bottom: -92px; }
+  body.in-game[data-game="wordconnect"] .wc-wheel { transform: scale(.68); transform-origin: top center; margin-bottom: -100px; }
   body.in-game[data-game="wordconnect"] #wc-clock .clock-box, body.in-game[data-game="wordconnect"] #wc-clock > div { padding-top: 2px; padding-bottom: 2px; }
   body.in-game[data-game="wordconnect"] .space-y-4 .flex.gap-2 button { padding: 5px 10px; }
   body.in-game[data-game="wordconnect"] .space-y-4 .flex.gap-2 { flex-wrap: nowrap; gap: 6px; }
@@ -4513,6 +4513,82 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
   body.in-game[data-game="wordconnect"] .space-y-4 > .grid-cols-3 .stat { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 2px 6px; }
   body.in-game[data-game="wordconnect"] .space-y-4 > .grid-cols-3 .stat .val { font-size: 14px; }
   body.in-game[data-game="wordconnect"] #wc-cur:empty { min-height: 26px; height: 26px; }
+
+  /* round 2 (Dec 9 2026): Word Duel, Pool, Era Siege fit a 390 x 844 phone */
+  body.in-game[data-game="wordduel"] #wd-board { max-width: 252px; margin: 0 auto; gap: 6px; }
+  body.in-game[data-game="wordduel"] #wd-board > * { gap: 6px; }
+  body.in-game[data-game="wordduel"] #wd-msg { font-size: 12px; min-height: 0; }
+  body.in-game[data-game="wordduel"] #wd-kb { padding-top: 2px; }
+  body.in-game[data-game="wordduel"] #wd-opp { padding: 6px 10px; }
+  body.in-game[data-game="wordduel"] #wd-opp.space-y-3 > * + * { margin-top: 6px; }
+  body.in-game[data-game="wordduel"] .win:has(#wd-opp) > .winbar { padding-top: 3px; padding-bottom: 3px; }
+  /* Pool on phones (Dec 9 2026, Inna: "most of the screen should be the pool table"): players are one slim line each,
+     the table takes everything else, the controls are one bar at the bottom next to CHAT, the message floats over the table */
+  body.in-game[data-game="pool"] .pl-lay.space-y-3 > * + * { margin-top: 6px; }
+  body.in-game[data-game="pool"] .pl-seats { gap: 6px; }
+  body.in-game[data-game="pool"] .pl-seats .seat { display: flex; align-items: center; flex-wrap: wrap; column-gap: 6px; row-gap: 2px; padding: 3px 7px; min-height: 30px; }
+  body.in-game[data-game="pool"] .pl-seats .seat > div:first-child { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  body.in-game[data-game="pool"] .pl-seats .seat > .pix { margin: 0; font-size: 10px; }
+  body.in-game[data-game="pool"] .pl-seats .seat > .flex { min-height: 0; gap: 2px; }
+  body.in-game[data-game="pool"] .pl-seats .seat > .flex > span { transform: scale(.75); margin: -2px; }
+  body.in-game[data-game="pool"] #pl-cv.pl-up { height: calc(100dvh - 236px); }
+  body.in-game[data-game="pool"] .pl-bar { height: 34px; }
+  body.in-game[data-game="pool"] .pl-table { position: relative; }
+  body.in-game[data-game="pool"] .pl-ctl { position: fixed; left: 112px; right: 8px; bottom: 8px; z-index: 40; margin: 0 !important; padding: 4px 6px !important;
+    display: flex; align-items: center; gap: 6px; background: rgba(11, 29, 48, .96); }
+  body.in-game[data-game="pool"] .pl-ctl > .flex { flex: 1; align-items: center; gap: 6px; min-width: 0; margin: 0 !important; }
+  body.in-game[data-game="pool"] .pl-ctl > * + * { margin-top: 0 !important; }
+  body.in-game[data-game="pool"] #pl-spin { width: 42px !important; height: 42px !important; }
+  body.in-game[data-game="pool"] .pl-ctl .pix.text-\[11px\], body.in-game[data-game="pool"] #pl-sp-txt { display: none; }
+  body.in-game[data-game="pool"] .pl-ctl .flex-1.space-y-2 > * + * { margin-top: 0; }
+  body.in-game[data-game="pool"] .pl-ctl .flex-1 > .flex { flex-wrap: nowrap; }
+  body.in-game[data-game="pool"] .pl-ctl button { padding: 4px 10px; }
+  body.in-game[data-game="pool"] #pl-msg { position: fixed; left: 50%; transform: translateX(-50%); bottom: 142px; z-index: 39; width: max-content; max-width: calc(100vw - 40px);
+    min-height: 0 !important; padding: 3px 10px; font-size: 11.5px; line-height: 1.25; text-align: center; color: #F7F4EC; background: rgba(5, 14, 24, .78); border: 2px solid #050E18; pointer-events: none; }
+  body.in-game[data-game="pool"] #pl-msg:empty { display: none; }
+  body.in-game[data-game="pool"]:not(.clk-on) #pl-clock { display: none; }
+  body.in-game[data-game="pool"] #pl-clock { flex: none; }
+  body.in-game[data-game="pool"] #pl-clock .timer-bar { display: none; }
+  body.in-game[data-game="pool"] #pl-clock .clk-box { padding: 1px 6px; } body.in-game[data-game="pool"] #pl-clock .clk-lab { display: none; }
+  body.in-game[data-game="erasiege"] #es-stage { height: min(88vw, 35dvh); }
+  body.in-game[data-game="erasiege"] .es-ups { padding-bottom: 64px; flex-wrap: nowrap; gap: 4px; }
+  body.in-game[data-game="erasiege"] .es-ups-t { display: none; }
+  body.in-game[data-game="erasiege"] .es-up { flex: 1 1 0; flex-direction: column; align-items: stretch; gap: 0; padding: 3px 4px 2px; font-size: 10px; }
+  body.in-game[data-game="erasiege"] .es-up b { text-align: center; }
+  body.in-game[data-game="erasiege"] .es-up .stars { text-align: center; font-size: 9px; }
+  body.in-game[data-game="erasiege"] .es-up .pr { text-align: center; font-size: 14px; }
+  /* Dig Deep's dig already fills the screen: no gap under it */
+  body.in-game[data-game="digdeep"] main.flex-1 { padding-bottom: 0 !important; }
+  /* Bowling: End game / New game row hidden (the ← Lobby button leaves), like short laptop screens */
+  body.in-game[data-game="bowling"] div:has(> #bw-quit) { display: none !important; }
+  /* Bullshit: 13 cards in two rows */
+  html body.in-game[data-game="fibber"] #gs-body .fb-hand { --hw: 43px; }
+  html body.in-game[data-game="fibber"] #gs-body .fb-hand > div:last-child { gap: 5px !important; }
+}
+/* phone tray (zz_phtray.js): panels slide up from a small bar at the bottom */
+@media (max-width: 640px) {
+  #ph-tray { position: fixed; left: 114px; right: 8px; bottom: 8px; z-index: 62; display: flex; gap: 6px; justify-content: center; }
+  body.ph-trayed:has(#tt-host.on) #ph-tray { right: 92px; }
+  #ph-tray button { flex: 1; max-width: 110px; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 44px; padding: 0 4px;
+    border: 3px solid var(--ink, #050E18); box-shadow: 0 4px 0 var(--ink, #050E18); background: #12304D; color: #F7F4EC; font: 800 11px Outfit, sans-serif; white-space: nowrap; overflow: hidden; }
+  #ph-tray button span { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  #ph-tray button:active { transform: translateY(4px); box-shadow: none; }
+  #ph-tray button.on { background: #F5B041; color: #050E18; }
+  #ph-tray button svg { width: 16px; height: 16px; shape-rendering: crispEdges; flex-shrink: 0; }
+  #ph-dim { position: fixed; inset: 0; z-index: 60; background: rgba(5,14,24,.55); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  #ph-dim.on { opacity: 1; pointer-events: auto; }
+  .ph-sheet { position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important; top: auto !important; z-index: 61 !important; margin: 0 !important;
+    width: auto !important; max-height: calc(100dvh - 120px); overflow-y: auto; overscroll-behavior: contain;
+    background: #0B1D30 !important; border-top: 3px solid #050E18 !important; box-shadow: 0 -6px 0 rgba(5,14,24,.6) !important;
+    padding: 12px 10px 70px !important; transform: translateY(110%); transition: transform .3s cubic-bezier(.2,.8,.2,1), visibility 0s .3s; visibility: hidden; }
+  .ph-sheet.open { transform: none; visibility: visible; transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+  .ph-sheet[data-ph-title]::before { content: attr(data-ph-title); display: block; font: 15px 'Jersey 15', monospace; letter-spacing: 1px; color: #F5B041; margin: 0 2px 8px; }
+  /* the turn clock chip: a small chip right of the tray */
+  body.ph-trayed #tt-host { width: 76px !important; bottom: 8px !important; }
+  body.ph-trayed #tt-host .clk-lab { font-size: .5rem !important; white-space: nowrap; overflow: hidden; }
+  /* things that are already shown elsewhere on a phone */
+  body.ph-trayed[data-game="tycoon"] .win:has(#ty-clock) { display: none; }
+  body.ph-trayed[data-game="tunnel"] .tt-role { padding: 6px 10px; font-size: 12px; }
 }
   </style>
   <script>
@@ -32980,7 +33056,9 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
         if (!cur || !ac) return;
         const tr = TRACKS[cur], sd = 60 / tr.bpm / 2;
         if (nextT < ac.currentTime) nextT = ac.currentTime + 0.05;   // after a pause, carry on instead of rushing to catch up
-        while (nextT < ac.currentTime + 0.15) { playStep(tr, step, nextT); step++; nextT += sd; }
+        media();
+        const ahead = document.hidden ? 2.2 : 0.15;
+        while (nextT < ac.currentTime + ahead) { playStep(tr, step, nextT); step++; nextT += sd; }
         if ((st.pick === 'shuffle' || st.pick === 'arcade' || held) && step >= shuffleAt) advance(false);   // a style plays its songs one after another
       }
       const inGame = () => (typeof activeGame !== 'undefined' && activeGame) || null;
@@ -33022,13 +33100,25 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
         if (TRACKS[id].file) {   // a recording: the synth goes quiet, the file plays (and carries on from where it paused)
           if (timer) { clearInterval(timer); timer = null; }
           master.gain.cancelScheduledValues(ac.currentTime); master.gain.setValueAtTime(0, ac.currentTime);
-          cur = id; audPlay(id); paint(); return;
+          cur = id; audPlay(id); media(); paint(); return;
         }
         audStop();
         cur = id; step = 0; nextT = ac.currentTime + 0.1; shuffleAt = TRACKS[id].mel.length * 4;
         if (!timer) timer = setInterval(tick, 25);
         master.gain.cancelScheduledValues(ac.currentTime); master.gain.setValueAtTime(0, ac.currentTime); master.gain.linearRampToValueAtTime(st.vol * 0.6, ac.currentTime + 0.8);
         paint();
+      }
+      let mediaFor = null;
+      function media() {
+        const ms = navigator.mediaSession; if (!ms || !cur || mediaFor === cur) return;
+        mediaFor = cur;
+        try {
+          const sOf = STYLES.find((x) => x[5].includes(cur));
+          ms.metadata = new MediaMetadata({ title: TRACKS[cur].name, artist: 'GameHub', album: sOf ? sOf[1] : 'Music' });
+          ms.setActionHandler('nexttrack', () => advance(true));
+          ms.setActionHandler('pause', () => { set('on', false); });
+          ms.setActionHandler('play', () => { set('on', true); });
+        } catch (e) {}
       }
       function stopAll() {
         if (timer) { clearInterval(timer); timer = null; }
@@ -33148,7 +33238,9 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
       document.addEventListener('keydown', unlock, { capture: true });
       document.addEventListener('click', (e) => { const p = document.getElementById('mu-pop'); if (p && !p.contains(e.target) && !e.target.closest('.gs-snd, #mu-btn, #mu-btn-m')) p.remove(); });
       // switching tabs pauses the music where it is and carries on from the same spot when you come back
-      document.addEventListener('visibilitychange', () => { if (aud && cur && TRACKS[cur].file) { if (document.hidden) audStop(); else audPlay(cur); } if (!ac) return; if (document.hidden) { try { ac.suspend(); } catch (e) {} } else { try { ac.resume(); } catch (e) {} sync(); } });
+      // the music keeps playing in another tab or app (Inna, Dec 9 2026; it used to pause). Hidden tabs run timers only about
+      // once a second, so the made-by-the-browser tunes are planned further ahead then (see tick).
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (ac && ac.state === 'suspended') try { ac.resume(); } catch (e) {} if (aud && cur && TRACKS[cur].file && aud.paused) audPlay(cur); sync(); } });
       setInterval(sync, 600);
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buttons); else buttons();
       // the ♪ button in game headers (the side menu is hidden while playing) opens the same panel
@@ -33882,6 +33974,79 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
       document.addEventListener('ps-online', () => setTimeout(ownerButton, 300));
       setInterval(ownerButton, 5000);   // also after logging in
     })();
+/* PHONE TRAY (Dec 9 2026, Inna approved prototypes/round19/phone/sheets.*)
+   On phones (<= 640 px) panels you only check now and then (players, notebook, cards, trade, characters)
+   leave the page and slide up from a small bar at the bottom. Nothing is moved in the page: the panel just
+   gets the class .ph-sheet (fixed, off screen) and .open slides it up, so games can redraw it as usual. */
+(() => {
+  const PIX = {
+    note: ['#F5B041', '0111111111100|0100000000110|0101111110110|0100000000110|0101111100110|0100000000110|0101111110110|0100000000110|0111111111110'],
+    ppl: ['#2DD4BF', '0011000001100|0111100011110|0111100011110|0011000001100|0000000000000|0111110111110|1111111111111|1111111111111'],
+    res: ['#34D399', '0000011100000|0000111110000|0001111111000|0000011100000|0000011100000|0011111111100|0111111111110|0111111111110'],
+    crown: ['#F5B041', '1000010000100|1100111001100|1111111111100|1111111111100|1111111111100|0111111111000|0111111111000|0111111111000'],
+  };
+  const icon = (k) => { const [c, rows] = PIX[k]; let s = '<svg viewBox="0 0 13 10" aria-hidden="true">'; rows.split('|').forEach((r, y) => [...r].forEach((b, x) => { if (b === '1') s += `<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`; })); return s + '</svg>'; };
+  const vi = () => window.LANG && LANG.code === 'vi';
+  const W = { Notebook: 'Sổ tay', Players: 'Người chơi', Cards: 'Thẻ bài', Trade: 'Đổi bài', Characters: 'Nhân vật', Table: 'Bàn', Close: 'Đóng',
+    PLAYERS: 'NGƯỜI CHƠI', 'PLAYERS & CASH': 'NGƯỜI CHƠI & TIỀN', TRADE: 'ĐỔI BÀI' };
+  const T = (s) => (vi() && W[s]) || s;
+  // game id -> [selector inside #gs-body, button label, icon, title shown on the panel ('' = the panel has its own)]
+  const CFG = {
+    manor: [['.win:has(#mm-note)', 'Notebook', 'note', ''], ['#mm-players', 'Players', 'ppl', 'PLAYERS']],
+    tycoon: [['#ty-players', 'Players', 'ppl', 'PLAYERS & CASH']],
+    isles: [['#fi-players', 'Players', 'ppl', 'PLAYERS'], ['.win:has(#fi-res)', 'Cards', 'res', ''], ['#fi-trade', 'Trade', 'note', 'TRADE']],
+    tunnel: [['.win:has(#tt-players)', 'Players', 'ppl', '']],
+    guild: [['.win:has(#gm-roles)', 'Characters', 'crown', ''], ['#gm-towns', 'Players', 'ppl', 'PLAYERS']],
+    poker: [['.win:has(#pk-place)', 'Table', 'note', '']],
+  };
+  window.PH_TRAY_CFG = CFG;
+  let g = null, els = [], openI = -1, tray = null, dim = null;
+  function teardown() {
+    els.forEach((e) => e && e.classList.remove('ph-sheet', 'open'));
+    tray && tray.remove(); dim && dim.remove(); tray = dim = null; els = []; openI = -1; g = null;
+    document.body.classList.remove('ph-trayed');
+  }
+  function paint() {
+    if (!tray) return;
+    tray.innerHTML = CFG[g].map(([, lab, ic], i) => { const on = i === openI; return `<button type="button" data-i="${i}" class="${on ? 'on' : ''}">${on ? '✕<span>' + T('Close') + '</span>' : icon(ic) + '<span>' + T(lab) + '</span>'}</button>`; }).join('');
+  }
+  function close() { openI = -1; sync(); paint(); }
+  function sync() {
+    const cfg = CFG[g];
+    els = cfg.map(([sel, , , title], i) => {
+      const e = document.querySelector('#gs-body ' + sel);
+      if (e) {
+        if (!e.classList.contains('ph-sheet')) e.classList.add('ph-sheet');
+        if (title && e.dataset.phTitle !== T(title)) e.dataset.phTitle = T(title);
+        e.classList.toggle('open', i === openI);
+      }
+      return e;
+    });
+    if (dim) dim.classList.toggle('on', openI >= 0);
+    if (tray) tray.querySelectorAll('button').forEach((b, i) => { b.style.visibility = els[i] ? '' : 'hidden'; });
+  }
+  function check() {
+    const b = document.body, want = innerWidth <= 640 && b.classList.contains('in-game') && CFG[b.dataset.game] ? b.dataset.game : null;
+    if (want !== g) { teardown(); if (!want) return; g = want; }
+    if (!g) return;
+    if (!tray) {
+      b.classList.add('ph-trayed');
+      dim = document.createElement('div'); dim.id = 'ph-dim'; b.appendChild(dim); dim.onclick = close;
+      tray = document.createElement('div'); tray.id = 'ph-tray'; tray.setAttribute('data-no-tr', ''); b.appendChild(tray);
+      tray.onclick = (ev) => { const bt = ev.target.closest('button'); if (!bt) return; const i = +bt.dataset.i; openI = openI === i ? -1 : i; try { SFX.play('click'); } catch (e) {} sync(); paint(); };
+      paint();
+    }
+    sync();
+  }
+  window.phTrayOpen = (i) => { check(); if (!g) return; openI = i; sync(); paint(); };
+  window.phTrayCheck = check;
+  let q = 0;
+  const later = () => { if (q) return; q = requestAnimationFrame(() => { q = 0; check(); }); };
+  new MutationObserver(later).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'data-game'] });
+  addEventListener('resize', later);
+  document.addEventListener('ps-lang', () => { if (g) { paint(); sync(); } });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && openI >= 0) close(); });
+})();
     /* =========================================================================
        REWARDS + WELCOME (Inna, Nov 2026)
        * Unlockable avatars: 6 extra pictures on top of the 12 free ones, unlocked by level or wins. Online they need an
@@ -35064,6 +35229,17 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-09', id: '2026-12-09d',
+        en: ['Phones: bigger pool table, everything on one screen',
+          'Pool on phones: the table now fills most of the screen. The players are one slim line at the top and the controls (hit point, fine aim, power) sit in one bar at the bottom.',
+          'Whodunit, Landlord, Island Settlers, Mine Saboteurs, Castles & Kings and Poker have a small bar at the bottom on phones: tap Players, Notebook, Cards, Trade or Characters and that panel slides up. Tap outside to close it.',
+          'Word Duel, Era Siege, Bowling, Word Connect and Dig Deep also fit on one phone screen now, no scrolling.',
+          'Music keeps playing when you switch to another tab or app, and your phone\'s lock screen shows the song with a Next button.'],
+        vi: ['Điện thoại: bàn bi-a to hơn, mọi thứ vừa một màn hình',
+          'Bi-a trên điện thoại: bàn giờ chiếm gần hết màn hình. Người chơi gọn trong một dòng ở trên, còn các nút (điểm chạm bi, chỉnh hướng, lực) nằm chung một thanh ở dưới.',
+          'Ai Là Thủ Phạm?, Cờ Tỷ Phú, Khai Hoang Đảo, Phá Hoại Hầm Mỏ, Lâu Đài & Vua và Poker có một thanh nhỏ ở dưới trên điện thoại: chạm Người chơi, Sổ tay, Thẻ bài, Đổi bài hoặc Nhân vật là bảng đó trượt lên. Chạm ra ngoài để đóng.',
+          'Đấu Chữ, Công Thành, Bowling, Nối Chữ và Đào Sâu giờ cũng vừa một màn hình điện thoại, không cần cuộn.',
+          'Nhạc vẫn chạy khi bạn chuyển sang tab hoặc ứng dụng khác, và màn hình khóa điện thoại hiện tên bài kèm nút Bài tiếp.'] },
       { date: '2026-12-09', id: '2026-12-09c',
         en: ['Music styles and phones',
           'Sound & Music now has style buttons: Auto, Arcade, Lo-fi, Café, Piano, Adventure, Vietnamese, Funk, Party and Shuffle. Six brand-new full songs, made just for GameHub.',

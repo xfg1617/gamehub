@@ -1,0 +1,25 @@
+/* phone tray (zz_phtray.js): panels slide up from a small bar at the bottom */
+@media (max-width: 640px) {
+  #ph-tray { position: fixed; left: 114px; right: 8px; bottom: 8px; z-index: 62; display: flex; gap: 6px; justify-content: center; }
+  body.ph-trayed:has(#tt-host.on) #ph-tray { right: 92px; }
+  #ph-tray button { flex: 1; max-width: 110px; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 44px; padding: 0 4px;
+    border: 3px solid var(--ink, #050E18); box-shadow: 0 4px 0 var(--ink, #050E18); background: #12304D; color: #F7F4EC; font: 800 11px Outfit, sans-serif; white-space: nowrap; overflow: hidden; }
+  #ph-tray button span { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  #ph-tray button:active { transform: translateY(4px); box-shadow: none; }
+  #ph-tray button.on { background: #F5B041; color: #050E18; }
+  #ph-tray button svg { width: 16px; height: 16px; shape-rendering: crispEdges; flex-shrink: 0; }
+  #ph-dim { position: fixed; inset: 0; z-index: 60; background: rgba(5,14,24,.55); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  #ph-dim.on { opacity: 1; pointer-events: auto; }
+  .ph-sheet { position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important; top: auto !important; z-index: 61 !important; margin: 0 !important;
+    width: auto !important; max-height: calc(100dvh - 120px); overflow-y: auto; overscroll-behavior: contain;
+    background: #0B1D30 !important; border-top: 3px solid #050E18 !important; box-shadow: 0 -6px 0 rgba(5,14,24,.6) !important;
+    padding: 12px 10px 70px !important; transform: translateY(110%); transition: transform .3s cubic-bezier(.2,.8,.2,1), visibility 0s .3s; visibility: hidden; }
+  .ph-sheet.open { transform: none; visibility: visible; transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+  .ph-sheet[data-ph-title]::before { content: attr(data-ph-title); display: block; font: 15px 'Jersey 15', monospace; letter-spacing: 1px; color: #F5B041; margin: 0 2px 8px; }
+  /* the turn clock chip: a small chip right of the tray */
+  body.ph-trayed #tt-host { width: 76px !important; bottom: 8px !important; }
+  body.ph-trayed #tt-host .clk-lab { font-size: .5rem !important; white-space: nowrap; overflow: hidden; }
+  /* things that are already shown elsewhere on a phone */
+  body.ph-trayed[data-game="tycoon"] .win:has(#ty-clock) { display: none; }
+  body.ph-trayed[data-game="tunnel"] .tt-role { padding: 6px 10px; font-size: 12px; }
+}

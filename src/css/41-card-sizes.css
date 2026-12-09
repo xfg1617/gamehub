@@ -62,3 +62,10 @@
       #bjo-seats.bj-arc2 .bjs-side .tg-txt small { font-size: 10px; }
       #bjo-seats.bj-arc2 .bjs-side .chip-spot { min-height: 24px; }
     }
+
+    /* Dec 9 2026 (Inna: "cards sometimes a little small"): your own two Poker cards are bigger than the others' */
+    html body.in-game[data-game="poker"] #gs-body .tg-seat:has(.tg-tag.me) .pcard.sm { width: calc(var(--cw) * 1.3) !important; height: calc(var(--cw) * 1.3 * var(--cr)) !important; --k: calc(var(--cw) * 1.3); }
+    /* they grow upwards onto the table, so your name tag stays where it was (clear of Fold / Call / Raise) */
+    html body.in-game[data-game="poker"] #gs-body .tg-seat:has(.tg-tag.me) .tg-cards { margin-top: calc(var(--cw) * -.44 * var(--cr)); position: relative; z-index: 2; }
+    @media (max-width: 1023px) { html body.in-game[data-game="poker"] #gs-body .tg-seat:has(.tg-tag.me) .tg-cards { margin-top: calc(var(--cw) * -.28 * var(--cr)); } }
+    @media (max-width: 1023px) { html body.in-game[data-game="poker"] #gs-body .tg-seat:has(.tg-tag.me) .pcard.sm { width: calc(var(--cw) * 1.1) !important; height: calc(var(--cw) * 1.1 * var(--cr)) !important; --k: calc(var(--cw) * 1.1); } }

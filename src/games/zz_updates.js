@@ -5,6 +5,19 @@
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-09',
+        en: ['Every game now has its own living place',
+          'Card games are played at a round, lamp-lit table in a cosy card room; board games sit in a park; Pool is in a dark pool hall; Island Settlers floats in the sea with surf around the island; Mine Saboteurs is deep in a lantern-lit mine, and more.',
+          'Small things move all the time: lamps sway, boats sail, birds fly, rain falls, dust drifts in the light.',
+          'On computers the edges of the scene move a little with your mouse, and big moments (a win, an all-in, a great shot) make the room react.',
+          'Quiet background sounds for each place, on the Sound effects slider.',
+          'Poker: your own two cards are bigger.'],
+        vi: ['Mỗi trò chơi giờ có một khung cảnh sống động riêng',
+          'Trò chơi bài được chơi ở một chiếc bàn tròn dưới ánh đèn trong phòng chơi bài ấm cúng; cờ bàn đặt trong công viên; Bi-a ở một phòng bi-a tối; Khai Hoang Đảo nổi giữa biển với sóng vỗ quanh đảo; Phá Hoại Hầm Mỏ nằm sâu trong hầm mỏ thắp đèn, và nhiều nữa.',
+          'Những chi tiết nhỏ luôn chuyển động: đèn đung đưa, thuyền trôi, chim bay, mưa rơi, bụi bay trong ánh đèn.',
+          'Trên máy tính, viền khung cảnh khẽ chuyển theo chuột, và những khoảnh khắc lớn (thắng, tất tay, cú đánh đẹp) khiến cả căn phòng phản ứng.',
+          'Âm thanh nền nhẹ nhàng cho từng nơi, chỉnh bằng thanh Hiệu ứng âm thanh.',
+          'Poker: hai lá bài của bạn to hơn.'] },
       { date: '2026-12-08', id: '2026-12-08c',
         en: ['Dig Deep: a real trip underground + 1,000 prompts',
           'The whole screen is now the dig: your drill lights up the dark, worms and moles scurry away, lava glows and crystals sparkle, with rumbling drill sounds.',

@@ -1,0 +1,34 @@
+    /* =========================================================================
+       SCENES (zz_scenes.js): the pixel place behind each game (#sc-bg) and the few things in front at the edges (#sc-fg).
+       The page background goes see-through while a scene is on, so the scene shows behind the game.
+       ========================================================================= */
+    #sc-bg, #sc-fg { position: fixed; inset: 0; width: 100vw; height: 100vh; image-rendering: pixelated; pointer-events: none; display: none; }
+    #sc-bg { z-index: -1; }
+    #sc-fg { z-index: 3; }
+    body.sc-on #sc-bg { display: block; }
+    @media (min-width: 1024px) { body.sc-on #sc-fg { display: block; } }
+    html:has(body.sc-on) { background: #050E18; }
+    html body.sc-on.in-game, html body.sc-on.in-game.ww-day { background: transparent !important; }
+    /* the scene replaces the old flat decorations */
+    body.sc-on .ww-sky { display: none !important; }
+    /* game panels stay solid so they stand out from the scenery */
+    body.sc-on #gs-body .panel:not(.felt) { background-color: #0C1B2C; }
+    body.sc-on #gs-body .panel { box-shadow: 0 5px 0 var(--ink), 0 0 0 1px rgba(0, 0, 0, .25); }
+
+/* computers: the card table is drawn in the room picture (zz_scenes.js), so the flat stepped table is hidden */
+@media (min-width: 1024px) {
+  body.sc-on.in-game[data-game="poker"] #pk-table > .ring4::before, body.sc-on.in-game[data-game="poker"] #pk-table > .ring4::after,
+  body.sc-on.in-game:is([data-game="kittens"], [data-game="colorclash"], [data-game="fibber"], [data-game="thirteen"]) :is(#kk-opp, #cc-opp, #fb-opp, #th-opp)::before,
+  body.sc-on.in-game:is([data-game="kittens"], [data-game="colorclash"], [data-game="fibber"], [data-game="thirteen"]) :is(#kk-opp, #cc-opp, #fb-opp, #th-opp)::after,
+  body.sc-on.in-game:is([data-game="dominoes"], [data-game="blackjack"]) #gs-body .felt::before,
+  body.sc-on.in-game:is([data-game="dominoes"], [data-game="blackjack"]) #gs-body .felt::after { display: none !important; }
+  /* your own cards lie a little crooked, like real cards in your hand (sample) */
+  body.sc-on.in-game[data-game="poker"] #gs-body .tg-seat:has(.tg-tag.me) .pcard:nth-child(1) { transform: rotate(-5deg) translateY(4px); }
+  body.sc-on.in-game[data-game="poker"] #gs-body .tg-seat:has(.tg-tag.me) .pcard:nth-child(2) { transform: rotate(4deg) translateY(-2px); }
+  body.sc-on.in-game #gs-body .pcard { box-shadow: 3px 5px 0 rgba(0, 0, 0, .45); }
+}
+
+/* Island Settlers: the island floats in the room's sea (no blue box); Mine Saboteurs: the board lies in the cave, lit by lanterns */
+body.sc-on.in-game[data-game="isles"] .fi-sea { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+body.sc-on.in-game[data-game="tunnel"] .tt-boardbox { background: rgba(26, 16, 8, .45) !important; }
+body.sc-on.in-game[data-game="tunnel"] .tt-cell { background-color: rgba(59, 42, 28, .5); }

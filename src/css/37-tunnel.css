@@ -46,3 +46,11 @@
     .tt-card.fix.need { outline: 3px solid #34D399; animation: ttNeed .8s steps(2, jump-none) infinite; }
     .tt-card.fix.need::after { content: 'USE ME'; position: absolute; top: -12px; left: 50%; transform: translateX(-50%); font-family: 'Arcade Pixel', monospace; font-size: 11px; white-space: nowrap; padding: 1px 5px; background: #34D399; color: #050E18; border: 2px solid #050E18; }
     @keyframes ttNeed { 0% { outline-color: #34D399; } 100% { outline-color: #F7F4EC; } }
+    /* computers: your cards sit in a column at the right, beside the map, so nothing needs scrolling (Inna, Dec 9 2026) */
+    @media (min-width: 1024px) {
+      body.in-game[data-game="tunnel"] #gs-body > .grid > div:first-child { padding-right: 214px; }
+      body.in-game[data-game="tunnel"] #tt-hand { position: fixed; right: 14px; top: 66px; width: 196px; z-index: 40; max-height: calc(100vh - 150px); overflow: visible auto;
+        padding: 16px 10px 10px; background: rgba(12, 27, 44, .92); border: 3px solid #050E18; box-shadow: 0 5px 0 #050E18; }
+      body.in-game[data-game="tunnel"] #tt-hand > div:last-child { display: grid !important; grid-template-columns: repeat(2, 76px); justify-content: center; gap: 16px 10px !important; }
+      body.in-game[data-game="tunnel"] #tt-hand .tt-card.sel { transform: translateY(-6px); }
+    }

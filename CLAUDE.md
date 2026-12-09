@@ -1780,3 +1780,27 @@ folder that was handed over, so they do not exist here.)
   after its trumpet and when a heavy falls), `escslide` (rockslide = Boulder Fall), `escdrum` (tribal drum, used for the war
   drums while YOUR era is the Cave). `SND.club / stone / rockhit / stomp / caveman / cry / slide` in erasiege.js; a Cave
   soldier dying grunts. Sample `prototypes/round15/era-siege-cave-sounds.mp3`.
+
+## 5bi. Living scenes behind every game (Dec 9 2026, Inna approved `prototypes/round17/immersive.html`: "look exactly like the sample")
+
+* `src/games/zz_scenes.js` + `src/css/34-scenes.css` (`window.SCENES`). A low-resolution pixel canvas `#sc-bg` behind the page
+  (z -1) and, on computers, a foreground canvas `#sc-fg` (z 3, moves with the mouse; cleared over the top-left bar 640x64 and
+  the CHAT corner 260x80). Each scene = `bg` (cached), `frame` (moving details), light map (`amb` + `lights`, multiplied),
+  `post`, `fg`, a quiet sound bed on the Sound effects slider (`sound`, `tick`), `react` (wraps funMoment / gameNote /
+  gameResult: flash, crowd, fireworks...). 30 fps (phones 20), paused when the tab is hidden; one still frame under
+  webdriver (`window.__scenesFx` turns motion on) or "reduce motion".
+* `SCENE_OF`: card room (Poker, Blackjack, Uno, Kaboom Cats, Bullshit, Thirteen, Dominoes; look follows the 🎨 table design),
+  park (Chess, Checkers, Caro, Tic-Tac-Toe, Four-in-a-Row, Wall Maze), pool hall, sea (Island Settlers, Sea Battle), mine,
+  village (Werewolf, night/day), castle, mansion (Whodunit), city (Landlord), stage (Trivia, Say What!?, Impostor), studio
+  (Doodle), library (word games); Bowling / Bump Off = sound only (`quiet`). Not: Dig Deep, Case Files, Where Am I?,
+  Era Siege, Random (they have their own worlds).
+* **Like the sample**: on computers the card table is drawn in the room picture (`TBL` + `tableBox()` read the table
+  element's box every frame: a round wooden rail with brass studs, cloth in the design's colours `--tb-feltc` / `--tb-rimc`,
+  a pool of lamp light), and the CSS stepped table is hidden. Pool: two lamp shades hang over the table's top edge, hall
+  dark around it (`focusBox('#pl-cv')`). Island Settlers: no blue box, the island floats in the sea with shallow water and
+  breathing surf lines round it. Mine Saboteurs: see-through board cells in a lantern-lit pool. Poker: your own two cards
+  are 1.3x the board card size and lie a little crooked (they grow upwards, so Fold / Call / Raise stay clear).
+* Mine Saboteurs (computers): YOUR CARDS is a fixed column at the right (`#tt-hand`, 2 cards per row), so the page never
+  scrolls (Inna, Dec 9 2026).
+* `test/t_scenes.py` (right scene per game, no errors, foreground never over the top bar, off on the home page).
+  `prototypes/round17/scenes-moving.mp4` = a recording with motion on.

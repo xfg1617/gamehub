@@ -1990,3 +1990,13 @@ folder that was handed over, so they do not exist here.)
   game is open but not started (`#gs-body` has `.su-modes`, `.np-room` or `#su-go`): the winter night `#xm-bg` shows (scene
   canvases hidden), those panels get a snow cap, a red title bar and a row of lights (`.xm-lights`). Gone once play starts.
 
+
+## 5bs. GameHub's own emails (Dec 10 2026, Inna: "the password reset mail says supabase and some weird address")
+
+* `backend/CUSTOM-EMAIL.md` = Inna's steps: Resend (free) + DNS records in Cloudflare + Supabase custom SMTP (sender
+  noreply@gamehub.us.com, name GameHub; she types the Resend key herself), Site URL https://gamehub.us.com, and the three
+  templates in `backend/email-templates/` (reset password, confirm signup, change email = guests making an account),
+  GameHub look, English + Vietnamese.
+* The template buttons link to `<site>/?token_hash=...&type=recovery|email|email_change` (not the supabase.co address).
+  net.js: `AUTH_BACK` also keeps `token_hash`; after the client starts it calls `sb.auth.verifyOtp` and then
+  `NET.onRecovery` (new password) or "Email confirmed"; a used/expired link shows a toast. Old-style links still work.

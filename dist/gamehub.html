@@ -10000,7 +10000,7 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
         // straight away: the page tidies its address (router, invite links) before the online service has loaded,
         // and losing them left people still showing as a guest after signing in with Google (Nov 2026).
         const AUTH_BACK = (() => { const h = location.hash || '', q = location.search || '';
-          return /access_token=|error_description=|error_code=|[?&]code=/.test(h + q) ? { h, q, path: location.pathname } : null; })();
+          return /access_token=|error_description=|error_code=|[?&]code=|[?&]token_hash=/.test(h + q) ? { h, q, path: location.pathname } : null; })();
         const err = (e) => { const m = (e && (e.message || e.error_description)) || String(e); return new Error(/full/.test(m) ? 'That room is already full.' : /no such room/.test(m) ? 'No room with that code.' : /over/.test(m) ? 'That game is already over.' : /slow/i.test(m) ? 'Slow down a little!'
           : NETERR.test(m) ? 'Connection problem. Check your internet and try again.' : AUTHERR.test(m) ? 'Your connection to GameHub timed out. Please try again.' : m); };
         const ok = ({ data, error }) => { if (error) throw err(error); return data; };
@@ -10073,6 +10073,18 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
                 await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
                 await new Promise(() => {});                                     // the page is leaving for Google
               }
+              // links in GameHub's own emails (reset password, confirm email) come straight to gamehub.us.com with
+              // ?token_hash=...&type=... instead of going through the supabase.co address first (Dec 2026, Inna)
+              const th = prm.get('token_hash'), tt = prm.get('type') || '';
+              if (th) {
+                const v = await sb.auth.verifyOtp({ token_hash: th, type: tt || 'recovery' });
+                if (v.error) setTimeout(() => { try { showToast('That email link has expired or was already used. Please ask for a new one.', 'error'); } catch (e) {} }, 800);
+                else {
+                  data = { session: v.data.session };
+                  if (tt === 'recovery') setTimeout(() => { if (NET.onRecovery) NET.onRecovery(); }, 600);
+                  else setTimeout(() => { try { showToast('Email confirmed. Welcome to GameHub!', 'success'); } catch (e) {} }, 800);
+                }
+              } else
               if (code || desc) setTimeout(() => { try { showToast('Google sign-in did not finish: ' + (desc.replace(/\+/g, ' ') || code), 'error'); } catch (e) {} }, 800);
               else sessionStorage.removeItem('ps_g_retry');
             }

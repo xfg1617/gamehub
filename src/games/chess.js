@@ -269,6 +269,7 @@
       };
       function pieceSVG(p) {
         const w = isW(p), t = p.toLowerCase();
+        if (window.LOOKS && typeof G !== 'undefined' && G) { const img = LOOKS.chessPiece(p, w, G); if (img) return img; }   // a chess set from Rewards
         const fill = w ? '#F7F4EC' : '#273142';
         const extra = t === 'n' ? `<circle cx="52" cy="30" r="3.5" fill="${w ? '#050E18' : '#F7F4EC'}" stroke="none"/>` : t === 'b' ? `<path d="M44 34 L56 44" stroke="${w ? '#050E18' : '#9DB4CC'}" stroke-width="4" fill="none"/>` : '';
         return `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="${fill}" stroke="#050E18" stroke-width="5" stroke-linejoin="round">${ART[t]}</g>${extra}</svg>`;

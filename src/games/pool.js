@@ -692,6 +692,13 @@
         for (let i = 1; i < pts.length; i++) { const d = hyp(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (acc + d > maxLen) { const t = (maxLen - acc) / d; ctx.lineTo(pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t); break; } acc += d; ctx.lineTo(pts[i][0], pts[i][1]); }
         ctx.stroke();
       }
+      // the back part of the cue: plain wood, or the segments of a cue from Rewards
+      function cueButt(ctx, x, y, dx, dy, d0, look, now) {
+        if (!look) { ctx.strokeStyle = '#8B5A2B'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x - dx * (d0 + 200), y - dy * (d0 + 200)); ctx.lineTo(x - dx * (d0 + 330), y - dy * (d0 + 330)); ctx.stroke(); return; }
+        ctx.lineWidth = 6; ctx.lineCap = 'butt';
+        for (let k = 0; k < 13; k++) { const a = d0 + 330 - k * 10, b = a - 10; ctx.strokeStyle = look.seg(k, now / 1000); ctx.beginPath(); ctx.moveTo(x - dx * a, y - dy * a); ctx.lineTo(x - dx * b, y - dy * b); ctx.stroke(); }
+        ctx.lineCap = 'round';
+      }
       function draw() {
         const ctx = G.ctx, c = G.balls[0], now = performance.now();
         ctx.drawImage(G.bg, 0, 0);
@@ -727,8 +734,10 @@
           ctx.fillStyle = G.aimDrag ? '#F5B041' : 'rgba(245,176,65,.55)'; ctx.strokeStyle = '#050E18'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(hx, hy, 8, 0, 7); ctx.fill(); ctx.stroke();
         }
         if (G.placing && G.ghost) { GHOST.x = G.ghost[0]; GHOST.y = G.ghost[1]; drawBall(ctx, GHOST, 0.6); if (!validCue(...G.ghost)) { ctx.strokeStyle = '#FB7185'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(G.ghost[0], G.ghost[1], BR + 3, 0, 7); ctx.stroke(); } }
+        if (window.LOOKS) LOOKS.poolTrail(ctx, G.balls[0], G.phase === 'moving', G.turn, now);   // the shooter's cue trail (Rewards)
         for (const b of G.balls) if (b.on && !(G.placing && b.n === 0)) drawBall(ctx, b);
-        // cue stick
+        // cue stick (its colours can come from the shooter's cue in Rewards)
+        const cueLook = window.LOOKS ? LOOKS.cue(G.turn) : null;
         if (G.cueVis && c.on && !G.placing && !G.over) {
           let pull = G.cuePull;
           if (G.phase === 'aim' && myTurn()) pull = 8 + G.power * 120;
@@ -738,8 +747,8 @@
           const tx = c.x - dy * 0 + (-dy) * off, ty = c.y + dx * off, d0 = BR + pull;
           ctx.lineCap = 'round';
           ctx.strokeStyle = '#050E18'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(tx - dx * d0, ty - dy * d0); ctx.lineTo(tx - dx * (d0 + 330), ty - dy * (d0 + 330)); ctx.stroke();
-          ctx.strokeStyle = '#E7C48F'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(tx - dx * (d0 + 6), ty - dy * (d0 + 6)); ctx.lineTo(tx - dx * (d0 + 330), ty - dy * (d0 + 330)); ctx.stroke();
-          ctx.strokeStyle = '#8B5A2B'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(tx - dx * (d0 + 200), ty - dy * (d0 + 200)); ctx.lineTo(tx - dx * (d0 + 330), ty - dy * (d0 + 330)); ctx.stroke();
+          ctx.strokeStyle = cueLook ? cueLook.shaft : '#E7C48F'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(tx - dx * (d0 + 6), ty - dy * (d0 + 6)); ctx.lineTo(tx - dx * (d0 + 330), ty - dy * (d0 + 330)); ctx.stroke();
+          cueButt(ctx, tx, ty, dx, dy, d0, cueLook, now);
           ctx.strokeStyle = '#F7F4EC'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(tx - dx * (d0 + 2), ty - dy * (d0 + 2)); ctx.lineTo(tx - dx * (d0 + 8), ty - dy * (d0 + 8)); ctx.stroke();
           ctx.strokeStyle = '#2B6CB0'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(tx - dx * d0, ty - dy * d0); ctx.lineTo(tx - dx * (d0 + 3), ty - dy * (d0 + 3)); ctx.stroke(); ctx.lineCap = 'butt';
         }
@@ -750,8 +759,8 @@
             const f = G.follow, dx = Math.cos(f.aim), dy = Math.sin(f.aim), push = (6 + 34 * f.f) * Math.min(1, t * 5), d0 = BR + 4 - push;
             ctx.globalAlpha = 1 - t; ctx.lineCap = 'round';
             ctx.strokeStyle = '#050E18'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(f.x - dx * d0, f.y - dy * d0); ctx.lineTo(f.x - dx * (d0 + 330), f.y - dy * (d0 + 330)); ctx.stroke();
-            ctx.strokeStyle = '#E7C48F'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(f.x - dx * (d0 + 6), f.y - dy * (d0 + 6)); ctx.lineTo(f.x - dx * (d0 + 330), f.y - dy * (d0 + 330)); ctx.stroke();
-            ctx.strokeStyle = '#8B5A2B'; ctx.beginPath(); ctx.moveTo(f.x - dx * (d0 + 200), f.y - dy * (d0 + 200)); ctx.lineTo(f.x - dx * (d0 + 330), f.y - dy * (d0 + 330)); ctx.stroke();
+            ctx.strokeStyle = cueLook ? cueLook.shaft : '#E7C48F'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(f.x - dx * (d0 + 6), f.y - dy * (d0 + 6)); ctx.lineTo(f.x - dx * (d0 + 330), f.y - dy * (d0 + 330)); ctx.stroke();
+            cueButt(ctx, f.x, f.y, dx, dy, d0, cueLook, now);
             ctx.strokeStyle = '#2B6CB0'; ctx.beginPath(); ctx.moveTo(f.x - dx * d0, f.y - dy * d0); ctx.lineTo(f.x - dx * (d0 + 3), f.y - dy * (d0 + 3)); ctx.stroke();
             ctx.lineCap = 'butt'; ctx.globalAlpha = 1;
           }

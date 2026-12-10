@@ -70,13 +70,14 @@
       }
 
       // ship pixel art, drawn along x then turned for upright ships; s = a base-page ship {id, size, r, c, orient, sunk}
-      function drawShip(ctx, s, t, dead, ghost) {
+      function drawShip(ctx, s, t, dead, ghost, mine) {
         const L = s.size * CS, seed = hash(s.id) % 10, flip = hash(s.id + 'f') % 2 === 1, h = s.orient !== 'V';
         ctx.save();
         if (h) ctx.translate(s.c * CS, s.r * CS); else { ctx.translate((s.c + 1) * CS, s.r * CS); ctx.rotate(Math.PI / 2); }
         if (flip) { ctx.translate(L, 0); ctx.scale(-1, 1); }
         if (ghost) ctx.globalAlpha = .55;
         const P = (x, y, w, hh, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, hh); };
+        if (mine && !dead && !ghost && window.LOOKS && LOOKS.drawShipSkin(ctx, s.size, t)) { ctx.restore(); return; }   // your ships from Rewards
         const kind = s.id in SID ? s.id : (['destroyer', 'cruiser', 'cruiser', 'battleship', 'carrier'][s.size - 1] || 'cruiser');
         const sub = kind === 'submarine';
         const C = dead ? { o: '#0d0907', h: '#2a221d', d: '#3a2f27', k: '#1a1411', l: '#4a3a2e' }
@@ -207,7 +208,7 @@
         }
         // ships: yours always, theirs once sunk (and the ones you never found when the game is over)
         ships.forEach((s) => {
-          if (!enemy) drawShip(ctx, s, t, s.sunk && s.cells.every((c) => sh[c.r * N + c.c] === 'sunk'));
+          if (!enemy) drawShip(ctx, s, t, s.sunk && s.cells.every((c) => sh[c.r * N + c.c] === 'sunk'), false, true);
           else if (s.sunk && s.cells.every((c) => sh[c.r * N + c.c] === 'sunk')) drawShip(ctx, s, t, true);
           else if (over && !s.sunk) drawShip(ctx, s, t, false, true);
         });

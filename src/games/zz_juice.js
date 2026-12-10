@@ -53,12 +53,14 @@
       const byId = (id) => ITEMS.find((x) => x.id === id);
       const nm = (it) => (vi() ? it.vi : it.en);
       const KIND = { frame: ['Frame round your picture', 'Khung quanh ảnh đại diện'], color: ['Colour of your name', 'Màu tên của bạn'], title: ['Shown under your name', 'Hiện dưới tên bạn'] };
-      const RAR = { common: ['COMMON', 'THƯỜNG'], rare: ['RARE', 'HIẾM'], epic: ['EPIC', 'SIÊU HIẾM'] };
+      const RAR = { common: ['COMMON', 'THƯỜNG'], rare: ['RARE', 'HIẾM'], epic: ['EPIC', 'SIÊU HIẾM'], legendary: ['LEGENDARY', 'HUYỀN THOẠI'] };
+      const KINDS = [];   // more kinds of items (zz_looks.js adds card backs, chess sets...)
       // every level gives something: an item, one of the extra avatars (zz_rewards.js), or a free chest
       const LEVEL_ITEM = { 2: 'c-teal', 3: 't-rookie', 4: 'f-teal', 6: 'c-emerald', 7: 't-lucky', 8: 'f-emerald', 9: 'c-sky', 11: 't-brain', 12: 'f-bone', 13: 'c-coral', 14: 't-shark', 16: 'f-coral', 17: 'c-amber', 18: 't-boss', 19: 'f-gold', 25: 't-legend' };
       const LEVEL_AV = { 5: '🐯', 10: '🐧', 15: '🦄', 20: '🐲' };
       const STREAK_ITEM = { 3: 't-streak', 7: 'f-fire', 14: 'c-gold', 30: 't-champ' };
       const howToGet = (it) => {
+        if (it.how) return it.how();
         const lv = Object.keys(LEVEL_ITEM).find((l) => LEVEL_ITEM[l] === it.id); if (lv) return L('Reach level ', 'Đạt cấp ') + lv;
         const st = Object.keys(STREAK_ITEM).find((d) => STREAK_ITEM[d] === it.id); if (st) return L(`Play ${st} days in a row`, `Chơi ${st} ngày liên tiếp`);
         return L('Found in chests', 'Có trong rương');
@@ -80,6 +82,7 @@
       ).map(([x, y, w, h, c]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`).join('')}</svg>`;
       // a small picture of an item
       function art(it) {
+        if (it.art) return it.art(it);
         if (it.k === 'frame') return `<span class="jr-art-fr" style="--fc:${it.c}">${esc(profile.avatar || '🦊')}</span>`;
         if (it.k === 'color') return `<span class="jr-art-c${it.x ? ' shine' : ''}" style="color:${it.c}">Aa</span>`;
         return `<span class="jr-ttl ${it.r}">${esc(nm(it))}</span>`;
@@ -98,7 +101,7 @@
         r.ws = r.ws || 0;
         return r;
       }
-      const owned = (id) => R().own.includes(id);
+      const owned = (id) => R().own.includes(id) || !!(byId(id) || {}).start;
       function give(it) { const r = R(); if (!it || r.own.includes(it.id)) return false; r.own.push(it.id); r.fresh.push(it.id); return true; }
 
       /* ---------------- daily missions ---------------- */
@@ -158,7 +161,7 @@
 
       /* ---------------- chests ---------------- */
       function rollChest() {
-        const roll = Math.random(), want = roll < 0.12 ? 'epic' : roll < 0.42 ? 'rare' : 'common';
+        const roll = Math.random(), want = roll < 0.03 ? 'legendary' : roll < 0.15 ? 'epic' : roll < 0.42 ? 'rare' : 'common';
         let pool = ITEMS.filter((x) => !x.x && !owned(x.id) && x.r === want);
         if (!pool.length) pool = ITEMS.filter((x) => !x.x && !owned(x.id));
         if (!pool.length) { profile.xp = (profile.xp || 0) + 50; return { xp: 50 }; }
@@ -219,7 +222,7 @@
         const linesEl = box.querySelector('.jr-lines');
         for (const [kind, txt, n, cls] of allLines) {
           const d = document.createElement('div'); d.className = 'jr-ln' + (cls ? ' ' + cls : '');
-          d.innerHTML = `<span>${esc(txt)}</span><b class="${kind === 'pts' ? 'pts' : ''}">${n ? '+' + n + (kind === 'pts' ? L(' pts', ' điểm') : ' XP') : ''}</b>`;
+          d.innerHTML = `<span>${esc(txt)}</span><b class="${kind === 'pts' ? 'pts' : ''}">${n ? '+' + n + (kind === 'pts' ? L(' pts', ' điểm') : kind === 'coin' ? L(' coins', ' xu') : ' XP') : ''}</b>`;
           linesEl.appendChild(d); if (now) { tone({ type: 'square', f1: 700 + linesEl.children.length * 60, f2: 900 + linesEl.children.length * 60, d: 0.05, v: 0.08 }); await wait(230); }
         }
         // the level bar fills (a LEVEL UP pop-up for each new level)
@@ -404,18 +407,19 @@
       /* ---------------- what you wear ---------------- */
       function wear(id) {
         const it = byId(id); if (!it || !owned(id)) return;
-        const r = R(); r.eq[it.k] = id; r.fresh = r.fresh.filter((x) => x !== id);
+        const r = R(); if (it.start) delete r.eq[it.k]; else r.eq[it.k] = id; r.fresh = r.fresh.filter((x) => x !== id);
         if (fx()) tone({ type: 'triangle', f1: 880, f2: 1320, d: 0.08, v: 0.08 });
         try { saveProfileToStorage(); } catch (e) {} paint();
       }
       function unwear(k) { const r = R(); delete r.eq[k]; try { saveProfileToStorage(); } catch (e) {} paint(); }
       // for other players' cards: what I wear, small and safe to share
-      function look() { const e = R().eq, f = byId(e.frame), c = byId(e.color), t = byId(e.title); return { f: f ? f.c : null, c: c ? c.c : null, cs: c && c.x ? 1 : 0, t: t ? t.id : null }; }
+      function look() { const e = R().eq, f = byId(e.frame), c = byId(e.color), t = byId(e.title); return { f: f ? f.c || null : null, fx: f && f.fr ? f.fr : null, c: c ? c.c : null, cs: c && c.x ? 1 : 0, t: t ? t.id : null }; }
       // turn a look into styles (frame on the picture, colour on the name, title chip)
       function deco(lk) {
         lk = lk || {}; const safe = (c) => (/^#[0-9A-Fa-f]{6}$/.test(c || '') ? c : null);
         const f = safe(lk.f), c = safe(lk.c), t = byId(lk.t);
-        return { av: f ? `outline:3px solid ${f};outline-offset:2px;` : '', name: c ? `color:${c};${lk.cs ? 'text-shadow:1px 1px 0 #8A5A12;' : ''}` : '', title: t && t.k === 'title' ? `<span class="jr-ttl ${t.r}">${esc(nm(t))}</span>` : '' };
+        const fx = lk.fx && window.LOOKS && LOOKS.frameOk(lk.fx) ? lk.fx : null;
+        return { av: fx ? `--afr:${fx};` : f ? `outline:3px solid ${f};outline-offset:2px;` : '', name: c ? `color:${c};${lk.cs ? 'text-shadow:1px 1px 0 #8A5A12;' : ''}` : '', title: t && t.k === 'title' ? `<span class="jr-ttl ${t.r}">${esc(nm(t))}</span>` : '' };
       }
 
       /* ---------------- painting: side menu, home strip, my look ---------------- */
@@ -429,6 +433,7 @@
           if (host && !tt) { tt = document.createElement('span'); tt.id = 'jr-nav-title'; tt.setAttribute('data-no-tr', ''); host.after(tt); }
           if (tt) tt.innerHTML = d.title;
           const pav = document.getElementById('prof-avatar'); if (pav) pav.style.cssText = d.av;
+          if (window.LOOKS) LOOKS.refresh();
           // side menu button
           let nb = document.getElementById('nav-rewards');
           if (!nb) {
@@ -463,7 +468,7 @@
         // the last 7 days: filled where the streak covers them
         const days = Array.from({ length: 7 }, (_, i) => { const back = 6 - i; const on = playedToday ? back < n : back >= 1 && back - 1 < n; return { on, today: back === 0 }; });
         const nextGift = Object.keys(STREAK_ITEM).map(Number).find((k) => k > n);
-        const kinds = [['frame', L('Frames', 'Khung')], ['color', L('Name colours', 'Màu tên')], ['title', L('Titles', 'Danh hiệu')]];
+        const kinds = [['frame', L('Frames', 'Khung')], ['color', L('Name colours', 'Màu tên')], ['title', L('Titles', 'Danh hiệu')], ...KINDS.map(([k, f]) => [k, f()])];
         const list = ITEMS.filter((it) => it.k === tab);
         // calmer layout (Dec 8 2026, Inna: "less cluttered and easier on the eyes"): one big number per card, explanations folded away
         const toLv = 100 - (xp % 100), mDone = m.done.length;
@@ -485,8 +490,9 @@
                 <div class="jr2-bar amb"><i style="width:${nx ? Math.min(100, ((wk - t[2]) / (nx[2] - t[2])) * 100) : 100}%"></i></div>
                 <div class="jr2-sub">${wk} ${L('pts', 'điểm')}${nx ? ` · ${nx[2] - wk} ${L('to', 'nữa lên')} ${esc(tierName(nx))}` : ''}</div></div>
             </div>
+            ${window.LOOKS ? LOOKS.shopHTML() : ''}
             <div class="jr2-col">
-              <div class="jr2-colh"><span>${L('My collection', 'Bộ sưu tập')}</span><small>${r.own.length} / ${ITEMS.length}</small></div>
+              <div class="jr2-colh"><span>${L('My collection', 'Bộ sưu tập')}</span><small>${ITEMS.filter((x) => owned(x.id)).length} / ${ITEMS.length}</small></div>
               <div class="jr2-tabs">${kinds.map(([k, lb]) => `<button class="${k === tab ? 'on' : ''}" data-tab="${k}">${esc(lb)}</button>`).join('')}</div>
               <div class="jr2-grid">${list.map((it) => { const own = owned(it.id), on = r.eq[it.k] === it.id; return `<button class="jr2-it ${own ? '' : 'locked'} ${on ? 'on' : ''}" data-it="${it.id}"><span class="jr-pic">${art(it)}</span><b>${esc(nm(it))}</b><small>${own ? (on ? L('Wearing', 'Đang dùng') : r.fresh.includes(it.id) ? L('New!', 'Mới!') : L('Tap to wear', 'Chạm để dùng')) : '🔒 ' + esc(howToGet(it))}</small></button>`; }).join('')}</div>
               ${r.eq[tab] ? `<button class="jr-off" data-off="${tab}">${L('Take it off', 'Bỏ ra')}</button>` : ''}
@@ -501,12 +507,13 @@
         el.querySelector('[data-x]').onclick = () => el.remove();
         el.querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => { tab = b.dataset.tab; openRewards(); }; });
         el.querySelectorAll('[data-it]').forEach((b) => { b.onclick = () => { const it = byId(b.dataset.it); if (!owned(it.id)) { if (typeof showToast === 'function') showToast('🔒 ' + howToGet(it), 'info'); return; } wear(it.id); openRewards(); }; });
+        if (window.LOOKS) LOOKS.bindShop(el, openRewards);
         el.querySelectorAll('[data-off]').forEach((b) => { b.onclick = () => { unwear(b.dataset.off); openRewards(); }; });
         // seen: the NEW marks of this tab go away
         const before = r.fresh.length; r.fresh = r.fresh.filter((id) => byId(id) && byId(id).k !== tab); if (r.fresh.length !== before) { try { saveProfileToStorage(); } catch (e) {} paint(); }
       }
 
-      window.JUICE = { good, miss, look, deco, paint, open: openRewards, ITEMS, MIS, TIERS, missions, levelUp, get JR() { return JR; }, R, _reset: () => { CB.n = 0; } };
+      window.JUICE = { good, miss, look, deco, paint, open: openRewards, ITEMS, KINDS, KIND, RAR, MIS, TIERS, missions, levelUp, get JR() { return JR; }, R, _reset: () => { CB.n = 0; } };
       window.openRewards = openRewards;
       document.addEventListener('ps-lang', () => { paint(); if (document.getElementById('jr-page')) openRewards(); });
       document.addEventListener('ps-online', () => setTimeout(paint, 300));

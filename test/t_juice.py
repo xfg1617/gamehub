@@ -31,7 +31,8 @@ with sync_playwright() as p:
     eq = pg.evaluate("() => profile.rw.eq")
     check(len(eq) == 1, 'wearing the chest item: %s' % eq)
     st = pg.evaluate("() => myPublicStats().cos")
-    check(st and any(st.values()), 'public stats carry the look: %s' % st)
+    kind = pg.evaluate("() => { const id = Object.values(profile.rw.eq)[0]; return JUICE.ITEMS.find(x => x.id === id).k; }")
+    check((st and any(st.values())) or kind not in ('frame', 'color', 'title'), 'public stats carry the look: %s (%s)' % (st, kind))
     check(pg.evaluate("() => profile.rw.st.n === 1 && profile.rw.mis.ids.length === 3"), 'streak day 1, 3 missions')
     pg.screenshot(path=os.path.join(SHOTS, 'juice_result.png'))
 
@@ -44,7 +45,7 @@ with sync_playwright() as p:
     # rewards page + wear / take off + Vietnamese
     pg.evaluate("() => { document.getElementById('g-modal').classList.add('hidden'); navigateTo('play'); openRewards(); }")
     pg.wait_for_timeout(200)
-    check(pg.evaluate("() => document.querySelectorAll('#jr-page .jr2-it').length") == 6, 'collection shows 6 frames')
+    check(pg.evaluate("() => document.querySelectorAll('#jr-page .jr2-it').length") >= 6, 'collection shows the frames')
     pg.evaluate("() => document.querySelector('#jr-page [data-tab=title]').click()")
     pg.wait_for_timeout(100)
     pg.evaluate("() => document.querySelector('#jr-page .jr2-it.locked').click()")

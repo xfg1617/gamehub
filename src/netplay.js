@@ -207,8 +207,9 @@
       if (!quick) npMarkPrivate(code);
       NP.lobby = code; if (window.ROUTER) ROUTER.sync();   // the address bar shows the room's link (gamehub.us.com/r/CODE)
       const meta = { name: NET.me.name, avatar: NET.me.avatar, at: Date.now() };
+      if (window.LOOKS) meta.cos = LOOKS.myCos();   // what this player wears (frame, card back, chess set...), seen by the others
       ch = NET.channel(code, meta);
-      let seats = isHost ? [{ uid: me, name: meta.name, avatar: meta.avatar }] : [], hostSel = isHost ? settings : null, present = [];
+      let seats = isHost ? [{ uid: me, name: meta.name, avatar: meta.avatar, cos: meta.cos }] : [], hostSel = isHost ? settings : null, present = [];
       const link = inviteLink(m.id, code, Object.assign({}, settings, { net: 'room' }));
       // computer players (private room, host): how many and how good. Games without online bots can still
       // play one computer opponent when you are alone (that game then runs on this device).
@@ -282,7 +283,7 @@
         if (!isHost || started) return;
         const before = JSON.stringify(seats);
         seats = seats.filter((x) => x.uid === me || present.includes(x.uid));
-        list.slice().sort((a, b) => (a.at || 0) - (b.at || 0)).forEach((x) => { if (!locked && seats.length < max && !seats.some((y) => y.uid === x.uid)) seats.push({ uid: x.uid, name: x.name || 'Player', avatar: x.avatar || '🙂' }); });
+        list.slice().sort((a, b) => (a.at || 0) - (b.at || 0)).forEach((x) => { if (!locked && seats.length < max && !seats.some((y) => y.uid === x.uid)) seats.push({ uid: x.uid, name: x.name || 'Player', avatar: x.avatar || '🙂', cos: window.LOOKS ? LOOKS.safeCos(x.cos) : undefined }); });
         if (JSON.stringify(seats) !== before) {
           SFX.play('pop'); tellLobby(); paint();
           if (quick && max === 2 && seats.length === 2) return begin();
@@ -449,9 +450,11 @@
       ch.on('hi', () => {});   // late lobby messages
       // emotes ride on the same live channel but are not game moves (no ordering, nothing to replay)
       S.emote = (id) => ch.send('emo', { id });
+      S.winfx = () => ch.send('wfx', {});   // my win effect plays on the other screens too
       // live "what I'm doing right now" (e.g. Pool aim + pull-back), sent often, never stored or replayed
       S.peek = (d) => ch.send('peek', d);
       ch.on('peek', (d, from) => { const i = S.seats.findIndex((x) => x && x.uid === from); if (i >= 0 && i !== S.me && S.onPeek) S.onPeek(i, d); });
+      ch.on('wfx', (d, from) => { const i = S.seats.findIndex((x) => x && x.uid === from); if (i >= 0 && i !== S.me && window.LOOKS) LOOKS.otherWin(i); });
       ch.on('emo', (d, from) => { const i = S.seats.findIndex((x) => x && x.uid === from); if (i >= 0 && i !== S.me && d && window.emoteShow) window.emoteShow(i, d.id); });
       // after every action: re-check who the host is (the first player still at the table)
       const origPush = S._push;
@@ -548,7 +551,7 @@
     /* ---------- which games a group can play, and random picks (Random Game, "what next?") ---------- */
     // the table sizes each online game allows, from its tile ("2-4 PLAYERS", "1v1")
     function npSizes(id) {
-      const m = GAME_MODS[id]; if (!m || !m.online || id === 'random' || id === 'wordconnect') return null;
+      const m = GAME_MODS[id]; if (!m || !m.online || id === 'random' || id === 'party' || id === 'wordconnect') return null;
       const sub = String(m.sub || ''), r = /(\d)\s*-\s*(\d)\s*PLAYERS/i.exec(sub), one = /(\d)\s*PLAYERS/i.exec(sub);
       let lo = 2, hi = 2;
       if (/1v1/i.test(sub)) { lo = hi = 2; } else if (r) { lo = Math.max(2, +r[1]); hi = +r[2]; } else if (one) { lo = hi = +one[1]; }

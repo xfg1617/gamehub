@@ -984,6 +984,7 @@
 
     // a short burst of square pixel confetti when you win (Inna, Nov 2026)
     function celebrate() {
+      if (window.LOOKS && LOOKS.myWin()) return;   // a win effect from the shop / rewards replaces the confetti
       if (navigator.webdriver || motionOff()) return;
       const cols = ['#F5B041', '#2DD4BF', '#FB7185', '#34D399', '#F7F4EC', '#7CC4F0'];
       const box = document.createElement('div'); box.className = 'g-confetti'; document.body.appendChild(box);

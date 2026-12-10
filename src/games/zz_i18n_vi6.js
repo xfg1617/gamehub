@@ -225,6 +225,15 @@
       "You need more cash to unmortgage it.": "Bạn cần thêm tiền để chuộc lại.",
       "You won a pie contest. Collect 25.": "Bạn thắng cuộc thi làm bánh. Nhận 25.",
       "Your stocks pay off. Collect 50.": "Cổ phiếu sinh lời. Nhận 50.",
+      "NEXT GAME": "TRÒ TIẾP THEO",
+      "The host picks. Everyone moves into it together when the host presses Start.": "Chủ phòng chọn. Khi chủ phòng bấm Bắt đầu, cả nhóm cùng vào trò đó.",
+      "🎲 Surprise me": "🎲 Chọn ngẫu nhiên",
+      "Hang out with friends before you choose a game: talk in voice chat, then the host picks a game and everyone moves into it together.": "Tụ tập với bạn bè trước khi chọn trò: nói chuyện bằng giọng nói, rồi chủ phòng chọn trò và cả nhóm cùng vào chơi.",
+      "Hang out and talk with friends, then pick a game together.": "Tụ tập, trò chuyện với bạn bè rồi cùng chọn trò chơi.",
+      "Party": "Tiệc chơi",
+      "PARTY": "TIỆC CHƠI",
+      "Coins": "Xu",
+      "Coins (with the chest)": "Xu (kèm rương)",
       "Opening bid $10": "Giá khởi điểm $10",
     };
     window.VI_PAT6 = [];

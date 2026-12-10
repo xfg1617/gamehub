@@ -3,7 +3,7 @@ card game is picked on both screens and both land at that table together. After 
 session standings and the host's "Next game" moves everyone to game 2 of 3. Also: the address bar shows /r/CODE."""
 import sys, time; sys.path.insert(0, 'test')
 from nplib import *
-CARD = ['fibber', 'tunnel', 'guild', 'poker', 'blackjack', 'kittens', 'colorclash']
+CARD = ['fibber', 'tunnel', 'guild', 'poker', 'blackjack', 'kittens', 'colorclash', 'thirteen']
 def wait_game(pg, not_game='random', t=30):
     t0 = time.time()
     while time.time() - t0 < t:

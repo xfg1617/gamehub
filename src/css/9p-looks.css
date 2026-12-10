@@ -1,0 +1,67 @@
+    /* Looks (zz_looks.js): pixel frames, card backs, chess sets, dice, win effects, today's shop (Dec 10 2026) */
+    [style*="--afr"] { position: relative; overflow: visible !important; outline: none !important; }
+    canvas.afr { position: absolute; left: -50%; top: -50%; width: 200%; height: 200%; image-rendering: pixelated; pointer-events: none; z-index: 1; }
+    .lk-afr { position: relative; display: grid; place-items: center; width: 26px; height: 26px; font-size: 18px; background: #16304D; }
+
+    /* card backs: mine everywhere, each opponent's on their own seat */
+    html[data-cb] .pcard.back .pc-back, .cb-seat .pcard.back .pc-back { background: var(--cb-img) 0 0 / 100% 100% !important; image-rendering: pixelated; inset: 2px; border: 0; }
+    html[data-cb] .cb-plain .pcard.back .pc-back { background: var(--tb-back, none) 0 0 / var(--tb-back-s, auto), var(--tb-backc, #1F4263) !important; }
+
+    /* chess sets */
+    .lk-pc { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; pointer-events: none; display: block; }
+    .lk-chess { display: flex; gap: 1px; } .lk-chess img { width: 16px; height: 21px; image-rendering: pixelated; }
+    .lk-chess.std { font-size: 18px; color: #F7F4EC; letter-spacing: -2px; }
+    .lk-th { image-rendering: pixelated; max-width: 100%; }
+    .lk-th-back { width: 30px; height: 42px; } .lk-th-cue { width: 52px; height: 10px; } .lk-th-dice { width: 32px; height: 32px; }
+    .lk-th-ship { width: 54px; height: 24px; } .lk-th-win { width: 52px; height: 32px; }
+
+    /* dice */
+    body.dz-ruby :is(.ty-die2, .ty-die, .fi-die) { background: #DC2626; box-shadow: 0 4px 0 var(--ink), inset 0 -3px 0 #991B1B; }
+    body.dz-ruby :is(.ty-die2, .ty-die, .fi-die) i.on { background: #F7F4EC !important; }
+    body.dz-ocean :is(.ty-die2, .ty-die, .fi-die) { background: #0E7490; box-shadow: 0 4px 0 var(--ink), inset 0 -3px 0 #155E75; }
+    body.dz-ocean :is(.ty-die2, .ty-die, .fi-die) i.on { background: #CFF3FF !important; }
+    body.dz-tet :is(.ty-die2, .ty-die, .fi-die) { background: #C0392B; border-color: #F5B041; box-shadow: 0 4px 0 var(--ink), inset 0 0 0 2px #F5B041; }
+    body.dz-tet :is(.ty-die2, .ty-die, .fi-die) i.on { background: #F5B041 !important; }
+    body.dz-gold :is(.ty-die2, .ty-die, .fi-die) { background: linear-gradient(135deg, #FFE08A, #F5B041 55%, #B7791F); box-shadow: 0 4px 0 var(--ink), inset 0 -3px 0 #8A5A12; }
+    body.dz-gold :is(.ty-die2, .ty-die, .fi-die) i.on { background: #5A3818 !important; }
+    body.dz-galaxy :is(.ty-die2, .ty-die, .fi-die) { background: radial-gradient(circle at 30% 30%, #1E3A6B, #0F1B3D 70%); box-shadow: 0 4px 0 var(--ink), inset 0 0 0 2px #2DD4BF; }
+    body.dz-galaxy :is(.ty-die2, .ty-die, .fi-die) i.on { background: #FFFFFF !important; }
+
+    /* win effects */
+    .lk-win { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max(100vw, 166.67vh); height: max(100vh, 60vw); z-index: 95; pointer-events: none; image-rendering: pixelated; }
+    .lk-win-who { position: fixed; left: 50%; top: 18%; transform: translateX(-50%); z-index: 96; pointer-events: none; background: #050E18; color: #F5B041; border: 3px solid #F5B041; padding: 4px 12px; font: 800 16px 'Outfit', sans-serif; }
+
+    /* today's shop + sets (Rewards page) */
+    .lk-shop { background: #0B1A2B; border: 3px solid #050E18; box-shadow: 0 4px 0 #050E18; padding: 12px; margin: 14px 0; }
+    .lk-shop-h { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .lk-shop-h span { font-family: 'Jersey 15', 'Arcade Pixel', monospace; font-size: 20px; color: #F5B041; letter-spacing: .06em; }
+    .lk-shop-h small { color: #9DB4CC; font-size: 12px; }
+    .lk-coins { margin-left: auto; color: #F7F4EC; font-size: 16px; background: #050E18; padding: 2px 10px; border: 2px solid #F5B041; }
+    .lk-shop-g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .lk-si { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; background: #112640; border: 2px solid #17324D; padding: 8px 6px; min-width: 0; }
+    .lk-si.legendary { border-color: #F5B041; } .lk-si.epic { border-color: #FB7185; }
+    .lk-si b { font-size: 12px; color: #F7F4EC; line-height: 1.2; }
+    .lk-si .jr-pic { width: 56px; height: 56px; }
+    .lk-rar { font-family: 'Jersey 15', 'Arcade Pixel', monospace; font-size: 12px; padding: 0 5px; border: 2px solid #050E18; color: #050E18; background: #9DB4CC; }
+    .lk-rar.rare { background: #7CC4F0; } .lk-rar.epic { background: #FB7185; } .lk-rar.legendary { background: #F5B041; }
+    .lk-buy { font-size: 13px !important; padding: 4px 10px !important; }
+    .lk-buy[aria-disabled="true"] { opacity: .55; }
+    .lk-own { font-size: 12px; color: #34D399; font-weight: 800; }
+    .lk-sets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+    .lk-set { background: #112640; border: 2px solid #17324D; padding: 8px; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; }
+    .lk-set b { color: #F7F4EC; font-size: 13px; } .lk-set > span { color: #9DB4CC; font-size: 12px; }
+    .lk-set i { grid-column: 1 / -1; height: 6px; background: #050E18; display: block; } .lk-set i em { display: block; height: 100%; background: #2DD4BF; }
+    .lk-set.done { border-color: #34D399; } .lk-set.done i em { background: #34D399; }
+    .lk-set small { grid-column: 1 / -1; color: #9DB4CC; font-size: 11px; line-height: 1.3; }
+    .lk-note { color: #9DB4CC; font-size: 12px; margin: 8px 0 0; }
+    @media (max-width: 640px) {
+      .lk-shop-g { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lk-sets { grid-template-columns: 1fr; }
+    }
+
+    /* Party (party.js): the home button + the long NEXT GAME list in the room */
+    .nh-party { align-self: flex-start; margin-top: 10px; background: #0F5C55; color: #F7F4EC; font-family: 'Arcade Pixel', monospace; font-size: 17px; letter-spacing: 2px; padding: 6px 16px; border: 0; box-shadow: 0 5px 0 rgba(5, 14, 24, .45); }
+    .nh-party:hover { background: #127068; }
+    .nh-party:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(5, 14, 24, .45); }
+    body[data-game="party"] .np-set-hero .seg, body[data-game="party"] .np-set-hero > div:has(> .seg-btn) { display: flex; flex-wrap: wrap; gap: 4px; }
+    body[data-game="party"] .np-set-hero .seg-btn { flex: 0 0 auto; font-size: .8rem; padding: .35rem .55rem; }

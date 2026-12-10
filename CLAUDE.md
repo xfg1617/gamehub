@@ -1954,3 +1954,29 @@ folder that was handed over, so they do not exist here.)
   switch) and `src/games/zz_i18n_vi6.js` (`VI_MORE6`, ~220 lines: results, toasts, tips, Landlord cards, Pool fouls...;
   made from a scan of `showToast` / quoted sentences in the game files). Left in English: the unused old Doodle Chain
   prompts and text built from pieces at run time (would need patterns in `VI_PAT6`).
+
+## 5bq. Looks to collect + Party (Dec 10 2026, Inna approved `prototypes/round21/avatar-frames.html` + `cosmetics.html`)
+
+* **Looks** (`src/games/zz_looks.js` + `src/css/9p-looks.css`, `window.LOOKS`): items join the Rewards collection through
+  `JUICE.ITEMS` / `JUICE.KINDS` (zz_juice.js now takes `it.art`, `it.how`, `start` items owned by everyone, legendary rarity
+  ~3 % of chests). Kinds: 13 moving pixel frames (`FRAMES`, 48x48 canvas round the picture: any element whose style has
+  `--afr:<name>` gets one, `deco()` gives that), card backs (`BACKS`), chess sets (`SETS`, `pieceImg`, chess.js `pieceSVG`
+  asks `LOOKS.chessPiece`), pool cues (`CUES`: butt colours via `cueButt` in pool.js + `poolTrail` behind the cue ball),
+  dice (`body.dz-<id>` CSS on Landlord / Island Settlers dice, your own screen only), Sea Battle ships (`SHIPS`, your own
+  fleet, `drawShip(..., mine)` in zz_naval_fx.js) and win effects (`WINS`, `celebrate()` plays yours instead of confetti).
+* **Others see them**: the room presence meta carries `cos` (`LOOKS.myCos()`), seats keep it, `LOOKS.seatCos(i)` reads a
+  seat's looks (only known names, `safeCos`). Name tags (`[id*="-seat-"] .tg-av`) get the frame, seats get their card back
+  (`.cb-seat` / `.cb-plain`), chess draws each side with its owner's set, pool uses the shooter's cue, and a win effect is
+  sent as `wfx` on the table channel (`S.winfx`) so the others see it with "X wins!".
+* **Coins** (`profile.rw.coins`): +5 per finished game, +12 per win, +25 with a chest; a coins line on the result screen.
+  **Today's shop** (Rewards page): 4 items from the date (chest items only), prices 120 / 300 / 700 / 1500.
+  **Goals** (`goal` on an item, checked after every game: "Win 25 games of Pool"...), **sets** (`SETS_`: Pirate, Space,
+  Tết) give a bonus item + coins. Season items (Winter Dec 1-Jan 6, Tết Jan 15-Feb 28) only drop in their season.
+  All free and only for looks (13+ site, no real money). Motion is off under webdriver (`window.__looksFx` = on).
+  `test/t_looks.py`.
+* **Party** (`src/games/party.js`, hidden game `party`): START A PARTY on the home page (`#nh-party`) / Party in the side
+  menu (`#nav-party`) → `startParty()` opens a private room (voice chat works there) whose one setting is NEXT GAME
+  (every online game, or Surprise me). On Start everyone moves into a new room for that game (`npGoNext`, auto start);
+  a game that doesn't fit the group (`fits`) becomes a random one that does. Excluded from `npSizes`. Party code must not
+  touch `LANG` at load time (party.js loads before zz_lang.js: a `typeof LANG` there throws and stopped the page).
+  `test/t_np_party.py` (3 players + looks seen by others). No Supabase change.

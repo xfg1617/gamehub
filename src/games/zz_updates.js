@@ -5,6 +5,19 @@
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-10', id: '2026-12-10b',
+        en: ['Parties with voice chat, and lots of new things to collect',
+          'Start a party: press START A PARTY on the home page (or Party in the side menu). Friends join with the code or link, you talk in voice chat, the host picks the next game and everyone moves into it together.',
+          'New picture frames that move: Inferno, Galaxy, Jade Dragon, Arcade Marquee, Thunder Storm and more.',
+          'Collect card backs, chess sets, pool cues (with a trail behind the cue ball), dice, Sea Battle ships and win effects. Other players see your frame, card back, chess set, cue and win effect at the table.',
+          'Coins: every game you finish gives coins (more for a win). Spend them in TODAY\'S SHOP on the Rewards page: 4 new items every day.',
+          'Sets and goals: collect a whole set (Pirate, Space, Tết) for a bonus, and earn special items by playing, like "Win 25 games of Pool". Everything is only for looks.'],
+        vi: ['Tiệc chơi có nói chuyện bằng giọng nói, và nhiều món mới để sưu tập',
+          'Mở tiệc chơi: bấm MỞ TIỆC CHƠI ở trang chủ (hoặc Tiệc chơi ở menu bên). Bạn bè vào bằng mã hoặc đường link, mọi người nói chuyện bằng giọng nói, chủ phòng chọn trò tiếp theo và cả nhóm cùng vào chơi.',
+          'Khung ảnh mới biết chuyển động: Lửa địa ngục, Thiên hà, Rồng ngọc, Đèn arcade, Giông bão và nhiều nữa.',
+          'Sưu tập mặt sau lá bài, bộ quân cờ, gậy bi-a (có vệt sáng sau bi cái), xúc xắc, tàu Hải Chiến và hiệu ứng khi thắng. Người chơi khác thấy khung, mặt sau bài, bộ cờ, gậy và hiệu ứng thắng của bạn.',
+          'Xu: mỗi ván chơi xong đều được xu (thắng được nhiều hơn). Dùng xu ở CỬA HÀNG HÔM NAY trong trang Phần thưởng: mỗi ngày 4 món mới.',
+          'Bộ sưu tập và mục tiêu: gom đủ một bộ (Hải tặc, Vũ trụ, Tết) để nhận thưởng, và nhận món đặc biệt khi chơi, như "Thắng 25 ván Bi-a". Mọi món chỉ để trang trí.'] },
       { date: '2026-12-10', id: '2026-12-10',
         en: ['Install the app, play right away, join friends in one tap',
           'Online match: if nobody else is looking for a game after about 20 seconds, you can play the computer instead (or keep waiting for a real player).',

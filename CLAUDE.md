@@ -1980,3 +1980,9 @@ folder that was handed over, so they do not exist here.)
   a game that doesn't fit the group (`fits`) becomes a random one that does. Excluded from `npSizes`. Party code must not
   touch `LANG` at load time (party.js loads before zz_lang.js: a `typeof LANG` there throws and stopped the page).
   `test/t_np_party.py` (3 players + looks seen by others). No Supabase change.
+
+## 5br. Scene posts never cover floating panels (Dec 10 2026, Inna: screenshot of Mine Saboteurs' players list half hidden)
+
+* The scenes' foreground (`#sc-fg`: mine posts, castle branches, chair backs...) is now cleared over every panel that floats
+  over a game (`fixedBoxes()` in zz_scenes.js: `#gs-body > .grid > div`, `#tt-hand`, `#gs-body .panel` with position fixed,
+  re-measured every 0.5 s). Mine Saboteurs' players list and cards, Castles & Kings' characters panel are fully visible.

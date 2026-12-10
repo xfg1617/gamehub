@@ -634,7 +634,16 @@
         try { cur.post && cur.post(t, curVar); } catch (e) {}
         // foreground (computers only)
         f.clearRect(0, 0, W, H);
-        if (cur.fg && !PHONE()) { drawingFg = true; try { cur.fg(t, curVar); } catch (e) {} drawingFg = false; const k = H / innerHeight; f.clearRect(0, 0, 640 * k, 64 * k); f.clearRect(0, H - 80 * k, 260 * k, 80 * k); }
+        if (cur.fg && !PHONE()) { drawingFg = true; try { cur.fg(t, curVar); } catch (e) {} drawingFg = false; const k = H / innerHeight; f.clearRect(0, 0, 640 * k, 64 * k); f.clearRect(0, H - 80 * k, 260 * k, 80 * k); for (const r of fixedBoxes(now)) f.clearRect((r.left - 6) * k, (r.top - 6) * k, (r.width + 12) * k, (r.height + 14) * k); }
+      }
+      // panels that float over the game (players list, your cards...): the foreground (posts, branches) never covers them
+      let fbT = -1e9, fbR = [];
+      function fixedBoxes(now) {
+        if (now - fbT < 500) return fbR; fbT = now; fbR = [];
+        for (const el of document.querySelectorAll('#gs-body > .grid > div, #tt-hand, #gs-body .panel')) {
+          if (getComputedStyle(el).position !== 'fixed') continue; const r = el.getBoundingClientRect(); if (r.width && r.height) fbR.push(r);
+        }
+        return fbR;
       }
       function loop(now) {
         raf = 0; if (!cur || cur.noDraw) return;

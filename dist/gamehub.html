@@ -36440,7 +36440,16 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
         try { cur.post && cur.post(t, curVar); } catch (e) {}
         // foreground (computers only)
         f.clearRect(0, 0, W, H);
-        if (cur.fg && !PHONE()) { drawingFg = true; try { cur.fg(t, curVar); } catch (e) {} drawingFg = false; const k = H / innerHeight; f.clearRect(0, 0, 640 * k, 64 * k); f.clearRect(0, H - 80 * k, 260 * k, 80 * k); }
+        if (cur.fg && !PHONE()) { drawingFg = true; try { cur.fg(t, curVar); } catch (e) {} drawingFg = false; const k = H / innerHeight; f.clearRect(0, 0, 640 * k, 64 * k); f.clearRect(0, H - 80 * k, 260 * k, 80 * k); for (const r of fixedBoxes(now)) f.clearRect((r.left - 6) * k, (r.top - 6) * k, (r.width + 12) * k, (r.height + 14) * k); }
+      }
+      // panels that float over the game (players list, your cards...): the foreground (posts, branches) never covers them
+      let fbT = -1e9, fbR = [];
+      function fixedBoxes(now) {
+        if (now - fbT < 500) return fbR; fbT = now; fbR = [];
+        for (const el of document.querySelectorAll('#gs-body > .grid > div, #tt-hand, #gs-body .panel')) {
+          if (getComputedStyle(el).position !== 'fixed') continue; const r = el.getBoundingClientRect(); if (r.width && r.height) fbR.push(r);
+        }
+        return fbR;
       }
       function loop(now) {
         raf = 0; if (!cur || cur.noDraw) return;
@@ -36775,13 +36784,15 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
           'New picture frames that move: Inferno, Galaxy, Jade Dragon, Arcade Marquee, Thunder Storm and more.',
           'Collect card backs, chess sets, pool cues (with a trail behind the cue ball), dice, Sea Battle ships and win effects. Other players see your frame, card back, chess set, cue and win effect at the table.',
           'Coins: every game you finish gives coins (more for a win). Spend them in TODAY\'S SHOP on the Rewards page: 4 new items every day.',
-          'Sets and goals: collect a whole set (Pirate, Space, Tết) for a bonus, and earn special items by playing, like "Win 25 games of Pool". Everything is only for looks.'],
+          'Sets and goals: collect a whole set (Pirate, Space, Tết) for a bonus, and earn special items by playing, like "Win 25 games of Pool". Everything is only for looks.',
+          'Mine Saboteurs: the wooden mine posts no longer hide the players list or your cards.'],
         vi: ['Tiệc chơi có nói chuyện bằng giọng nói, và nhiều món mới để sưu tập',
           'Mở tiệc chơi: bấm MỞ TIỆC CHƠI ở trang chủ (hoặc Tiệc chơi ở menu bên). Bạn bè vào bằng mã hoặc đường link, mọi người nói chuyện bằng giọng nói, chủ phòng chọn trò tiếp theo và cả nhóm cùng vào chơi.',
           'Khung ảnh mới biết chuyển động: Lửa địa ngục, Thiên hà, Rồng ngọc, Đèn arcade, Giông bão và nhiều nữa.',
           'Sưu tập mặt sau lá bài, bộ quân cờ, gậy bi-a (có vệt sáng sau bi cái), xúc xắc, tàu Hải Chiến và hiệu ứng khi thắng. Người chơi khác thấy khung, mặt sau bài, bộ cờ, gậy và hiệu ứng thắng của bạn.',
           'Xu: mỗi ván chơi xong đều được xu (thắng được nhiều hơn). Dùng xu ở CỬA HÀNG HÔM NAY trong trang Phần thưởng: mỗi ngày 4 món mới.',
-          'Bộ sưu tập và mục tiêu: gom đủ một bộ (Hải tặc, Vũ trụ, Tết) để nhận thưởng, và nhận món đặc biệt khi chơi, như "Thắng 25 ván Bi-a". Mọi món chỉ để trang trí.'] },
+          'Bộ sưu tập và mục tiêu: gom đủ một bộ (Hải tặc, Vũ trụ, Tết) để nhận thưởng, và nhận món đặc biệt khi chơi, như "Thắng 25 ván Bi-a". Mọi món chỉ để trang trí.',
+          'Phá Hoại Hầm Mỏ: cột gỗ trong hầm mỏ không còn che danh sách người chơi hay bài của bạn.'] },
       { date: '2026-12-10', id: '2026-12-10',
         en: ['Install the app, play right away, join friends in one tap',
           'Online match: if nobody else is looking for a game after about 20 seconds, you can play the computer instead (or keep waiting for a real player).',

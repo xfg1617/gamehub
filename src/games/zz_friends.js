@@ -253,11 +253,13 @@
         el.innerHTML = `<div class="win max-w-sm mx-auto my-6 sm:my-12 overflow-hidden"><div class="winbar"><span>PLAYER</span><button class="pix text-sm" data-act="x" aria-label="Close">✕</button></div>
           <div class="p-6 space-y-4 text-center"><div class="avatar-tile w-24 h-24 text-5xl mx-auto">${esc(c.avatar)}</div>
             <div><div class="text-2xl font-extrabold text-bone">${esc(c.name)} <span class="pc-guest">GUEST</span></div><div class="text-sm text-muted mt-1">${on ? '<span class="text-emerald">● Online</span> · ' : ''}Playing without an account</div></div>
-            ${psTiles(st)}${psHere(st)}
+            ${psTiles(st)}${psHere(st)}${psRecent(st)}
+            <button class="btn-game btn-graphite w-full py-2.5 text-sm" data-act="full">View full profile ▶</button>
             <div class="pc-note"><span>🔒</span><span>Guests don't have a profile yet, so they can't be added as friends. Once ${esc(c.name)} signs up, you'll be able to add them.</span></div>
             ${kickBtn}<button class="btn-game btn-graphite w-full py-2.5 text-sm" data-act="x">Close</button></div></div>`;
         el.querySelectorAll('[data-act="x"]').forEach((b) => { b.onclick = () => el.classList.add('hidden'); });
         el.querySelectorAll('[data-act="kick"]').forEach(onKick);
+        el.querySelectorAll('[data-act="full"]').forEach((b) => { b.onclick = () => { el.classList.add('hidden'); openPlayerProfile(c, st); }; });
         return;
       }
       const btnShown = NET.isGuest && NET.isGuest() && c.friend !== 'me' ? guestBtn : btn;
@@ -287,6 +289,12 @@
       if (!st) return '<div class="text-xs text-muted">No games played yet.</div>';
       const t = (lab, val, c) => `<div class="ps-tile"><small>${lab}</small><b class="${c}">${val}</b></div>`;
       return `<div class="ps-tiles four">${t('LEVEL', 'Lv ' + (st.lv || 1), 'text-amber')}${t('GAMES', st.played || 0, 'text-bone')}${t('WIN %', psWr(st.wins || 0, st.played || 0), 'text-teal')}${t('POINTS', st.pts || 0, 'text-emerald')}</div>`;
+    }
+    // last few games on a player card (guests too, Dec 10 2026, Inna)
+    function psRecent(st) {
+      const h = (st && st.hist) || []; if (!h.length) return '';
+      const resC = { win: 'text-emerald', loss: 'text-coral', draw: 'text-amber' };
+      return `<div class="ps-recent"><div class="pix text-xs text-muted mb-1 text-left">RECENT GAMES</div>${h.slice(0, 5).map((x) => `<div class="ps-rrow"><span>${esc(frGameName(x[0]))}</span><b class="${resC[x[1]] || 'text-muted'}">${esc(String(x[1] || '').toUpperCase())}</b></div>`).join('')}</div>`;
     }
     function psHere(st) {
       const g = typeof activeGame !== 'undefined' && activeGame;

@@ -1,6 +1,6 @@
-"""Chat and friends are for players with an account (Nov 2026, Inna): a guest can read the chat but the typing line
-is replaced by "Sign up to chat"; the Friends page asks them to sign up; a player card shows "Sign up to add friends";
-sending anyway is refused. A player with an account chats and adds friends as before."""
+"""Guests (Dec 10 2026, Inna): a guest can chat, but friends and private messages need an account (the Friends page asks
+them to sign up, adding a friend is refused). Guests see their own match history on their profile. A player with an
+account chats and adds friends as before."""
 import sys; sys.path.insert(0, 'test')
 from nplib import *
 with sync_playwright() as p:
@@ -8,11 +8,11 @@ with sync_playwright() as p:
     check(G.evaluate("NET.isGuest() && document.body.classList.contains('is-guest')"), 'the guest is marked as a guest')
     G.evaluate("navigateTo('play', true); openGame('poker')"); G.wait_for_timeout(800)
     G.evaluate("chatToggle(true)"); G.wait_for_timeout(400)
-    vis = G.evaluate("(() => { const b = document.querySelector('#chat-panel .chatbox'); return [getComputedStyle(b.querySelector('.chat-form')).display, getComputedStyle(b.querySelector('.chat-guest')).display, b.querySelector('.chat-guest').innerText]; })()")
-    check(vis[0] == 'none' and vis[1] == 'flex' and 'account' in vis[2], f'the guest sees "Sign up to chat" instead of the typing line {vis}')
+    vis = G.evaluate("(() => { const b = document.querySelector('#chat-panel .chatbox'); return [getComputedStyle(b.querySelector('.chat-form')).display, getComputedStyle(b.querySelector('.chat-guest')).display]; })()")
+    check(vis[0] != 'none' and vis[1] == 'none', f'the guest sees the typing line {vis}')
     G.screenshot(path='test/shots/guest_chat.png')
-    err = G.evaluate("NET.chatSend('poker', 'hello').then(() => 'sent', (e) => e.message)")
-    check(err.startswith('Sign up'), f'sending anyway is refused: {err}')
+    r = G.evaluate("NET.chatSend('poker', 'hello').then(() => 'sent', (e) => e.message)")
+    check(r == 'sent', f'a guest can chat ({r})')
     G.keyboard.press('Escape'); G.wait_for_timeout(300)
     G.evaluate("document.getElementById('auth-modal') && document.getElementById('auth-modal').classList.add('hidden')")
     err = G.evaluate("NET.addFriend('someone').then(() => 'sent', (e) => e.message)")
@@ -23,6 +23,10 @@ with sync_playwright() as p:
     txt = G.inner_text('#friends-root')
     check('Make a free account' in txt and not G.query_selector('#fr-q'), 'the Friends page asks the guest to sign up')
     G.screenshot(path='test/shots/guest_friends.png')
+    G.evaluate("profile.history.unshift({game: 'chess', result: 'win', at: Date.now() - 120000}); navigateTo('profile')"); G.wait_for_timeout(800)
+    txt = G.inner_text('#profile-root')
+    check('MATCH HISTORY' in txt and 'Chess' in txt and 'saved on this device' in txt, 'a guest sees their match history on their profile')
+    G.screenshot(path='test/shots/guest_profile.png', full_page=True)
     G.context.browser.close()
 with sync_playwright() as p:
     A, = players(p, 1)

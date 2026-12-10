@@ -566,7 +566,7 @@
       NET.activityOf = (id) => (NET.isOnline(id) && NET.activity && NET.activity.get(id)) || '';
       NET.setActivity = (g) => { g = g || ''; if (g === NET.myActivity) return; NET.myActivity = g; if (NET._retrack) NET._retrack(); };
       NET.chatHistory = (room) => B.history(room);
-      NET.chatSend = (room, text) => needAccount('chat') || B.send(room, NET.clean(text).slice(0, 200)).catch(serverNo('chat'));
+      NET.chatSend = (room, text) => B.send(room, NET.clean(text).slice(0, 200)).catch(serverNo('chat'));
       NET.chatSub = (room, fn) => B.sub(room, fn);
       NET.report = (id, why) => B.report(id, why);
       NET.quickMatch = (game, settings) => B.quick(game, settings);

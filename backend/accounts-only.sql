@@ -13,9 +13,8 @@ language sql stable security definer set search_path = public, auth as $$
 $$;
 grant execute on function public.has_account() to anon, authenticated;
 
--- chat messages (game rooms, tables, global chat)
+-- chat messages: guests may chat since Dec 10 2026 (Inna), so this rule is removed (see guest-chat.sql)
 drop policy if exists "accounts only: send chat" on public.messages;
-create policy "accounts only: send chat" on public.messages as restrictive for insert with check (public.has_account());
 
 -- friend requests: sending and accepting
 drop policy if exists "accounts only: ask" on public.friend_requests;

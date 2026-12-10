@@ -2000,3 +2000,14 @@ folder that was handed over, so they do not exist here.)
 * The template buttons link to `<site>/?token_hash=...&type=recovery|email|email_change` (not the supabase.co address).
   net.js: `AUTH_BACK` also keeps `token_hash`; after the client starts it calls `sb.auth.verifyOtp` and then
   `NET.onRecovery` (new password) or "Email confirmed"; a used/expired link shows a toast. Old-style links still work.
+
+## 5bt. Guests can chat + match history for guests (Dec 10 2026, Inna)
+
+* Guests can send chat messages (`NET.chatSend` no longer needs an account; the `.chat-guest` "sign up to chat" line is never
+  shown). Friend requests, accepting and private messages still need an account. **Supabase: run `backend/guest-chat.sql`**
+  (removes the "accounts only: send chat" rule; `accounts-only.sql` no longer adds it). Until then the server refuses a
+  guest's message with "Sign up (and confirm your email) to chat".
+* Guests' own profile page shows the full stats like an account (the old STATS LOCKED panel is gone) with a GUEST note
+  ("saved on this device only"), and every profile has a MATCH HISTORY panel (last 10 of `profile.history`) under the
+  overview. A guest's player card (seen by others) shows RECENT GAMES (`psRecent`, from the published `hist`) and
+  View full profile. `test/t_guest_limits.py`, `test/t_guest_card.py`.

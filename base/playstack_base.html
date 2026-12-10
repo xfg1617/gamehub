@@ -4111,29 +4111,15 @@
           </div>
         </div>`;
 
+      // guests see their stats and match history too since Dec 10 2026 (Inna); it lives on this device until they sign up
+      const guestNote = isAcct ? '' : `<div class="tip text-sm"><span class="tip-tag bg-amber">GUEST</span>Your stats and match history are saved on this device only. <button class="underline text-amber font-bold" onclick="openAuthModal('signup')">Create a free account</button> to keep them on every device.</div>`;
+      const resC = { win: 'text-emerald', loss: 'text-coral', draw: 'text-amber' };
+      const recent = (p.history || []).slice(0, 10);
+      const recentHTML = `<div class="win overflow-hidden"><div class="winbar"><span>MATCH HISTORY</span><span class="pix text-xs">LAST ${recent.length}</span></div>
+        <div class="p-4">${recent.length ? `<div class="pp-hist">${recent.map((h) => { const g = GAMES.find((x) => x.id === h.game); const ago = h.at ? Math.max(0, Math.round((Date.now() - h.at) / 60000)) : null;
+          return `<div><span>${esc(g ? g.name : h.game)}</span><b class="${resC[h.result] || 'text-muted'}">${esc(String(h.result || '').toUpperCase())}</b><small>${ago == null ? '' : ago < 60 ? ago + 'm ago' : ago < 1440 ? Math.round(ago / 60) + 'h ago' : Math.round(ago / 1440) + 'd ago'}</small></div>`; }).join('')}</div>` : '<div class="text-sm text-muted">No games yet. Play one and it shows up here.</div>'}</div></div>`;
       let stats;
-      if (!isAcct) {
-        stats = `
-          <div class="win overflow-hidden">
-            <div class="winbar"><span>STATS LOCKED</span><span class="pix">🔒</span></div>
-            <div class="stripes p-8 text-center space-y-5">
-              <div class="spr w-16 h-16 mx-auto" data-sprite="trophy" style="filter:grayscale(1) opacity(0.5)"></div>
-              <div>
-                <h2 class="hero-title text-bone" style="font-size:1.7rem">Your stats live in an account</h2>
-                <p class="text-sm text-muted mt-2 max-w-md mx-auto">You're playing as a guest. Create a free account to keep everything you earn:</p>
-              </div>
-              <ul class="text-sm text-bone max-w-xs mx-auto text-left space-y-2">
-                <li class="step"><span class="step-n">✓</span><span>An overview of how you play</span></li>
-                <li class="step"><span class="step-n">✓</span><span>Stats and match history for every game</span></li>
-                <li class="step"><span class="step-n">✓</span><span>Badges and your Daily Word streak</span></li>
-              </ul>
-              <div class="flex flex-wrap justify-center gap-3 pt-1">
-                <button onclick="openAuthModal('signup')" class="btn-game btn-amber px-6 py-3 text-sm">Create free account</button>
-                <button onclick="openAuthModal('signin')" class="btn-game btn-graphite px-6 py-3 text-sm">Sign in</button>
-              </div>
-            </div>
-          </div>`;
-      } else {
+      {
         // every game counts (it used to add up only Sea Battle + Four-in-a-Row)
         const seenG = new Set(), matches = GAMES.filter((g) => !seenG.has(g.id) && seenG.add(g.id)).reduce((t, g) => t + (+g.played(p) || 0), 0);
         const earned = BADGES.filter((b) => b.ok(p));
@@ -4173,6 +4159,8 @@
             </div>
           </div>
 
+          ${recentHTML}
+
           <div class="win overflow-hidden">
             <div class="winbar amber"><span>GAMES PLAYED</span><span class="pix text-xs">${triedCount}/${liveGames.length} TRIED</span></div>
             <div class="p-5">
@@ -4191,6 +4179,7 @@
           </div>
 
           ${sel ? gameDetailHTML(sel, p) : ''}`;
+        stats = guestNote + stats;
       }
 
       root.innerHTML = `

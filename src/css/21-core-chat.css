@@ -73,8 +73,7 @@
     /* guests (online, no account) can read chat but not send: the typing line becomes "Sign up to chat" (Nov 2026) */
     .chat-guest { display: none; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 10px; background: #122A40; border-top: 3px solid var(--ink); font-size: .8rem; font-weight: 700; color: #F7F4EC; }
     .chat-guest .btn-game { padding: 5px 10px; font-size: .75rem; }
-    body.is-guest .chatbox .chat-form, body.is-guest .chatbox .chat-quick { display: none !important; }
-    body.is-guest .chatbox .chat-guest { display: flex; }
+    /* guests can chat since Dec 10 2026 (Inna); .chat-guest stays hidden */
     /* "+ Friend" on another player's name tag at an online table (zz_friends.js) */
     .fr-add-mini { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); z-index: 5; padding: 1px 6px; font-size: 10px; font-weight: 800; line-height: 1.4; color: #231505; background: #F5B041; border: 2px solid var(--ink); box-shadow: 0 2px 0 var(--ink); white-space: nowrap; cursor: pointer; }
     .fr-add-mini::before { content: '+ Friend'; } .fr-add-mini.in::before { content: '✓ Accept'; }

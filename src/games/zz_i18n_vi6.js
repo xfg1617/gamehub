@@ -2,6 +2,13 @@
        fallback, and in-game messages, results, toasts and tips found by scanning the game files. Exact lines in VI_MORE6,
        number patterns in VI_PAT6 (both loaded by zz_lang.js). */
     window.VI_MORE6 = {
+      "MATCH HISTORY": "LỊCH SỬ TRẬN ĐẤU",
+      "Match history": "Lịch sử trận đấu",
+      "No games yet. Play one and it shows up here.": "Chưa có trận nào. Chơi một ván là sẽ hiện ở đây.",
+      "Your stats and match history are saved on this device only.": "Thống kê và lịch sử trận đấu của bạn chỉ được lưu trên thiết bị này.",
+      "Create a free account": "Tạo tài khoản miễn phí",
+      "to keep them on every device.": "để giữ chúng trên mọi thiết bị.",
+      "GUEST": "KHÁCH",
       "TERMS OF SERVICE": "ĐIỀU KHOẢN SỬ DỤNG",
       "PRIVACY POLICY": "CHÍNH SÁCH QUYỀN RIÊNG TƯ",
       "Terms of Service": "Điều khoản sử dụng",

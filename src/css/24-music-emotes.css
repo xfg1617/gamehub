@@ -159,3 +159,6 @@
     .mu-now > span { flex: 1; min-width: 0; }
     .mu-nx { border: 2px solid var(--ink); background: #12304D; box-shadow: 0 3px 0 var(--ink); color: #F7F4EC; font: 700 12px Outfit, sans-serif; padding: 4px 8px; flex-shrink: 0; }
     .mu-nx:active { transform: translateY(3px); box-shadow: none; }
+.ps-recent { background: #0E2238; border: 2px solid #050E18; padding: 7px 10px; }
+.ps-rrow { display: flex; justify-content: space-between; gap: 8px; font-size: .8rem; color: #F7F4EC; padding: 2px 0; border-top: 1px solid #1B3A57; }
+.ps-rrow:first-of-type { border-top: 0; } .ps-rrow b { font-family: 'Arcade Pixel', monospace; font-size: 12px; }

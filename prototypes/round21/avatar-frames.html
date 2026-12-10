@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avatar Frames · GameHub samples</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#050E18; --canvas:#0B1A2B; --card:#11243A; --well:#0A1726; --line:#22405F; --bone:#F7F4EC; --muted:#9DB4CC;
+          --amber:#F5B041; --teal:#2DD4BF; --coral:#FB7185; --emerald:#34D399; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--canvas); color:var(--bone); font-family:Outfit, sans-serif; }
+  .pix { font-family:'Jersey 15', monospace; letter-spacing:.04em; }
+  .wrap { max-width:1280px; margin:0 auto; padding:24px 16px 60px; }
+  h1 { margin:0; font-size:40px; font-weight:400; color:var(--amber); display:inline-block; background:var(--ink);
+       padding:2px 14px; box-shadow:4px 4px 0 #000; }
+  .sub { color:var(--muted); margin:10px 0 18px; max-width:760px; line-height:1.45; }
+  .bar { display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-bottom:18px; }
+  .grp { display:flex; flex-wrap:wrap; gap:6px; align-items:center; background:var(--well); border:2px solid var(--ink); padding:6px 8px; }
+  .grp > span { color:var(--muted); font-size:13px; margin-right:4px; }
+  .btn { font:inherit; color:var(--bone); background:var(--card); border:2px solid var(--ink); padding:5px 10px; cursor:pointer;
+         box-shadow:0 3px 0 var(--ink); font-weight:600; font-size:14px; }
+  .btn:active { transform:translateY(3px); box-shadow:none; }
+  .btn.on { background:var(--amber); color:var(--ink); }
+  .em { font-size:20px; padding:3px 7px; }
+  .shiny.on { background:linear-gradient(90deg,#F5B041,#FB7185,#2DD4BF); color:var(--ink); }
+  .lay { display:grid; grid-template-columns:1fr 400px; gap:20px; align-items:start; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(176px,1fr)); gap:12px; }
+  .fc { background:var(--card); border:3px solid var(--ink); box-shadow:4px 4px 0 #000; padding:12px 10px 10px; cursor:pointer;
+        display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; transition:transform .12s; }
+  .fc:hover { transform:translateY(-3px); }
+  .fc.sel { outline:3px solid var(--amber); outline-offset:2px; }
+  .fc b { font-size:15px; }
+  .fc small { color:var(--muted); font-size:12px; line-height:1.3; min-height:31px; }
+  .rar { font-family:'Jersey 15', monospace; font-size:15px; padding:0 7px; color:var(--ink); }
+  .r-common { background:#9DB4CC; } .r-rare { background:#2DD4BF; } .r-epic { background:#F5B041; }
+  .r-legendary { background:linear-gradient(90deg,#FB7185,#F5B041,#2DD4BF,#FB7185); background-size:200% 100%; animation:lg 2.4s linear infinite; }
+  @keyframes lg { to { background-position:-200% 0; } }
+  .anim { font-size:11px; color:var(--teal); font-weight:800; letter-spacing:.06em; }
+  /* the framed avatar */
+  .av { position:relative; flex:none; }
+  .av .face { position:absolute; left:25%; top:25%; width:50%; height:50%; background:#16304D; display:grid; place-items:center; line-height:1; }
+  .av canvas { position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; image-rendering:crisp-edges; }
+  /* detail */
+  .det { position:sticky; top:16px; background:var(--card); border:3px solid var(--ink); box-shadow:5px 5px 0 #000; padding:16px; }
+  .det h2 { margin:6px 0 2px; font-size:26px; }
+  .det .how { color:var(--muted); margin:6px 0 14px; font-size:14px; line-height:1.4; }
+  .det .how b { color:var(--bone); }
+  .big { display:flex; justify-content:center; padding:14px 0; background:var(--well); border:2px solid var(--ink); }
+  .ctx { margin-top:14px; display:flex; flex-direction:column; gap:10px; }
+  .ctx h4 { margin:0; font-size:12px; color:var(--muted); letter-spacing:.08em; font-weight:800; }
+  .tag { max-width:100%; display:flex; align-items:center; gap:10px; background:rgba(5,14,24,.75); border:2px solid var(--ink); padding:6px 10px 6px 6px; width:max-content; }
+  .tag .nm { font-weight:800; }
+  .tag .chips { font-size:12px; color:var(--amber); }
+  .title { font-family:'Jersey 15', monospace; font-size:14px; background:var(--amber); color:var(--ink); padding:0 6px; margin-left:6px; }
+  .felt { background:#0E5A3A; border:2px solid var(--ink); padding:12px; display:flex; gap:10px; justify-content:center; }
+  .chat { background:var(--well); border:2px solid var(--ink); padding:8px; display:flex; flex-direction:column; gap:6px; font-size:14px; }
+  .chat div { display:flex; align-items:center; gap:7px; }
+  .chat .who { font-weight:800; color:var(--teal); }
+  .note { margin-top:26px; background:var(--well); border:2px dashed var(--line); padding:12px 14px; color:var(--muted); font-size:14px; line-height:1.5; }
+  @media (max-width:900px) { .lay { grid-template-columns:1fr; } .det { position:static; order:-1; } }
+  @media (max-width:420px) { .felt { flex-wrap:wrap; } .big .av { width:180px !important; height:180px !important; } .grid { grid-template-columns:repeat(2,1fr); gap:8px; } h1 { font-size:30px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="pix">AVATAR FRAMES · SAMPLES</h1>
+  <p class="sub">14 new pixel-art frames, from Common to Legendary. Many of them move. Tap one to see it big and how it would look
+    at a card table and in chat. Switch on <b>Shiny</b> to see the rare sparkly version any frame can drop as.</p>
+  <div class="bar">
+    <div class="grp" id="avs"><span>Avatar</span></div>
+    <div class="grp" id="rf"><span>Show</span></div>
+    <button class="btn shiny" id="shiny">✦ Shiny: OFF</button>
+  </div>
+  <div class="lay">
+    <div class="grid" id="grid"></div>
+    <div class="det" id="det"></div>
+  </div>
+  <div class="note">Sample page only, not on the site yet. How each frame is earned is a suggestion and can be changed.
+    Frames are only for looks: they never help anyone win.</div>
+</div>
+<script>
+const S = 48, INK = '#050E18';
+const R = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+const P = (c, x, y, col) => { c.fillStyle = col; c.fillRect(x, y, 1, 1); };
+function hsh(x, y, s = 0) { let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 982451653);
+  n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; }
+const inRing = (x, y, o, i) => x >= o && y >= o && x < S - o && y < S - o && !(x >= i && y >= i && x < S - i && y < S - i);
+function fillRing(c, o, i, fn) { for (let y = o; y < S - o; y++) for (let x = o; x < S - o; x++) if (inRing(x, y, o, i)) { const col = fn(x, y); if (col) P(c, x, y, col); } }
+function outline(c, o = 6, i = 12, col = INK) { fillRing(c, o - 1, o, () => col); fillRing(c, i, i + 1, () => col); }
+function bev(x, y, o = 6, i = 12) {
+  if (y === o || x === o) return 1; if (y === S - 1 - o || x === S - 1 - o) return -1;
+  if ((y === i - 1 && x >= i - 1 && x <= S - i) || (x === i - 1 && y >= i - 1 && y <= S - i)) return -1;
+  if ((y === S - i && x >= i - 1 && x <= S - i) || (x === S - i && y >= i - 1 && y <= S - i)) return 1; return 0; }
+function perim(o) { const a = [], m = S - 1 - o;
+  for (let x = o; x < m; x++) a.push([x, o, 0, -1]); for (let y = o; y < m; y++) a.push([m, y, 1, 0]);
+  for (let x = m; x > o; x--) a.push([x, m, 0, 1]); for (let y = m; y > o; y--) a.push([o, y, -1, 0]); return a; }
+function spr(c, rows, x0, y0, pal) { rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== '.' && pal[ch]) P(c, x0 + x, y0 + y, pal[ch]); })); }
+function shine(c, p, w, col) { c.save(); c.globalCompositeOperation = 'source-atop'; c.fillStyle = col;
+  for (let x = 0; x < S; x++) for (let k = 0; k < w; k++) { const y = Math.round(p - x) + k; if (y >= 0 && y < S) c.fillRect(x, y, 1, 1); } c.restore(); }
+function sparkle(c, x, y, s, col = '#FFFFFF') { if (s <= 0) return; P(c, x, y, col); if (s > 1) { P(c, x - 1, y, col); P(c, x + 1, y, col); P(c, x, y - 1, col); P(c, x, y + 1, col); }
+  if (s > 2) { c.globalAlpha = .6; P(c, x - 2, y, col); P(c, x + 2, y, col); P(c, x, y - 2, col); P(c, x, y + 2, col); c.globalAlpha = 1; } }
+const P9 = perim(9), P5 = perim(5), P11 = perim(11), P7 = perim(7);
+
+const FR = [
+  { id: 'pixel', name: 'Pixel', r: 'common', how: 'Everyone starts with this one.',
+    base(c) { fillRing(c, 6, 12, (x, y) => { const b = bev(x, y); return b > 0 ? '#8FF5E6' : b < 0 ? '#139C8B' : (x + y) % 4 === 0 ? '#5EE6D3' : '#2DD4BF'; }); outline(c);
+      [[6, 6], [40, 6], [6, 40], [40, 40]].forEach(([x, y]) => { R(c, x, y, 2, 2, '#0B3A36'); P(c, x, y, '#BFFFF6'); }); } },
+  { id: 'wood', name: 'Old Oak', r: 'common', how: 'Play 10 games.',
+    base(c) { fillRing(c, 6, 12, (x, y) => { const b = bev(x, y), hz = y < 12 || y >= 36; if (b > 0) return '#C08A50'; if (b < 0) return '#5A3818';
+        if ((hz ? x : y) % 9 === 0) return '#4A2E14'; const h = hsh(hz ? Math.floor(x / 9) : x, hz ? y : Math.floor(y / 9), 2);
+        const g = hsh(x, y, 3); return g < .1 ? '#6E4521' : g < .28 ? '#A06A35' : h < .5 ? '#8B5A2B' : '#94612F'; }); outline(c);
+      [[8, 8], [38, 8], [8, 38], [38, 38]].forEach(([x, y]) => { R(c, x, y, 2, 2, '#D9DEE5'); P(c, x + 1, y + 1, '#7A808A'); }); } },
+  { id: 'vine', name: 'Garden Vine', r: 'common', how: 'Play 3 days in a row.', anim: 1,
+    base(c) { fillRing(c, 8, 11, (x, y) => ((x + y) % 3 === 0 ? '#2F9E55' : '#1B6B3A')); outline(c, 8, 11); },
+    anim(c, t) { P5.forEach(([x, y, nx, ny], k) => { if (k % 6) return; const sw = Math.sin(t * 2 + k * .7) > 0 ? 1 : 0, tx = -ny, ty = nx;
+        const lx = x + nx * 2, ly = y + ny * 2; P(c, x + nx, y + ny, '#1B6B3A'); R(c, lx, ly, 2, 2, '#34D399'); P(c, lx + tx * sw, ly + ty * sw, '#7EE8B5');
+        if (k % 24 === 12) { const fx = x + nx * 3 + 1, fy = y + ny * 3 + 1; [[0, -1], [0, 1], [-1, 0], [1, 0]].forEach(([a, b]) => P(c, fx + a, fy + b, '#F9A8D4')); P(c, fx, fy, '#FDE68A'); } }); } },
+  { id: 'castle', name: 'Castle Stone', r: 'rare', how: 'Win 25 games of <b>Castles &amp; Kings</b>.', anim: 1,
+    base(c) { const brick = (x, y) => { const row = Math.floor(y / 3), off = (row % 2) * 3; if (y % 3 === 2 || (x + off) % 6 === 5) return '#4B5563';
+        const v = hsh(Math.floor((x + off) / 6), row, 7); return y % 3 === 0 ? '#EEE9DC' : v < .33 ? '#CFC8B8' : v < .66 ? '#BDB5A3' : '#DDD6C6'; };
+      fillRing(c, 6, 12, brick); outline(c);
+      for (let x = 6; x < 42; x += 8) { R(c, x - 1, 1, 6, 5, INK); for (let yy = 2; yy < 6; yy++) for (let xx = x; xx < x + 4; xx++) P(c, xx, yy, brick(xx, yy + 3)); } },
+    anim(c, t) { R(c, 2, 0, 1, 9, '#5A3818'); const w = Math.floor(t * 6) % 2; R(c, 3, 0 + w, 4, 3, '#FB7185'); P(c, 6, 1 + w, '#E11D48'); } },
+  { id: 'ice', name: 'Frost', r: 'rare', how: 'Found in <b>Winter chests</b> (December only).', anim: 1,
+    base(c) { fillRing(c, 6, 12, (x, y) => { const b = bev(x, y); if (b > 0) return '#FFFFFF'; if (b < 0) return '#5BA8D6';
+        return (x + y) % 6 === 0 ? '#F0FBFF' : (x - y + 48) % 5 === 0 ? '#7CC4F0' : '#BEE7F5'; }); outline(c);
+      for (let x = 5; x < 43; x++) { const hgt = 1 + Math.round(hsh(x, 0, 9) * 2); for (let y = 5 - hgt; y < 5; y++) P(c, x, y, y === 5 - hgt ? INK : '#FFFFFF'); }
+      [8, 13, 19, 26, 31, 36, 40].forEach((x, k) => { const L = 2 + (k * 7 % 4); for (let j = 0; j < L; j++) { P(c, x, 43 + j, j === L - 1 ? '#7CC4F0' : '#E8F8FF'); }
+        P(c, x - 1, 43, INK); P(c, x + 1, 43, INK); }); },
+    anim(c, t) { for (let k = 0; k < 3; k++) { const cyc = Math.floor(t * 1.2 + k / 3), ph = (t * 1.2 + k / 3) % 1, p = P9[Math.floor(hsh(cyc, k, 4) * P9.length)];
+        sparkle(c, p[0], p[1], Math.round(Math.sin(ph * Math.PI) * 3)); }
+      const d = (t * 14) % 30; if (d < 6) P(c, 19, 47 - 4 + Math.floor(d), '#BEE7F5'); } },
+  { id: 'reef', name: 'Coral Reef', r: 'rare', how: 'Sink 100 ships in <b>Sea Battle</b>.', anim: 1,
+    base(c) { fillRing(c, 6, 12, (x, y) => { if (y >= 39 && hsh(x, y, 5) < .8) return hsh(x, y, 6) < .2 ? '#C9A86A' : '#E9C98A';
+        return (x + Math.floor(y / 2)) % 6 === 0 ? '#2A86B5' : '#16618A'; }); outline(c);
+      spr(c, ['k.k.k', 'CkCkC', '.CCC.', 'k.C.k', '..C..', '..C..'], 0, 39, { C: '#FB7185', k: '#E11D48' });
+      spr(c, ['.OOOO.', 'OoOoOO', 'OOOOoO', '.OOOO.', '..OO..', '..OO..'], 42, 40, { O: '#FB923C', o: '#FDBA74' });
+      spr(c, ['..Y..', 'YYYYY', '.YYY.', 'Y...Y'], 42, 0, { Y: '#F5B041' }); },
+    anim(c, t) { for (let y = 20; y < 38; y++) P(c, 2 + Math.round(Math.sin(t * 2 + y * .35)), y, '#34D399');
+      for (let k = 0; k < 6; k++) { const y = 46 - ((t * 7 + k * 8) % 46), x = (k % 2 ? 44 : 3) + Math.round(Math.sin(t * 3 + k) * .8);
+        if (k < 3) P(c, x, y, '#CFF3FF'); else { P(c, x, y, '#CFF3FF'); P(c, x + 1, y - 1, '#CFF3FF'); } }
+      const fx = Math.floor((t * 9) % 70) - 10; spr(c, ['.YY.Y', 'YkYYY', '.YY.Y'], fx, 0, { Y: '#FDE047', k: INK }); } },
+  { id: 'circuit', name: 'Circuit', r: 'rare', how: 'Reach <b>level 15</b>.', anim: 1,
+    base(c) { fillRing(c, 6, 12, () => '#0B1A2B'); P9.forEach(([x, y]) => P(c, x, y, '#1F5F59')); P7.forEach(([x, y], k) => { if (k % 3 === 0) P(c, x, y, '#16413E'); });
+      P9.forEach(([x, y], k) => { if (k % 8 === 4) { P(c, x, y, '#2DD4BF'); } });
+      [[6, 6], [38, 6], [6, 38], [38, 38]].forEach(([x, y]) => { R(c, x, y, 4, 4, '#263445'); R(c, x + 1, y + 1, 2, 2, '#3B4D66'); });
+      outline(c); fillRing(c, 4, 5, (x, y) => ((x + y) % 4 === 0 ? '#2DD4BF' : null)); },
+    anim(c, t) { const L = P9.length; [1, -1].forEach((dir, d) => { const head = Math.floor(t * 28 * dir + d * L / 2);
+        for (let j = 0; j < 8; j++) { const p = P9[((head - j * dir) % L + L) % L]; c.globalAlpha = 1 - j / 8; P(c, p[0], p[1], j ? '#2DD4BF' : '#E0FFFA'); } c.globalAlpha = 1; }); } },
+  { id: 'crown', name: 'Royal Gold', r: 'epic', how: 'Finish a week in <b>Gold rank</b>.', anim: 1,
+    base(c) { fillRing(c, 6, 12, (x, y) => { const b = bev(x, y); return b > 0 ? '#FFE08A' : b < 0 ? '#B7791F' : (x + y) % 4 === 0 ? '#E59E2E' : '#F5B041'; }); outline(c);
+      const gem = (x, y, a, b) => { R(c, x - 1, y - 1, 4, 4, INK); R(c, x, y, 2, 2, a); P(c, x, y, b); };
+      gem(23, 8, '#E11D48', '#FDA4AF'); gem(23, 38, '#3B82F6', '#BFDBFE'); gem(8, 23, '#10B981', '#A7F3D0'); gem(38, 23, '#10B981', '#A7F3D0');
+      [[7, 7], [39, 7], [7, 39], [39, 39]].forEach(([x, y]) => gem(x, y, '#E11D48', '#FDA4AF'));
+      spr(c, ['..k......kk......k..', '.kYk....kYYk....kYk.', '.kGGk..kGGGGk..kGGk.', '.kGGGkkGGGGGGkkGGGk.', '.kGGGGGGGGGGGGGGGGk.',
+              '.kGRGGGBGGGGBGGGRGk.', '.kkkkkkkkkkkkkkkkkk.'], 14, 0, { k: INK, Y: '#FDA4AF', G: '#F5B041', R: '#E11D48', B: '#3B82F6' }); },
+    anim(c, t) { shine(c, (t * 45) % 160 - 30, 3, 'rgba(255,255,255,.55)');
+      const ph = (t * .9) % 1; sparkle(c, 24, 0, Math.round(Math.sin(ph * Math.PI) * 3)); } },
+  { id: 'fire', name: 'Inferno', r: 'epic', how: 'Win <b>5 games in a row</b>.', anim: 1,
+    base(c) { fillRing(c, 6, 12, (x, y) => { const g = hsh(x, y, 11); return g < .08 ? '#FB923C' : g < .3 ? '#B83A1B' : '#7A1E12'; }); outline(c);
+      fillRing(c, 11, 12, () => '#FDBA74'); },
+    anim(c, t) { P5.forEach(([x, y, nx, ny], k) => { const h = (1.2 + 3 * (.5 + .5 * Math.sin(k * .9 + t * 7)) * (.55 + .45 * Math.sin(k * .37 - t * 3))) * (ny > 0 ? .6 : 1);
+        for (let j = 0; j < h; j++) { const col = j < 1 ? '#FFF3B0' : j < 2 ? '#FBBF24' : j < 3 ? '#F97316' : '#DC2626'; P(c, x + nx * j, y + ny * j, col); } });
+      for (let k = 0; k < 5; k++) { const y = 10 - ((t * 10 + k * 5) % 12), x = 8 + Math.floor(hsh(k, Math.floor((t * 10 + k * 5) / 12), 3) * 32);
+        if (y >= 0) P(c, x, Math.floor(y), k % 2 ? '#FBBF24' : '#FDE68A'); } } },
+  { id: 'tet', name: 'Lucky Lantern', r: 'epic', how: '<b>Tết season</b> reward. Limited: never comes back.', anim: 1,
+    base(c) { fillRing(c, 6, 12, (x, y) => { const b = bev(x, y); return b > 0 ? '#E0584A' : b < 0 ? '#8E2318' : '#C0392B'; });
+      P9.forEach(([x, y], k) => { if (k % 4 !== 3) P(c, x, y, '#F5B041'); }); P7.forEach(([x, y], k) => { if (k % 4 === 1) P(c, x, y, '#FCD34D'); });
+      outline(c); [[6, 6], [39, 6], [6, 39], [39, 39]].forEach(([x, y]) => { R(c, x, y, 3, 3, '#F5B041'); P(c, x + 1, y + 1, '#B7791F'); });
+      spr(c, ['bbb.......', '..bbb.F...', '...F.bbF..', '..FyF..b..', '...F.....'], 6, 0, { b: '#6B3A1E', F: '#F9A8D4', y: '#FDE68A' });
+      spr(c, ['...F....', '..FyF.bb', '...Fbb..', '..bb....'], 36, 1, { b: '#6B3A1E', F: '#F9A8D4', y: '#FDE68A' }); },
+    anim(c, t) { const L = ['..k..', '.kkk.', 'kRRRk', 'kRYRk', 'kRRRk', 'kRYRk', 'kRRRk', '.kkk.', '..T..', '..T..'];
+      const glow = Math.sin(t * 6) > 0 ? '#FDE68A' : '#F5B041';
+      [[0, 0], [43, 1.3]].forEach(([x, ph]) => { const sw = Math.round(Math.sin(t * 2 + ph)); P(c, x + 2, 12, '#F5B041'); P(c, x + 2, 13, '#F5B041');
+        spr(c, L, x + sw, 14, { k: INK, R: '#DC2626', Y: glow, T: '#F5B041' }); });
+      for (let k = 0; k < 4; k++) { const y = (t * 6 + k * 12) % 48, x = (k % 2 ? 1 : 45) + Math.round(Math.sin(t * 2 + k) * 1.2); if (y > 26) P(c, x, Math.floor(y), '#F9A8D4'); } } },
+  { id: 'galaxy', name: 'Galaxy', r: 'epic', how: 'Complete the <b>Space set</b> (rocket avatar, star card back, comet cue).', anim: 1,
+    base(c) { fillRing(c, 6, 12, (x, y) => { const g = hsh(x, y, 21); return g < .02 ? '#FB7185' : g < .05 ? '#2DD4BF' : g < .16 ? '#1E3A6B' : '#0F1B3D'; }); outline(c);
+      spr(c, ['..OOO..', 'kkOOOkk', '.OOOOO.', 'kkOOOkk', '..OOO..'], 0, 41, { O: '#F5B041', k: '#F7F4EC' });
+      spr(c, ['.BBB', 'BB..', 'B...', 'BB..', '.BBB'], 43, 0, { B: '#F7F4EC' }); },
+    anim(c, t) { for (let k = 0; k < 14; k++) { const p = P9[Math.floor(hsh(k, 1, 31) * P9.length)], q = [p[0] + Math.round((hsh(k, 2, 31) - .5) * 4), p[1] + Math.round((hsh(k, 3, 31) - .5) * 4)];
+        if (!inRing(q[0], q[1], 6, 12)) continue; c.globalAlpha = .5 + .5 * Math.sin(t * 3 + k * 1.7); P(c, q[0], q[1], '#FFFFFF'); } c.globalAlpha = 1;
+      const Lp = P9.length, h = Math.floor(t * 20); for (let j = 0; j < 7; j++) { const p = P9[((h - j) % Lp + Lp) % Lp]; c.globalAlpha = 1 - j / 7; P(c, p[0], p[1], j < 2 ? '#FFFFFF' : '#7CF3E3'); } c.globalAlpha = 1; } },
+  { id: 'dragon', name: 'Jade Dragon', r: 'legendary', how: 'Very rare drop from any chest, or the last step of the <b>Tết season</b>.', anim: 1,
+    base(c) { fillRing(c, 6, 12, (x, y) => ((x + (Math.floor(y / 2) % 2) * 2) % 4 === 0 && y % 2 === 0 ? '#4ADE80' : (x * 3 + y) % 7 === 0 ? '#22A050' : '#15803D'));
+      P11.forEach(([x, y], k) => P(c, x, y, k % 3 ? '#F5B041' : '#B7791F'));
+      outline(c); P5.forEach(([x, y, nx, ny], k) => { if (k % 4 === 0) { P(c, x, y, '#F5B041'); P(c, x + nx, y + ny, '#F5B041'); } });
+      spr(c, ['..Y..', '.YkY.', 'YkGkY', 'kGGGk', 'kGk..', 'kGGk.'], 0, 41, { Y: '#F5B041', k: INK, G: '#15803D' }); },
+    anim(c, t) { shine(c, (t * 38) % 150 - 30, 4, 'rgba(190,255,210,.45)');
+      const blink = (t % 3.2) < .14;
+      spr(c, ['..Y.....Y.....', '.kYk...kYk....', 'kGGGkkkGGGk...', 'kGGLGGGGGGGkk.', 'kGGEEGGGGGGGGk', 'kGGEEGGGGGGGLk', 'kGGGGGGGGGGGGk', '.kGGGGGTTTTTTk', '..kGGGkkkkkkk.', '...kkk........'], 34, 0,
+        { Y: '#F5B041', k: INK, G: '#22A050', L: '#86EFAC', E: blink ? '#22A050' : '#EF4444', T: '#F7F4EC' });
+      for (let k = 0; k < 3; k++) { const a = (t * 1.4 + k / 3) % 1; c.globalAlpha = 1 - a; const x = 46 - Math.round(a * 3), y = 8 - Math.round(a * 8); R(c, x, y, a > .4 ? 2 : 1, a > .4 ? 2 : 1, '#CBD5E1'); } c.globalAlpha = 1; } },
+  { id: 'marquee', name: 'Arcade Marquee', r: 'legendary', how: 'Play <b>every game</b> on GameHub at least once.', anim: 1,
+    base(c) { fillRing(c, 6, 12, (x, y) => { const b = bev(x, y); return b > 0 ? '#FFE08A' : b < 0 ? '#B7791F' : (x === 7 || y === 7 || x === 40 || y === 40) ? '#F5B041' : '#B91C1C'; }); outline(c);
+      P9.forEach(([x, y], k) => { if (k % 3 === 0) R(c, x - 1, y - 1, 3, 3, '#3A0A0A'); });
+      spr(c, ['kkkkkkkkkkkkkk', 'kAAAAAAAAAAAAk', 'kAkAAkAkAAkkAk', 'kAAAAAAAAAAAAk', 'kkkkkkkkkkkkkk'], 17, 1, { k: INK, A: '#F5B041' }); },
+    anim(c, t) { const st = Math.floor(t * 8); P9.forEach(([x, y], k) => { if (k % 3) return; const n = k / 3, hue = (n * 25 - t * 240) % 360, lit = (n + st) % 3 !== 0;
+        const col = `hsl(${(hue + 360) % 360},90%,${lit ? 66 : 28}%)`; R(c, x - 1, y - 1, 3, 3, col); if (lit) { P(c, x - 1, y - 1, '#FFFFFF'); } });  } },
+  { id: 'storm', name: 'Thunder Storm', r: 'legendary', how: 'Win <b>500 games</b>.', anim: 1,
+    base(c) { const blob = (cx, cy, r, col) => { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r + 1) P(c, cx + x, cy + y, col); };
+      P7.forEach(([x, y, nx, ny], k) => { if (k % 5 === 0) blob(x + nx, y + ny, 4, INK); });
+      P7.forEach(([x, y, nx, ny], k) => { if (k % 5 === 0) blob(x + nx, y + ny, 3, '#4B5563'); });
+      P7.forEach(([x, y, nx, ny], k) => { if (k % 5 === 0) { blob(x + nx - 1, y + ny - 1, 1, '#6B7280'); } });
+      fillRing(c, 8, 12, (x, y) => (hsh(x, y, 41) < .25 ? '#4B5563' : '#374151')); fillRing(c, 12, 13, () => INK); },
+    pre(c, t) {},
+    anim(c, t) { const cyc = Math.floor(t / 2.4), ph = (t % 2.4) / 2.4;
+      c.globalAlpha = .55 + .35 * Math.sin(t * 5); P11.forEach(([x, y]) => P(c, x, y, '#7CC4F0')); c.globalAlpha = 1;
+      for (let k = 0; k < 7; k++) { const p = P11[Math.floor(hsh(k, Math.floor(t * 8), 51) * P11.length)]; P(c, p[0], p[1], '#FFFFFF'); P(c, p[0] + (k % 2), p[1] + 1 - (k % 2), '#BEE3FF'); }
+      if (ph < .16) { c.save(); c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(220,235,255,${.55 * (1 - ph / .16)})`; c.fillRect(0, 0, S, S); c.restore();
+        const side = Math.floor(hsh(cyc, 0, 61) * 4), s = 10 + Math.floor(hsh(cyc, 1, 61) * 24); let x = side === 0 ? s : side === 1 ? 46 : side === 2 ? s : 1, y = side === 0 ? 1 : side === 1 ? s : 46;
+        for (let j = 0; j < 9; j++) { P(c, x, y, '#FFFFFF'); if (j % 3 === 2) { side % 2 ? (y += 1) : (x += 1); } else { side === 0 ? (y += 1) : side === 2 ? (y -= 1) : side === 1 ? (x -= 1) : (x += 1); }
+          if (x < 0 || y < 0 || x >= S || y >= S || inRing(x, y, 12, 48)) break; } }
+      for (let k = 0; k < 8; k++) { const y = (t * 30 + k * 13) % 48, x = Math.floor(hsh(k, 0, 71) * 48); if (!inRing(x, Math.floor(y), 4, 13)) { c.globalAlpha = .5; P(c, x, Math.floor(y), '#7CC4F0'); c.globalAlpha = 1; } } } },
+];
+const RAR = { common: 'COMMON', rare: 'RARE', epic: 'EPIC', legendary: 'LEGENDARY' };
+
+/* static layers drawn once */
+FR.forEach((f) => { const cv = document.createElement('canvas'); cv.width = cv.height = S; f.base(cv.getContext('2d')); f.cache = cv; });
+
+let SHINY = false, AV = '🦊', SEL = 'crown', FILT = 'all';
+const live = [];
+function avatar(f, px) { const d = document.createElement('div'); d.className = 'av'; d.style.width = d.style.height = px + 'px';
+  d.innerHTML = `<div class="face" style="font-size:${Math.round(px * .3)}px">${AV}</div>`; const cv = document.createElement('canvas'); cv.width = cv.height = S; d.appendChild(cv);
+  live.push({ cv, ctx: cv.getContext('2d'), f, seed: live.length }); return d; }
+function shinyFx(c, t, s) { c.save(); c.globalCompositeOperation = 'source-atop'; const p = (t * 40 + s * 17) % 150 - 30;
+  for (let x = 0; x < S; x++) for (let k = 0; k < 6; k++) { const y = Math.round(p - x) + k; if (y < 0 || y >= S) continue; c.fillStyle = `hsla(${(x * 8 + t * 120) % 360},95%,70%,.45)`; c.fillRect(x, y, 1, 1); }
+  c.restore(); for (let k = 0; k < 4; k++) { const cyc = Math.floor(t * 1.5 + k / 4), ph = (t * 1.5 + k / 4) % 1, p2 = P9[Math.floor(hsh(cyc, k, s + 90) * P9.length)];
+    sparkle(c, p2[0], p2[1], Math.round(Math.sin(ph * Math.PI) * 3), k % 2 ? '#FFFFFF' : '#FDE68A'); } }
+function tick(ms) { const t = ms / 1000; for (let i = live.length - 1; i >= 0; i--) { const L = live[i]; if (!L.cv.isConnected) { live.splice(i, 1); continue; }
+    const c = L.ctx; c.clearRect(0, 0, S, S); c.drawImage(L.f.cache, 0, 0); if (L.f.anim) L.f.anim(c, t); if (SHINY) shinyFx(c, t, L.seed); }
+  requestAnimationFrame(tick); }
+
+function grid() { const g = document.getElementById('grid'); g.innerHTML = '';
+  FR.filter((f) => FILT === 'all' || f.r === FILT).forEach((f) => { const d = document.createElement('div'); d.className = 'fc' + (f.id === SEL ? ' sel' : '');
+    d.appendChild(avatar(f, 120)); d.insertAdjacentHTML('beforeend', `<b>${SHINY ? '✦ ' : ''}${f.name}</b><span class="rar r-${f.r}">${RAR[f.r]}</span>${f.anim ? '<span class="anim">▶ MOVES</span>' : ''}<small>${f.how}</small>`);
+    d.onclick = () => { SEL = f.id; grid(); detail(); }; g.appendChild(d); }); }
+function detail() { const f = FR.find((x) => x.id === SEL), D = document.getElementById('det');
+  D.innerHTML = `<span class="rar r-${f.r}">${RAR[f.r]}${SHINY ? ' · SHINY' : ''}</span><h2>${SHINY ? '✦ ' : ''}${f.name}</h2><div class="how">How to get it: ${f.how}</div><div class="big" id="dbig"></div>
+    <div class="ctx"><h4>AT A CARD TABLE</h4><div class="felt" id="dtab"></div><h4>ON YOUR PLAYER CARD</h4><div id="dcard"></div><h4>IN CHAT</h4><div class="chat" id="dchat"></div></div>`;
+  document.getElementById('dbig').appendChild(avatar(f, 220));
+  const tab = document.getElementById('dtab'); const tg = document.createElement('div'); tg.className = 'tag'; tg.appendChild(avatar(f, 58));
+  tg.insertAdjacentHTML('beforeend', '<div><div class="nm">Inna</div><div class="chips">● 1,240 chips</div></div>'); tab.appendChild(tg);
+  const other = document.createElement('div'); other.className = 'tag'; other.appendChild(avatar(FR[0], 58)); other.insertAdjacentHTML('beforeend', '<div><div class="nm">Bao</div><div class="chips">● 860 chips</div></div>'); tab.appendChild(other);
+  const card = document.getElementById('dcard'); const cd = document.createElement('div'); cd.className = 'tag'; cd.style.width = '100%'; cd.appendChild(avatar(f, 84));
+  cd.insertAdjacentHTML('beforeend', '<div><div class="nm" style="font-size:20px;color:#F5B041">Inna<span class="title">THE BOSS</span></div><div style="color:#9DB4CC;font-size:13px">Level 23 · 412 games</div></div>'); card.appendChild(cd);
+  const ch = document.getElementById('dchat'); [['Inna', f, 'gg everyone!'], ['Bao', FR[1], 'that frame is crazy 😮']].forEach(([n, fr, m]) => { const row = document.createElement('div'); row.appendChild(avatar(fr, 30));
+    row.insertAdjacentHTML('beforeend', `<span class="who">${n}</span><span>${m}</span>`); ch.appendChild(row); }); }
+
+const avs = document.getElementById('avs'); ['🦊', '🐙', '🐻', '🦉', '🦈', '🐼', '🦁', '🐸', '🦖', '🚀'].forEach((e) => { const b = document.createElement('button'); b.className = 'btn em' + (e === AV ? ' on' : ''); b.textContent = e;
+  b.onclick = () => { AV = e; avs.querySelectorAll('.em').forEach((x) => x.classList.toggle('on', x === b)); grid(); detail(); }; avs.appendChild(b); });
+const rf = document.getElementById('rf'); [['all', 'All'], ['common', 'Common'], ['rare', 'Rare'], ['epic', 'Epic'], ['legendary', 'Legendary']].forEach(([k, n]) => { const b = document.createElement('button');
+  b.className = 'btn' + (k === FILT ? ' on' : ''); b.textContent = n; b.onclick = () => { FILT = k; rf.querySelectorAll('.btn').forEach((x) => x.classList.toggle('on', x === b)); grid(); }; rf.appendChild(b); });
+document.getElementById('shiny').onclick = (e) => { SHINY = !SHINY; e.target.classList.toggle('on', SHINY); e.target.textContent = '✦ Shiny: ' + (SHINY ? 'ON' : 'OFF'); grid(); detail(); };
+grid(); detail(); requestAnimationFrame(tick);
+</script>
+</body>
+</html>

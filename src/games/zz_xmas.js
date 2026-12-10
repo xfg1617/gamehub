@@ -118,12 +118,24 @@
     addEventListener('resize', () => { build(); frame(performance.now(), false); });
     document.addEventListener('ps-lang', decorate);
     setInterval(() => { if (!document.body.classList.contains('in-game')) decorate(); }, 1000);
+    // inside a game, before it starts (how do you want to play / settings / the room): Christmas too
+    const PRE = '#gs-body .su-modes, #gs-body .np-room, #gs-body #su-go';
+    const pre = () => {
+      const b = document.body, on = b.classList.contains('in-game') && !!document.querySelector(PRE);
+      if (on !== b.classList.contains('xm-pre')) { b.classList.toggle('xm-pre', on); if (on) frame(performance.now(), false); }
+      if (on) for (const el of document.querySelectorAll('#gs-body .su-modes, #gs-body #su-go, #gs-body .np-room-main, #gs-body .np-room-chat')) {
+        const w = el.closest('.win'); if (w && !w.querySelector(':scope > .xm-cap')) w.insertAdjacentHTML('afterbegin', '<i class="xm-cap xm-pre-only" aria-hidden="true"></i>');
+        const bar = w && w.querySelector(':scope > .winbar, :scope > .xm-cap + .winbar');
+        if (bar && !bar.nextElementSibling?.classList.contains('xm-lights')) bar.insertAdjacentHTML('afterend', '<i class="xm-lights xm-pre-only" aria-hidden="true"></i>');
+      }
+    };
+    setInterval(pre, 400); pre();
     if (calm()) return;
     let last = 0;
     const loop = (t) => {
       requestAnimationFrame(loop);
       if (t - last < (innerWidth < 760 ? 50 : 33)) return;
-      if (document.hidden || document.body.classList.contains('in-game')) return;
+      if (document.hidden || (document.body.classList.contains('in-game') && !document.body.classList.contains('xm-pre'))) return;
       last = t; frame(t, true);
     };
     requestAnimationFrame(loop);

@@ -4860,6 +4860,26 @@ body.in-game[data-game="geo"] .geo-wrap { align-items: stretch; }
     @media (prefers-reduced-motion: reduce) {
       body.xmas .xm-garland, body.xmas #friends-banner .nh-l::before { animation: none !important; }
     }
+
+    /* Inside a game before it starts (play picker, settings, room: body.xm-pre, zz_xmas.js), Dec 10 2026, Inna */
+    body.xmas.xm-pre #xm-bg { display: block; }
+    body.xmas.xm-pre { background-color: transparent; }
+    body.xmas.xm-pre .xm-pre-only.xm-cap { display: block; }
+    body.xmas.xm-pre #gs-body .win:has(> .xm-cap) { position: relative; overflow: visible !important; }
+    body.xmas.xm-pre #gs-body .win > .winbar { background: #E0404F; color: #F7F4EC; }
+    body.xmas.xm-pre #gs-body .win > .winbar * { color: #F7F4EC; }
+    .xm-lights { display: none; height: 14px; pointer-events: none; background:
+      radial-gradient(circle, #FF6B78 0 3px, #050E18 3.5px, transparent 4.5px) 6px 7px / 42px 14px repeat-x,
+      radial-gradient(circle, #FFD873 0 3px, #050E18 3.5px, transparent 4.5px) 20px 7px / 42px 14px repeat-x,
+      radial-gradient(circle, #5BE38F 0 3px, #050E18 3.5px, transparent 4.5px) 34px 7px / 42px 14px repeat-x,
+      linear-gradient(#2A6B44, #2A6B44) 0 3px / 100% 2px no-repeat, #0B1B2E; }
+    body.xmas.xm-pre .xm-lights { display: block; }
+    body.xmas.xm-tw.xm-pre .xm-lights { animation: xmTw 2.6s steps(1) infinite; }
+    body.xmas.xm-pre .gs-name { background: #E0404F; color: #F7F4EC; }
+    body.xmas.xm-pre .su-mode-go { color: #E0404F; }
+    @media (prefers-reduced-motion: reduce) { body.xmas .xm-lights { animation: none !important; } }
+    body.xmas.xm-pre :is(#sc-bg, #sc-fg, #ngx-bg, #ngx-rail) { display: none !important; }
+    body.xmas.xm-pre.sc-on, body.xmas.xm-pre { background-image: none !important; }
     /* Looks (zz_looks.js): pixel frames, card backs, chess sets, dice, win effects, today's shop (Dec 10 2026) */
     [style*="--afr"] { position: relative; overflow: visible !important; outline: none !important; }
     canvas.afr { position: absolute; left: -50%; top: -50%; width: 200%; height: 200%; image-rendering: pixelated; pointer-events: none; z-index: 1; }
@@ -36785,14 +36805,16 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
           'Collect card backs, chess sets, pool cues (with a trail behind the cue ball), dice, Sea Battle ships and win effects. Other players see your frame, card back, chess set, cue and win effect at the table.',
           'Coins: every game you finish gives coins (more for a win). Spend them in TODAY\'S SHOP on the Rewards page: 4 new items every day.',
           'Sets and goals: collect a whole set (Pirate, Space, Tết) for a bonus, and earn special items by playing, like "Win 25 games of Pool". Everything is only for looks.',
-          'Mine Saboteurs: the wooden mine posts no longer hide the players list or your cards.'],
+          'Mine Saboteurs: the wooden mine posts no longer hide the players list or your cards.',
+          'Christmas has reached the game screens too: snow, lights and the winter night behind every game\'s start screen and room.'],
         vi: ['Tiệc chơi có nói chuyện bằng giọng nói, và nhiều món mới để sưu tập',
           'Mở tiệc chơi: bấm MỞ TIỆC CHƠI ở trang chủ (hoặc Tiệc chơi ở menu bên). Bạn bè vào bằng mã hoặc đường link, mọi người nói chuyện bằng giọng nói, chủ phòng chọn trò tiếp theo và cả nhóm cùng vào chơi.',
           'Khung ảnh mới biết chuyển động: Lửa địa ngục, Thiên hà, Rồng ngọc, Đèn arcade, Giông bão và nhiều nữa.',
           'Sưu tập mặt sau lá bài, bộ quân cờ, gậy bi-a (có vệt sáng sau bi cái), xúc xắc, tàu Hải Chiến và hiệu ứng khi thắng. Người chơi khác thấy khung, mặt sau bài, bộ cờ, gậy và hiệu ứng thắng của bạn.',
           'Xu: mỗi ván chơi xong đều được xu (thắng được nhiều hơn). Dùng xu ở CỬA HÀNG HÔM NAY trong trang Phần thưởng: mỗi ngày 4 món mới.',
           'Bộ sưu tập và mục tiêu: gom đủ một bộ (Hải tặc, Vũ trụ, Tết) để nhận thưởng, và nhận món đặc biệt khi chơi, như "Thắng 25 ván Bi-a". Mọi món chỉ để trang trí.',
-          'Phá Hoại Hầm Mỏ: cột gỗ trong hầm mỏ không còn che danh sách người chơi hay bài của bạn.'] },
+          'Phá Hoại Hầm Mỏ: cột gỗ trong hầm mỏ không còn che danh sách người chơi hay bài của bạn.',
+          'Giáng sinh đã đến cả màn hình trò chơi: tuyết, đèn và đêm đông phía sau màn hình bắt đầu và phòng chơi của mọi trò.'] },
       { date: '2026-12-10', id: '2026-12-10',
         en: ['Install the app, play right away, join friends in one tap',
           'Online match: if nobody else is looking for a game after about 20 seconds, you can play the computer instead (or keep waiting for a real player).',
@@ -37841,12 +37863,24 @@ window.GEO_STREETS = [{"id":"s_nyc5","name":"Fifth Avenue, New York","country":"
     addEventListener('resize', () => { build(); frame(performance.now(), false); });
     document.addEventListener('ps-lang', decorate);
     setInterval(() => { if (!document.body.classList.contains('in-game')) decorate(); }, 1000);
+    // inside a game, before it starts (how do you want to play / settings / the room): Christmas too
+    const PRE = '#gs-body .su-modes, #gs-body .np-room, #gs-body #su-go';
+    const pre = () => {
+      const b = document.body, on = b.classList.contains('in-game') && !!document.querySelector(PRE);
+      if (on !== b.classList.contains('xm-pre')) { b.classList.toggle('xm-pre', on); if (on) frame(performance.now(), false); }
+      if (on) for (const el of document.querySelectorAll('#gs-body .su-modes, #gs-body #su-go, #gs-body .np-room-main, #gs-body .np-room-chat')) {
+        const w = el.closest('.win'); if (w && !w.querySelector(':scope > .xm-cap')) w.insertAdjacentHTML('afterbegin', '<i class="xm-cap xm-pre-only" aria-hidden="true"></i>');
+        const bar = w && w.querySelector(':scope > .winbar, :scope > .xm-cap + .winbar');
+        if (bar && !bar.nextElementSibling?.classList.contains('xm-lights')) bar.insertAdjacentHTML('afterend', '<i class="xm-lights xm-pre-only" aria-hidden="true"></i>');
+      }
+    };
+    setInterval(pre, 400); pre();
     if (calm()) return;
     let last = 0;
     const loop = (t) => {
       requestAnimationFrame(loop);
       if (t - last < (innerWidth < 760 ? 50 : 33)) return;
-      if (document.hidden || document.body.classList.contains('in-game')) return;
+      if (document.hidden || (document.body.classList.contains('in-game') && !document.body.classList.contains('xm-pre'))) return;
       last = t; frame(t, true);
     };
     requestAnimationFrame(loop);

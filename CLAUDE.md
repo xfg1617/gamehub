@@ -1986,3 +1986,7 @@ folder that was handed over, so they do not exist here.)
 * The scenes' foreground (`#sc-fg`: mine posts, castle branches, chair backs...) is now cleared over every panel that floats
   over a game (`fixedBoxes()` in zz_scenes.js: `#gs-body > .grid > div`, `#tt-hand`, `#gs-body .panel` with position fixed,
   re-measured every 0.5 s). Mine Saboteurs' players list and cards, Castles & Kings' characters panel are fully visible.
+* **Christmas on game start screens** (Dec 10 2026, Inna: "too bland, check all games"): zz_xmas.js sets `body.xm-pre` while a
+  game is open but not started (`#gs-body` has `.su-modes`, `.np-room` or `#su-go`): the winter night `#xm-bg` shows (scene
+  canvases hidden), those panels get a snow cap, a red title bar and a row of lights (`.xm-lights`). Gone once play starts.
+

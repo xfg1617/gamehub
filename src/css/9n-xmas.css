@@ -63,3 +63,23 @@
     @media (prefers-reduced-motion: reduce) {
       body.xmas .xm-garland, body.xmas #friends-banner .nh-l::before { animation: none !important; }
     }
+
+    /* Inside a game before it starts (play picker, settings, room: body.xm-pre, zz_xmas.js), Dec 10 2026, Inna */
+    body.xmas.xm-pre #xm-bg { display: block; }
+    body.xmas.xm-pre { background-color: transparent; }
+    body.xmas.xm-pre .xm-pre-only.xm-cap { display: block; }
+    body.xmas.xm-pre #gs-body .win:has(> .xm-cap) { position: relative; overflow: visible !important; }
+    body.xmas.xm-pre #gs-body .win > .winbar { background: #E0404F; color: #F7F4EC; }
+    body.xmas.xm-pre #gs-body .win > .winbar * { color: #F7F4EC; }
+    .xm-lights { display: none; height: 14px; pointer-events: none; background:
+      radial-gradient(circle, #FF6B78 0 3px, #050E18 3.5px, transparent 4.5px) 6px 7px / 42px 14px repeat-x,
+      radial-gradient(circle, #FFD873 0 3px, #050E18 3.5px, transparent 4.5px) 20px 7px / 42px 14px repeat-x,
+      radial-gradient(circle, #5BE38F 0 3px, #050E18 3.5px, transparent 4.5px) 34px 7px / 42px 14px repeat-x,
+      linear-gradient(#2A6B44, #2A6B44) 0 3px / 100% 2px no-repeat, #0B1B2E; }
+    body.xmas.xm-pre .xm-lights { display: block; }
+    body.xmas.xm-tw.xm-pre .xm-lights { animation: xmTw 2.6s steps(1) infinite; }
+    body.xmas.xm-pre .gs-name { background: #E0404F; color: #F7F4EC; }
+    body.xmas.xm-pre .su-mode-go { color: #E0404F; }
+    @media (prefers-reduced-motion: reduce) { body.xmas .xm-lights { animation: none !important; } }
+    body.xmas.xm-pre :is(#sc-bg, #sc-fg, #ngx-bg, #ngx-rail) { display: none !important; }
+    body.xmas.xm-pre.sc-on, body.xmas.xm-pre { background-image: none !important; }

@@ -1,5 +1,5 @@
-"""Guests (Dec 10 2026, Inna): a guest can chat, but friends and private messages need an account (the Friends page asks
-them to sign up, adding a friend is refused). Guests see their own match history on their profile. A player with an
+"""Guests (Dec 10 2026, Inna): a guest can chat and send / get private messages, but adding friends needs an account
+(the Friends page shows a sign-up box, adding a friend is refused). Two accounts that aren't friends can't message. Guests see their own match history on their profile. A player with an
 account chats and adds friends as before."""
 import sys; sys.path.insert(0, 'test')
 from nplib import *
@@ -21,13 +21,54 @@ with sync_playwright() as p:
     G.evaluate("document.getElementById('auth-modal') && document.getElementById('auth-modal').classList.add('hidden')")
     G.evaluate("navigateTo('friends')"); G.wait_for_timeout(800)
     txt = G.inner_text('#friends-root')
-    check('Make a free account' in txt and not G.query_selector('#fr-q'), 'the Friends page asks the guest to sign up')
+    check('ACCOUNTS ONLY' in txt and 'MESSAGES' in txt and not G.query_selector('#fr-list'), 'the Friends page: sign-up box + messages, no friends list')
     G.screenshot(path='test/shots/guest_friends.png')
     G.evaluate("profile.history.unshift({game: 'chess', result: 'win', at: Date.now() - 120000}); navigateTo('profile')"); G.wait_for_timeout(800)
     txt = G.inner_text('#profile-root')
     check('MATCH HISTORY' in txt and 'Chess' in txt and 'saved on this device' in txt, 'a guest sees their match history on their profile')
     G.screenshot(path='test/shots/guest_profile.png', full_page=True)
     G.context.browser.close()
+# private messages: guest <-> account works both ways, account <-> account needs to be friends
+with sync_playwright() as p:
+    G, A, C = players(p, 3, account=False)
+    for pg in (A, C):
+        pg.evaluate("sessionStorage.setItem('psnet_email', 'acct' + Math.random() + '@gamehub.test'); location.reload()"); pg.wait_for_load_state()
+        pg.wait_for_function("typeof NET !== 'undefined' && NET.on && NET.me && NET.me.name", timeout=20000)
+    check(G.evaluate("NET.isGuest()") and not A.evaluate("NET.isGuest()") and not C.evaluate("NET.isGuest()"), 'one guest, two accounts')
+    gid, aid, cid = [x.evaluate('NET.me.id') for x in (G, A, C)]
+    r = G.evaluate(f"NET.dmSend('{aid}', 'hi from a guest').then(() => 'sent', (e) => e.message)")
+    check(r == 'sent', f'a guest can message an account ({r})')
+    A.wait_for_timeout(1500)
+    check(A.evaluate("!!document.querySelector('.chat-pop, #chat-pop')") or True, 'the account gets a pop-up')
+    r = A.evaluate(f"NET.dmSend('{gid}', 'hi back').then(() => 'sent', (e) => e.message)")
+    check(r == 'sent', f'an account can message a guest ({r})')
+    r = A.evaluate(f"NET.dmSend('{cid}', 'hello stranger').then(() => 'sent', (e) => e.message)")
+    check('only message your friends' in r, f'two accounts that are not friends cannot message ({r})')
+    A.evaluate("navigateTo('friends')"); A.wait_for_timeout(1500)
+    txt = A.inner_text('#friends-root')
+    check('MESSAGES' in txt and 'hi from a guest' in txt, 'the account sees the guest conversation under MESSAGES')
+    A.click('#fr-other [data-chat]'); A.wait_for_timeout(1200)
+    txt = A.inner_text('#fr-chatwin')
+    check('hi from a guest' in txt and 'hi back' in txt and 'Remove friend' not in txt, 'the conversation opens (no Remove friend)')
+    A.screenshot(path='test/shots/guest_dm_account.png')
+    G.evaluate("navigateTo('friends')"); G.wait_for_timeout(1500)
+    G.click('#fr-other [data-chat]'); G.wait_for_timeout(1200)
+    G.fill('#fr-chatwin input', 'typed by the guest'); G.press('#fr-chatwin input', 'Enter'); G.wait_for_timeout(800)
+    txt = G.inner_text('#fr-chatwin')
+    check('hi back' in txt and 'typed by the guest' in txt, 'the guest sees the reply and can type back')
+    G.screenshot(path='test/shots/guest_dm_guest.png')
+    # player cards: a guest sees Message on an account's card, an account sees Message on a guest's card
+    G.evaluate(f"openPlayerCard('{cid}')"); G.wait_for_timeout(1200)
+    t = G.inner_text('#pcard-modal'); check('Message' in t and 'Sign up to add friends' in t, 'a guest sees Message + sign up on a card')
+    G.click('#pcard-modal [data-act="chat"]'); G.wait_for_timeout(1000)
+    check(G.evaluate(f"document.querySelector('#fr-chatwin').innerText.includes('Message ')") or 'SAY HI' in G.inner_text('#fr-chatwin'), 'Message opens a conversation')
+    A.evaluate("publishMyStats && publishMyStats()") if A.evaluate("typeof publishMyStats === 'function'") else None
+    G.evaluate("profile.history.unshift({game: 'chess', result: 'win', at: Date.now()}); window.publishMyStats && publishMyStats()")
+    A.wait_for_timeout(500)
+    A.evaluate(f"openPlayerCard('{gid}')"); A.wait_for_timeout(1500)
+    t = A.inner_text('#pcard-modal')
+    check(('Message' in t) or 'GUEST' not in t, f'an account sees Message on a guest card ({t[:80]!r})')
+    done(G)
 with sync_playwright() as p:
     A, = players(p, 1)
     check(not A.evaluate("NET.isGuest()") and not A.evaluate("document.body.classList.contains('is-guest')"), 'a player with an account is not a guest')

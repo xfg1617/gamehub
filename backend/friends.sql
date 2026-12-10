@@ -47,8 +47,16 @@ grant select, insert on public.dms to authenticated;
 grant usage, select on sequence public.dms_id_seq to authenticated;
 drop policy if exists "read my messages" on public.dms;
 create policy "read my messages" on public.dms for select using (auth.uid() in (from_id, to_id));
+-- friends, or a conversation where one of the two is a guest (Dec 10 2026, Inna; same as guest-dms.sql)
+create or replace function public.is_guest_id(p uuid) returns boolean
+language sql stable security definer set search_path = public, auth as $$
+  select exists (select 1 from auth.users u where u.id = p and (coalesce(u.is_anonymous, false) or u.email is null));
+$$;
+grant execute on function public.is_guest_id(uuid) to authenticated;
 drop policy if exists "message my friends" on public.dms;
-create policy "message my friends" on public.dms for insert with check (auth.uid() = from_id and public.are_friends(from_id, to_id));
+create policy "message my friends" on public.dms for insert with check (
+  auth.uid() = from_id and from_id <> to_id
+  and (public.are_friends(from_id, to_id) or public.is_guest_id(from_id) or public.is_guest_id(to_id)));
 
 -- ---------- chat guard: speed limit, swear filter, and hide emails / phone numbers (all chats) ----------
 create or replace function public.hide_private(t text) returns text language sql immutable as $$

@@ -2,6 +2,18 @@
        fallback, and in-game messages, results, toasts and tips found by scanning the game files. Exact lines in VI_MORE6,
        number patterns in VI_PAT6 (both loaded by zz_lang.js). */
     window.VI_MORE6 = {
+      "You can only message your friends, or players who are playing as a guest.": "Bạn chỉ nhắn tin được cho bạn bè, hoặc người đang chơi với tư cách khách.",
+      "You're playing as a guest. Guests can send and get private messages, but adding friends needs a free account. With one, your friends, levels and stats follow you to any device.": "Bạn đang chơi với tư cách khách. Khách vẫn gửi và nhận tin nhắn riêng được, nhưng muốn kết bạn thì cần một tài khoản miễn phí. Có tài khoản, bạn bè, cấp độ và thống kê sẽ theo bạn sang mọi thiết bị.",
+      "MESSAGES": "TIN NHẮN",
+      "MESSAGE": "TIN NHẮN",
+      "💬 Message": "💬 Nhắn tin",
+      "Message": "Nhắn tin",
+      "← Back": "← Quay lại",
+      "Pick a conversation and press": "Chọn một cuộc trò chuyện rồi bấm",
+      "SAY HI! ONLY THE TWO OF YOU CAN READ THIS.": "CHÀO MỘT CÂU ĐI! CHỈ HAI BẠN ĐỌC ĐƯỢC TIN NHẮN NÀY.",
+      "No messages yet. Look a player up above or tap a name in any chat to send them a message.": "Chưa có tin nhắn. Tìm một người chơi ở trên hoặc bấm vào tên trong khung chat để nhắn tin cho họ.",
+      "No messages yet. Tap a player's name to send them a message.": "Chưa có tin nhắn. Bấm vào tên một người chơi để nhắn tin cho họ.",
+      "🔒 Adding friends needs a free account.": "🔒 Muốn kết bạn cần có tài khoản miễn phí.",
       "MATCH HISTORY": "LỊCH SỬ TRẬN ĐẤU",
       "Match history": "Lịch sử trận đấu",
       "No games yet. Play one and it shows up here.": "Chưa có trận nào. Chơi một ván là sẽ hiện ở đây.",
@@ -243,4 +255,6 @@
       "Coins (with the chest)": "Xu (kèm rương)",
       "Opening bid $10": "Giá khởi điểm $10",
     };
-    window.VI_PAT6 = [];
+    window.VI_PAT6 = [
+      [/^Guests can't be added as friends yet, but you can send them a message\. Once (.+) signs up, you'll be able to add them\.$/, 'Khách chưa thể kết bạn, nhưng bạn vẫn nhắn tin cho họ được. Khi $1 đăng ký, bạn sẽ thêm được họ.'],
+    ];

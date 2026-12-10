@@ -13,6 +13,7 @@
          NET.openRooms() · NET.leaderboard(game) · NET.rating(game) · NET.profileOf(id)
        ========================================================================= */
     const NET = { on: false, mode: 'off', me: null, count: 0, _cbs: [] };
+    const DM_NO = 'You can only message your friends, or players who are playing as a guest.';
     (function setupNet() {
       const cfg = window.PS_ONLINE || {};
       const local = (() => { try { return localStorage.getItem('ps_net_local') === '1'; } catch (e) { return false; } })();
@@ -49,7 +50,7 @@
         const now = () => Date.now();
         const room = (d, code) => { const r = d.rooms[code]; if (!r) throw new Error('No room with that code.'); return r; };
         const B = {
-          async start() { const email = sessionStorage.getItem('psnet_email'); return { id: uid, guest: !email, email }; },
+          async start() { const email = sessionStorage.getItem('psnet_email'); const d = db(); d.acct = d.acct || {}; if (d.acct[uid] !== !!email) { d.acct[uid] = !!email; save(d); } return { id: uid, guest: !email, email }; },
           // accounts on the stand-in: email -> { pw, uid } in the shared test data
           async upgrade(email, pw) { const d = db(); d.users = d.users || {}; if (d.users[email]) return { error: 'That email already has an account. Log in instead.' }; d.users[email] = { pw, uid }; save(d); sessionStorage.setItem('psnet_email', email); return {}; },
           async signIn(email, pw) { const d = db(); const u = (d.users || {})[email]; if (!u || u.pw !== pw) return { error: 'Wrong email or password.' }; sessionStorage.setItem('psnet_uid', u.uid); sessionStorage.setItem('psnet_email', email); return { reload: true }; },
@@ -222,9 +223,11 @@
           async acceptFriend(id) { const d = db(); (d.friends || []).forEach((f) => { if (f.from === id && f.to === uid) f.status = 'accepted'; }); save(d, { k: 'fr' }); },
           async removeFriend(id) { const d = db(); d.friends = (d.friends || []).filter((f) => !((f.from === uid && f.to === id) || (f.from === id && f.to === uid))); save(d, { k: 'fr' }); },
           async dmHistory(id) { const d = db(); return (d.dms || []).filter((m) => (m.from === uid && m.to === id) || (m.from === id && m.to === uid)).slice(-60); },
+          async dmPeople() { const d = db(), seen = {}; (d.dms || []).slice().reverse().forEach((m) => { const o = m.from === uid ? m.to : m.to === uid ? m.from : null; if (o && !seen[o]) seen[o] = { id: o, name: (d.profiles[o] || {}).name || 'Player', avatar: (d.profiles[o] || {}).avatar || '🙂', last: m }; }); return Object.values(seen); },
           async dmSend(id, text) {
             const d = db(), ok2 = (d.friends || []).some((f) => f.status === 'accepted' && ((f.from === uid && f.to === id) || (f.from === id && f.to === uid)));
-            if (!ok2) throw new Error('You can only message friends.');
+            const guest = (x) => (d.acct || {})[x] === false && !Object.values(d.users || {}).some((u) => u.uid === x);   // guests can message and be messaged (Dec 2026)
+            if (!ok2 && !guest(uid) && !guest(id)) throw new Error(DM_NO);
             d.dms = d.dms || []; d.seq = (d.seq || 0) + 1; d.dms.push({ id: d.seq, from: uid, to: id, text: NET.clean(text).slice(0, 300), at: now() }); save(d, { k: 'dm' });
           },
           onSocial(fn) {
@@ -460,7 +463,15 @@
             const rows = ok(await sb.from('dms').select('id,from_id,to_id,text,created_at').or(`and(from_id.eq.${uid},to_id.eq.${id}),and(from_id.eq.${id},to_id.eq.${uid})`).order('id', { ascending: false }).limit(60)) || [];
             return rows.reverse().map((m) => ({ id: m.id, from: m.from_id, to: m.to_id, text: m.text, at: Date.parse(m.created_at) }));
           },
-          async dmSend(id, text) { const r = await sb.from('dms').insert({ from_id: uid, to_id: id, text }); if (r.error) throw new Error(/row-level|policy/i.test(r.error.message) ? 'You can only message friends.' : /slow/i.test(r.error.message) ? 'Slow down a little!' : r.error.message); },
+          async dmPeople() {
+            const rows = ok(await sb.from('dms').select('id,from_id,to_id,text,created_at').or(`from_id.eq.${uid},to_id.eq.${uid}`).order('id', { ascending: false }).limit(300)) || [];
+            const seen = {}; rows.forEach((m) => { const o = m.from_id === uid ? m.to_id : m.from_id; if (!seen[o]) seen[o] = { id: o, last: { id: m.id, from: m.from_id, to: m.to_id, text: m.text, at: Date.parse(m.created_at) } }; });
+            const ids = Object.keys(seen); if (!ids.length) return [];
+            const ps = ok(await sb.from('profiles').select('id,name,avatar').in('id', ids)) || [];
+            ps.forEach((p) => { if (seen[p.id]) Object.assign(seen[p.id], { name: p.name || 'Player', avatar: p.avatar || '🙂' }); });
+            return ids.map((i) => Object.assign({ name: 'Player', avatar: '🙂' }, seen[i]));
+          },
+          async dmSend(id, text) { const r = await sb.from('dms').insert({ from_id: uid, to_id: id, text }); if (r.error) throw new Error(/row-level|policy/i.test(r.error.message) ? DM_NO : /slow/i.test(r.error.message) ? 'Slow down a little!' : r.error.message); },
           onSocial(fn) {
             const ch = sb.channel('social:' + uid)
               .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'dms', filter: `to_id=eq.${uid}` }, (p) => fn({ type: 'dm', id: p.new.id, from: p.new.from_id, text: p.new.text, at: Date.parse(p.new.created_at) }))
@@ -559,7 +570,9 @@
       NET.acceptFriend = (id) => needAccount('accept friend requests') || B.acceptFriend(id).catch(serverNo('accept friend requests'));
       NET.removeFriend = (id) => B.removeFriend(id);
       NET.dmHistory = (id) => B.dmHistory(id);
-      NET.dmSend = (id, text) => needAccount('message friends') || B.dmSend(id, NET.clean(text).slice(0, 300));
+      // private messages: friends, or any conversation with a guest (Dec 10 2026, Inna: guests can message but not add friends)
+      NET.dmSend = (id, text) => B.dmSend(id, NET.clean(text).slice(0, 300));
+      NET.dmPeople = () => (B.dmPeople ? B.dmPeople() : Promise.resolve([]));
       NET.onSocial = (fn) => B.onSocial(fn);
       NET.isOnline = (id) => !!(NET.onlineIds && NET.onlineIds.has(id));
       // what a player is doing right now: '' (on the site), 'room:<game>' (waiting in a room) or a game id

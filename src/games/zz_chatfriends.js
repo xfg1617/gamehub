@@ -1,7 +1,7 @@
     /* =========================================================================
        FRIENDS IN THE GAME CHAT (Inna, Nov 2026): a "Friends" button in the chat window's header switches the window to
        your friends list; pick a friend to message them right there, without leaving the game. "← Room" goes back.
-       Uses the same private messages as the Friends page (only friends can message each other).
+       Uses the same private messages as the Friends page (friends, or any conversation with a guest).
        ========================================================================= */
     (() => {
       const CF = { on: false, sel: null, timer: 0 };
@@ -23,23 +23,33 @@
         const b = document.getElementById('chat-fr-btn'); if (b) b.textContent = '← Room';
         const host = body(); if (!host) return;
         if (!NET.on) { host.innerHTML = '<div class="p-5 text-sm text-muted text-center">Friends need the online service.</div>'; return; }
-        if (NET.isGuest && NET.isGuest()) { host.innerHTML = `<div class="p-5 text-sm text-center space-y-3"><div class="text-bone font-bold">🔒 Friends and messages are for players with an account.</div><button class="btn-game btn-amber px-4 py-2 text-sm" onclick="openAuthModal('signup')">Sign up free</button></div>`; return; }
+        const guest = !!(NET.isGuest && NET.isGuest());
         host.innerHTML = '<div class="p-5 text-sm text-muted text-center">Loading your friends...</div>';
         let list = [], all = { friends: [], incoming: [], outgoing: [] };
+        let others = [];
         try { all = await NET.friends(); list = all.friends || []; } catch (e) {}
+        // conversations with people who aren't friends (guests can message, Dec 10 2026, Inna)
+        try { const fid = new Set(list.map((f) => f.id)); others = (await NET.dmPeople()).filter((p) => !fid.has(p.id)); } catch (e) {}
         if (!CF.on || CF.sel) return;
         // the people at this online table: add them as friends (or accept their request) without leaving the game
         const S = typeof NP !== 'undefined' && NP.S, me = NET.me && NET.me.id, has = (l, id) => (l || []).some((x) => x.id === id);
         const mates = S && S.online ? S.seats.filter((x) => x && !x.bot && x.uid && x.uid !== me) : [];
         const mateRow = (x) => { const st = has(all.friends, x.uid) ? 'f' : has(all.incoming, x.uid) ? 'in' : has(all.outgoing, x.uid) ? 'out' : '';
           return `<div class="cf-row cf-mate"><span class="text-lg">${esc(x.avatar || '🙂')}</span><button class="flex-1 text-left truncate font-bold text-bone" data-card="${esc(x.uid)}">${esc(x.name)}</button>${
-            st === 'f' ? '<span class="pix text-xs text-emerald">FRIENDS ✓</span>' : st === 'out' ? '<span class="pix text-xs text-muted">REQUEST SENT</span>'
+            guest ? `<button class="btn-game btn-teal py-1 px-3 text-xs" data-msg="${esc(x.uid)}">Message</button>`
+            : st === 'f' ? '<span class="pix text-xs text-emerald">FRIENDS ✓</span>' : st === 'out' ? '<span class="pix text-xs text-muted">REQUEST SENT</span>'
             : `<button class="btn-game ${st === 'in' ? 'btn-emerald' : 'btn-amber'} py-1 px-3 text-xs" data-add="${esc(x.uid)}">${st === 'in' ? 'Accept' : '+ Add friend'}</button>`}${
             window.npCanKick && npCanKick(x.uid) ? `<button class="btn-game btn-coral py-1 px-2 text-xs" data-kick="${esc(x.uid)}" title="Remove from this game">Remove</button>` : ''}</div>`; };
-        const tableHTML = mates.length ? `<div class="pix text-xs text-muted px-3 pt-3 pb-1">AT THIS TABLE</div>${mates.map(mateRow).join('')}<div class="pix text-xs text-muted px-3 pt-3 pb-1">YOUR FRIENDS</div>` : '';
-        host.innerHTML = tableHTML + `<div class="cf-list">${list.length ? list.map((f) => `<button class="cf-row" data-id="${esc(f.id)}"><span class="fr-dot ${NET.isOnline && NET.isOnline(f.id) ? 'on' : ''}"></span><span class="text-lg">${esc(f.avatar || '🙂')}</span><b>${esc(f.name || 'Player')}${typeof friendStatus === 'function' && friendStatus(f.id) && friendStatus(f.id) !== 'ONLINE' ? `<small class="cf-st">${esc(friendStatus(f.id))}</small>` : ''}</b>${window.friendJoinBtn ? friendJoinBtn(f.id, 'cf-join') : ''}<span class="cf-go">Chat ▶</span></button>`).join('')
-          : '<div class="p-5 text-sm text-muted text-center">No friends yet. Add people from the Friends page or by tapping their name in a chat.</div>'}</div>`;
+        const tableHTML = mates.length ? `<div class="pix text-xs text-muted px-3 pt-3 pb-1">AT THIS TABLE</div>${mates.map(mateRow).join('')}` : '';
+        const otherHTML = others.length ? `<div class="pix text-xs text-muted px-3 pt-3 pb-1">MESSAGES</div><div class="cf-list">${others.map((f) => `<button class="cf-row" data-oid="${esc(f.id)}"><span class="fr-dot ${NET.isOnline && NET.isOnline(f.id) ? 'on' : ''}"></span><span class="text-lg">${esc(f.avatar || '🙂')}</span><b>${esc(f.name || 'Player')}</b><span class="cf-go">Chat ▶</span></button>`).join('')}</div>` : '';
+        if (guest) {
+          host.innerHTML = tableHTML + otherHTML + (!mates.length && !others.length ? '<div class="p-5 text-sm text-muted text-center">No messages yet. Tap a player\'s name to send them a message.</div>' : '')
+            + `<div class="p-4 text-sm text-center space-y-2"><div class="text-muted">🔒 Adding friends needs a free account.</div><button class="btn-game btn-amber px-4 py-2 text-sm" onclick="openAuthModal('signup')">Sign up free</button></div>`;
+        } else host.innerHTML = tableHTML + (mates.length ? '<div class="pix text-xs text-muted px-3 pt-3 pb-1">YOUR FRIENDS</div>' : '') + `<div class="cf-list">${list.length ? list.map((f) => `<button class="cf-row" data-id="${esc(f.id)}"><span class="fr-dot ${NET.isOnline && NET.isOnline(f.id) ? 'on' : ''}"></span><span class="text-lg">${esc(f.avatar || '🙂')}</span><b>${esc(f.name || 'Player')}${typeof friendStatus === 'function' && friendStatus(f.id) && friendStatus(f.id) !== 'ONLINE' ? `<small class="cf-st">${esc(friendStatus(f.id))}</small>` : ''}</b>${window.friendJoinBtn ? friendJoinBtn(f.id, 'cf-join') : ''}<span class="cf-go">Chat ▶</span></button>`).join('')
+          : '<div class="p-5 text-sm text-muted text-center">No friends yet. Add people from the Friends page or by tapping their name in a chat.</div>'}</div>` + otherHTML;
         host.querySelectorAll('[data-id]').forEach((r) => { r.onclick = () => openDm(list.find((f) => f.id === r.dataset.id)); });
+        host.querySelectorAll('[data-oid]').forEach((r) => { r.onclick = () => openDm(others.find((f) => f.id === r.dataset.oid)); });
+        host.querySelectorAll('[data-msg]').forEach((b) => { b.onclick = () => { const x = mates.find((m) => m.uid === b.dataset.msg); openDm({ id: x.uid, name: x.name, avatar: x.avatar }); }; });
         host.querySelectorAll('[data-card]').forEach((r) => { r.onclick = () => window.openPlayerCard && openPlayerCard(r.dataset.card); });
         host.querySelectorAll('[data-kick]').forEach((b) => { b.onclick = () => window.npKick(b.dataset.kick).then((ok) => { if (ok) b.remove(); }); });
         host.querySelectorAll('[data-add]').forEach((b) => { b.onclick = async () => {
@@ -51,7 +61,7 @@
       async function openDm(f) {
         if (!f) return;
         CF.sel = f; const host = body(); if (!host) return;
-        host.innerHTML = `<div class="cf-head"><button class="cf-back">← Friends</button><span class="text-lg">${esc(f.avatar || '🙂')}</span><b>${esc(f.name)}</b></div>
+        host.innerHTML = `<div class="cf-head"><button class="cf-back">← Back</button><span class="text-lg">${esc(f.avatar || '🙂')}</span><b>${esc(f.name)}</b></div>
           <div class="chatbox"><div class="chat-list dm-list cf-dm" id="cf-msgs"></div><form class="chat-form" id="cf-form" autocomplete="off"><input maxlength="300" placeholder="Message ${esc(f.name)}..." aria-label="Message"><button type="submit">Send</button></form></div>`;
         host.querySelector('.cf-back').onclick = () => openList();
         const paint = async () => {

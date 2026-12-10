@@ -3,7 +3,7 @@
        online, 1-to-1 friend chat, and inviting friends to your room. Needs the online service
        (backend/friends.sql). Emails are never shown: cards only have name, avatar, member since, rankings.
        ========================================================================= */
-    const FR = { list: { friends: [], incoming: [], outgoing: [] }, sel: null, unread: {}, msgs: {}, off: null, started: false, q: '', results: null };
+    const FR = { list: { friends: [], incoming: [], outgoing: [] }, people: {}, sel: null, unread: {}, msgs: {}, off: null, started: false, q: '', results: null };
     const frOn = () => typeof NET !== 'undefined' && NET.on;
     const frGameName = (id) => (GAME_MODS[id] && GAME_MODS[id].name) || { naval: 'Sea Battle', navalnet: 'Sea Battle', c4: 'Four-in-a-Row', daily: 'Daily Word' }[id] || id;
     function friendsBadge() {
@@ -13,6 +13,8 @@
     async function frLoad() {
       if (!frOn()) return;
       try { FR.list = await NET.friends(); } catch (e) { return; }
+      // conversations with people who aren't friends (guests can message, Dec 10 2026)
+      try { (await NET.dmPeople()).forEach((p) => { FR.people[p.id] = Object.assign(FR.people[p.id] || {}, p); }); } catch (e) {}
       friendsBadge();
       if (activeView === 'friends') renderFriends();
     }
@@ -27,8 +29,10 @@
           const list = FR.msgs[ev.from]; if (list && !list.some((x) => x.id === ev.id)) list.push(ev);
           if (activeView === 'friends' && FR.sel === ev.from) return paintFriendChat();
           FR.unread[ev.from] = (FR.unread[ev.from] || 0) + 1; friendsBadge();
-          const p = await NET.profileOf(ev.from).catch(() => ({ name: 'Friend', avatar: '🙂' }));
-          chatPopup({ n: p.name, a: p.avatar, t: frRoomCode(ev.text) ? '🎮 invited you to their room' : ev.text, tag: 'FRIEND' }, () => openFriendChat(ev.from));
+          const p = await NET.profileOf(ev.from).catch(() => ({ name: 'Player', avatar: '🙂' }));
+          const isFr = FR.list.friends.some((x) => x.id === ev.from);
+          if (!isFr) { FR.people[ev.from] = Object.assign(FR.people[ev.from] || {}, { id: ev.from, name: p.name, avatar: p.avatar, last: ev }); if (activeView === 'friends') paintFriendList(); }
+          chatPopup({ n: p.name, a: p.avatar, t: frRoomCode(ev.text) ? '🎮 invited you to their room' : ev.text, tag: isFr ? 'FRIEND' : 'MESSAGE' }, () => openFriendChat(ev.from));
         } else {
           const before = new Set((FR.list.incoming || []).map((x) => x.id));
           await frLoad();
@@ -108,19 +112,17 @@
     function renderFriends() {
       const root = document.getElementById('friends-root'); if (!root) return;
       if (!frOn()) { root.innerHTML = `<div class="win p-6 text-center text-sm text-muted max-w-md mx-auto">Friends need the online service. Check your connection and refresh the page.</div>`; return; }
-      // friends are for players with an account (Inna, Nov 2026)
-      if (NET.isGuest && NET.isGuest()) { root.innerHTML = `<div class="win overflow-hidden max-w-lg mx-auto"><div class="winbar amber"><span>FRIENDS</span><span class="pix text-xs">ACCOUNTS ONLY</span></div>
-        <div class="p-6 space-y-4 text-center"><div class="text-5xl">🔒</div><div class="text-lg font-extrabold text-bone">Make a free account to add friends and chat</div>
-        <p class="text-sm text-muted">With an account you can find players, add friends, message them, invite them to your rooms and chat at every table. Your friends, levels and stats follow you to any device.</p>
-        <div class="flex gap-3 justify-center"><button class="btn-game btn-amber px-6 py-2.5" onclick="openAuthModal('signup')">Sign up free</button><button class="btn-game btn-graphite px-5 py-2.5" onclick="openAuthModal('signin')">Log in</button></div>
-        <p class="text-xs text-muted">Guests can still play every game and read the chat.</p></div></div>`; return; }
+      const guest = !!(NET.isGuest && NET.isGuest());
       root.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-6 items-start">
         <div class="space-y-6 min-w-0">
-          ${!(typeof NET !== 'undefined' && NET.account) ? `<div class="tip text-sm"><span class="tip-tag bg-amber">TIP</span>You're playing as a guest. <button class="underline text-amber font-bold" onclick="openAuthModal('signup')">Create an account</button> so your friends list follows you to any device.</div>` : ''}
+          ${guest ? `<div class="win overflow-hidden"><div class="winbar amber"><span>FRIENDS</span><span class="pix text-xs">ACCOUNTS ONLY</span></div>
+            <div class="p-4 flex flex-wrap items-center gap-3"><span class="text-3xl">🔒</span><p class="text-sm text-muted flex-1 min-w-[200px]">You're playing as a guest. Guests can send and get private messages, but adding friends needs a free account. With one, your friends, levels and stats follow you to any device.</p>
+            <span class="flex gap-2"><button class="btn-game btn-amber px-4 py-2 text-sm" onclick="openAuthModal('signup')">Sign up free</button><button class="btn-game btn-graphite px-4 py-2 text-sm" onclick="openAuthModal('signin')">Log in</button></span></div></div>` : ''}
           <div class="win overflow-hidden"><div class="winbar amber"><span>FIND A PLAYER</span></div>
             <div class="p-4 space-y-3"><div class="code-row"><input id="fr-q" type="text" maxlength="20" placeholder="Type a player name" aria-label="Player name" value="${esc(FR.q)}" style="letter-spacing:0;text-transform:none"><button id="fr-go">Search</button></div>
             <div id="fr-results" class="space-y-2"></div></div></div>
-          <div class="win overflow-hidden"><div class="winbar teal"><span>MY FRIENDS</span><span class="pix text-xs" id="fr-count"></span></div><div id="fr-list" class="p-3 space-y-2"></div></div>
+          ${guest ? '' : `<div class="win overflow-hidden"><div class="winbar teal"><span>MY FRIENDS</span><span class="pix text-xs" id="fr-count"></span></div><div id="fr-list" class="p-3 space-y-2"></div></div>`}
+          <div class="win overflow-hidden ${guest ? '' : 'hidden'}" id="fr-other-win"><div class="winbar"><span>MESSAGES</span></div><div id="fr-other" class="p-3 space-y-2"></div></div>
         </div>
         <div class="win overflow-hidden lg:sticky lg:top-4" id="fr-chatwin"></div>
       </div>`;
@@ -177,7 +179,23 @@
       box.innerHTML = FR.results.length ? FR.results.map((p) => frRow(p, `<button class="btn-game btn-graphite py-1.5 px-3 text-xs" data-card="${esc(p.id)}">View</button>`)).join('') : '<div class="text-sm text-muted">No player with that name.</div>';
       box.querySelectorAll('[data-card]').forEach((b) => { b.onclick = () => openPlayerCard(b.dataset.card); });
     }
+    // conversations with people who aren't your friends (a guest wrote to you, or you are a guest)
+    function paintOther() {
+      const box = document.getElementById('fr-other'), win = document.getElementById('fr-other-win'); if (!box) return;
+      const fid = new Set(FR.list.friends.map((f) => f.id));
+      const ps = Object.values(FR.people).filter((p) => p.id && !fid.has(p.id) && p.id !== (NET.me && NET.me.id))
+        .sort((a, b) => (((b.last || {}).at || 0) - ((a.last || {}).at || 0)));
+      const guest = !!(NET.isGuest && NET.isGuest());
+      if (win) win.classList.toggle('hidden', !ps.length && !guest);
+      box.innerHTML = ps.length ? ps.map((p) => { const ms = FR.msgs[p.id] || [], last = ms.slice(-1)[0] || p.last, pre = last ? (last.from === NET.me.id ? 'You: ' : '') + (frRoomCode(last.text) ? '🎲 room invite' : last.text) : '';
+          return frRow(Object.assign({ dot: NET.isOnline(p.id), sub: pre ? `<span class="fr-pre">${esc(pre.slice(0, 40))}</span>` : '' }, p), `${FR.unread[p.id] ? `<span class="badge on fr-badge">${FR.unread[p.id]}</span>` : ''}<button class="btn-game btn-teal py-1.5 px-3 text-xs" data-chat="${esc(p.id)}">Chat</button>`).replace('<div class="fr-row">', `<div class="fr-row ${FR.sel === p.id ? 'sel' : ''}" data-row="${esc(p.id)}">`); }).join('')
+        : '<div class="text-sm text-muted px-1 py-2">No messages yet. Look a player up above or tap a name in any chat to send them a message.</div>';
+      box.querySelectorAll('[data-card]').forEach((b) => { b.onclick = () => openPlayerCard(b.dataset.card); });
+      box.querySelectorAll('[data-chat]').forEach((b) => { b.onclick = () => openFriendChat(b.dataset.chat); });
+      box.querySelectorAll('[data-row]').forEach((r) => { r.onclick = (e) => { if (e.target.closest('button')) return; openFriendChat(r.dataset.row); }; });
+    }
     function paintFriendList() {
+      paintOther();
       const box = document.getElementById('fr-list'); if (!box) return;
       const L = FR.list, fl = L.friends.map((f) => Object.assign({}, f, { dot: NET.isOnline(f.id) })).sort((a, b) => (b.dot - a.dot) || a.name.localeCompare(b.name));
       const cnt = document.getElementById('fr-count'); if (cnt) cnt.textContent = `${fl.filter((f) => f.dot).length} ONLINE · ${fl.length}`;
@@ -192,14 +210,15 @@
       box.querySelectorAll('[data-acc]').forEach((b) => { b.onclick = async () => { b.disabled = true; await NET.acceptFriend(b.dataset.acc).catch((e) => showToast(e.message, 'error')); SFX.play('reveal'); showToast('You are now friends!', 'success'); frLoad(); }; });
       box.querySelectorAll('[data-rm]').forEach((b) => { b.onclick = async () => { b.disabled = true; await NET.removeFriend(b.dataset.rm).catch(() => {}); frLoad(); }; });
     }
-    function openFriendChat(id) {
+    function openFriendChat(id, who) {
+      if (who && !FR.list.friends.some((x) => x.id === id)) FR.people[id] = Object.assign(FR.people[id] || {}, { id, name: who.name || 'Player', avatar: who.avatar || '🙂' });
       FR.sel = id; FR.unread[id] = 0; friendsBadge();
       if (activeView !== 'friends') navigateTo('friends'); else { paintFriendList(); paintFriendChat(); }
     }
     async function paintFriendChat() {
       const win = document.getElementById('fr-chatwin'); if (!win) return;
-      const f = FR.sel && FR.list.friends.find((x) => x.id === FR.sel);
-      if (!f) { win.innerHTML = `<div class="winbar"><span>FRIEND CHAT</span></div><div class="p-6 text-center text-sm text-muted">Pick a friend and press <b class="text-bone">Chat</b>. Only the two of you can read your messages.</div>`; return; }
+      const fr = FR.sel && FR.list.friends.find((x) => x.id === FR.sel), f = fr || (FR.sel && FR.people[FR.sel]);
+      if (!f) { win.innerHTML = `<div class="winbar"><span>${NET.isGuest && NET.isGuest() ? 'MESSAGES' : 'FRIEND CHAT'}</span></div><div class="p-6 text-center text-sm text-muted">Pick a ${NET.isGuest && NET.isGuest() ? 'conversation' : 'friend'} and press <b class="text-bone">Chat</b>. Only the two of you can read your messages.</div>`; return; }
       if (!FR.msgs[f.id]) { FR.msgs[f.id] = []; NET.dmHistory(f.id).then((ms) => { FR.msgs[f.id] = ms; paintFriendChat(); }).catch(() => {}); }
       const on = NET.isOnline(f.id), ms = FR.msgs[f.id];
       const keep = win.querySelector('input') ? win.querySelector('input').value : '';
@@ -216,20 +235,20 @@
       }).join('');
       win.innerHTML = `<div class="dm-head"><span class="dm-av">${esc(f.avatar)}<i class="${on ? 'on' : ''}"></i></span><div class="min-w-0 flex-1"><b class="truncate block">${esc(f.name)}</b><small class="${on ? 'text-emerald' : 'text-muted'}">${on ? '● ' + (statusOf(f.id) === 'ONLINE' ? 'Online now' : esc(statusOf(f.id).charAt(0) + statusOf(f.id).slice(1).toLowerCase())) : 'Offline'}</small></div>
           ${friendJoinBtn(f.id)}<button class="btn-game btn-graphite py-1.5 px-3 text-xs" data-card="${esc(f.id)}">Player card</button>${room ? `<button class="btn-game btn-amber py-1.5 px-3 text-xs" id="fr-inv">Invite to my room</button>` : ''}</div>
-        <div class="chatbox dm-box"><div class="chat-list dm-list" id="fr-msgs">${ms.length ? body : '<div class="dm-day">SAY HI TO YOUR FRIEND! ONLY THE TWO OF YOU CAN READ THIS.</div>'}</div>
+        <div class="chatbox dm-box"><div class="chat-list dm-list" id="fr-msgs">${ms.length ? body : `<div class="dm-day">${fr ? 'SAY HI TO YOUR FRIEND!' : 'SAY HI!'} ONLY THE TWO OF YOU CAN READ THIS.</div>`}</div>
         <div class="chat-quick">${['Wanna play?', 'GG!', 'Join my room', 'Be right back'].map((q) => `<button type="button">${q}</button>`).join('')}</div>
         <form class="chat-form" autocomplete="off"><input maxlength="300" placeholder="Message ${esc(f.name)}…" aria-label="Message"><button type="submit">Send</button></form></div>
-        <div class="dm-foot"><button class="pix text-xs text-muted hover:text-coral" id="fr-unf">Remove friend</button></div>`;
+        ${fr ? '<div class="dm-foot"><button class="pix text-xs text-muted hover:text-coral" id="fr-unf">Remove friend</button></div>' : ''}`;
       { const ib = win.querySelector('#fr-inv'); if (ib) ib.onclick = () => { const c = NP.lobby || NP.table; NET.dmSend(f.id, `Join my room: ${location.origin && /^http/.test(location.origin) ? location.origin : 'https://gamehub.us.com'}/r/${c}`).then(() => { FR.msgs[f.id].push({ id: 'l' + Date.now(), from: NET.me.id, to: f.id, text: '/r/' + c, at: Date.now() }); paintFriendChat(); showToast('Invite sent!', 'success'); }).catch((e) => showToast(e.message || 'Not sent.', 'error')); }; }
       const list = win.querySelector('#fr-msgs'); list.scrollTop = list.scrollHeight;
       const input = win.querySelector('input'); input.value = keep;
       ['keydown', 'keyup', 'keypress'].forEach((t) => input.addEventListener(t, (e) => e.stopPropagation()));
-      const send = (t) => { t = String(t || '').trim(); if (!t) return; NET.dmSend(f.id, t).then(() => { FR.msgs[f.id].push({ id: 'l' + Date.now(), from: NET.me.id, to: f.id, text: NET.clean(t), at: Date.now() }); input.value = ''; SFX.play('click'); paintFriendChat(); }).catch((e) => showToast(e.message || 'Message not sent.', 'error')); };
+      const send = (t) => { t = String(t || '').trim(); if (!t) return; NET.dmSend(f.id, t).then(() => { FR.msgs[f.id].push({ id: 'l' + Date.now(), from: NET.me.id, to: f.id, text: NET.clean(t), at: Date.now() }); input.value = ''; SFX.play('click'); paintFriendChat(); paintOther(); }).catch((e) => showToast(e.message || 'Message not sent.', 'error')); };
       win.querySelector('form').onsubmit = (e) => { e.preventDefault(); send(input.value); };
       win.querySelectorAll('.chat-quick button').forEach((b) => { b.onclick = () => send(b.textContent); });
       win.querySelectorAll('[data-join]').forEach((b) => { b.onclick = () => joinRoomCode(b.dataset.join); });
       win.querySelectorAll('[data-card]').forEach((b) => { b.onclick = () => openPlayerCard(b.dataset.card); });
-      win.querySelector('#fr-unf').onclick = () => askConfirm({ title: 'REMOVE FRIEND?', sub: `Remove ${f.name} from your friends? Your messages stay hidden from everyone else.`, yes: 'Remove', no: 'Keep' }).then(async (ok) => { if (!ok) return; await NET.removeFriend(f.id).catch(() => {}); FR.sel = null; frLoad(); });
+      if (fr) win.querySelector('#fr-unf').onclick = () => askConfirm({ title: 'REMOVE FRIEND?', sub: `Remove ${f.name} from your friends? Your messages stay hidden from everyone else.`, yes: 'Remove', no: 'Keep' }).then(async (ok) => { if (!ok) return; await NET.removeFriend(f.id).catch(() => {}); FR.sel = null; frLoad(); });
     }
 
     /* ---------- a player's card: look-up result, chat names, leaderboard ---------- */
@@ -247,6 +266,9 @@
       const kickBtn = window.npCanKick && npCanKick(id) ? `<button class="btn-game btn-coral w-full py-2.5 text-sm" data-act="kick">Remove from this game</button>` : '';
       const onKick = (b) => { b.onclick = () => { el.classList.add('hidden'); window.npKick(id); }; };
       const guestBtn = `<button class="btn-game btn-amber w-full py-2.5 text-sm" onclick="openAuthModal('signup')">🔒 Sign up to add friends</button>`;
+      // guests can't add friends but can message anyone, and anyone can message a guest (Dec 10 2026, Inna)
+      const msgBtn = c.friend !== 'me' && c.friend !== 'friends' && ((NET.isGuest && NET.isGuest()) || (st && st.guest)) ? `<button class="btn-game btn-teal w-full py-2.5 text-sm" data-act="chat">💬 Message</button>` : '';
+      const toChat = () => { el.classList.add('hidden'); if (document.body.classList.contains('in-game') && window.chatFriends) return chatFriends.openWith(id, c); return openFriendChat(id, c); };
       // a guest (no account yet): a simple card that says so, instead of an empty profile (Inna, Nov 2026)
       const isGuest = !!(st && st.guest) && c.friend !== 'me' && c.friend !== 'friends';
       if (isGuest) {
@@ -254,11 +276,13 @@
           <div class="p-6 space-y-4 text-center"><div class="avatar-tile w-24 h-24 text-5xl mx-auto">${esc(c.avatar)}</div>
             <div><div class="text-2xl font-extrabold text-bone">${esc(c.name)} <span class="pc-guest">GUEST</span></div><div class="text-sm text-muted mt-1">${on ? '<span class="text-emerald">● Online</span> · ' : ''}Playing without an account</div></div>
             ${psTiles(st)}${psHere(st)}${psRecent(st)}
+            ${msgBtn}
             <button class="btn-game btn-graphite w-full py-2.5 text-sm" data-act="full">View full profile ▶</button>
-            <div class="pc-note"><span>🔒</span><span>Guests don't have a profile yet, so they can't be added as friends. Once ${esc(c.name)} signs up, you'll be able to add them.</span></div>
+            <div class="pc-note"><span>🔒</span><span>Guests can't be added as friends yet, but you can send them a message. Once ${esc(c.name)} signs up, you'll be able to add them.</span></div>
             ${kickBtn}<button class="btn-game btn-graphite w-full py-2.5 text-sm" data-act="x">Close</button></div></div>`;
         el.querySelectorAll('[data-act="x"]').forEach((b) => { b.onclick = () => el.classList.add('hidden'); });
         el.querySelectorAll('[data-act="kick"]').forEach(onKick);
+        el.querySelectorAll('[data-act="chat"]').forEach((b) => { b.onclick = toChat; });
         el.querySelectorAll('[data-act="full"]').forEach((b) => { b.onclick = () => { el.classList.add('hidden'); openPlayerProfile(c, st); }; });
         return;
       }
@@ -268,7 +292,7 @@
           <div class="avatar-tile w-24 h-24 text-5xl mx-auto" style="${cosD(st).av}">${esc(c.avatar)}</div>
           <div><div class="text-2xl font-extrabold text-bone" style="${cosD(st).name}">${esc(c.name)}</div>${cosD(st).title ? `<div class="jr-cardttl">${cosD(st).title}</div>` : ''}<div class="pix text-xs mt-1 ${on ? 'text-emerald' : 'text-muted'}">${on ? '● ONLINE' : 'OFFLINE'} · PLAYING SINCE ${esc(String(c.since || '').toUpperCase())}${c.friend === 'friends' ? ' · FRIEND' : ''}</div></div>
           ${psTiles(st)}${psHere(st)}
-          ${btnShown}
+          ${msgBtn}${btnShown}
           <button class="btn-game btn-graphite w-full py-2.5 text-sm" data-act="full">View full profile ▶</button>
           ${kickBtn}
           ${c.friend === 'friends' ? '<button class="pix text-xs text-muted hover:text-coral" data-act="rm">Remove friend</button>' : ''}
@@ -277,7 +301,7 @@
         const a = b.dataset.act;
         if (a === 'x') return el.classList.add('hidden');
         if (a === 'kick') { el.classList.add('hidden'); return window.npKick(id); }
-        if (a === 'chat') { el.classList.add('hidden'); if (document.body.classList.contains('in-game') && window.chatFriends) return chatFriends.openWith(id, c); return openFriendChat(id); }
+        if (a === 'chat') return toChat();
         if (a === 'full') { el.classList.add('hidden'); return openPlayerProfile(c, st); }
         if (a === 'add') { b.disabled = true; try { await NET.addFriend(id); SFX.play('pop'); showToast(c.friend === 'asked' ? 'You are now friends!' : `Friend request sent to ${c.name}.`, 'success'); } catch (e) { showToast(e.message || 'Could not send the request.', 'error'); } frLoad(); return openPlayerCard(id); }
         if (a === 'rm') { await NET.removeFriend(id).catch(() => {}); frLoad(); return openPlayerCard(id); }
@@ -346,7 +370,7 @@
     setInterval(psSend, 15000);
     document.addEventListener('ps-online', () => setTimeout(psSend, 3000));   // first send soon after connecting
     window.openPlayerProfile = openPlayerProfile; window.myPublicStats = myPublicStats;
-    window.openPlayerCard = openPlayerCard; window.renderFriends = renderFriends; window.openFriendChat = openFriendChat;
+    window.openPlayerCard = openPlayerCard; window.renderFriends = renderFriends; window.openFriendChat = openFriendChat; window.frPeople = () => FR.people;
 
     /* ---------- invite friends to your room (from the room screen) ---------- */
     function inviteFriends(link, gameName) {

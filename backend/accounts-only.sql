@@ -22,6 +22,5 @@ create policy "accounts only: ask" on public.friend_requests as restrictive for 
 drop policy if exists "accounts only: accept" on public.friend_requests;
 create policy "accounts only: accept" on public.friend_requests as restrictive for update using (public.has_account()) with check (public.has_account());
 
--- private messages between friends
+-- private messages: guests may message since Dec 10 2026 (Inna), so this rule is removed (see guest-dms.sql)
 drop policy if exists "accounts only: message" on public.dms;
-create policy "accounts only: message" on public.dms as restrictive for insert with check (public.has_account());

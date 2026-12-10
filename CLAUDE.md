@@ -2011,3 +2011,18 @@ folder that was handed over, so they do not exist here.)
   ("saved on this device only"), and every profile has a MATCH HISTORY panel (last 10 of `profile.history`) under the
   overview. A guest's player card (seen by others) shows RECENT GAMES (`psRecent`, from the published `hist`) and
   View full profile. `test/t_guest_limits.py`, `test/t_guest_card.py`.
+
+## 5bu. Private messages with guests (Dec 10 2026, Inna: "allow texting guests but can't add friend")
+
+* Guests can send private messages to anyone and anyone can message a guest; two accounts still need to be friends.
+  Adding / accepting friends still needs an account. Server: **`backend/guest-dms.sql`** (`is_guest_id(uuid)`, the dms insert
+  rule = friends OR either side is a guest; drops "accounts only: message"; friends.sql / accounts-only.sql now match it).
+  Limits stay (dm_guard: 6 per 10 s, swear filter). Tested on PostgreSQL 16 (guest→account, account→guest allowed;
+  account→stranger, spoofed sender and guest friend request refused).
+* `NET.dmSend` has no account check; `NET.dmPeople()` = everyone you have a conversation with (newest first). Stand-in:
+  `d.acct[uid]` = has an account (set in `start()`).
+* Friends page for guests: ACCOUNTS ONLY sign-up box + FIND A PLAYER + **MESSAGES** (`#fr-other`, `paintOther`) + the chat
+  window; accounts also see MESSAGES for conversations with non-friends. `FR.people` holds non-friends; `openFriendChat(id,
+  who)`. Player cards: **💬 Message** (`msgBtn`) when you are a guest or the card is a guest's. In-game chat 👥 view:
+  guests get Message buttons for the table + their conversations. Pop-up tag MESSAGE (not FRIEND) for non-friends.
+  `test/t_guest_limits.py` (guest + 2 accounts).

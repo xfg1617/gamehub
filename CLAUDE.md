@@ -1922,3 +1922,35 @@ folder that was handed over, so they do not exist here.)
   the table is `100dvh - 248px` and its `.ring4` is scaled down (transform, top centre) to fit, so short phones never scroll
   and the bar never covers your cards. Daily Word: no footer, smaller board (`#dw-grid` from the height), one-row header,
   keyboard above CHAT. `test/t_phone_fit2.py` (4 phone sizes).
+
+## 5bp. Dec 10 2026 (Inna: "1 2 3 4 7 8" of the improvement list)
+
+* **Quick match fallback**: in `npLobby` (netplay.js), a quick-match search that is still alone after 20 s
+  (`window.__npOfferMs` in tests) shows `#np-vsai` "Nobody else is looking right now" + **🤖 Play the computer instead**
+  (`vsComputer()` → `playLocal()` with the biggest computer table `npCanLocal` allows, `aiSize()`); searching goes on
+  until it is pressed. Not for people-only games (`bots: false`). `test/t_np_quick_ai.py`.
+* **Join a friend's room**: while waiting in a PRIVATE room the presence activity is `room:<game>:<code>`
+  (zz_friends.js; quick-match searches never share a code). `friendRoom(id)` / `friendJoinBtn(id)` → amber **Join**
+  (`data-fjoin`, one capture-phase click handler → `joinRoomCode`) in the Friends list, the friend chat header and the
+  chat's Friends view. A locked room still refuses ("locked by the host"). Fixed: a player in a room showed as
+  "PLAYING ..." (NP.table is already set in the room; `!!NP.lobby` is the test now). `test/t_friend_join.py`.
+* **Era Siege how-to video**: `HOWTO_SCRIPT.erasiege` (2 staged shots: both sides played by the hard computer for a
+  moment, 8 lines EN/VI, voice Puck). `t_hv_align.py` passes.
+* **Bullshit on phones**: your hand is one row; `fitHands()` (zz_fithand.js) overlaps the cards (at least 17 px of each
+  shows) and 98-phone-fit.css shortens the pile area (zoom .8 on phones ≤ 760 px tall). No scrolling at 390x844 / 375x667.
+* **Install as an app (PWA)**: `assets/site/manifest.webmanifest`, `icon-192/512.png`, `icon-maskable-512.png` (from
+  `logo/gamehub-icon-512.png`) and `sw.js` (only handles page loads, network first; keeps the last page so the app can
+  say it's offline; never caches game files, so updates arrive at once). `src/games/zz_install.js` adds the manifest link
+  and registers sw.js on https only; "Install app" (`#nav-install`, after Discord, copied into the phone ☰ menu) =
+  the browser's install box (`beforeinstallprompt`), or on iPhone/iPad Safari a pop-up with Share → Add to Home Screen.
+  Hidden when already installed. `window.__installTest` lets tests run it on file://. `test/t_install_legal.py`.
+* **Google pages (SEO)**: `python3 tools/make_seo.py` (after a build) writes `assets/site/seo.json` (every game's slug,
+  name, blurb); the build turns it into `functions/<slug>.js` (Cloudflare Pages Functions marked SEO PAGE: serve the site
+  with "Play Chess online free · GameHub", the game's description, banner and a canonical link; regenerated each build,
+  old ones removed), `dist/site/sitemap.xml` and `robots.txt` (no /r/, /api/, /my-stats). **Re-run make_seo.py when a
+  game is added or renamed.** After the first deploy Inna can add the sitemap in Google Search Console (optional).
+* **Vietnamese part 6**: `src/games/zz_legal_vi.js` (`legalTextVi`: the whole Terms + Privacy in Vietnamese, with a note
+  that the English text is the official one; **changing zz_legal.js means changing this too**; re-drawn on a language
+  switch) and `src/games/zz_i18n_vi6.js` (`VI_MORE6`, ~220 lines: results, toasts, tips, Landlord cards, Pool fouls...;
+  made from a scan of `showToast` / quoted sentences in the game files). Left in English: the unused old Doodle Chain
+  prompts and text built from pieces at run time (would need patterns in `VI_PAT6`).

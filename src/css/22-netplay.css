@@ -115,3 +115,6 @@
     /* a room uses the full width even in games whose play area is capped (Bowling's lane is 830 px wide, so its room
        was squeezed into two cramped columns, Nov 2026) */
     #gs-body:has(.np-room) { max-width: none !important; width: 100% !important; }
+/* quick match: nobody found yet -> offer a computer game (Dec 10 2026) */
+.np-vsai { border: 3px solid var(--ink, #050E18); background: #10263c; box-shadow: 4px 4px 0 #050E18; padding: 12px 14px; display: grid; gap: 8px; }
+.np-vsai[hidden] { display: none; }

@@ -5,6 +5,23 @@
        Written for players: what changed for them, no technical words.
        ========================================================================= */
     window.UPDATES = [
+      { date: '2026-12-10', id: '2026-12-10',
+        en: ['Install the app, play right away, join friends in one tap',
+          'Online match: if nobody else is looking for a game after about 20 seconds, you can play the computer instead (or keep waiting for a real player).',
+          'Friends: when a friend is waiting in a private room, a Join button shows next to their name (Friends page, friend chat and the chat\'s Friends list). One tap and you are in their room.',
+          'Install GameHub as an app: on computers and Android, press Install app in the side menu; on iPhone and iPad it shows you how to add it to your home screen.',
+          'Every game now has its own page on Google, so friends can find GameHub by searching for a game.',
+          'More Vietnamese: game messages, results and tips, and the Terms and Privacy pages.',
+          'Era Siege now has a how-to video with voice in its guide.',
+          'Bullshit on phones: your hand stays on one row (cards overlap like a real hand), so nothing scrolls.'],
+        vi: ['Cài ứng dụng, chơi ngay, vào phòng bạn bè chỉ một chạm',
+          'Ghép trận online: nếu khoảng 20 giây chưa có ai tìm trận, bạn có thể chơi với máy luôn (hoặc tiếp tục chờ người thật).',
+          'Bạn bè: khi bạn bè đang chờ trong phòng riêng, nút Vào phòng hiện cạnh tên họ (trang Bạn bè, tin nhắn và danh sách Bạn bè trong khung chat). Chạm một cái là vào phòng của họ.',
+          'Cài GameHub như một ứng dụng: trên máy tính và Android, bấm Cài ứng dụng ở menu bên; trên iPhone và iPad, trang sẽ chỉ bạn cách thêm vào màn hình chính.',
+          'Mỗi trò chơi giờ có trang riêng trên Google, bạn bè tìm tên trò là thấy GameHub.',
+          'Thêm tiếng Việt: thông báo trong game, kết quả, mẹo chơi, và trang Điều khoản, Quyền riêng tư.',
+          'Công Thành giờ có video hướng dẫn kèm giọng đọc trong phần hướng dẫn.',
+          'Bullshit trên điện thoại: bài trên tay nằm một hàng (chồng lên nhau như cầm bài thật), không cần cuộn.'] },
       { date: '2026-12-09', id: '2026-12-09h',
         en: ['Poker and Daily Word fit your phone',
           'Poker: the Fold / Call / Raise bar no longer hides under the chat buttons or covers your cards; on small phones the whole table shrinks to fit.',

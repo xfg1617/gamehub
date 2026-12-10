@@ -13,6 +13,7 @@
     function legalText(kind) {
       const L = LEGAL_INFO, h = (t) => `<h3 class="text-lg font-extrabold text-bone pt-3">${t}</h3>`, p = (t) => `<p class="text-sm text-muted leading-relaxed">${t}</p>`;
       const li = (items) => `<ul class="text-sm text-muted leading-relaxed list-disc pl-5 space-y-1">${items.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+      if (window.LANG && LANG.code === 'vi' && window.legalTextVi) return legalTextVi(kind, L, h, p, li);
       if (kind === 'privacy') return `
         ${p(`<b>Last updated:</b> ${L.updated}. This Privacy Policy explains what ${L.site} ("we") collects when you use the site, why, and the choices you have.`)}
         ${h('Who can use GameHub')}${p(`${L.site} is for people <b>13 years old and older</b>. We do not knowingly collect personal information from children under 13. If you believe a child under 13 has given us information, email us at ${L.contact} and we will delete it.`)}
@@ -59,6 +60,7 @@
       el.querySelectorAll('[data-lg]').forEach((b) => { b.onclick = () => openLegal(b.dataset.lg); });
     }
     window.openLegal = openLegal;
+    document.addEventListener('ps-lang', () => { const el = document.getElementById('legal-modal'); if (el && !el.classList.contains('hidden')) openLegal(el.querySelector('[data-lg].on') ? el.querySelector('[data-lg].on').dataset.lg : 'terms'); });
     // footer links + #terms / #privacy in the address
     (function addLegalLinks() {
       const foot = document.querySelector('.foot-inner > div');

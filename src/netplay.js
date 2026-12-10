@@ -170,7 +170,8 @@
       };
       // a running clock while you wait
       const qt0 = Date.now(), qClock = () => { const t = Math.floor((Date.now() - qt0) / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
-      const qTick = gInterval(() => { const el = document.getElementById('np-qt'); if (el) el.textContent = qClock(); if (started || gone) gClearInt(qTick); }, 1000);
+      const offerMs = () => (window.__npOfferMs || 20000);   // quick match: after this long alone, offer a computer game
+      const qTick = gInterval(() => { const el = document.getElementById('np-qt'); if (el) el.textContent = qClock(); const of = document.getElementById('np-vsai'); if (of) of.hidden = Date.now() - qt0 < offerMs(); if (started || gone) gClearInt(qTick); }, 1000);
       const shut = () => { if (gone) return; gone = true; if (NP.lobby === (room && room.code)) { NP.lobby = null; if (window.ROUTER) ROUTER.sync(); } if (ch) ch.close(); if (pingT) gClearInt(pingT); if (room && room.host === me && !started) NET.leave(room.code); };
       const cancel = () => { shut(); reopen(); };
       // left the room some other way (Lobby button, sidebar, another game): close it quietly
@@ -249,6 +250,7 @@
             <div class="flex flex-wrap justify-center gap-2"><button id="np-copy" class="btn-game btn-amber py-2 px-5 text-sm">Copy invite link</button><button id="np-finv" class="btn-game btn-teal py-2 px-5 text-sm">Invite friends</button>${isHost && !quick ? `<button id="np-lock" class="btn-game ${locked ? 'btn-coral' : 'btn-graphite'} py-2 px-4 text-sm" title="A locked room lets nobody new in">${locked ? '🔒 Room locked' : '🔓 Lock room'}</button>` : !isHost && locked ? '<span class="pix text-xs text-coral self-center">🔒 LOCKED</span>' : ''}${navigator.share ? '<button id="np-share" class="btn-game btn-teal py-2 px-5 text-sm">Share…</button>' : ''}</div>
             <div class="np-linkline pix text-xs text-muted">${esc(link.replace(/^https?:\/\//, ''))}</div>`}
           ${quick && max === 2 ? '<p class="text-sm text-muted">You are in the queue. The next player who looks for a game is matched with you.</p><p class="text-xs text-muted">Testing on one computer? Two tabs of the same browser are the same player. Use a second browser, or a private window, for the other side.</p>' : ''}
+          ${quick && O.bots !== false && seats.length === 1 && aiSize() ? `<div id="np-vsai" class="np-vsai" ${Date.now() - qt0 < offerMs() ? 'hidden' : ''}><p class="text-sm">Nobody else is looking right now.</p><button id="np-vsai-go" class="btn-game btn-teal w-full py-2.5 text-sm">🤖 Play the computer instead</button><p class="text-xs text-muted">Or keep waiting: we keep searching for a real player.</p></div>` : ''}
           <div class="np-seats text-left">${_rows}</div>
           ${botsUI}
           ${setsUI}
@@ -260,6 +262,7 @@
         const fi = document.getElementById('np-finv'); if (fi) fi.onclick = () => inviteFriends(link, m.name);
         const sh = document.getElementById('np-share'); if (sh) sh.onclick = () => navigator.share({ title: `Play ${m.name.replace(' Online', '')} on GameHub`, text: `Play ${m.name.replace(' Online', '')} with me on GameHub!`, url: link }).catch(() => {});
         const st = document.getElementById('np-start'); if (st) st.onclick = () => startNow();
+        const va = document.getElementById('np-vsai-go'); if (va) va.onclick = () => vsComputer();
         const lk = document.getElementById('np-lock'); if (lk) lk.onclick = () => { locked = !locked; SFX.play('click'); showToast(locked ? 'Room locked: nobody new can join.' : 'Room open again: friends can join with the code or link.', 'info'); tellLobby(); paint(); };
         const bm = document.getElementById('np-bm'); if (bm) bm.onclick = () => { nb--; SFX.play('click'); tellLobby(); paint(); };
         const bp = document.getElementById('np-bp'); if (bp) bp.onclick = () => { nb++; SFX.play('click'); tellLobby(); paint(); };
@@ -305,6 +308,9 @@
         if (!quick && seats.length === 1 && nb > 0 && npCanLocal(m, nb)) return playLocal();
         begin();
       }
+      // quick match with nobody else around: play the computers on this device instead
+      function aiSize() { let k = max - 1; while (k > 0 && !npCanLocal(m, k)) k--; return k; }
+      function vsComputer() { if (started || seats.length !== 1) return; const k = aiSize(); if (!k) return; nb = k; playLocal(); }
       // just you and computer players: close the room and play the game's own vs-computer version on this device
       function playLocal() {
         started = true; gone = true; if (autoT) gClearInt(autoT); if (pingT) gClearInt(pingT);

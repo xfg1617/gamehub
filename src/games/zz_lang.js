@@ -101,6 +101,7 @@
       Object.keys(window.VI_MORE2 || {}).forEach((k) => { if (!(k in VI)) VI[k] = window.VI_MORE2[k]; });   // part 2: zz_i18n_vi2.js
       Object.keys(window.VI_MORE3 || {}).forEach((k) => { if (!(k in VI)) VI[k] = window.VI_MORE3[k]; });   // part 3: zz_i18n_vi3.js (audit)
       Object.keys(window.VI_MORE4 || {}).forEach((k) => { if (!(k in VI)) VI[k] = window.VI_MORE4[k]; });
+      Object.keys(window.VI_MORE6 || {}).forEach((k) => { if (!(k in VI)) VI[k] = window.VI_MORE6[k]; });   // part 6: zz_i18n_vi6.js (Dec 10 2026)
       Object.keys(window.VI_MORE5 || {}).forEach((k) => { if (!(k in VI)) VI[k] = window.VI_MORE5[k]; });   // part 5: zz_i18n_vi5.js (new games, round 6)   // part 4: zz_i18n_vi4.js (round 5)
       const PAT = [
         [/^(\d+)[–-](\d+) PLAYERS/, (m, a, b) => `${a}-${b} NGƯỜI`], [/(\d+) PLAYERS\b/g, '$1 NGƯỜI'], [/~(\d+) MIN\b/g, '~$1 PHÚT'], [/(\d+) MIN\b/g, '$1 PHÚT'],
@@ -127,6 +128,7 @@
       PAT.push(...(window.VI_PAT_MORE || []));
       PAT.push(...(window.VI_PAT4 || []));
       PAT.push(...(window.VI_PAT5 || []));
+      PAT.push(...(window.VI_PAT6 || []));
       // a line in CAPITALS whose normal spelling is known ("CASTLES & KINGS", "GO TO JAIL") gets the Vietnamese in capitals
       let UP = null;
       const upper = (s) => { if (!UP) { UP = {}; Object.keys(VI).forEach((k) => { if (/[a-z]/.test(k)) { const u = k.toUpperCase(); if (!(u in VI) && !(u in UP)) UP[u] = VI[k].toUpperCase(); } }); } return UP[s]; };

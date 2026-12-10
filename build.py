@@ -217,6 +217,50 @@ export async function onRequest(context) {
 }
 """
 
+SEO_FN = r"""// Cloudflare Pages Function (made by build.py from assets/site/seo.json, don't edit by hand; SEO PAGE).
+// gamehub.us.com/__SLUG__ serves the GameHub page (which opens the game) with its own title, description and picture,
+// so Google and chat apps show the game instead of the home page.
+const T = __TITLE__, D = __DESC__, U = __URL__, IMG = __IMG__;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+export async function onRequest(context) {
+  const { request, env } = context;
+  const page = await env.ASSETS.fetch(new Request(new URL('/', request.url), { headers: request.headers }));
+  if (!(page.headers.get('content-type') || '').includes('text/html')) return page;
+  let html = await page.text();
+  const set = (prop, val) => { html = html.replace(new RegExp(`(<meta (?:property|name)="${prop}" content=")[^"]*(")`), `$1${esc(val)}$2`); };
+  set('og:title', T); set('twitter:title', T); set('og:description', D); set('twitter:description', D); set('description', D);
+  set('og:image', IMG); set('twitter:image', IMG); set('og:url', U);
+  html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(T)}</title>`).replace('</head>', `<link rel="canonical" href="${U}">\n</head>`);
+  return new Response(html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' } });
+}
+"""
+
+def write_seo():
+    """Per-game addresses for Google (functions/<slug>.js), sitemap.xml and robots.txt, from assets/site/seo.json."""
+    src = os.path.join(ASSETS, 'seo.json')
+    fdir = os.path.join(ROOT, 'functions')
+    for n in os.listdir(fdir) if os.path.isdir(fdir) else []:   # remove pages of games that are gone
+        f = os.path.join(fdir, n)
+        if n.endswith('.js') and os.path.isfile(f) and 'SEO PAGE' in open(f, encoding='utf-8').read(300): os.remove(f)
+    rows = json.load(open(src, encoding='utf-8')) if os.path.exists(src) else []
+    for r in rows:
+        name, blurb = r['name'], r['blurb'].strip()
+        how = 'with friends or the computer' if r.get('bots', True) else 'with your friends'
+        title = f"Play {name} online free · GameHub"
+        desc = (blurb if len(blurb) <= 130 else blurb[:127].rsplit(' ', 1)[0] + '...') + f' Play free {how}, right in your browser.'
+        img = f"{SITE}/og/{r['id'] if os.path.exists(os.path.join(ASSETS, 'og', r['id'] + '.png')) else 'gamehub'}.png"
+        code = (SEO_FN.replace('__SLUG__', r['slug']).replace('__TITLE__', json.dumps(title)).replace('__DESC__', json.dumps(desc))
+                .replace('__URL__', json.dumps(f"{SITE}/{r['slug']}")).replace('__IMG__', json.dumps(img)))
+        with open(os.path.join(fdir, r['slug'] + '.js'), 'w', encoding='utf-8') as f: f.write(code)
+    import datetime
+    day = datetime.date.today().isoformat()
+    urls = [''] + ['how-to-play', 'leaderboard'] + [r['slug'] for r in rows]
+    with open(os.path.join(SITE_DIR, 'sitemap.xml'), 'w') as f:
+        f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                + ''.join(f'  <url><loc>{SITE}/{u}</loc><lastmod>{day}</lastmod></url>\n' for u in urls) + '</urlset>\n')
+    with open(os.path.join(SITE_DIR, 'robots.txt'), 'w') as f:
+        f.write(f'User-agent: *\nAllow: /\nDisallow: /r/\nDisallow: /api/\nDisallow: /my-stats\n\nSitemap: {SITE}/sitemap.xml\n')
+
 def write_site(page, online):
     """dist/site = exactly what Netlify publishes (netlify.toml points here)."""
     import shutil
@@ -225,7 +269,7 @@ def write_site(page, online):
     with open(os.path.join(SITE_DIR, 'index.html'), 'w', encoding='utf-8') as f: f.write(page)
     for name in os.listdir(ASSETS) if os.path.exists(ASSETS) else []:
         src = os.path.join(ASSETS, name)
-        if name == 'games.json': continue
+        if name in ('games.json', 'seo.json'): continue
         (shutil.copytree if os.path.isdir(src) else shutil.copy)(src, os.path.join(SITE_DIR, name))
     with open(os.path.join(SITE_DIR, '_redirects'), 'w') as f:
         f.write('# short room links: gamehub.us.com/r/CODE opens the site (the edge function adds the preview)\n/r/*  /index.html  200\n')
@@ -238,6 +282,7 @@ def write_site(page, online):
           .replace('__SITE__', json.dumps(SITE)).replace('__GAMES__', json.dumps(games)))
     os.makedirs(os.path.join(ROOT, 'functions', 'r'), exist_ok=True)
     with open(os.path.join(ROOT, 'functions', 'r', '[code].js'), 'w', encoding='utf-8') as f: f.write(cf)
+    write_seo()
 
 
 # ---------- the live copy (dist/site) is scrambled + locked to our own web address (Inna, Nov 2026: copy protection) ----------

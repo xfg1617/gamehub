@@ -348,6 +348,228 @@
 "lang": "en"
 },
 {
+"id": "casefiles",
+"text": "How to play Case Files.",
+"hash": "83532a6f",
+"lang": "en"
+},
+{
+"id": "casefiles",
+"text": "Work out who did it, how and why, together, using the evidence.",
+"hash": "e61f1c8d",
+"lang": "en"
+},
+{
+"id": "casefiles",
+"text": "Two halves. Detective A has the crime scene: tap anything in the rooms to take a closer look, and interview the suspects. Detective B has the records: a filing cabinet full of folders (door logs, till receipts, phone printouts, notebooks, statements). Read them like the real thing and highlight the lines that matter. You each see only your own half.",
+"hash": "37cc86f4",
+"lang": "en"
+},
+{
+"id": "casefiles",
+"text": "Share on the board. You can pin anything you find, with your own note, to the shared evidence board so your partner sees it. Careful: not everything matters, and an ordinary object looks just like a clue on the board. Drag cards around, tap two cards to tie them with red string, and add sticky notes.",
+"hash": "19621a28",
+"lang": "en"
+},
+{
+"id": "casefiles",
+"text": "Catch the lies. Some interview questions only unlock when the right clue is on the board. Show a suspect a record that proves they lied!",
+"hash": "482b9092",
+"lang": "en"
+},
+{
+"id": "casefiles",
+"text": "Accuse. Pick who did it, how and why, plus your best pieces of evidence (3 in a quick case, 4 in the others). Your partner has to agree. Each hint costs a star; a wrong accusation costs a star (2 in the longer cases, which also do not say what was wrong).",
+"hash": "111bc2e6",
+"lang": "en"
+},
+{
+"id": "casefiles",
+"text": "Case #002 and later. Some cases give you new tools. At the scene: a flashlight for dark rooms, a UV light, a magnifier and evidence bags to send things to the lab. In the control room: security cameras with a time slider, the photographer's photos, the lab tests, and a timeline wall to work out who was where. Shuffled cases have a different culprit every time you play.",
+"hash": "a4947c26",
+"lang": "en"
+},
+{
+"id": "casefiles",
+"text": "Case closed. See what really happened, step by step, why the innocent suspects looked guilty, and which clues you missed.",
+"hash": "22c04ca2",
+"lang": "en"
+},
+{
+"id": "casefiles",
+"text": "Check every suspect's story against a record. The person whose story a record proves false is your best lead.",
+"hash": "98bb3f73",
+"lang": "en"
+},
+{
+"id": "casefiles",
+"text": "Now you try!",
+"hash": "3c8418a4",
+"lang": "en"
+},
+{
+"id": "geo",
+"text": "How to play Where Am I?.",
+"hash": "e9cbc9a5",
+"lang": "en"
+},
+{
+"id": "geo",
+"text": "Work out where in the world each street is. The closer your pin, the more points.",
+"hash": "75646e49",
+"lang": "en"
+},
+{
+"id": "geo",
+"text": "The street. You stand on a real street somewhere on Earth. Drag to look all the way around, and press ◀ ▶ to walk along the street. Look for clues: the writing on signs, which side of the road cars drive on, the plants, the buildings, the weather.",
+"hash": "e686eec6",
+"lang": "en"
+},
+{
+"id": "geo",
+"text": "Drop your pin. Tap the world map where you think the street is. Zoom in with + / − (or pinch / the mouse wheel) for a closer guess, then press GUESS.",
+"hash": "4edb70fc",
+"lang": "en"
+},
+{
+"id": "geo",
+"text": "Changed your mind?. Move your pin and press GUESS again. Your latest guess counts until time runs out. If time runs out with a pin on the map, that pin is used.",
+"hash": "8a59e788",
+"lang": "en"
+},
+{
+"id": "geo",
+"text": "Points. Up to 5,000 points a street: the closer you are, the more you get. In the USA, Vietnam or Europe sets you need to be closer for the same points.",
+"hash": "9e7215a2",
+"lang": "en"
+},
+{
+"id": "geo",
+"text": "The answer. Everyone's pins appear on the map with a line to the real spot (the green flag), and how far off each player was.",
+"hash": "b348e614",
+"lang": "en"
+},
+{
+"id": "geo",
+"text": "Winning. After the last street, the player with the most points wins. Playing alone? Try to beat your best score.",
+"hash": "4b406dfc",
+"lang": "en"
+},
+{
+"id": "geo",
+"text": "Cars driving on the left? Think UK, Japan, Thailand or Australia. Snow, palm trees, rice fields and the writing on signs narrow it down fast. Walk a few steps: the next corner may have a sign.",
+"hash": "8f053109",
+"lang": "en"
+},
+{
+"id": "digdeep",
+"text": "How to play Dig Deep.",
+"hash": "0c1a6a10",
+"lang": "en"
+},
+{
+"id": "digdeep",
+"text": "Give answers few other people think of, so your drill digs the deepest.",
+"hash": "4e26bdb3",
+"lang": "en"
+},
+{
+"id": "digdeep",
+"text": "Read the prompt. Each prompt asks for one thing, like \"Name a fruit that is red\". You have about 25 seconds.",
+"hash": "f7ad3f15",
+"lang": "en"
+},
+{
+"id": "digdeep",
+"text": "Type one answer. Type ONE answer and press DIG. Spelling slips and missing accents are fine. If your answer is not on our list, try another one before the time runs out.",
+"hash": "b0b4088f",
+"lang": "en"
+},
+{
+"id": "digdeep",
+"text": "Go rare. The fewer players who gave your answer, the deeper you dig: \"Apple\" (30% of players) digs 144 m, \"Rambutan\" (0.3%) digs about 700 m. You only see how deep you went, never the other answers.",
+"hash": "b28f1bdb",
+"lang": "en"
+},
+{
+"id": "digdeep",
+"text": "Hot drill. Two rare answers in a row (RARE or rarer) heat up your drill: x1.1, then x1.25, then x1.5. The last prompt is the FINAL DRILL and counts double.",
+"hash": "6a5beb50",
+"lang": "en"
+},
+{
+"id": "digdeep",
+"text": "Treasures. Treasures are buried in every earth layer. Dig past one to collect it in your Treasure Album (14 to find). Break into a new layer for a bigger title.",
+"hash": "f8495a10",
+"lang": "en"
+},
+{
+"id": "digdeep",
+"text": "Today's dig. Playing alone, Today's dig gives everyone the same 7 prompts, once a day. Keep a daily streak and copy your result to show friends. Practice lets you play as often as you like.",
+"hash": "03483ac2",
+"lang": "en"
+},
+{
+"id": "digdeep",
+"text": "With friends. At a table everyone answers the same prompt at once. If two of you give the same answer, you both dig only half, so think differently! The deepest digger wins.",
+"hash": "d956a4ce",
+"lang": "en"
+},
+{
+"id": "digdeep",
+"text": "Skip the first thing that pops into your head: everybody thinks of that. The second or third idea digs much deeper.",
+"hash": "14faa792",
+"lang": "en"
+},
+{
+"id": "erasiege",
+"text": "Era Siege! Two forts, one field, and whoever breaks the other's fort wins.",
+"hash": "413951cb",
+"lang": "en"
+},
+{
+"id": "erasiege",
+"text": "Spend gold to send soldiers out. They march on their own and fight whatever they meet.",
+"hash": "bb536e57",
+"lang": "en"
+},
+{
+"id": "erasiege",
+"text": "Pick the right soldier. Fighters beat ranged, ranged beat heavies, and heavies beat fighters.",
+"hash": "86a576f4",
+"lang": "en"
+},
+{
+"id": "erasiege",
+"text": "Every kill gives gold and experience. Fill the bar, then advance to the next era for stronger soldiers.",
+"hash": "a4501a50",
+"lang": "en"
+},
+{
+"id": "erasiege",
+"text": "Build towers on your fort, and use your special attack when it's ready.",
+"hash": "1b606b28",
+"lang": "en"
+},
+{
+"id": "erasiege",
+"text": "Upgrades make every new soldier stronger, and the gold mine pays you more.",
+"hash": "6f5623b7",
+"lang": "en"
+},
+{
+"id": "erasiege",
+"text": "After seven minutes it's siege time. Forts crumble faster, so push hard!",
+"hash": "a7227b01",
+"lang": "en"
+},
+{
+"id": "erasiege",
+"text": "Tip: watch what's coming, and send the soldier that beats it.",
+"hash": "5e025b0d",
+"lang": "en"
+},
+{
 "id": "bumpoff",
 "text": "Bump Off! Bumper boats, and only one stays afloat.",
 "hash": "f8ac07b5",
@@ -1377,6 +1599,228 @@
 "id": "werewolf",
 "text": "Mẹo cho sói: trà trộn thật khéo. Mẹo cho dân: để ý ai hay bỏ phiếu cùng nhau.",
 "hash": "cd054df5",
+"lang": "vi"
+},
+{
+"id": "casefiles",
+"text": "Cách chơi Hồ Sơ Vụ Án.",
+"hash": "3e31b932",
+"lang": "vi"
+},
+{
+"id": "casefiles",
+"text": "Cùng nhau tìm ra ai đã làm, bằng cách nào và vì sao, dựa trên bằng chứng.",
+"hash": "4e021f25",
+"lang": "vi"
+},
+{
+"id": "casefiles",
+"text": "Hai nửa. Thám tử A giữ hiện trường: chạm vào bất cứ thứ gì trong các phòng để xem kỹ, và thẩm vấn nghi phạm. Thám tử B giữ hồ sơ: một tủ đầy tập hồ sơ (nhật ký cửa, hóa đơn, bản in điện thoại, sổ tay, lời khai). Đọc như thật và tô sáng những dòng quan trọng. Mỗi người chỉ thấy nửa của mình.",
+"hash": "2b5e9ec3",
+"lang": "vi"
+},
+{
+"id": "casefiles",
+"text": "Chia sẻ lên bảng. Bạn có thể ghim mọi thứ tìm được, kèm ghi chú của mình, lên bảng chứng cứ chung cho cộng sự thấy. Cẩn thận: không phải thứ gì cũng quan trọng, và một món đồ bình thường trông y như manh mối trên bảng. Kéo thẻ, chạm hai thẻ để nối dây đỏ, và thêm ghi chú.",
+"hash": "302bdbfa",
+"lang": "vi"
+},
+{
+"id": "casefiles",
+"text": "Bắt lời nói dối. Một số câu hỏi chỉ mở khi đúng manh mối đã ở trên bảng. Hãy đưa cho nghi phạm xem hồ sơ chứng minh họ nói dối!",
+"hash": "fd81787a",
+"lang": "vi"
+},
+{
+"id": "casefiles",
+"text": "Buộc tội. Chọn ai đã làm, bằng cách nào, vì sao, kèm những bằng chứng tốt nhất (3 với vụ nhanh, 4 với các vụ khác). Cộng sự phải đồng ý. Mỗi gợi ý trừ một sao; buộc tội sai trừ một sao (2 sao ở các vụ dài hơn, và trò chơi không nói sai ở đâu).",
+"hash": "ef30e72f",
+"lang": "vi"
+},
+{
+"id": "casefiles",
+"text": "Vụ #002 trở đi. Một số vụ có dụng cụ mới. Ở hiện trường: đèn pin cho phòng tối, đèn UV, kính lúp và túi chứng cứ để gửi đồ đến phòng lab. Ở phòng điều khiển: camera an ninh với thanh kéo thời gian, ảnh của nhiếp ảnh gia, xét nghiệm ở phòng lab và bảng dòng thời gian để tìm xem ai ở đâu. Vụ xáo trộn có thủ phạm khác nhau mỗi lần chơi.",
+"hash": "869e9db3",
+"lang": "vi"
+},
+{
+"id": "casefiles",
+"text": "Phá án. Xem chuyện gì đã thật sự xảy ra, vì sao những người vô tội trông có vẻ đáng ngờ, và bạn đã bỏ sót manh mối nào.",
+"hash": "15d4996f",
+"lang": "vi"
+},
+{
+"id": "casefiles",
+"text": "Đối chiếu lời khai của từng nghi phạm với hồ sơ. Người có lời khai bị hồ sơ chứng minh là sai chính là đầu mối tốt nhất.",
+"hash": "14fe7146",
+"lang": "vi"
+},
+{
+"id": "casefiles",
+"text": "Đến lượt bạn!",
+"hash": "a55a816f",
+"lang": "vi"
+},
+{
+"id": "geo",
+"text": "Cách chơi Tôi Ở Đâu?.",
+"hash": "bd53ab0e",
+"lang": "vi"
+},
+{
+"id": "geo",
+"text": "Đoán xem mỗi con đường nằm ở đâu trên thế giới. Ghim càng gần, điểm càng cao.",
+"hash": "ea116563",
+"lang": "vi"
+},
+{
+"id": "geo",
+"text": "Con đường. Bạn đứng giữa một con đường thật ở đâu đó trên Trái Đất. Kéo để nhìn khắp xung quanh, bấm ◀ ▶ để đi dọc con đường. Tìm manh mối: chữ trên biển hiệu, xe chạy bên trái hay bên phải, cây cối, nhà cửa, thời tiết.",
+"hash": "987a7e00",
+"lang": "vi"
+},
+{
+"id": "geo",
+"text": "Cắm ghim. Chạm vào bản đồ thế giới ở chỗ bạn nghĩ con đường đó nằm. Phóng to bằng + / − (hoặc hai ngón tay / con lăn chuột) để đoán chính xác hơn, rồi bấm ĐOÁN.",
+"hash": "cba1c5cc",
+"lang": "vi"
+},
+{
+"id": "geo",
+"text": "Đổi ý?. Dời ghim và bấm ĐOÁN lại. Lần đoán cuối cùng được tính cho tới khi hết giờ. Hết giờ mà đã có ghim trên bản đồ thì ghim đó được tính.",
+"hash": "9488445d",
+"lang": "vi"
+},
+{
+"id": "geo",
+"text": "Điểm. Tối đa 5.000 điểm mỗi con đường: càng gần càng nhiều điểm. Với bộ Mỹ, Việt Nam hay châu Âu, bạn phải đoán gần hơn mới được cùng số điểm.",
+"hash": "c283e20a",
+"lang": "vi"
+},
+{
+"id": "geo",
+"text": "Đáp án. Ghim của mọi người hiện trên bản đồ, có đường nối tới chỗ thật (lá cờ xanh), và mỗi người lệch bao xa.",
+"hash": "c24636fe",
+"lang": "vi"
+},
+{
+"id": "geo",
+"text": "Chiến thắng. Sau con đường cuối, ai nhiều điểm nhất thắng. Chơi một mình? Hãy cố phá kỷ lục của chính mình.",
+"hash": "7707a750",
+"lang": "vi"
+},
+{
+"id": "geo",
+"text": "Đi thêm vài bước: góc đường kế tiếp có thể có biển tên. Tuyết, cây dừa, ruộng lúa hay núi non giúp khoanh vùng rất nhanh. Nhìn chữ trên biển hiệu là đoán được nước nào!",
+"hash": "2285a378",
+"lang": "vi"
+},
+{
+"id": "digdeep",
+"text": "Cách chơi Đào Sâu.",
+"hash": "fa1b366c",
+"lang": "vi"
+},
+{
+"id": "digdeep",
+"text": "Đưa ra câu trả lời ít người nghĩ tới, để mũi khoan của bạn đào sâu nhất.",
+"hash": "4f577a3d",
+"lang": "vi"
+},
+{
+"id": "digdeep",
+"text": "Đọc câu hỏi. Mỗi câu hỏi yêu cầu một thứ, ví dụ \"Kể tên một món ăn có nước dùng\". Bạn có khoảng 25 giây.",
+"hash": "b3962dae",
+"lang": "vi"
+},
+{
+"id": "digdeep",
+"text": "Gõ một câu trả lời. Gõ MỘT câu trả lời rồi bấm ĐÀO. Sai chính tả chút hay không gõ dấu đều được. Nếu câu trả lời không có trong danh sách, thử câu khác trước khi hết giờ.",
+"hash": "fe28efdd",
+"lang": "vi"
+},
+{
+"id": "digdeep",
+"text": "Chọn câu hiếm. Càng ít người trả lời giống bạn, bạn càng đào sâu: \"Phở\" (35% người chơi) đào 126 m, \"Bánh canh ghẹ\" (0,2%) đào 746 m. Bạn chỉ thấy mình đào sâu bao nhiêu, không thấy câu trả lời của người khác.",
+"hash": "77f1c245",
+"lang": "vi"
+},
+{
+"id": "digdeep",
+"text": "Mũi khoan nóng. Hai câu HIẾM liên tiếp (hoặc hiếm hơn) làm mũi khoan nóng lên: x1,1, rồi x1,25, rồi x1,5. Câu cuối là CÚ KHOAN CUỐI, được tính gấp đôi.",
+"hash": "28c82502",
+"lang": "vi"
+},
+{
+"id": "digdeep",
+"text": "Kho báu. Mỗi tầng đất có kho báu chôn sẵn. Đào qua là nhặt được, cất vào Bộ sưu tập kho báu (14 món). Đào tới tầng mới để có danh hiệu lớn hơn.",
+"hash": "6fd2c6a0",
+"lang": "vi"
+},
+{
+"id": "digdeep",
+"text": "Lượt hôm nay. Chơi một mình, Lượt hôm nay cho mọi người cùng 7 câu, mỗi ngày một lần. Giữ chuỗi ngày và sao chép kết quả để khoe bạn bè. Luyện tập thì chơi bao nhiêu cũng được.",
+"hash": "98cc760f",
+"lang": "vi"
+},
+{
+"id": "digdeep",
+"text": "Chơi cùng bạn bè. Trong bàn, mọi người trả lời cùng một câu cùng lúc. Nếu hai người trùng câu trả lời, cả hai chỉ đào được một nửa, nên hãy nghĩ khác đi! Ai đào sâu nhất thắng.",
+"hash": "91250ac8",
+"lang": "vi"
+},
+{
+"id": "digdeep",
+"text": "Bỏ qua ý đầu tiên bật ra trong đầu: ai cũng nghĩ tới nó. Ý thứ hai, thứ ba sẽ đào sâu hơn nhiều.",
+"hash": "8229c769",
+"lang": "vi"
+},
+{
+"id": "erasiege",
+"text": "Công Thành! Hai pháo đài, một chiến trường, ai phá được pháo đài bên kia là thắng.",
+"hash": "96c84144",
+"lang": "vi"
+},
+{
+"id": "erasiege",
+"text": "Tiêu vàng để gửi lính ra trận. Lính tự đi và đánh bất cứ ai chúng gặp.",
+"hash": "4bcaeec7",
+"lang": "vi"
+},
+{
+"id": "erasiege",
+"text": "Chọn đúng lính. Lính cận chiến thắng lính bắn xa, bắn xa thắng lính nặng, lính nặng thắng cận chiến.",
+"hash": "3fa257ec",
+"lang": "vi"
+},
+{
+"id": "erasiege",
+"text": "Hạ lính địch được vàng và kinh nghiệm. Đầy thanh là lên thời đại mới, lính mạnh hơn hẳn.",
+"hash": "0d2adb64",
+"lang": "vi"
+},
+{
+"id": "erasiege",
+"text": "Xây tháp trên pháo đài, và tung đòn đặc biệt khi nó sẵn sàng.",
+"hash": "69297bec",
+"lang": "vi"
+},
+{
+"id": "erasiege",
+"text": "Nâng cấp giúp lính mới mạnh hơn, còn mỏ vàng cho bạn thêm tiền.",
+"hash": "61877d75",
+"lang": "vi"
+},
+{
+"id": "erasiege",
+"text": "Sau bảy phút là giờ công thành. Pháo đài sụp nhanh hơn, nên dồn lực tấn công!",
+"hash": "1deaaa70",
+"lang": "vi"
+},
+{
+"id": "erasiege",
+"text": "Mẹo: nhìn xem địch đang gửi gì, rồi gửi loại lính khắc chế nó.",
+"hash": "47e89bff",
 "lang": "vi"
 },
 {

@@ -141,3 +141,10 @@
       .cab .gsub { font-size: 10px !important; }
       body:not(.in-game) :is(#view-leaderboard, #view-friends, #view-rules) > div:first-child h1.hero-title, body:not(.in-game) .pf-head h1.hero-title { font-size: 1.8rem !important; }
     }
+/* install as an app (Dec 10 2026) */
+.ins-win { width: min(420px, 100%); }
+.ins-x { background: none; border: 0; color: inherit; font-weight: 800; cursor: pointer; }
+.ins-steps { display: grid; gap: 10px; counter-reset: s; }
+.ins-steps li { display: flex; gap: 10px; align-items: center; }
+.ins-ic { flex: none; width: 30px; height: 30px; display: grid; place-items: center; background: #10263c; border: 2px solid #050E18; color: var(--amber, #F5B041); font-weight: 800; }
+.ins-ic svg { width: 16px; height: 16px; }

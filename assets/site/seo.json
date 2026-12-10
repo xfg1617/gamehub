@@ -1,0 +1,317 @@
+[
+ {
+  "id": "blackjack",
+  "slug": "blackjack",
+  "name": "Blackjack",
+  "blurb": "Beat the dealer to 21 without going over. Your chip bank is saved on this device.",
+  "tag": "SOLO · CHIPS",
+  "solo": true,
+  "bots": true
+ },
+ {
+  "id": "bowling",
+  "slug": "bowling",
+  "name": "Bowling",
+  "blurb": "Step up to the lane. Grab the ball, flick it at the pins and watch them fly. Full 10-frame scoring with strikes and spares.",
+  "tag": "10 FRAMES",
+  "solo": true,
+  "bots": true
+ },
+ {
+  "id": "bumpoff",
+  "slug": "bump-off",
+  "name": "Bump Off",
+  "blurb": "Bumper boats! Everyone secretly picks a direction and power, then all boats move at once. Knock the others off the pond.",
+  "tag": "PARTY · 2-6 PLAYERS",
+  "solo": false,
+  "bots": true
+ },
+ {
+  "id": "caro",
+  "slug": "caro",
+  "name": "Caro",
+  "blurb": "Five in a row on a big board. Vietnam's favourite pen-and-paper game: quick to learn, hard to master.",
+  "tag": "15×15 · 1v1",
+  "solo": false,
+  "bots": true
+ },
+ {
+  "id": "casefiles",
+  "slug": "case-files",
+  "name": "Case Files",
+  "blurb": "A co-op detective case: one of you has the crime scene, the other has the records. Pin the evidence and catch the culprit together.",
+  "tag": "DETECTIVE · CO-OP FOR 2",
+  "solo": true,
+  "bots": false
+ },
+ {
+  "id": "checkers",
+  "slug": "checkers",
+  "name": "Checkers",
+  "blurb": "Classic American checkers. Captures are forced, you can chain jumps, and kings move both ways. Three AI levels.",
+  "tag": "8×8 · VS AI",
+  "solo": false,
+  "bots": true
+ },
+ {
+  "id": "chess",
+  "slug": "chess",
+  "name": "Chess",
+  "blurb": "The classic. Full rules including castling, en passant and promotion, against an AI with three strength levels.",
+  "tag": "8×8 · VS AI",
+  "solo": false,
+  "bots": true
+ },
+ {
+  "id": "colorclash",
+  "slug": "uno",
+  "name": "Uno",
+  "blurb": "Match the colour or the number and be the first to empty your hand. Do not forget to shout CLASH on your last card!",
+  "tag": "2-4 PLAYERS",
+  "solo": false,
+  "bots": true
+ },
+ {
+  "id": "digdeep",
+  "slug": "dig-deep",
+  "name": "Dig Deep",
+  "blurb": "Type the answer nobody else thinks of. The rarer it is, the deeper your drill digs. A new dig every day.",
+  "tag": "WORDS · 1-8 PLAYERS",
+  "solo": true,
+  "bots": true
+ },
+ {
+  "id": "dominoes",
+  "slug": "dominoes",
+  "name": "Dominoes",
+  "blurb": "Classic double-six dominoes. Match the numbers at either end of the line, go out first and score the pips left in your rivals’ hands.",
+  "tag": "DOUBLE-SIX",
+  "solo": false,
+  "bots": true
+ },
+ {
+  "id": "doodle",
+  "slug": "doodle-guess",
+  "name": "Doodle Guess",
+  "blurb": "Take turns drawing a secret word while everyone races to guess it. The faster you guess, the more points you get.",
+  "tag": "DRAW & GUESS · 2-8 PLAYERS",
+  "solo": false,
+  "bots": false
+ },
+ {
+  "id": "erasiege",
+  "slug": "era-siege",
+  "name": "Era Siege",
+  "blurb": "Send soldiers down the field, knock down the enemy fort, and grow from the Cave era to the age of cannons.",
+  "tag": "STRATEGY · 1-2 PLAYERS",
+  "solo": false,
+  "bots": true
+ },
+ {
+  "id": "fibber",
+  "slug": "bullshit",
+  "name": "Bullshit",
+  "blurb": "Put cards down face down and say what they are. Bluff if you have to, but if someone shouts BULLSHIT! and you are caught, you take the whole pile.",
+  "tag": "BLUFFING · 3-5 PLAYERS",
+  "solo": false,
+  "bots": true
+ },
+ {
+  "id": "c4",
+  "slug": "four-in-a-row",
+  "name": "Four-in-a-Row",
+  "blurb": "Drop discs and line up four in a row: across, down or diagonal. Play the computer, a friend on this screen, or someone online.",
+  "tag": "",
+  "solo": false,
+  "bots": true
+ },
+ {
+  "id": "funny",
+  "slug": "say-what",
+  "name": "Say What!?",
+  "blurb": "Answer silly prompts, then vote for the funniest. Two players get the same prompt, and the room decides who wins!",
+  "tag": "PARTY · 3-8 PLAYERS",
+  "solo": false,
+  "bots": false
+ },
+ {
+  "id": "geo",
+  "slug": "where-am-i",
+  "name": "Where Am I?",
+  "blurb": "A real street somewhere on Earth. Look around, then drop a pin where you think it is: the closer, the more points!",
+  "tag": "GEOGRAPHY · 1-8 PLAYERS",
+  "solo": true,
+  "bots": true
+ },
+ {
+  "id": "guild",
+  "slug": "castles-and-kings",
+  "name": "Castles & Kings",
+  "blurb": "Pick a secret character each round, collect gold and build the finest town. Watch out for the Shadow and the Pickpocket!",
+  "tag": "CHARACTERS & TOWNS · 3-6 PLAYERS",
+  "solo": false,
+  "bots": true
+ },
+ {
+  "id": "hedge",
+  "slug": "wall-maze",
+  "name": "Wall Maze",
+  "blurb": "Race your pawn across the garden. Each turn, take a step or plant a hedge to slow your rivals down.",
+  "tag": "MAZE RACE · 2-4 PLAYERS",
+  "solo": false,
+  "bots": true
+ },
+ {
+  "id": "impostor",
+  "slug": "find-the-impostor",
+  "name": "Find the Impostor",
+  "blurb": "Everyone gets the same secret word except one player. Give hints, then vote out the impostor!",
+  "tag": "4-6 PLAYERS",
+  "solo": false,
+  "bots": true
+ },
+ {
+  "id": "isles",
+  "slug": "island-settlers",
+  "name": "Island Settlers",
+  "blurb": "Settle a hex island: collect timber, clay, wool, grain and stone, build roads, villages and towns, and race your rivals to the target score.",
+  "tag": "BUILD & TRADE",
+  "solo": false,
+  "bots": true
+ },
+ {
+  "id": "kittens",
+  "slug": "kaboom-cats",
+  "name": "Kaboom Cats",
+  "blurb": "A push-your-luck card game. Draw cards, dodge the hot potatoes and use sneaky tricks on your rivals. Last cat standing wins!",
+  "tag": "2-4 PLAYERS",
+  "solo": false,
+  "bots": true
+ },
+ {
+  "id": "manor",
+  "slug": "whodunit",
+  "name": "Whodunit",
+  "blurb": "Something happened at the manor. Walk the rooms, make suggestions and use your notebook to work out who did it, with what, and where.",
+  "tag": "DEDUCTION",
+  "solo": false,
+  "bots": true
+ },
+ {
+  "id": "poker",
+  "slug": "poker",
+  "name": "Poker",
+  "blurb": "Texas Hold'em against three bots. Everyone starts with 1000 chips and the blinds keep rising. Last one standing wins.",
+  "tag": "TEXAS HOLD'EM",
+  "solo": false,
+  "bots": true
+ },
+ {
+  "id": "pool",
+  "slug": "pool",
+  "name": "Pool",
+  "blurb": "8-ball pool against an AI with real ball physics. Drag to aim, choose where to hit the cue ball, pull the power bar back and let go.",
+  "tag": "8-BALL · VS AI",
+  "solo": false,
+  "bots": true
+ },
+ {
+  "id": "random",
+  "slug": "random-game",
+  "name": "Random Game",
+  "blurb": "We pick the game and the settings. Play one game or a whole session: points from every game add up, and the most points wins.",
+  "tag": "2-8 PLAYERS",
+  "solo": true,
+  "bots": true
+ },
+ {
+  "id": "thirteen",
+  "slug": "thirteen",
+  "name": "Thirteen",
+  "blurb": "Vietnam's favourite card game (Tiến Lên). Beat the cards on the table with higher ones and be the first to get rid of all 13.",
+  "tag": "SHEDDING · 2-4 PLAYERS",
+  "solo": false,
+  "bots": true
+ },
+ {
+  "id": "tictactoe",
+  "slug": "tic-tac-toe",
+  "name": "Tic-Tac-Toe",
+  "blurb": "Three in a row wins. Play a quick game or a best-of match against the computer or a friend on the same screen.",
+  "tag": "3×3 · 1v1",
+  "solo": false,
+  "bots": true
+ },
+ {
+  "id": "trivia",
+  "slug": "trivia-rush",
+  "name": "Trivia Rush",
+  "blurb": "Quick-fire quiz: everyone gets the same question, fastest right answer scores most. 12 categories, English or Vietnamese.",
+  "tag": "QUIZ · 1-8 PLAYERS",
+  "solo": true,
+  "bots": true
+ },
+ {
+  "id": "tunnel",
+  "slug": "mine-saboteurs",
+  "name": "Mine Saboteurs",
+  "blurb": "Dig a tunnel to the hidden gold together... but someone at the table is a secret Rascal trying to stop you.",
+  "tag": "SECRET TEAMS · 3-6 PLAYERS",
+  "solo": false,
+  "bots": true
+ },
+ {
+  "id": "tycoon",
+  "slug": "landlord",
+  "name": "Landlord",
+  "blurb": "Roll the dice, buy properties, build houses and hotels and bankrupt your rivals. Play 15, 25 or 40 rounds, or go all the way.",
+  "tag": "2-4 PLAYERS",
+  "solo": false,
+  "bots": true
+ },
+ {
+  "id": "werewolf",
+  "slug": "werewolf",
+  "name": "Werewolf",
+  "blurb": "Secret roles: wolves hide among the villagers. Each night they strike; each day the village talks and votes someone out.",
+  "tag": "SECRET ROLES · 5-12 PLAYERS",
+  "solo": false,
+  "bots": false
+ },
+ {
+  "id": "wordconnect",
+  "slug": "word-connect",
+  "name": "Word Connect",
+  "blurb": "Swipe across the letter wheel to make as many words as you can before time runs out. Find the word that uses every letter for a big bonus.",
+  "tag": "SOLO · TIMED",
+  "solo": true,
+  "bots": false
+ },
+ {
+  "id": "wordduel",
+  "slug": "word-duel",
+  "name": "Word Duel",
+  "blurb": "Daily Word, head to head: everyone guesses the same secret word at once. You see their colours, not their letters. First to find it wins.",
+  "tag": "WORD RACE",
+  "solo": false,
+  "bots": false
+ },
+ {
+  "id": "naval",
+  "slug": "sea-battle",
+  "name": "Sea Battle",
+  "blurb": "Hide your fleet, then call your shots and sink every enemy ship first.",
+  "tag": "",
+  "solo": false,
+  "bots": true
+ },
+ {
+  "id": "daily",
+  "slug": "daily-word",
+  "name": "Daily Word",
+  "blurb": "Guess the five-letter word of the day in six tries.",
+  "tag": "",
+  "solo": true,
+  "bots": false
+ }
+]

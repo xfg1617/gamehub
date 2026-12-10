@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /r/
+Disallow: /api/
+Disallow: /my-stats
+
+Sitemap: https://gamehub.us.com/sitemap.xml

@@ -76,6 +76,16 @@
         [2, '#bo-cv', "Then every boat moves together. Bump someone off the edge, and they're out!", 'Rồi tất cả thuyền cùng lao đi. Húc được ai rơi khỏi mép hồ là người đó bị loại!'],
         ['icon', null, "Last boat floating wins the round. Tip: aim where they'll be, not where they are.", 'Thuyền cuối cùng còn nổi thắng ván. Mẹo: nhắm vào chỗ họ sắp tới, chứ đừng nhắm chỗ họ đang đứng.'],
       ] },
+      erasiege: { shots: [{ wait: 1500, js: "(async () => { const sl = (ms) => new Promise((r) => setTimeout(r, ms)); const G = GAME_MODS.erasiege.engine.G; if (!G || !G.sim) return; G.sim.ai[G.me] = 'hard'; window.__esFast = 6; await sl(3500); window.__esFast = 0; G.sim.ai[G.me] = null; await sl(400); })()", after: 600 }, { wait: 1500, js: "(async () => { const sl = (ms) => new Promise((r) => setTimeout(r, ms)); const G = GAME_MODS.erasiege.engine.G; if (!G || !G.sim) return; G.sim.ai[G.me] = 'hard'; window.__esFast = 30; await sl(7000); window.__esFast = 0; G.sim.ai[G.me] = null; await sl(400); })()", after: 600 }], lines: [
+        ['icon', null, "Era Siege! Two forts, one field, and whoever breaks the other's fort wins.", 'Công Thành! Hai pháo đài, một chiến trường, ai phá được pháo đài bên kia là thắng.'],
+        [0, '#es-bar', "Spend gold to send soldiers out. They march on their own and fight whatever they meet.", 'Tiêu vàng để gửi lính ra trận. Lính tự đi và đánh bất cứ ai chúng gặp.'],
+        [0, '#es-cv', "Pick the right soldier. Fighters beat ranged, ranged beat heavies, and heavies beat fighters.", 'Chọn đúng lính. Lính cận chiến thắng lính bắn xa, bắn xa thắng lính nặng, lính nặng thắng cận chiến.'],
+        [0, '#es-age', "Every kill gives gold and experience. Fill the bar, then advance to the next era for stronger soldiers.", 'Hạ lính địch được vàng và kinh nghiệm. Đầy thanh là lên thời đại mới, lính mạnh hơn hẳn.'],
+        [1, '#es-tur', "Build towers on your fort, and use your special attack when it's ready.", 'Xây tháp trên pháo đài, và tung đòn đặc biệt khi nó sẵn sàng.'],
+        [1, '#es-ups', "Upgrades make every new soldier stronger, and the gold mine pays you more.", 'Nâng cấp giúp lính mới mạnh hơn, còn mỏ vàng cho bạn thêm tiền.'],
+        [1, '#es-timec', "After seven minutes it's siege time. Forts crumble faster, so push hard!", 'Sau bảy phút là giờ công thành. Pháo đài sụp nhanh hơn, nên dồn lực tấn công!'],
+        ['icon', null, "Tip: watch what's coming, and send the soldier that beats it.", 'Mẹo: nhìn xem địch đang gửi gì, rồi gửi loại lính khắc chế nó.'],
+      ] },
       caro: { shots: [{}], lines: [
         ['icon', null, "Caro! Five in a row, on a big board.", 'Cờ Caro! Năm quân liền nhau, trên bàn cờ lớn.'],
         [0, '#cr-board', "Take turns putting your mark on any empty square.", 'Hai bên lần lượt đánh quân vào ô trống bất kỳ.'],

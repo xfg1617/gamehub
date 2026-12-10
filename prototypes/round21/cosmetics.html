@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cosmetic Items · GameHub samples</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#050E18; --canvas:#0B1A2B; --card:#11243A; --well:#0A1726; --line:#22405F; --bone:#F7F4EC; --muted:#9DB4CC;
+          --amber:#F5B041; --teal:#2DD4BF; --coral:#FB7185; --emerald:#34D399; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--canvas); color:var(--bone); font-family:Outfit, sans-serif; }
+  .wrap { max-width:1280px; margin:0 auto; padding:24px 16px 60px; }
+  h1 { margin:0; font-family:'Jersey 15', monospace; font-weight:400; font-size:40px; color:var(--amber); display:inline-block; background:var(--ink); padding:2px 14px; box-shadow:4px 4px 0 #000; }
+  .sub { color:var(--muted); margin:10px 0 18px; max-width:780px; line-height:1.45; }
+  .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
+  .tab { font:inherit; font-weight:800; font-size:15px; color:var(--bone); background:var(--card); border:2px solid var(--ink); padding:8px 14px; cursor:pointer; box-shadow:0 4px 0 var(--ink); }
+  .tab:active { transform:translateY(4px); box-shadow:none; }
+  .tab.on { background:var(--amber); color:var(--ink); }
+  .tab small { font-weight:600; opacity:.75; margin-left:4px; }
+  .lay { display:grid; grid-template-columns:1fr 430px; gap:20px; align-items:start; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(186px,1fr)); gap:12px; }
+  .it { background:var(--card); border:3px solid var(--ink); box-shadow:4px 4px 0 #000; padding:12px 10px 10px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; transition:transform .12s; }
+  .it:hover { transform:translateY(-3px); }
+  .it.sel { outline:3px solid var(--amber); outline-offset:2px; }
+  .it b { font-size:15px; }
+  .it small { color:var(--muted); font-size:12px; line-height:1.3; }
+  .pv { min-height:128px; display:grid; place-items:center; width:100%; background:var(--well); border:2px solid var(--ink); padding:8px 0; }
+  canvas { image-rendering:pixelated; image-rendering:crisp-edges; display:block; }
+  .rar { font-family:'Jersey 15', monospace; font-size:15px; padding:0 7px; color:var(--ink); }
+  .r-common { background:#9DB4CC; } .r-rare { background:#2DD4BF; } .r-epic { background:#F5B041; }
+  .r-legendary { background:linear-gradient(90deg,#FB7185,#F5B041,#2DD4BF,#FB7185); background-size:200% 100%; animation:lg 2.4s linear infinite; }
+  @keyframes lg { to { background-position:-200% 0; } }
+  .set { font-size:11px; font-weight:800; letter-spacing:.05em; color:var(--coral); }
+  .det { position:sticky; top:16px; background:var(--card); border:3px solid var(--ink); box-shadow:5px 5px 0 #000; padding:16px; }
+  .det h2 { margin:6px 0 2px; font-size:26px; }
+  .det .how { color:var(--muted); margin:6px 0 12px; font-size:14px; line-height:1.4; }
+  .det .how b { color:var(--bone); }
+  .det h4 { margin:0 0 6px; font-size:12px; color:var(--muted); letter-spacing:.08em; font-weight:800; }
+  .scene { position:relative; border:3px solid var(--ink); box-shadow:4px 4px 0 #000; }
+  .scene canvas { width:100%; height:auto; }
+  .win { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; pointer-events:none; }
+  .win .face { margin-top:20%; width:20%; aspect-ratio:1; background:#16304D; border:3px solid var(--ink); display:grid; place-items:center; font-size:clamp(14px,5vw,34px); }
+  .win .yw { margin-top:5%; font-family:'Jersey 15', monospace; color:var(--amber); font-size:clamp(16px,6vw,40px); text-shadow:3px 3px 0 var(--ink); }
+  .win.sm .face { border-width:2px; font-size:15px; } .win.sm .yw { font-size:17px; text-shadow:2px 2px 0 var(--ink); }
+  .note { margin-top:26px; background:var(--well); border:2px dashed var(--line); padding:12px 14px; color:var(--muted); font-size:14px; line-height:1.5; }
+  @media (max-width:900px) { .lay { grid-template-columns:1fr; } .det { position:static; order:-1; } }
+  @media (max-width:420px) { .grid { grid-template-columns:repeat(2,1fr); gap:8px; } h1 { font-size:30px; } .it { padding:8px 6px; } .pv canvas { max-width:100%; height:auto; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>COSMETIC ITEMS · SAMPLES</h1>
+  <p class="sub">Things other players see while you play: card backs, chess pieces, pool cues with ball trails, dice, Sea Battle ships
+    and win effects. Tap any item to see it in a game. Items marked with a set name belong together: collect the whole set for a bonus.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="lay"><div class="grid" id="grid"></div><div class="det" id="det"></div></div>
+  <div class="note">Sample page only, not on the site yet. All items are only for looks and never help anyone win. How each one is
+    earned is a suggestion and can be changed.</div>
+</div>
+<script>
+const INK = '#050E18';
+const R = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+const P = (c, x, y, col) => { c.fillStyle = col; c.fillRect(x, y, 1, 1); };
+function hsh(x, y, s = 0) { let n = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s | 0, 982451653); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; }
+function cv(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function shine(c, w, h, p, wd, col) { c.save(); c.globalCompositeOperation = 'source-atop'; c.fillStyle = col; for (let x = 0; x < w; x++) for (let k = 0; k < wd; k++) { const y = Math.round(p - x) + k; if (y >= 0 && y < h) c.fillRect(x, y, 1, 1); } c.restore(); }
+function sparkle(c, x, y, s, col = '#FFFFFF') { if (s <= 0) return; P(c, x, y, col); if (s > 1) { P(c, x - 1, y, col); P(c, x + 1, y, col); P(c, x, y - 1, col); P(c, x, y + 1, col); } }
+function sprOut(c, rows, x0, y0, map, out = INK) { const H = rows.length, W = rows[0].length, on = (x, y) => y >= 0 && y < H && x >= 0 && x < W && rows[y][x] !== '.';
+  if (out) for (let y = -1; y <= H; y++) for (let x = -1; x <= W; x++) if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) P(c, x0 + x, y0 + y, out);
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (map[ch]) P(c, x0 + x, y0 + y, map[ch]); })); }
+function disc(c, cx, cy, r, fn) { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r + r * .8) { const col = fn(x, y); if (col) P(c, cx + x, cy + y, col); } }
+const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+
+/* ===================== CARD BACKS ===================== */
+const SPADE = ['....#....', '...###...', '..#####..', '.#######.', '#########', '#########', '.##.#.##.', '....#....', '...###...'];
+const CAT = ['#.......#', '##.....##', '#########', '##k###k##', '#########', '###kpk###', '#########', '.#######.'];
+const SKULL = ['.WWWWWWW.', 'WWWWWWWWW', 'WkkWWWkkW', 'WkkWWWkkW', 'WWWWkWWWW', '.WWWWWWW.', '..WkWkW..', '..WWWWW..'];
+function edge(c) { R(c, 0, 0, 30, 42, INK); R(c, 1, 1, 28, 40, '#F7F4EC'); }
+function area(c, fn) { for (let y = 0; y < 38; y++) for (let x = 0; x < 26; x++) { const col = fn(x, y); if (col) P(c, x + 2, y + 2, col); } }
+function diamond(c, cx, cy, r, col, hi) { for (let dy = -r; dy <= r; dy++) { const w = r - Math.abs(dy); for (let dx = -w; dx <= w; dx++) P(c, cx + dx, cy + dy, Math.abs(dx) === w ? INK : dx < 0 && dy < 0 ? hi : col); } }
+function box(c, x, y, w, h, col) { R(c, x, y, w, 1, col); R(c, x, y + h - 1, w, 1, col); R(c, x, y, 1, h, col); R(c, x + w - 1, y, 1, h, col); }
+const CARDS = [
+  { id: 'classic', name: 'GameHub Classic', r: 'common', how: 'Everyone starts with this one.',
+    base(c) { edge(c); area(c, (x, y) => ((x + y) % 6 === 0 || (x - y + 60) % 6 === 0 ? '#1F7A70' : '#13304F')); diamond(c, 15, 21, 6, '#F5B041', '#FFE08A'); } },
+  { id: 'ruby', name: 'Ruby Lattice', r: 'common', how: 'Play 10 card games.',
+    base(c) { edge(c); area(c, (x, y) => ((x + y) % 5 === 0 || (x - y + 60) % 5 === 0 ? '#F87171' : (x % 5 === 2 && y % 5 === 2) ? '#FDE68A' : '#B91C1C')); box(c, 4, 4, 22, 34, '#F7F4EC'); diamond(c, 15, 21, 5, '#F7F4EC', '#FFFFFF'); } },
+  { id: 'cat', name: 'Pixel Cat', r: 'rare', how: 'Win 25 games of <b>Kaboom Cats</b>.',
+    base(c) { edge(c); area(c, (x, y) => (x % 4 === 1 && y % 4 === 1 ? '#14B8A6' : '#0F766E')); sprOut(c, CAT, 11, 17, { '#': '#FB923C', k: INK, p: '#FB7185' }); },
+    anim(c, t) { if (t % 3 < .16) { P(c, 13, 20, '#FB923C'); P(c, 17, 20, '#FB923C'); }
+      const w = Math.round(Math.sin(t * 3) * 1.5); R(c, 20, 23, 1, 2, '#FB923C'); P(c, 21 + w, 22, '#FB923C'); P(c, 21, 23, '#FB923C'); } },
+  { id: 'pirate', name: "Pirate's Chest", r: 'rare', set: 'PIRATE SET', how: 'Part of the <b>Pirate set</b>: found in chests.',
+    base(c) { edge(c); area(c, (x, y) => (y % 5 === 4 ? '#3A230E' : hsh(x, y, 3) < .18 ? '#6E4521' : '#5A3818')); box(c, 4, 4, 22, 34, '#F5B041');
+      for (let k = 0; k < 15; k++) { P(c, 8 + k, 12 + k, '#CBD5E1'); P(c, 22 - k, 12 + k, '#CBD5E1'); } R(c, 7, 27, 3, 1, '#F5B041'); R(c, 20, 27, 3, 1, '#F5B041');
+      sprOut(c, SKULL, 11, 15, { W: '#F7F4EC', k: INK }); },
+    anim(c, t) { if (Math.sin(t * 1.3) > .85) { R(c, 12, 17, 2, 2, '#EF4444'); R(c, 16, 17, 2, 2, '#EF4444'); } } },
+  { id: 'tet', name: 'Tết Fortune', r: 'epic', how: '<b>Tết season</b> reward. Limited: never comes back.',
+    base(c) { edge(c); area(c, (x, y) => ((x + y * 2) % 10 === 0 ? '#E0584A' : '#C0392B')); box(c, 3, 3, 24, 36, '#F5B041'); box(c, 5, 5, 20, 32, '#F5B041');
+      disc(c, 15, 21, 6, (x, y) => (x * x + y * y > 30 ? INK : x * x + y * y > 18 ? '#B7791F' : '#F5B041')); R(c, 14, 20, 3, 3, '#8E2318');
+      [[7, 7], [22, 7], [7, 34], [22, 34]].forEach(([x, y]) => { P(c, x, y, '#FDE68A'); P(c, x - 1, y, '#F9A8D4'); P(c, x + 1, y, '#F9A8D4'); P(c, x, y - 1, '#F9A8D4'); P(c, x, y + 1, '#F9A8D4'); }); },
+    anim(c, t) { shine(c, 30, 42, (t * 30) % 110 - 20, 3, 'rgba(255,240,200,.55)'); } },
+  { id: 'galaxy', name: 'Galaxy', r: 'epic', set: 'SPACE SET', how: 'Part of the <b>Space set</b>: reach level 20.',
+    base(c) { edge(c); area(c, (x, y) => { const g = hsh(x, y, 5); return g < .03 ? '#FFFFFF' : g < .05 ? '#2DD4BF' : g < .14 ? '#1E3A6B' : '#0F1B3D'; });
+      disc(c, 15, 21, 5, (x) => (x > 1 ? '#1F7A70' : '#2DD4BF')); for (let x = -9; x <= 9; x++) P(c, 15 + x, 21 + Math.round(x * .25), Math.abs(x) > 5 || x < -1 ? '#F5B041' : null || '#F5B041'); },
+    anim(c, t) { for (let k = 0; k < 10; k++) { c.globalAlpha = .5 + .5 * Math.sin(t * 3 + k * 2); P(c, 3 + Math.floor(hsh(k, 1, 8) * 24), 3 + Math.floor(hsh(k, 2, 8) * 36), '#FFFFFF'); } c.globalAlpha = 1;
+      const ph = (t % 3.5) / 1.2; if (ph < 1) { const x = 2 + ph * 30, y = 4 + ph * 12; for (let j = 0; j < 6; j++) { c.globalAlpha = 1 - j / 6; P(c, Math.round(x - j), Math.round(y - j * .4), j ? '#7CF3E3' : '#FFFFFF'); } c.globalAlpha = 1; } } },
+  { id: 'ace', name: 'Golden Ace', r: 'legendary', how: 'Win a hand of <b>Poker</b> with a royal flush.',
+    base(c) { edge(c); area(c, (x, y) => ((x + y) % 4 === 0 ? '#E59E2E' : '#F5B041')); box(c, 3, 3, 24, 36, INK); box(c, 4, 4, 22, 34, '#FFE08A');
+      SPADE.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === '#') R(c, 6 + x * 2, 12 + y * 2, 2, 2, INK); })); R(c, 11, 18, 2, 2, '#5B6B80'); },
+    anim(c, t) { shine(c, 30, 42, (t * 34) % 110 - 20, 4, 'rgba(255,255,255,.6)'); const ph = (t * .8) % 1;
+      sparkle(c, 5, 5, Math.round(Math.sin(ph * Math.PI) * 2)); sparkle(c, 24, 36, Math.round(Math.sin(((ph + .5) % 1) * Math.PI) * 2)); } },
+];
+function sprite(w, h, base, anim) { const cache = cv(w, h); base(cache.getContext('2d')); const tmp = cv(w, h), tc = tmp.getContext('2d'); let lt = -1;
+  return (t) => { if (t !== lt) { lt = t; tc.clearRect(0, 0, w, h); tc.drawImage(cache, 0, 0); if (anim) anim(tc, t); } return tmp; }; }
+CARDS.forEach((it) => { it.img = sprite(30, 42, it.base, it.anim); });
+let FELT; function felt(w, h, col = '#0E5A3A', dk = '#0B4A30') { const c = cv(w, h), x = c.getContext('2d'); R(x, 0, 0, w, h, col); for (let i = 0; i < w * h / 9; i++) P(x, Math.floor(hsh(i, 1, 9) * w), Math.floor(hsh(i, 2, 9) * h), dk); return c; }
+const FELT1 = felt(120, 72);
+function cardScene(c, it, t) { c.drawImage(FELT1, 0, 0); const img = it.img(t);
+  for (let k = 2; k >= 0; k--) c.drawImage(img, 6 + k, 6 + k);
+  const ph = (t % 2.2) / .9, e = ease(ph), fx = 6 + (78 - 6) * e, fy = 6 + (8 - 6) * e; c.save(); c.translate(Math.round(fx + 15), Math.round(fy + 21)); c.rotate((1 - e) * -.6 + .12); c.drawImage(img, -15, -21); c.restore();
+  for (let k = 0; k < 5; k++) { c.save(); c.translate(60, 104); c.rotate((k - 2) * .2); c.drawImage(img, -15, -62); c.restore(); } }
+
+/* ===================== CHESS ===================== */
+const PC = {
+  P: ['..........', '....##....', '...####...', '...####...', '....##....', '...####...', '....##....', '....##....', '...####...', '..######..', '..######..', '.########.'],
+  R: ['..#.##.#..', '..######..', '..######..', '...####...', '...####...', '...####...', '...####...', '...####...', '..######..', '..######..', '.########.', '.########.'],
+  N: ['...##.....', '..####....', '.######...', '#######...', '########..', '##..####..', '....####..', '...#####..', '..######..', '..######..', '.########.', '.########.'],
+  B: ['....##....', '...####...', '..##.###..', '..######..', '..######..', '...####...', '....##....', '...####...', '...####...', '..######..', '.########.', '.########.'],
+  Q: ['.#..##..#.', '.##.##.##.', '.########.', '..######..', '..######..', '...####...', '...####...', '...####...', '..######..', '..######..', '.########.', '.########.'],
+  K: ['....##....', '...####...', '....##....', '..######..', '.########.', '.########.', '..######..', '...####...', '...####...', '..######..', '.########.', '.########.'],
+};
+function piece(c, k, x0, y0, pal) { const m = PC[k], on = (x, y) => y >= 0 && y < 12 && x >= 0 && x < 10 && m[y][x] === '#';
+  for (let y = -1; y <= 12; y++) for (let x = -1; x <= 10; x++) if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) P(c, x0 + x, y0 + y, INK);
+  for (let y = 0; y < 12; y++) for (let x = 0; x < 10; x++) if (on(x, y)) P(c, x0 + x, y0 + y, !on(x - 1, y) ? pal.hi : (!on(x + 1, y) || !on(x, y + 1)) ? pal.sh : pal.f);
+  if (k === 'N') P(c, x0 + 2, y0 + 2, INK); }
+const CHESS = [
+  { id: 'wood', name: 'Classic Wood', r: 'common', how: 'Everyone starts with this one.', L: { f: '#E8C48A', hi: '#F7DDB0', sh: '#B8894F' }, D: { f: '#6E4521', hi: '#94612F', sh: '#3A230E' } },
+  { id: 'candy', name: 'Sweet Shop', r: 'rare', how: 'Play 20 board games.', L: { f: '#F9A8D4', hi: '#FDE2F0', sh: '#DB6FA8' }, D: { f: '#5EC8A0', hi: '#A7F3D0', sh: '#2F8F6B' },
+    fx(c, t, list) { list.forEach(([x, y], i) => { if ((i + Math.floor(t * 2)) % 5 === 0) P(c, x + 4, y + 4, '#FFFFFF'); }); } },
+  { id: 'crystal', name: 'Crystal', r: 'rare', how: 'Win 25 games of <b>Chess</b>.', L: { f: '#CFEFFF', hi: '#FFFFFF', sh: '#8CC8E8' }, D: { f: '#2B6E9E', hi: '#5FA3D6', sh: '#18466A' },
+    fx(c, t, list, w, h) { shine(c, w, h, (t * 50) % (w + h + 40) - 20, 2, 'rgba(255,255,255,.8)'); } },
+  { id: 'jade', name: 'Jade & Gold', r: 'epic', how: '<b>Tết season</b> reward. Limited.', L: { f: '#34D399', hi: '#A7F3D0', sh: '#15803D' }, D: { f: '#F5B041', hi: '#FFE08A', sh: '#B7791F' },
+    fx(c, t, list, w, h) { shine(c, w, h, (t * 30) % (w + h + 40) - 20, 3, 'rgba(255,255,230,.5)'); } },
+  { id: 'robot', name: 'Robots', r: 'epic', how: 'Beat the hardest <b>Chess</b> computer 5 times.', L: { f: '#CBD5E1', hi: '#F1F5F9', sh: '#8090A6' }, D: { f: '#3B4A5E', hi: '#5B6B80', sh: '#1E293B' },
+    fx(c, t, list) { list.forEach(([x, y, k, side], i) => { const on = Math.sin(t * 4 + i) > -.6; R(c, x + 3, y + (k === 'P' ? 3 : 4), 4, 1, on ? (side ? '#FB7185' : '#2DD4BF') : '#1E293B'); }); } },
+  { id: 'icefire', name: 'Ice & Fire', r: 'legendary', how: 'Checkmate in under 20 moves, 10 times.', L: { f: '#BEE7F5', hi: '#FFFFFF', sh: '#7CC4F0' }, D: { f: '#9A2A14', hi: '#E0583A', sh: '#5A140A' },
+    fx(c, t, list) { list.forEach(([x, y, k, side], i) => { if (side) { for (let j = 0; j < 3; j++) { const fl = Math.sin(t * 9 + i * 3 + j * 2); const yy = y - 1 - Math.round((fl + 1) * 1.2);
+          P(c, x + 4 + j % 2, yy, j === 0 ? '#FFF3B0' : '#F97316'); P(c, x + 4 + j % 2, yy + 1, '#FBBF24'); } }
+        else { const ph = (t * 1.3 + i * .37) % 1; if (ph < .25) P(c, x + 3 + Math.floor(hsh(i, Math.floor(t * 1.3), 4) * 4), y + 3 + Math.floor(hsh(i, Math.floor(t * 1.3), 5) * 6), '#FFFFFF'); } }); } },
+];
+function chessLayer(set, list, w, h, t) { const L = chessLayer.c && chessLayer.c.width === w && chessLayer.c.height === h ? chessLayer.c : (chessLayer.c = cv(w, h)); const c = L.getContext('2d'); c.clearRect(0, 0, w, h);
+  list.forEach(([x, y, k, side]) => piece(c, k, x, y, side ? set.D : set.L)); if (set.fx) set.fx(c, t, list, w, h); return L; }
+function chessPrev(c, set, t) { R(c, 0, 0, 48, 16, '#16304D'); c.drawImage(chessLayer(set, [[1, 2, 'K', 0], [13, 2, 'N', 0], [25, 2, 'Q', 1], [37, 2, 'P', 1]], 48, 16, t), 0, 0); }
+let BOARD; function chessScene(c, set, t) { if (!BOARD) { BOARD = cv(112, 112); const b = BOARD.getContext('2d'); for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) R(b, x * 14, y * 14, 14, 14, (x + y) % 2 ? '#A77B4F' : '#E9D8B4'); }
+  c.drawImage(BOARD, 0, 0); const L = [], at = (k, cx, cy, s, dy = 0) => L.push([cx * 14 + 2, cy * 14 + 1 + dy, k, s]);
+  'RNBQKBNR'.split('').forEach((k, i) => { if (i !== 1) at(k, i, 0, 1); if (i !== 6) at(k, i, 7, 0); });
+  for (let i = 0; i < 8; i++) { if (i !== 3) at('P', i, 1, 1); if (i !== 4) at('P', i, 6, 0); } at('P', 3, 3, 1); at('P', 4, 4, 0); at('N', 2, 2, 1);
+  const ph = (t % 2.4) / 2.4, go = ph < .5 ? 0 : ph < .8 ? (ph - .5) / .3 : 1, e = ease(go), cx = 6 + (5 - 6) * e, cy = 7 + (5 - 7) * e;
+  L.push([Math.round(cx * 14 + 2), Math.round(cy * 14 + 1 - Math.sin(go * Math.PI) * 7), 'N', 0]);
+  c.drawImage(chessLayer(set, L, 112, 112, t), 0, 0); }
+
+/* ===================== POOL CUES ===================== */
+const CUES = [
+  { id: 'maple', name: 'Maple', r: 'common', how: 'Everyone starts with this one.', trail: 'none',
+    butt(c, x, y) { R(c, x, y, 28, 3, '#5A3818'); [4, 8, 22].forEach((k) => R(c, x + k, y, 1, 3, '#F7F4EC')); for (let k = 11; k < 20; k += 4) P(c, x + k, y + 1, '#E8C48A'); } },
+  { id: 'bamboo', name: 'Bamboo', r: 'common', how: 'Play 10 games of <b>Pool</b>.', trail: 'none', shaft: '#C9D77A',
+    butt(c, x, y) { R(c, x, y, 28, 3, '#8FA83A'); for (let k = 3; k < 28; k += 7) R(c, x + k, y, 1, 3, '#5B6B20'); P(c, x + 6, y, '#C9D77A'); P(c, x + 20, y, '#C9D77A'); } },
+  { id: 'candy', name: 'Candy Cane', r: 'rare', how: 'Found in <b>Winter chests</b> (December only).', trail: 'candy', shaft: '#F7F4EC',
+    butt(c, x, y) { for (let k = 0; k < 28; k++) for (let r = 0; r < 3; r++) P(c, x + k, y + r, (k + r) % 4 < 2 ? '#DC2626' : '#F7F4EC'); } },
+  { id: 'ocean', name: 'Ocean Wave', r: 'rare', how: 'Win 25 games of <b>Pool</b>.', trail: 'water',
+    butt(c, x, y, t) { R(c, x, y, 28, 3, '#1E6FA8'); for (let k = 0; k < 28; k++) P(c, x + k, y + 1 + Math.round(Math.sin(k * .7 - t * 5)), '#7CC4F0'); R(c, x + 25, y, 1, 3, '#F7F4EC'); } },
+  { id: 'dragon', name: 'Dragon Fire', r: 'epic', how: '<b>Tết season</b> reward. Limited.', trail: 'fire',
+    butt(c, x, y, t) { R(c, x, y, 28, 3, '#991B1B'); for (let k = 0; k < 28; k++) for (let r = 0; r < 3; r++) { const v = Math.sin(k * .9 - t * 8 + r * 2); if (v > .55) P(c, x + k, y + r, v > .85 ? '#FDE68A' : '#F59E0B'); } R(c, x, y, 1, 3, '#F5B041'); } },
+  { id: 'comet', name: 'Comet', r: 'epic', set: 'SPACE SET', how: 'Part of the <b>Space set</b>: reach level 20.', trail: 'stars',
+    butt(c, x, y, t) { R(c, x, y, 28, 3, '#0F1B3D'); for (let k = 0; k < 6; k++) { c.globalAlpha = .4 + .6 * Math.abs(Math.sin(t * 3 + k)); P(c, x + 2 + k * 4 + (k % 2), y + (k % 3), '#FFFFFF'); } c.globalAlpha = 1; R(c, x + 25, y, 1, 3, '#2DD4BF'); } },
+  { id: 'bolt', name: 'Lightning', r: 'legendary', how: 'Pot 3 balls in one turn, 50 times.', trail: 'bolt', shaft: '#E2E8F0',
+    butt(c, x, y, t) { R(c, x, y, 28, 3, '#94A3B8'); R(c, x, y, 28, 1, '#F1F5F9'); const hot = (t * 2) % 1 < .3;
+      for (let k = 0; k < 28; k++) { const r = [0, 1, 2, 1][k % 4]; P(c, x + k, y + r, hot ? '#FFFFFF' : '#3B82F6'); } } },
+];
+function drawCue(c, it, tip, y, t) { const sx = tip - 31, bx = sx - 28;
+  R(c, bx - 1, y - 1, 30, 5, INK); R(c, sx - 1, y - 1, 33, 4, INK);
+  R(c, sx, y, 28, 2, it.shaft || '#E8C48A'); R(c, sx, y, 28, 1, '#FFFFFF33'); R(c, sx + 28, y, 2, 2, '#F7F4EC'); R(c, sx + 30, y, 1, 2, '#5BA8D6');
+  it.butt(c, bx, y, t); }
+function ball(c, x, y, col, stripe) { x = Math.round(x); y = Math.round(y); R(c, x - 1, y - 2, 3, 5, INK); R(c, x - 2, y - 1, 5, 3, INK); R(c, x - 1, y - 1, 3, 3, col); if (stripe) R(c, x - 1, y, 3, 1, '#F7F4EC'); P(c, x - 1, y - 1, '#FFFFFF'); }
+function cuePrev(c, it, t) { R(c, 0, 0, 48, 9, '#0E7A4F'); drawCue(c, it, 69, 3, t); }
+let TABLE; function table() { if (TABLE) return TABLE; TABLE = cv(120, 68); const c = TABLE.getContext('2d'); R(c, 0, 0, 120, 68, '#5A3818'); R(c, 1, 1, 118, 1, '#7A4E26');
+  R(c, 5, 5, 110, 58, '#0B5E3B'); R(c, 6, 6, 108, 56, '#0E7A4F'); for (let i = 0; i < 700; i++) P(c, 6 + Math.floor(hsh(i, 1, 7) * 108), 6 + Math.floor(hsh(i, 2, 7) * 56), '#0C6E47');
+  [[5, 5], [60, 4], [114, 5], [5, 62], [60, 63], [114, 62]].forEach(([x, y]) => disc(c, x, y, 3, () => INK));
+  [20, 35, 85, 100].forEach((x) => { P(c, x, 2, '#F7F4EC'); P(c, x, 65, '#F7F4EC'); }); [22, 46].forEach((y) => { P(c, 2, y, '#F7F4EC'); P(c, 117, y, '#F7F4EC'); }); return TABLE; }
+function refl(v, a, b) { const L = b - a, u = ((v - a) % (2 * L) + 2 * L) % (2 * L); return u <= L ? a + u : a + 2 * L - u; }
+function ballAt(tau) { const v0 = 120, ac = 48, tt = Math.min(Math.max(0, tau), v0 / ac), d = v0 * tt - .5 * ac * tt * tt; return [refl(28 + d, 9, 111), refl(40 - d * .42, 9, 59)]; }
+function trail(c, it, pts, t) { pts.forEach(([x, y], j) => { const f = 1 - j / pts.length; x = Math.round(x); y = Math.round(y);
+  switch (it.trail) {
+    case 'none': if (j % 3 === 1) { c.globalAlpha = .25 * f; P(c, x, y, '#FFFFFF'); } break;
+    case 'candy': if (j % 2 === 0) { c.globalAlpha = f; P(c, x, y, j % 4 ? '#F7F4EC' : '#DC2626'); } break;
+    case 'water': c.globalAlpha = f * .9; P(c, x + Math.round(Math.sin(t * 9 + j) * .8), y + Math.round(Math.cos(t * 7 + j)), j % 2 ? '#7CC4F0' : '#CFF3FF'); break;
+    case 'fire': c.globalAlpha = f; { const col = j < 2 ? '#FFF3B0' : j < 5 ? '#FBBF24' : j < 8 ? '#F97316' : '#DC2626', fl = hsh(j, Math.floor(t * 20), 3) < .5 ? 1 : 0; R(c, x, y - fl, j < 6 ? 2 : 1, j < 6 ? 2 : 1, col); } break;
+    case 'stars': c.globalAlpha = f; { const dx = Math.round((hsh(j, 1, Math.floor(t * 8)) - .5) * 4), dy = Math.round((hsh(j, 2, Math.floor(t * 8)) - .5) * 4); P(c, x + dx, y + dy, j % 3 ? '#7CF3E3' : '#FFFFFF'); if (j % 4 === 0) sparkle(c, x, y, 2, '#FFFFFF'); } break;
+    case 'bolt': break; } }); c.globalAlpha = 1;
+  if (it.trail === 'bolt' && pts.length > 2) { const seed = Math.floor(t * 14); c.strokeStyle = '#7CC4F0'; for (let pass = 0; pass < 2; pass++) { c.beginPath(); pts.forEach(([x, y], j) => { const o = (hsh(j, seed, pass) - .5) * 5; j ? c.lineTo(x + .5, y + .5 + o) : c.moveTo(x + .5, y + .5); }); c.strokeStyle = pass ? '#FFFFFF' : '#7CC4F0'; c.lineWidth = pass ? .7 : 1.6; c.stroke(); } } }
+function poolScene(c, it, t) { c.drawImage(table(), 0, 0); [[84, 20, '#F5B041'], [90, 17, '#DC2626', 1], [90, 23, '#2563EB'], [96, 14, '#15803D'], [96, 20, INK], [96, 26, '#7C2D12', 1]].forEach(([x, y, col, s]) => ball(c, x, y, col, s));
+  const cyc = 3.6, ph = t % cyc, tau = ph - 1;
+  if (tau < 0) { const pull = ph < .75 ? 9 * (ph / .75) : 9 * (1 - (ph - .75) / .25); const [bx, by] = ballAt(0); ball(c, bx, by, '#F7F4EC'); c.save(); c.translate(bx, by); c.rotate(Math.atan2(-.42, 1)); drawCue(c, it, -4 - Math.round(pull), -1, t); c.restore(); return; }
+  const pts = []; for (let k = 1; k < 16; k++) { const tt = tau - k * .03; if (tt < 0) break; pts.push(ballAt(tt)); } if (tau < 2.3) trail(c, it, pts, t);
+  const [bx, by] = ballAt(tau); ball(c, bx, by, '#F7F4EC'); }
+
+/* ===================== DICE ===================== */
+const PIPS = { 1: [[1, 1]], 2: [[0, 0], [2, 2]], 3: [[0, 0], [1, 1], [2, 2]], 4: [[0, 0], [2, 0], [0, 2], [2, 2]], 5: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]], 6: [[0, 0], [2, 0], [0, 1], [2, 1], [0, 2], [2, 2]] };
+const DICE = [
+  { id: 'ivory', name: 'Ivory', r: 'common', how: 'Everyone starts with this one.', b: '#F7F4EC', hi: '#FFFFFF', sh: '#CFC8B8', pip: INK },
+  { id: 'ruby', name: 'Ruby Glass', r: 'rare', how: 'Play 25 games of <b>Landlord</b>.', b: '#DC2626', hi: '#FCA5A5', sh: '#991B1B', pip: '#F7F4EC',
+    deco(c) { for (let k = 0; k < 5; k++) P(c, 3 + k, 7 - k, '#FECACA'); } },
+  { id: 'ocean', name: 'Deep Sea', r: 'rare', how: 'Win 25 games of <b>Island Settlers</b>.', b: '#0E7490', hi: '#22D3EE', sh: '#164E63', pip: '#F7F4EC',
+    deco(c, t) { for (let x = 1; x < 15; x++) { const y = 11 + Math.round(Math.sin(x * .8 + t * 4)); if (y < 15) P(c, x, y, '#155E75'); } } },
+  { id: 'tet', name: 'Lucky Red', r: 'epic', how: '<b>Tết season</b> reward. Limited.', b: '#C0392B', hi: '#E0584A', sh: '#8E2318', pip: '#F5B041',
+    deco(c) { box(c, 2, 2, 12, 12, '#B7791F'); } },
+  { id: 'gold', name: 'Solid Gold', r: 'epic', how: 'Finish a week in <b>Gold rank</b>.', b: '#F5B041', hi: '#FFE08A', sh: '#B7791F', pip: '#5A3818',
+    fx(c, t) { shine(c, 16, 16, (t * 22) % 50 - 10, 2, 'rgba(255,255,255,.7)'); } },
+  { id: 'galaxy', name: 'Galaxy', r: 'legendary', set: 'SPACE SET', how: 'Part of the <b>Space set</b>: complete all of it.', b: '#0F1B3D', hi: '#1E3A6B', sh: '#08102A', pip: '#FFFFFF',
+    deco(c) { for (let k = 0; k < 9; k++) P(c, 2 + Math.floor(hsh(k, 1, 6) * 12), 2 + Math.floor(hsh(k, 2, 6) * 12), k % 3 ? '#2DD4BF' : '#FB7185'); },
+    fx(c, t) { c.save(); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = .35 + .3 * Math.sin(t * 4); c.fillStyle = '#7CF3E3'; c.fillRect(0, 0, 16, 16); c.restore(); } },
+];
+const DT = cv(16, 16), dtc = DT.getContext('2d'), DPIP = cv(16, 16), dpc = DPIP.getContext('2d');
+function die(c, it, x, y, face, t) { dtc.clearRect(0, 0, 16, 16); R(dtc, 0, 0, 16, 16, INK); R(dtc, 1, 1, 14, 14, it.b); R(dtc, 1, 1, 14, 1, it.hi); R(dtc, 1, 1, 1, 14, it.hi); R(dtc, 1, 14, 14, 1, it.sh); R(dtc, 14, 1, 1, 14, it.sh);
+  if (it.deco) it.deco(dtc, t); dpc.clearRect(0, 0, 16, 16);
+  PIPS[face].forEach(([a, b]) => { const big = face === 1; R(dpc, 3 + a * 4 - (big ? 1 : 0), 3 + b * 4 - (big ? 1 : 0), big ? 4 : 2, big ? 4 : 2, it.pip); });
+  if (it.fx) it.fx(dpc, t); dtc.drawImage(DPIP, 0, 0); if (it.id === 'gold') it.fx(dtc, t); c.drawImage(DT, Math.round(x), Math.round(y)); }
+function dicePrev(c, it, t) { R(c, 0, 0, 20, 20, '#0E5A3A'); die(c, it, 2, 2, 1 + Math.floor(t * .8) % 6, t); }
+const FELT2 = felt(100, 60);
+function diceScene(c, it, t) { c.drawImage(FELT2, 0, 0); const cyc = Math.floor(t / 2.8), ph = (t % 2.8) / 2.8;
+  [[34, 26], [56, 29]].forEach(([rx, ry], i) => { const rp = Math.min(1, ph / .5), x = -18 + (rx + 18) * ease(rp), y = ry - Math.abs(Math.sin(rp * 12)) * 14 * (1 - rp);
+    R(c, Math.round(x) + 2, ry + 15, 14, 2, '#0A3D27'); const face = rp < 1 ? 1 + Math.floor(hsh(i, Math.floor(t * 14), cyc) * 6) : 1 + Math.floor(hsh(i, cyc, 99) * 6); die(c, it, x, y, face, t); }); }
+
+/* ===================== SEA BATTLE SHIPS ===================== */
+function hull(c, x, y, len, deck, mid, dk) { const W = len * 8; for (let r = 0; r < 5; r++) { const xs = x + 1 + (r >= 3 ? r - 2 : 0), xe = x + W - 2 - r; P(c, xs - 1, y + 2 + r, INK); P(c, xe + 1, y + 2 + r, INK); R(c, xs, y + 2 + r, xe - xs + 1, 1, r === 0 ? deck : r < 3 ? mid : dk); }
+  R(c, x + 1, y + 1, W - 2, 1, INK); R(c, x + 3, y + 7, W - 8, 1, INK); }
+const SHIPS = [
+  { id: 'navy', name: 'Navy Grey', r: 'common', how: 'Everyone starts with this one.',
+    draw(c, x, y, len) { hull(c, x, y, len, '#94A3B8', '#64748B', '#475569'); const m = x + len * 4 - 2; R(c, m - 1, y - 2, 5, 4, INK); R(c, m, y - 1, 3, 3, '#94A3B8'); P(c, m + 1, y, '#7CC4F0');
+      for (let k = 0; k < len - 1; k++) { const tx = x + 3 + k * 8 + (k >= len / 2 - 1 ? 7 : 0); if (tx > x + len * 8 - 8) continue; R(c, tx, y, 3, 2, '#334155'); R(c, tx + 3, y + 1, 2, 1, INK); } } },
+  { id: 'sub', name: 'Submarine', r: 'rare', how: 'Sink 50 ships in <b>Sea Battle</b>.',
+    draw(c, x, y, len, t) { const W = len * 8; R(c, x + 1, y + 2, W - 2, 5, INK); R(c, x + 2, y + 3, W - 4, 3, '#155E75'); R(c, x + 2, y + 3, W - 4, 1, '#22D3EE'); R(c, x + 3, y + 6, W - 6, 1, INK);
+      const m = x + Math.floor(W / 2) - 3; R(c, m - 1, y - 1, 7, 4, INK); R(c, m, y, 5, 3, '#0F4C5C'); R(c, m + 3, y - 4, 1, 4, INK); R(c, m + 3, y - 4, 2, 1, INK);
+      for (let k = 0; k < 3; k++) { const a = (t * .8 + k / 3) % 1; c.globalAlpha = 1 - a; P(c, x - 1 - Math.round(a * 2), y + 5 - Math.round(a * 6), '#CFF3FF'); } c.globalAlpha = 1; } },
+  { id: 'pirate', name: 'Pirate Ship', r: 'rare', set: 'PIRATE SET', how: 'Part of the <b>Pirate set</b>: found in chests.',
+    draw(c, x, y, len, t) { hull(c, x, y, len, '#A06A35', '#6B3A1E', '#3A230E'); R(c, x + 2, y + 4, len * 8 - 7, 1, '#F5B041');
+      for (let k = 0; k < Math.max(1, len - 1); k++) { const mx = x + 6 + k * 8; R(c, mx, y - 6, 1, 8, INK); R(c, mx - 3, y - 5, 7, 5, INK); R(c, mx - 2, y - 4, 5, 3, '#1F2937'); P(c, mx, y - 3, '#F7F4EC');
+        const w = Math.floor(t * 5 + k) % 2; R(c, mx + 1, y - 6 - 0, 2, 1, INK); P(c, mx + 3, y - 6 + w, INK); } } },
+  { id: 'duck', name: 'Rubber Ducks', r: 'epic', how: 'Rare find in any chest.',
+    draw(c, x, y, len, t) { const b = Math.round(Math.sin(t * 3 + x * .3) * .7), W = len * 8, yy = y + b;
+      R(c, x + 1, yy + 2, W - 6, 6, INK); R(c, x + 2, yy + 3, W - 8, 4, '#FDE047'); R(c, x + 2, yy + 6, W - 8, 1, '#EAB308'); R(c, x + 4, yy + 3, W - 14 > 2 ? W - 14 : 2, 1, '#FEF08A');
+      const hx = x + W - 8; R(c, hx - 1, yy - 3, 6, 7, INK); R(c, hx, yy - 2, 4, 5, '#FDE047'); P(c, hx + 2, yy - 1, INK); R(c, hx + 4, yy, 2, 2, '#F97316'); P(c, hx + 6, yy, INK); } },
+  { id: 'armada', name: 'Golden Armada', r: 'legendary', how: 'Win 100 games of <b>Sea Battle</b>.',
+    draw(c, x, y, len, t) { hull(c, x, y, len, '#FFE08A', '#F5B041', '#B7791F'); for (let k = 0; k < len * 8 - 6; k += 3) P(c, x + 2 + k, y + 4, '#FFF3C4');
+      for (let k = 0; k < Math.max(1, len - 1); k++) { const mx = x + 6 + k * 8; R(c, mx, y - 7, 1, 9, INK); R(c, mx - 3, y - 6, 7, 6, INK); R(c, mx - 2, y - 5, 5, 4, '#F7F4EC'); R(c, mx - 2, y - 3, 5, 1, '#E11D48');
+        const w = Math.round(Math.sin(t * 6 + k) * 1); R(c, mx + 1, y - 7 + (w > 0 ? 1 : 0), 3, 1, '#E11D48'); } },
+    fx(c, t, w, h) { shine(c, w, h, (t * 35) % (w + h + 30) - 15, 3, 'rgba(255,255,255,.6)'); } },
+];
+const SL = cv(96, 64), slc = SL.getContext('2d');
+function sea(c, w, h, t, grid) { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let col = (Math.floor(y / 2) + x) % 7 === 0 ? '#1A5C8A' : '#154A73';
+  if ((x * 2 + y * 5 + Math.floor(t * 6)) % 23 === 0 && y % 3 === 0) col = '#3B82B8'; if (grid && (x % 8 === 0 || y % 8 === 0)) col = '#0E3556'; P(c, x, y, col); } }
+function shipLayer(it, list, w, h, t) { slc.clearRect(0, 0, 96, 64); list.forEach(([x, y, len]) => it.draw(slc, x, y, len, t)); if (it.fx) it.fx(slc, t, w, h); return SL; }
+function shipPrev(c, it, t) { sea(c, 42, 16, t); c.drawImage(shipLayer(it, [[5, 7, 4]], 42, 16, t), 0, 0, 42, 16, 0, 0, 42, 16); }
+function shipScene(c, it, t) { sea(c, 96, 64, t, 1); c.drawImage(shipLayer(it, [[8, 8, 4], [48, 32, 3], [16, 48, 2], [64, 8, 2]], 96, 64, t), 0, 0);
+  const bx = 80, by = 44; disc(c, bx, by, 2, (x, y) => (x * x + y * y > 2 ? '#F7F4EC' : '#DC2626'));
+  for (let k = 0; k < 5; k++) { const a = (t * 1.6 + k / 5) % 1; c.globalAlpha = 1 - a; P(c, 60 + Math.round(Math.sin(k * 2) * 1), 34 - Math.round(a * 8), a < .3 ? '#FBBF24' : '#94A3B8'); } c.globalAlpha = 1;
+  P(c, 60, 35, Math.sin(t * 12) > 0 ? '#F97316' : '#FDE68A'); P(c, 61, 35, '#DC2626'); }
+
+/* ===================== WIN EFFECTS ===================== */
+const COLS = ['#F5B041', '#2DD4BF', '#FB7185', '#34D399', '#F7F4EC', '#7CC4F0'];
+const CROWN = ['..k......kk......k..', '.kYk....kYYk....kYk.', '.kGGk..kGGGGk..kGGk.', '.kGGGkkGGGGGGkkGGGk.', '.kGGGGGGGGGGGGGGGGk.', '.kGRGGGBGGGGBGGGRGk.', '.kkkkkkkkkkkkkkkkkk.'];
+const LANT = ['.k.', 'kRk', 'RYR', 'RRR', 'kRk', '.T.'];
+const WINS = [
+  { id: 'confetti', name: 'Confetti', r: 'common', how: 'Everyone starts with this one.',
+    fx(c, t) { for (let i = 0; i < 110; i++) { const sp = 18 + hsh(i, 1) * 22, y = ((t * sp + hsh(i, 2) * 90) % 90) - 8, x = hsh(i, 3) * 120 + Math.sin(t * 2 + i) * 4; const fl = Math.sin(t * 8 + i) > 0;
+      R(c, Math.round(x), Math.round(y), fl ? 2 : 1, fl ? 1 : 2, COLS[i % COLS.length]); } } },
+  { id: 'coins', name: 'Coin Shower', r: 'rare', how: 'Win 10 games in one day.',
+    fx(c, t) { for (let i = 0; i < 26; i++) { const sp = 30 + hsh(i, 1, 2) * 26, y = ((t * sp + hsh(i, 2, 2) * 90) % 90) - 8, x = Math.round(hsh(i, 3, 2) * 116), w = Math.max(1, Math.round(Math.abs(Math.cos(t * 6 + i)) * 4));
+        R(c, x - Math.floor(w / 2) - 1, Math.round(y) - 1, w + 2, 6, INK); R(c, x - Math.floor(w / 2), Math.round(y), w, 4, '#F5B041'); if (w > 2) R(c, x - Math.floor(w / 2), Math.round(y), 1, 3, '#FFE08A'); }
+      for (let x = 2; x < 118; x += 5) { const hgt = 1 + Math.floor(hsh(x, 9, 2) * 3); for (let k = 0; k < hgt; k++) { R(c, x - 1, 70 - k * 2, 6, 2, INK); R(c, x, 70 - k * 2, 4, 1, k % 2 ? '#FFE08A' : '#F5B041'); } } } },
+  { id: 'fireworks', name: 'Fireworks', r: 'epic', how: 'Reach <b>level 10</b>.',
+    fx(c, t) { for (let r = 0; r < 4; r++) { const T = 2.4, tt = (t + r * .6) % T, cyc = Math.floor((t + r * .6) / T), x0 = 14 + hsh(r, cyc, 3) * 92, y0 = 10 + hsh(r, cyc, 4) * 22, col = COLS[(r + cyc) % 4];
+        if (tt < .6) { const y = 72 - (72 - y0) * ease(tt / .6); P(c, Math.round(x0), Math.round(y), '#FDE68A'); P(c, Math.round(x0), Math.round(y) + 1, '#F97316'); continue; }
+        const a = tt - .6; if (a > 1.4) continue; c.globalAlpha = Math.max(0, 1 - a / 1.4);
+        for (let k = 0; k < 22; k++) { const ang = k / 22 * Math.PI * 2, sp = 22 + (k % 3) * 4, x = x0 + Math.cos(ang) * sp * ease(a / .9), y = y0 + Math.sin(ang) * sp * ease(a / .9) + a * a * 8;
+          P(c, Math.round(x), Math.round(y), a < .15 ? '#FFFFFF' : col); } c.globalAlpha = 1; } } },
+  { id: 'lanterns', name: 'Lantern Rise', r: 'epic', how: '<b>Tết season</b> reward. Limited.',
+    fx(c, t) { for (let i = 0; i < 12; i++) { const sp = 8 + hsh(i, 1, 5) * 8, y = 80 - ((t * sp + hsh(i, 2, 5) * 100) % 100), x = Math.round(hsh(i, 3, 5) * 112 + Math.sin(t + i) * 3), gl = Math.sin(t * 6 + i) > 0 ? '#FDE68A' : '#F5B041';
+        c.globalAlpha = .2; R(c, x - 2, Math.round(y) - 2, 7, 10, '#F59E0B'); c.globalAlpha = 1; sprOut(c, LANT, x, Math.round(y), { k: INK, R: '#DC2626', Y: gl, T: '#F5B041' }, null); }
+      for (let k = 0; k < 10; k++) { const y = (t * 10 + k * 9) % 80, x = (hsh(k, 7, 5) * 120 + Math.sin(t * 2 + k) * 4) | 0; P(c, x, Math.round(y), '#F9A8D4'); } } },
+  { id: 'crown', name: 'Crown Drop', r: 'legendary', how: 'Finish first in a week\'s <b>Points leaderboard</b>.',
+    fx(c, t) { const cx = 60, cy = 28; c.save(); c.translate(cx, cy); c.rotate(t * .4); for (let k = 0; k < 12; k++) { c.rotate(Math.PI / 6); c.fillStyle = k % 2 ? 'rgba(245,176,65,.26)' : 'rgba(255,224,138,.14)'; c.beginPath(); c.moveTo(0, 0); c.lineTo(90, -12); c.lineTo(90, 12); c.fill(); } c.restore();
+      const ph = (t % 3.4) / 3.4, fall = Math.min(1, ph / .22), land = 7, y = ph < .22 ? -10 + (land + 10) * fall * fall : land - Math.abs(Math.sin((ph - .22) * 30)) * 4 * Math.max(0, 1 - (ph - .22) / .15);
+      sprOut(c, CROWN, 50, Math.round(y), { k: INK, Y: '#FDA4AF', G: '#F5B041', R: '#E11D48', B: '#3B82F6' }, null);
+      if (ph > .22 && ph < .7) { const a = (ph - .22) / .48; c.globalAlpha = 1 - a; for (let k = 0; k < 16; k++) { const ang = k / 16 * Math.PI * 2; sparkle(c, Math.round(60 + Math.cos(ang) * a * 40), Math.round(14 + Math.sin(ang) * a * 26), k % 2 ? 2 : 1, k % 3 ? '#FDE68A' : '#FFFFFF'); } c.globalAlpha = 1; }
+      for (let k = 0; k < 8; k++) { const p = (t * .7 + k / 8) % 1; sparkle(c, Math.floor(hsh(k, Math.floor(t * .7 + k / 8), 6) * 120), Math.floor(hsh(k, 2, Math.floor(t * .7 + k / 8)) * 72), Math.round(Math.sin(p * Math.PI) * 2), '#FDE68A'); } } },
+];
+function winDraw(c, it, t) { R(c, 0, 0, 120, 72, '#0A1726'); it.fx(c, t); }
+
+/* ===================== PAGE ===================== */
+const TABS = [
+  { id: 'cards', name: 'Card backs', items: CARDS, pw: 30, ph: 42, ps: 3, prev: (c, it, t) => c.drawImage(it.img(t), 0, 0), sw: 120, sh: 72, scene: cardScene, where: 'Poker, Blackjack, Uno, Bullshit, Thirteen' },
+  { id: 'chess', name: 'Chess pieces', items: CHESS, pw: 48, ph: 16, ps: 3, prev: chessPrev, sw: 112, sh: 112, scene: chessScene, where: 'Chess (and Checkers pieces in matching colours)' },
+  { id: 'cues', name: 'Pool cues', items: CUES, pw: 48, ph: 9, ps: 3.4, prev: cuePrev, sw: 120, sh: 68, scene: poolScene, where: 'Pool: your cue, and the trail behind the cue ball' },
+  { id: 'dice', name: 'Dice', items: DICE, pw: 20, ph: 20, ps: 5, prev: dicePrev, sw: 100, sh: 60, scene: diceScene, where: 'Landlord, Island Settlers' },
+  { id: 'ships', name: 'Sea Battle ships', items: SHIPS, pw: 42, ph: 16, ps: 3, prev: shipPrev, sw: 96, sh: 64, scene: shipScene, where: 'Sea Battle' },
+  { id: 'wins', name: 'Win effects', items: WINS, pw: 120, ph: 72, ps: 1.3, prev: winDraw, sw: 120, sh: 72, scene: winDraw, where: 'The result screen when you win (everyone at the table sees it)' },
+];
+const RAR = { common: 'COMMON', rare: 'RARE', epic: 'EPIC', legendary: 'LEGENDARY' };
+let TAB = TABS[0], SEL = null; const live = [];
+function mount(w, h, scale, draw) { const c = cv(w, h); if (scale) c.style.width = Math.round(w * scale) + 'px'; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; live.push({ c, x, draw }); return c; }
+function winOverlay(small) { return `<div class="win${small ? ' sm' : ''}"><div class="face">🦊</div><div class="yw">YOU WIN!</div></div>`; }
+function render() { document.getElementById('tabs').innerHTML = TABS.map((T) => `<button class="tab${T === TAB ? ' on' : ''}" data-t="${T.id}">${T.name}<small>${T.items.length}</small></button>`).join('');
+  document.querySelectorAll('.tab').forEach((b) => (b.onclick = () => { TAB = TABS.find((x) => x.id === b.dataset.t); SEL = TAB.items[TAB.items.length - 1]; render(); }));
+  const g = document.getElementById('grid'); g.innerHTML = '';
+  TAB.items.forEach((it) => { const d = document.createElement('div'); d.className = 'it' + (it === SEL ? ' sel' : ''); const pv = document.createElement('div'); pv.className = 'pv'; pv.style.position = 'relative';
+    pv.appendChild(mount(TAB.pw, TAB.ph, TAB.ps, (c, t) => TAB.prev(c, it, t))); if (TAB.id === 'wins') { const wrap = document.createElement('div'); wrap.style.cssText = 'position:relative'; wrap.appendChild(pv.firstChild); wrap.insertAdjacentHTML('beforeend', winOverlay(1)); pv.appendChild(wrap); }
+    d.appendChild(pv); d.insertAdjacentHTML('beforeend', `<b>${it.name}</b><span class="rar r-${it.r}">${RAR[it.r]}</span>${it.set ? `<span class="set">★ ${it.set}</span>` : ''}<small>${it.how}</small>`);
+    d.onclick = () => { SEL = it; render(); }; g.appendChild(d); });
+  const it = SEL, D = document.getElementById('det');
+  D.innerHTML = `<span class="rar r-${it.r}">${RAR[it.r]}</span>${it.set ? ` <span class="set">★ ${it.set}</span>` : ''}<h2>${it.name}</h2><div class="how">How to get it: ${it.how}<br>Shows in: <b>${TAB.where}</b></div><h4>IN THE GAME</h4><div class="scene" id="sc"></div>`;
+  const sc = document.getElementById('sc'); sc.appendChild(mount(TAB.sw, TAB.sh, 0, (c, t) => TAB.scene(c, it, t))); if (TAB.id === 'wins') sc.insertAdjacentHTML('beforeend', winOverlay(0)); }
+function tick(ms) { const t = ms / 1000; for (let i = live.length - 1; i >= 0; i--) { const L = live[i]; if (!L.c.isConnected) { live.splice(i, 1); continue; } L.x.clearRect(0, 0, L.c.width, L.c.height); L.draw(L.x, t); } requestAnimationFrame(tick); }
+SEL = CARDS[CARDS.length - 1]; render(); requestAnimationFrame(tick);
+</script>
+</body>
+</html>
